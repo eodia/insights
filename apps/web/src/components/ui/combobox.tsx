@@ -1,10 +1,10 @@
 'use client'
 
+import { Check, ChevronDownIcon, LoaderCircle, Search } from 'lucide-react'
+import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { $t } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { Check, ChevronDownIcon, LoaderCircle, Search } from 'lucide-react'
-import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 
 export interface ComboboxOption {
   readonly value: string
@@ -231,33 +231,35 @@ export function Combobox({
               entry !== null && (multiple ? checked.has(entry.value) : entry.value === value)
             return (
               <Fragment key={entry === null ? 'clear-entry' : `option:${entry.value}`}>
-              {/* biome-ignore lint/a11y/useFocusableInteractive: the options never take focus — see the list */}
-              {/* biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard belongs to the search box, which drives this list through aria-activedescendant */}
-              <div
-                id={`${listId}-${index}`}
-                // biome-ignore lint/a11y/useSemanticElements: an <option> cannot live outside a <select> — see the trigger
-                role="option"
-                aria-selected={selected}
-                // Keeps the caret in the search box: a click on an option must not blur it.
-                onMouseDown={(e) => e.preventDefault()}
-                // `mousemove`, not `mouseenter`: with the arrow keys scrolling the list
-                // under a still pointer, `mouseenter` would fight the keyboard for the
-                // highlight.
-                onMouseMove={() => index !== current && setHighlighted(index)}
-                onClick={() => choose(entry)}
-                className={cn(
-                  'relative flex cursor-default select-none items-center rounded-md py-1.5 pr-8 pl-2 text-sm',
-                  index === current && 'bg-accent text-accent-foreground',
-                )}
-              >
-                {entry === null ? (
-                  <span className="text-muted-foreground">{clearLabel}</span>
-                ) : (
-                  (entry.render ?? <span className="truncate">{entry.label}</span>)
-                )}
-                {selected && <Check className="absolute right-2 size-4" />}
-              </div>
-              {entry?.divider ? <div role="separator" className="-mx-1 my-1 h-px bg-border" /> : null}
+                {/* biome-ignore lint/a11y/useFocusableInteractive: the options never take focus — see the list */}
+                {/* biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard belongs to the search box, which drives this list through aria-activedescendant */}
+                <div
+                  id={`${listId}-${index}`}
+                  // biome-ignore lint/a11y/useSemanticElements: an <option> cannot live outside a <select> — see the trigger
+                  role="option"
+                  aria-selected={selected}
+                  // Keeps the caret in the search box: a click on an option must not blur it.
+                  onMouseDown={(e) => e.preventDefault()}
+                  // `mousemove`, not `mouseenter`: with the arrow keys scrolling the list
+                  // under a still pointer, `mouseenter` would fight the keyboard for the
+                  // highlight.
+                  onMouseMove={() => index !== current && setHighlighted(index)}
+                  onClick={() => choose(entry)}
+                  className={cn(
+                    'relative flex cursor-default select-none items-center rounded-md py-1.5 pr-8 pl-2 text-sm',
+                    index === current && 'bg-accent text-accent-foreground',
+                  )}
+                >
+                  {entry === null ? (
+                    <span className="text-muted-foreground">{clearLabel}</span>
+                  ) : (
+                    (entry.render ?? <span className="truncate">{entry.label}</span>)
+                  )}
+                  {selected && <Check className="absolute right-2 size-4" />}
+                </div>
+                {entry?.divider ? (
+                  <div role="separator" className="-mx-1 my-1 h-px bg-border" />
+                ) : null}
               </Fragment>
             )
           })}

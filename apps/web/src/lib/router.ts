@@ -2,6 +2,8 @@
 
 import { useRouter as useNextRouter } from 'next/navigation'
 import { useMemo } from 'react'
+import { appPath } from './base-path'
+import { barePath } from './slug'
 
 /** The event that says another page is on its way: the bar across the top listens to it. */
 export const NAVIGATING = 'eodia:navigating'
@@ -12,7 +14,10 @@ export function signalNavigation(href: string): void {
 
 const samePage = (href: string) => {
   try {
-    return new URL(href, window.location.href).pathname === window.location.pathname
+    return (
+      barePath(appPath(new URL(href, window.location.href).pathname)) ===
+      barePath(appPath(window.location.pathname))
+    )
   } catch {
     return true
   }

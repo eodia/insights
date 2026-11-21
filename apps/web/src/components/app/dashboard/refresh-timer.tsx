@@ -1,5 +1,6 @@
 'use client'
 
+import { ChevronDown, RefreshCw } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +13,6 @@ import {
 import { Hint } from '@/components/ui/tooltip'
 import { $t, msg } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { ChevronDown, RefreshCw } from 'lucide-react'
 
 const CHOICES: readonly { value: number | null; label: string; shortLabel: string }[] = [
   { value: null, label: msg('Pas de rafraîchissement'), shortLabel: msg('Désactivé') },
@@ -65,13 +65,27 @@ export function RefreshTimer({
           className={cn(
             'inline-flex h-full items-center gap-1.5 px-2 transition-colors',
             onChange ? 'rounded-l-lg' : 'rounded-lg',
-            active ? 'hover:bg-primary/10' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+            active
+              ? 'hover:bg-primary/10'
+              : 'text-muted-foreground hover:bg-accent hover:text-foreground',
           )}
         >
           {active ? (
             <span className="relative inline-flex size-4.5 items-center justify-center">
-              <svg viewBox="0 0 20 20" className="absolute inset-0 -rotate-90" aria-hidden="true" focusable="false">
-                <circle cx="10" cy="10" r="8.5" fill="none" strokeWidth="1.5" className="stroke-primary/15" />
+              <svg
+                viewBox="0 0 20 20"
+                className="absolute inset-0 -rotate-90"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <circle
+                  cx="10"
+                  cy="10"
+                  r="8.5"
+                  fill="none"
+                  strokeWidth="1.5"
+                  className="stroke-primary/15"
+                />
                 <circle
                   key={`${since}-${seconds}`}
                   cx="10"
@@ -83,7 +97,11 @@ export function RefreshTimer({
                   pathLength={100}
                   strokeDasharray={100}
                   className="stroke-primary [animation-name:refresh-ring] motion-reduce:animate-none"
-                  style={{ animationDuration: `${seconds}s`, animationTimingFunction: 'linear', animationFillMode: 'both' }}
+                  style={{
+                    animationDuration: `${seconds}s`,
+                    animationTimingFunction: 'linear',
+                    animationFillMode: 'both',
+                  }}
                 />
               </svg>
               <RefreshCw className="size-2.5" />
@@ -105,7 +123,9 @@ export function RefreshTimer({
                   aria-label={accessibleLabel}
                   className={cn(
                     'inline-flex h-full w-6 items-center justify-center rounded-r-lg transition-colors',
-                    active ? 'hover:bg-primary/10' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+                    active
+                      ? 'hover:bg-primary/10'
+                      : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                   )}
                 >
                   <ChevronDown className="size-3.5" />
@@ -113,12 +133,17 @@ export function RefreshTimer({
               </DropdownMenuTrigger>
             </Hint>
             <DropdownMenuContent align="end" className="w-64">
-              <DropdownMenuLabel className="text-foreground">{$t('Rafraîchissement automatique')}</DropdownMenuLabel>
+              <DropdownMenuLabel className="text-foreground">
+                {$t('Rafraîchissement automatique')}
+              </DropdownMenuLabel>
               <p className="px-2 pb-2 text-xs leading-relaxed text-muted-foreground">
                 {$t('Actualiser les données à intervalle régulier.')}
               </p>
               <DropdownMenuSeparator />
-              <DropdownMenuRadioGroup value={String(seconds)} onValueChange={(v) => onChange(v === 'null' ? null : Number(v))}>
+              <DropdownMenuRadioGroup
+                value={String(seconds)}
+                onValueChange={(v) => onChange(v === 'null' ? null : Number(v))}
+              >
                 {CHOICES.map((c) => (
                   <DropdownMenuRadioItem
                     key={String(c.value)}

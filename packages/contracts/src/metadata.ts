@@ -30,13 +30,7 @@ export const SEMANTIC_GROUPS = [
   {
     key: 'time',
     label: 'Temps',
-    types: [
-      'created_at',
-      'updated_at',
-      'event_at',
-      'birth_date',
-      'cancelled_at',
-    ],
+    types: ['created_at', 'updated_at', 'event_at', 'birth_date', 'cancelled_at'],
   },
   {
     key: 'measure',
@@ -104,7 +98,12 @@ export const isSemanticType = (v: unknown): v is SemanticType =>
   typeof v === 'string' && (SEMANTIC_TYPES as readonly string[]).includes(v)
 
 /** Semantic types of money: a currency format suits them. */
-export const MONEY_TYPES: ReadonlySet<SemanticType> = new Set(['amount', 'price', 'cost', 'discount'])
+export const MONEY_TYPES: ReadonlySet<SemanticType> = new Set([
+  'amount',
+  'price',
+  'cost',
+  'discount',
+])
 
 /** Semantic types whose values make a category to group or filter by. */
 export const CATEGORY_TYPES: ReadonlySet<SemanticType> = new Set([

@@ -9,7 +9,9 @@ const part = JSON.parse(fs.readFileSync(partFile, 'utf8'))
 const all = source()
 const src = Object.fromEntries(Object.keys(batch).map((k) => [k, all[k]]))
 const r = checkCatalog(locale, part, src)
-console.log(`${locale}: ${r.translated}/${Object.keys(src).length} translated, ${r.missing.length} missing, ${r.errors.length} errors, ${r.stale.length} unknown keys`)
+console.log(
+  `${locale}: ${r.translated}/${Object.keys(src).length} translated, ${r.missing.length} missing, ${r.errors.length} errors, ${r.stale.length} unknown keys`,
+)
 for (const m of r.missing.slice(0, 30)) console.log(`  … missing: ${m}`)
 for (const e of r.errors.slice(0, 30)) console.log(`  ✗ ${e}`)
 for (const s of r.stale.slice(0, 30)) console.log(`  ? unknown key: ${s}`)

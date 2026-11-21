@@ -35,8 +35,12 @@ makes already-stored secrets unreadable: generate it once, and back it up with t
 | `MAX_ROWS` | `2000` | maximum rows read per interface query |
 | `QUERY_TIMEOUT_MS` | `120000` | maximum duration of a query |
 | `CACHE_TTL` | `300` | result cache lifetime, in seconds, when nothing else sets it |
+| `CACHE_STALE_TTL` | `604800` | seconds an expired result is still shown when a dashboard opens, while it is computed again (`0`: never) |
 | `DEMO` | `1` in development, `0` in production | creates the demo instance on first start |
 | `INPROCESS_WORKER` | `1` in development, `0` in production | runs the worker inside the API |
+| `WORKER_CONCURRENCY` | `3` | jobs a worker runs at once (syncs, subscriptions, alerts…): a long sync no longer holds back the others |
+| `SYNC_CONCURRENCY` | `4` | queries a sync runs at once on its source (fingerprints, values, structure) |
+| `SYNC_QUERY_TIMEOUT_MS` | `120000` | how long one sync query may take: past it, that schema, table or column is skipped this time and kept as it was, and the report names it |
 
 ## Catalog
 

@@ -1,7 +1,18 @@
 'use client'
 
 import type { LookColor } from '@eodia/contracts'
-import { AdminOnly, Empty, PageHeader, Spinner, adminKeys, dateTime, useUsers } from '@/components/app/admin/common'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { ChevronDown, Loader2, RotateCw, ScrollText } from 'lucide-react'
+import { useState } from 'react'
+import {
+  AdminOnly,
+  adminKeys,
+  dateTime,
+  Empty,
+  PageHeader,
+  Spinner,
+  useUsers,
+} from '@/components/app/admin/common'
 import { Avatar, Chip } from '@/components/app/look'
 import { Button } from '@/components/ui/button'
 import { Choice } from '@/components/ui/choice'
@@ -11,9 +22,6 @@ import { formatAgo } from '@/lib/format'
 import { $t, $tp, intlLocale, msg } from '@/lib/i18n'
 import { useCrumbs } from '@/lib/store'
 import { cn } from '@/lib/utils'
-import { useInfiniteQuery } from '@tanstack/react-query'
-import { ChevronDown, Loader2, RotateCw, ScrollText } from 'lucide-react'
-import { useState } from 'react'
 
 interface AuditRow {
   readonly id: number
@@ -48,16 +56,20 @@ const FAMILIES: readonly { prefix: string; label: string; color: LookColor }[] =
   { prefix: 'setting.', label: msg('Réglages'), color: 'gray' },
 ]
 
-const colorOf = (action: string): LookColor => FAMILIES.find((f) => action.startsWith(f.prefix))?.color ?? 'gray'
+const colorOf = (action: string): LookColor =>
+  FAMILIES.find((f) => action.startsWith(f.prefix))?.color ?? 'gray'
 
 function Details({ details }: { details: Record<string, unknown> | null }) {
   const [open, setOpen] = useState(false)
-  if (!details || Object.keys(details).length === 0) return <span className="text-muted-foreground">—</span>
+  if (!details || Object.keys(details).length === 0)
+    return <span className="text-muted-foreground">—</span>
   const text = JSON.stringify(details)
   return (
     <button type="button" onClick={() => setOpen(!open)} className="block w-full min-w-0 text-left">
       {open ? (
-        <pre className="font-mono text-xs break-all whitespace-pre-wrap">{JSON.stringify(details, null, 2)}</pre>
+        <pre className="font-mono text-xs break-all whitespace-pre-wrap">
+          {JSON.stringify(details, null, 2)}
+        </pre>
       ) : (
         <span className="block truncate font-mono text-xs text-muted-foreground">{text}</span>
       )}
@@ -73,8 +85,11 @@ function Audit() {
     queryKey: adminKeys.audit(action, actor),
     initialPageParam: '',
     queryFn: ({ pageParam }) =>
-      api.get<AuditRow[]>(`/v1/admin/audit?${new URLSearchParams({ ...(pageParam ? { before: pageParam } : {}), ...(action ? { action } : {}), ...(actor ? { actor } : {}) })}`),
-    getNextPageParam: (last) => (last.length >= PAGE ? String(last[last.length - 1]?.id ?? '') : undefined),
+      api.get<AuditRow[]>(
+        `/v1/admin/audit?${new URLSearchParams({ ...(pageParam ? { before: pageParam } : {}), ...(action ? { action } : {}), ...(actor ? { actor } : {}) })}`,
+      ),
+    getNextPageParam: (last) =>
+      last.length >= PAGE ? String(last[last.length - 1]?.id ?? '') : undefined,
   })
   const rows = q.data?.pages.flat() ?? []
 
@@ -82,10 +97,17 @@ function Audit() {
     <div className="mx-auto max-w-6xl px-8 py-6">
       <PageHeader
         title={$t("Journal d'audit")}
-        description={$t('Chaque action sensible laisse une trace : connexions, changements de droits, de sources, de contenu et de réglages.')}
+        description={$t(
+          'Chaque action sensible laisse une trace : connexions, changements de droits, de sources, de contenu et de réglages.',
+        )}
         actions={
           <Hint label={$t('Actualiser')}>
-            <Button variant="outline" size="icon" onClick={() => q.refetch()} aria-label={$t('Actualiser')}>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => q.refetch()}
+              aria-label={$t('Actualiser')}
+            >
               <RotateCw className={cn(q.isFetching && 'animate-spin')} />
             </Button>
           </Hint>
@@ -98,7 +120,9 @@ function Audit() {
           options={[
             { value: '', label: $t('Toutes les actions') },
             ...FAMILIES.map((f) => ({ value: f.prefix, label: $t(f.label) })),
-            ...(action && !FAMILIES.some((f) => f.prefix === action) ? [{ value: action, label: action }] : []),
+            ...(action && !FAMILIES.some((f) => f.prefix === action)
+              ? [{ value: action, label: action }]
+              : []),
           ]}
           aria-label={$t('Type d’action')}
           className="w-56"
@@ -107,13 +131,20 @@ function Audit() {
         <Choice
           value={actor}
           onValueChange={setActor}
-          options={[{ value: '', label: $t('Toutes les personnes') }, ...users.map((u) => ({ value: u.id, label: u.name }))]}
+          options={[
+            { value: '', label: $t('Toutes les personnes') },
+            ...users.map((u) => ({ value: u.id, label: u.name })),
+          ]}
           aria-label={$t('Auteur')}
           className="w-56"
           size="default"
         />
         <span className="flex-1" />
-        <span className="text-sm text-muted-foreground">{q.hasNextPage ? $t('{count}+ événements', { count: rows.length }) : $tp(rows.length, '{count} événement', '{count} événements')}</span>
+        <span className="text-sm text-muted-foreground">
+          {q.hasNextPage
+            ? $t('{count}+ événements', { count: rows.length })
+            : $tp(rows.length, '{count} événement', '{count} événements')}
+        </span>
       </div>
 
       <div className="overflow-hidden rounded-xl border">
@@ -135,15 +166,29 @@ function Audit() {
                   <Hint label={dateTime(r.at)}>
                     <span className="whitespace-nowrap">{formatAgo(r.at)}</span>
                   </Hint>
-                  <div className="text-xs text-muted-foreground">{new Date(r.at).toLocaleString(intlLocale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {new Date(r.at).toLocaleString(intlLocale(), {
+                      day: '2-digit',
+                      month: '2-digit',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      second: '2-digit',
+                    })}
+                  </div>
                 </td>
                 <td className="px-4 py-2.5">
                   {r.actor_name ? (
                     <div className="flex min-w-0 items-center gap-2">
-                      <Avatar name={r.actor_name} size="sm" color={users.find((u) => u.id === r.actor_id)?.color ?? null} />
+                      <Avatar
+                        name={r.actor_name}
+                        size="sm"
+                        color={users.find((u) => u.id === r.actor_id)?.color ?? null}
+                      />
                       <div className="min-w-0">
                         <div className="truncate font-medium">{r.actor_name}</div>
-                        <div className="truncate text-xs text-muted-foreground">{r.actor_email}</div>
+                        <div className="truncate text-xs text-muted-foreground">
+                          {r.actor_email}
+                        </div>
                       </div>
                     </div>
                   ) : (
@@ -161,7 +206,11 @@ function Audit() {
                   {r.target_kind ? (
                     <div className="min-w-0">
                       <div className="truncate">{r.target_kind}</div>
-                      {r.target_id ? <div className="truncate font-mono text-xs text-muted-foreground">{r.target_id}</div> : null}
+                      {r.target_id ? (
+                        <div className="truncate font-mono text-xs text-muted-foreground">
+                          {r.target_id}
+                        </div>
+                      ) : null}
                     </div>
                   ) : (
                     <span className="text-muted-foreground">—</span>
@@ -170,17 +219,25 @@ function Audit() {
                 <td className="px-4 py-2.5">
                   <Details details={r.details} />
                 </td>
-                <td className="truncate px-4 py-2.5 font-mono text-xs text-muted-foreground">{r.ip ?? '—'}</td>
+                <td className="truncate px-4 py-2.5 font-mono text-xs text-muted-foreground">
+                  {r.ip ?? '—'}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
         {q.isLoading ? <Spinner className="my-8" /> : null}
-        {!q.isLoading && rows.length === 0 ? <Empty icon={<ScrollText className="size-5" />} title={$t('Aucun événement.')} /> : null}
+        {!q.isLoading && rows.length === 0 ? (
+          <Empty icon={<ScrollText className="size-5" />} title={$t('Aucun événement.')} />
+        ) : null}
       </div>
       {q.hasNextPage ? (
         <div className="mt-4 flex justify-center">
-          <Button variant="outline" onClick={() => q.fetchNextPage()} disabled={q.isFetchingNextPage}>
+          <Button
+            variant="outline"
+            onClick={() => q.fetchNextPage()}
+            disabled={q.isFetchingNextPage}
+          >
             {q.isFetchingNextPage ? <Loader2 className="animate-spin" /> : <ChevronDown />}
             {$t('Charger plus')}
           </Button>

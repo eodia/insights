@@ -1,4 +1,4 @@
-import { type Locale, LOCALE_COOKIE, requestLocaleOf } from '@eodia/contracts'
+import { LOCALE_COOKIE, type Locale, requestLocaleOf } from '@eodia/contracts'
 import { cookies, headers } from 'next/headers'
 import type { Messages } from './i18n'
 
@@ -16,7 +16,10 @@ const CATALOGS: Readonly<Record<Exclude<Locale, 'fr'>, () => Promise<{ default: 
 
 export async function requestLocale(): Promise<Locale> {
   const chosen = (await cookies()).get(LOCALE_COOKIE)?.value
-  return requestLocaleOf(chosen ? `${LOCALE_COOKIE}=${chosen}` : null, (await headers()).get('accept-language'))
+  return requestLocaleOf(
+    chosen ? `${LOCALE_COOKIE}=${chosen}` : null,
+    (await headers()).get('accept-language'),
+  )
 }
 
 export async function messagesOf(locale: Locale): Promise<Messages> {

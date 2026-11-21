@@ -9,33 +9,36 @@
   },
   "scripts": {
     "dev": "turbo run dev --parallel",
+    "dev:server": "cd apps/server && cargo run --release -p eodia-server",
     "build": "turbo run build",
+    "build:server": "cd apps/server && cargo build --release -p eodia-server",
+    "build:mcp-view": "pnpm --filter @eodia/mcp-view build",
     "typecheck": "turbo run typecheck",
     "lint": "biome check . && node scripts/catalog.mjs check",
+    "lint:server": "cd apps/server && cargo clippy --workspace",
     "format": "biome format --write .",
     "test": "turbo run test:unit",
-    "test:int": "turbo run test:int",
+    "test:server": "cd apps/server && cargo test --workspace",
     "catalog": "node scripts/catalog.mjs",
     "stack": "docker compose up -d",
     "stack:down": "docker compose down",
     "smoke": "node scripts/smoke.mjs",
-    "i18n": "node tooling/i18n/extract.mjs && node tooling/i18n/extract-api.mjs && node tooling/i18n/check.mjs"
+    "i18n": "node tooling/i18n/extract.mjs && node tooling/i18n/extract-api.mjs --strict && node tooling/i18n/check.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "^1.9.4",
-    "turbo": "^2.3.3",
-    "typescript": "^5.7.2",
-    "vitest": "^2.1.8",
-    "tsx": "^4.19.2"
+    "@biomejs/biome": "^2.6.8",
+    "tsx": "^4.23.15",
+    "turbo": "^2.11.13",
+    "typescript": "^7.0.2",
+    "typescript5": "npm:typescript@5.9.3",
+    "vite": "8.3.8",
+    "vitest": "^5.1.1"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
       "@biomejs/biome",
       "esbuild",
-      "oracledb",
-      "snowflake-sdk",
       "sharp",
-      "msgpackr-extract",
       "unrs-resolver"
     ]
   }

@@ -1,8 +1,8 @@
 'use client'
 
+import { Fragment, type ReactNode, useEffect, useRef } from 'react'
 import { $t, intlLocale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { Fragment, type ReactNode, useEffect, useRef } from 'react'
 import styles from './login-stage.module.css'
 
 /**
@@ -21,13 +21,17 @@ const ICON = {
   home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
   folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   sql: 'm8 9-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12',
-  sources: 'M4 5.5c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
-  structure: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18M9 10v10',
+  sources:
+    'M4 5.5c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  structure:
+    'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18M9 10v10',
   history: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2',
-  admin: 'M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1',
+  admin:
+    'M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1',
   api: 'M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM8 7h7',
   lock: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 12h5v4h-5zM11 12v-1.2a1.5 1.5 0 0 1 3 0V12',
-  headset: 'M4 15v-3a8 8 0 0 1 16 0v3M4.5 14h1A1.5 1.5 0 0 1 7 15.5v3A1.5 1.5 0 0 1 5.5 20h-1A1.5 1.5 0 0 1 3 18.5v-3A1.5 1.5 0 0 1 4.5 14zM18.5 14h1a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5v-3a1.5 1.5 0 0 1 1.5-1.5z',
+  headset:
+    'M4 15v-3a8 8 0 0 1 16 0v3M4.5 14h1A1.5 1.5 0 0 1 7 15.5v3A1.5 1.5 0 0 1 5.5 20h-1A1.5 1.5 0 0 1 3 18.5v-3A1.5 1.5 0 0 1 4.5 14zM18.5 14h1a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5v-3a1.5 1.5 0 0 1 1.5-1.5z',
   bag: 'M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8zM9 8V6a3 3 0 0 1 6 0v2',
   check: 'M20 6 9 17l-5-5',
   chevron: 'm6 9 6 6 6-6',
@@ -36,20 +40,41 @@ const ICON = {
   search: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-3.5-3.5',
   panel: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 4v16',
   plus: 'M12 5v14M5 12h14',
-  calendar: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4',
+  calendar:
+    'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4',
   filter: 'M4 6h16M7 12h10M10 18h4',
-  share: 'M18 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM6 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM18 16a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
+  share:
+    'M18 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM6 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM18 16a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
   db: 'M5 6c0-1.4 3.1-2.5 7-2.5s7 1.1 7 2.5-3.1 2.5-7 2.5S5 7.4 5 6M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6',
   send: 'M12 19V5M5 12l7-7 7 7',
   trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
   bars: 'M5 20V10M12 20V4M19 20v-7',
-  table: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18M3 15h18M10 4v16',
+  table:
+    'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18M3 15h18M10 4v16',
   waves: 'M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 3.5-2.5 5-2',
 } as const
 
-function Icon({ name, size = 15, width = 1.9 }: { name: keyof typeof ICON; size?: number; width?: number }) {
+function Icon({
+  name,
+  size = 15,
+  width = 1.9,
+}: {
+  name: keyof typeof ICON
+  size?: number
+  width?: number
+}) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={width}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d={ICON[name]} />
     </svg>
   )
@@ -66,7 +91,8 @@ const spread = (k: number) => 30 + 22 * Math.sqrt(k + 1)
 function curve(w: number, h: number, count: number, lo: number, hi: number) {
   const x = (i: number) => 8 + (i / (count - 1)) * (w - 16)
   const y = (v: number) => h - 6 - ((v - lo) / (hi - lo)) * (h - 16)
-  const path = (pts: [number, number][]) => pts.map(([i, v], j) => `${j ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ')
+  const path = (pts: [number, number][]) =>
+    pts.map(([i, v], j) => `${j ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ')
   return { x, y, path }
 }
 const DASH = curve(520, 170, 12, 600, 1250)
@@ -77,14 +103,18 @@ const PAST = FC.path(MEASURED.map((v, i) => [i, v]))
 const PAST_AREA = `${PAST} L${FC.x(N - 1).toFixed(1)} 300 L${FC.x(0).toFixed(1)} 300 Z`
 const LAST = MEASURED[N - 1] as number
 const NEXT = FC.path([[N - 1, LAST], ...AHEAD.map((v, k) => [N + k, v] as [number, number])])
-const BAND = `${FC.path([[N - 1, LAST], ...AHEAD.map((v, k) => [N + k, v + spread(k)] as [number, number])])} ${AHEAD.map((v, k) => [N + k, v - spread(k)] as const)
+const BAND = `${FC.path([[N - 1, LAST], ...AHEAD.map((v, k) => [N + k, v + spread(k)] as [number, number])])} ${AHEAD.map(
+  (v, k) => [N + k, v - spread(k)] as const,
+)
   .reverse()
   .map(([i, v]) => `L${FC.x(i).toFixed(1)} ${FC.y(v).toFixed(1)}`)
   .join(' ')} L${FC.x(N - 1).toFixed(1)} ${FC.y(LAST).toFixed(1)} Z`
 const TIP = 2
 const ZONE = { x: FC.x(N - 0.5), w: FC.x(N + H - 1) - FC.x(N - 0.5) + 8 }
 const WEEKLY = [60, 64, 58, 66, 63, 70, 67, 72, 69, 74, 71, 52]
-const SPARK = WEEKLY.map((v, i) => `${i ? 'L' : 'M'}${(i / (WEEKLY.length - 1)) * 96 + 2} ${32 - ((v - 48) / 28) * 28}`).join(' ')
+const SPARK = WEEKLY.map(
+  (v, i) => `${i ? 'L' : 'M'}${(i / (WEEKLY.length - 1)) * 96 + 2} ${32 - ((v - 48) / 28) * 28}`,
+).join(' ')
 
 const CHANNELS = [612_400, 438_150, 231_900]
 const CHANNEL_COLORS = ['#2da31e', '#14b8a6', '#a3d93a']
@@ -123,15 +153,18 @@ const SQL: ReactNode[] = [
   </Fragment>,
   <Fragment key="l6">
     {'  '}
-    <span className="k">join</span> <span className="i">boutique</span>.public.clients c <span className="k">on</span> c.id = o.client_id
+    <span className="k">join</span> <span className="i">boutique</span>.public.clients c{' '}
+    <span className="k">on</span> c.id = o.client_id
   </Fragment>,
   <Fragment key="l7">
     {'  '}
-    <span className="k">left join</span> <span className="i">support</span>.support.tickets t <span className="k">on</span> t.client_id = c.id
+    <span className="k">left join</span> <span className="i">support</span>.support.tickets t{' '}
+    <span className="k">on</span> t.client_id = c.id
   </Fragment>,
   <Fragment key="l8">
     {' '}
-    <span className="k">group by</span> c.region <span className="k">order by</span> tickets <span className="k">desc</span>
+    <span className="k">group by</span> c.region <span className="k">order by</span> tickets{' '}
+    <span className="k">desc</span>
   </Fragment>,
 ]
 
@@ -157,16 +190,28 @@ export function LoginStage({ view, className }: { view: StageView; className?: s
     new Intl.NumberFormat(lang, {
       style: 'currency',
       currency: 'EUR',
-      ...(compact ? { notation: 'compact', maximumFractionDigits: n >= 1e6 ? 2 : 0 } : { maximumFractionDigits: 2, minimumFractionDigits: 2 }),
+      ...(compact
+        ? { notation: 'compact', maximumFractionDigits: n >= 1e6 ? 2 : 0 }
+        : { maximumFractionDigits: 2, minimumFractionDigits: 2 }),
     }).format(n)
-  const number = (n: number, digits = 0) => new Intl.NumberFormat(lang, { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n)
-  const month = (i: number, style: 'short' | 'long' = 'short') => new Intl.DateTimeFormat(lang, { month: style, year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(2025, i, 1)))
+  const number = (n: number, digits = 0) =>
+    new Intl.NumberFormat(lang, {
+      maximumFractionDigits: digits,
+      minimumFractionDigits: digits,
+    }).format(n)
+  const month = (i: number, style: 'short' | 'long' = 'short') =>
+    new Intl.DateTimeFormat(lang, { month: style, year: 'numeric', timeZone: 'UTC' }).format(
+      new Date(Date.UTC(2025, i, 1)),
+    )
 
   const channelNames = ['Web', 'Mobile', 'Marketplace']
   const top = Math.max(...CHANNELS)
   const tipX = FC.x(N + TIP)
   const tipY = FC.y(AHEAD[TIP] as number)
-  const at = { left: `${((tipX / 600) * 100).toFixed(2)}%`, top: `${((tipY / 322) * 100).toFixed(2)}%` }
+  const at = {
+    left: `${((tipX / 600) * 100).toFixed(2)}%`,
+    top: `${((tipY / 322) * 100).toFixed(2)}%`,
+  }
   const crumbs: Record<StageView, string[]> = {
     builder: [$t('Questions'), $t('Chiffre d’affaires par canal')],
     sql: [$t('Éditeur SQL')],
@@ -189,9 +234,21 @@ export function LoginStage({ view, className }: { view: StageView; className?: s
 
         <aside className="side">
           <div className="ws">
-            <svg className="mark" width="30" height="30" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <svg
+              className="mark"
+              width="30"
+              height="30"
+              viewBox="0 0 64 64"
+              fill="none"
+              aria-hidden="true"
+            >
               <rect width="64" height="64" rx="16" fill="#104832" />
-              <path d="M32 15a17 17 0 1 0 17 17" stroke="#dcf3bd" strokeWidth="9" strokeLinecap="round" />
+              <path
+                d="M32 15a17 17 0 1 0 17 17"
+                stroke="#dcf3bd"
+                strokeWidth="9"
+                strokeLinecap="round"
+              />
               <rect x="27" y="27" width="10" height="10" rx="3" fill="#dcf3bd" />
               <circle cx="46" cy="18" r="5" fill="#76cf98" />
             </svg>
@@ -224,7 +281,12 @@ export function LoginStage({ view, className }: { view: StageView; className?: s
                 [$t('Ventes'), 'bag', '#16a34a', 'builder dashboard forecast'],
               ] as const
             ).map(([name, icon, color, views]) => (
-              <li key={name} className="sub" data-on={views || undefined} style={{ ['--c' as string]: color }}>
+              <li
+                key={name}
+                className="sub"
+                data-on={views || undefined}
+                style={{ ['--c' as string]: color }}
+              >
                 <Icon name={icon} size={14} />
                 <span className="grow">{name}</span>
               </li>
@@ -278,7 +340,9 @@ export function LoginStage({ view, className }: { view: StageView; className?: s
                 {crumbs[v].map((c, i, all) => (
                   <span key={c} className="crumb">
                     {i > 0 ? <i>/</i> : null}
-                    <b className={i === all.length - 1 && all.length > 1 ? 'last' : undefined}>{c}</b>
+                    <b className={i === all.length - 1 && all.length > 1 ? 'last' : undefined}>
+                      {c}
+                    </b>
                   </span>
                 ))}
               </span>
@@ -332,7 +396,15 @@ export function LoginStage({ view, className }: { view: StageView; className?: s
               <p className="card-title">{$t('Chiffre d’affaires par canal')}</p>
               <div className="bars">
                 {CHANNELS.map((v, i) => (
-                  <div key={channelNames[i]} className="bar" style={{ ['--h' as string]: `${Math.round((v / top) * 100)}%`, ['--i' as string]: i, ['--c' as string]: CHANNEL_COLORS[i] }}>
+                  <div
+                    key={channelNames[i]}
+                    className="bar"
+                    style={{
+                      ['--h' as string]: `${Math.round((v / top) * 100)}%`,
+                      ['--i' as string]: i,
+                      ['--c' as string]: CHANNEL_COLORS[i],
+                    }}
+                  >
                     <span className="val">{money(v, true)}</span>
                     <i />
                     <span className="lab">{channelNames[i]}</span>
@@ -393,7 +465,12 @@ export function LoginStage({ view, className }: { view: StageView; className?: s
               {$t('Rechercher une conversation')}
             </span>
             <small>{$t('Aujourd’hui')}</small>
-            {[$t('Panier moyen par canal'), $t('Clients fidèles en 2026'), $t('Retours par région'), $t('Tickets ouverts cette semaine')].map((h, i) => (
+            {[
+              $t('Panier moyen par canal'),
+              $t('Clients fidèles en 2026'),
+              $t('Retours par région'),
+              $t('Tickets ouverts cette semaine'),
+            ].map((h, i) => (
               <span key={h} className={cn('thread', i === 0 && 'on')}>
                 {h}
               </span>
@@ -406,7 +483,12 @@ export function LoginStage({ view, className }: { view: StageView; className?: s
               <span className="orb" />
               <div className="answer-body">
                 <ul className="chips">
-                  {[$t('Recherche dans le schéma'), $t('Lecture de la table'), $t('Exécution de la requête'), $t('Préparation du graphique')].map((step, i) => (
+                  {[
+                    $t('Recherche dans le schéma'),
+                    $t('Lecture de la table'),
+                    $t('Exécution de la requête'),
+                    $t('Préparation du graphique'),
+                  ].map((step, i) => (
                     <li key={step} style={{ ['--i' as string]: i }}>
                       <Icon name="check" size={11} width={3} />
                       {step}
@@ -414,11 +496,14 @@ export function LoginStage({ view, className }: { view: StageView; className?: s
                   ))}
                 </ul>
                 <p className="said">
-                  {$t('Le canal Mobile a le panier moyen le plus élevé ce trimestre : {mobile}, devant le Web ({web}) et la Marketplace ({market}).', {
-                    mobile: money(BASKETS[1] as number),
-                    web: money(BASKETS[0] as number),
-                    market: money(BASKETS[2] as number),
-                  })}
+                  {$t(
+                    'Le canal Mobile a le panier moyen le plus élevé ce trimestre : {mobile}, devant le Web ({web}) et la Marketplace ({market}).',
+                    {
+                      mobile: money(BASKETS[1] as number),
+                      web: money(BASKETS[0] as number),
+                      market: money(BASKETS[2] as number),
+                    },
+                  )}
                 </p>
                 <div className="card mini">
                   <div className="mini-head">
@@ -440,7 +525,15 @@ export function LoginStage({ view, className }: { view: StageView; className?: s
                   </div>
                   <div className="mini-bars">
                     {BASKETS.map((b, i) => (
-                      <div key={channelNames[i]} className="mbar" style={{ ['--h' as string]: `${Math.round(((b - 60) / 30) * 100)}%`, ['--i' as string]: i }} data-hot={i === 1 ? '' : undefined}>
+                      <div
+                        key={channelNames[i]}
+                        className="mbar"
+                        style={{
+                          ['--h' as string]: `${Math.round(((b - 60) / 30) * 100)}%`,
+                          ['--i' as string]: i,
+                        }}
+                        data-hot={i === 1 ? '' : undefined}
+                      >
                         <span className="val">{money(b)}</span>
                         <i />
                         <span className="lab">{channelNames[i]}</span>
@@ -478,7 +571,9 @@ export function LoginStage({ view, className }: { view: StageView; className?: s
           <div className="dash-head">
             <span>
               <b>{$t('Ventes de la boutique')}</b>
-              <small>{$t('Chiffre d’affaires, commandes et clients — filtrable par période et canal.')}</small>
+              <small>
+                {$t('Chiffre d’affaires, commandes et clients — filtrable par période et canal.')}
+              </small>
             </span>
             <span className="btn ghost">
               <Icon name="share" size={12} />
@@ -519,12 +614,25 @@ export function LoginStage({ view, className }: { view: StageView; className?: s
                 <span className="kv">
                   <b>{value}</b>
                   {i === 3 ? (
-                    <svg className="sparkline" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true">
+                    <svg
+                      className="sparkline"
+                      viewBox="0 0 100 36"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
                       <path d={SPARK} />
                     </svg>
                   ) : null}
                 </span>
-                {i === 3 ? <em>{new Intl.NumberFormat(lang, { style: 'percent', signDisplay: 'always', minimumFractionDigits: 1 }).format(-0.186)}</em> : null}
+                {i === 3 ? (
+                  <em>
+                    {new Intl.NumberFormat(lang, {
+                      style: 'percent',
+                      signDisplay: 'always',
+                      minimumFractionDigits: 1,
+                    }).format(-0.186)}
+                  </em>
+                ) : null}
               </div>
             ))}
           </div>
@@ -548,7 +656,13 @@ export function LoginStage({ view, className }: { view: StageView; className?: s
             <p className="card-title">{$t('Commandes par canal')}</p>
             <div className="cbars">
               {CHANNELS.map((v, i) => (
-                <i key={channelNames[i]} style={{ ['--h' as string]: `${Math.round((v / top) * 100)}%`, ['--i' as string]: i }} />
+                <i
+                  key={channelNames[i]}
+                  style={{
+                    ['--h' as string]: `${Math.round((v / top) * 100)}%`,
+                    ['--i' as string]: i,
+                  }}
+                />
               ))}
             </div>
           </div>
@@ -642,7 +756,11 @@ export function LoginStage({ view, className }: { view: StageView; className?: s
               </span>
               {$t('Intervalle de confiance (80 %)')}
             </div>
-            <p className="fp-note">{$t('La partie prévue est dessinée en pointillés verts : tendance et saison, prolongées par Holt-Winters.')}</p>
+            <p className="fp-note">
+              {$t(
+                'La partie prévue est dessinée en pointillés verts : tendance et saison, prolongées par Holt-Winters.',
+              )}
+            </p>
           </aside>
         </section>
       </div>

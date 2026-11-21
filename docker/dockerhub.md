@@ -11,13 +11,12 @@ This image holds every part of eodia insights; the container's argument picks wh
 
 - the **interface**, on port `3100`: questions, dashboards, the copilot and all of the
   administration;
-- the **API**, on port `4100`: REST `/api/v1`, sign-in, public pages, and the internal
-  endpoint Trino asks before every query;
-- the **worker**: schema syncs, value scans, dashboard warm-up;
-- the **MCP server**, on port `4200`.
+- the **server**, on port `4200`, a single Rust binary: REST `/api/v1`, sign-in, public pages,
+  the internal endpoint Trino asks before every query, the MCP server on `/mcp`, and the job
+  queue (schema syncs, value scans, dashboard warm-up).
 
 Alongside it, it needs **PostgreSQL** for its catalog and **Trino 483**, whose access control
-points back to the API. Trino keeps nothing on disk: the application recreates its catalogs on
+points back to the server. Trino keeps nothing on disk: the application recreates its catalogs on
 startup.
 
 🧪 [Live demo](https://demo.insights.eodia.com/) ·
@@ -32,7 +31,7 @@ startup.
 - **Trino as the single engine.** Every query — visual builder, free SQL, dashboard cards, the
   copilot, the REST API, MCP — runs on Trino. Join a PostgreSQL table with a MongoDB collection
   in one query.
-- **Security enforced by Trino itself.** Before each statement, Trino asks the API what the
+- **Security enforced by Trino itself.** Before each statement, Trino asks the server what the
   person may read: tables, hidden or masked columns, row rules per group or per user attribute
   (`region = {{user.region}}`). No path, not even free SQL, gets around them.
 - **7 engines**: PostgreSQL, MySQL, SQL Server, Oracle, Snowflake, MongoDB and Trino.
@@ -107,10 +106,10 @@ configs:
   trino-access-control:
     content: |
       access-control.name=opa
-      opa.policy.uri=http://insights:4100/internal/opa/${OPA_SECRET}/allow
-      opa.policy.batched-uri=http://insights:4100/internal/opa/${OPA_SECRET}/batch
-      opa.policy.row-filters-uri=http://insights:4100/internal/opa/${OPA_SECRET}/row-filters
-      opa.policy.batch-column-masking-uri=http://insights:4100/internal/opa/${OPA_SECRET}/column-masks
+      opa.policy.uri=http://insights:4200/internal/opa/${OPA_SECRET}/allow
+      opa.policy.batched-uri=http://insights:4200/internal/opa/${OPA_SECRET}/batch
+      opa.policy.row-filters-uri=http://insights:4200/internal/opa/${OPA_SECRET}/row-filters
+      opa.policy.batch-column-masking-uri=http://insights:4200/internal/opa/${OPA_SECRET}/column-masks
 
 volumes:
   catalog-data:
@@ -151,36 +150,35 @@ yourself, the repository ships `docker-compose.demo.yml`; see
 
 ## The image
 
-| | |
-|---|---|
-| Architectures | `linux/amd64`, `linux/arm64` |
-| Ports | `3100` the interface · `4100` the API · `4200` the MCP server |
-| Volume | none: everything lives in the catalog database, nothing in the container |
-| Command | none (`all`): the API, the interface and the worker · `api`, `web`, `worker` or `mcp`: one role alone |
-| User | `node`, unprivileged, under `tini` |
-| Health check | `GET /api/health` on the API |
-| Base | Node 22, Debian Bookworm slim |
+|               |                                                                                                       |
+| ------------- | ----------------------------------------------------------------------------------------------------- |
+| Architectures | `linux/amd64`, `linux/arm64`                                                                          |
+| Ports         | `3100` the interface · `4200` the server (API and MCP)                                                |
+| Volume        | none: everything lives in the catalog database, nothing in the container                              |
+| Command       | none (`all`): the server and the interface · `server`, `web` or `worker`: one role alone              |
+| User          | `node`, unprivileged, under `tini`                                                                    |
+| Health check  | `GET /api/health` on the server                                                                       |
+| Base          | Node 22 (the interface), Debian Bookworm slim                                                         |
 
-On startup, the API and the worker apply the catalog migrations, under a lock: on an empty
-database they create it; afterwards, they only add what is missing. In `all` mode, if any of
-the processes stops, the whole container stops, and the restart policy brings it back.
-It runs the MCP server too (`WITH_MCP=0` leaves it out); the interface relays `/mcp` to it.
+On startup, the server applies the catalog migrations, under a lock: on an empty database it
+creates it; afterwards, it only adds what is missing. In `all` mode, if either process stops,
+the whole container stops, and the restart policy brings it back. The interface relays `/api/*`
+and `/mcp` to the server.
 
-| Command | Port | What it runs |
-|---|---|---|
-| `all` (default) | 3100, 4100 | `api`, `web` and `worker` in one container |
-| `api` | 4100 | REST `/api/v1`, sign-in, public pages, the endpoint Trino asks |
-| `web` | 3100 | the Next.js interface |
-| `worker` | — | the job queue; several workers can run together |
-| `mcp` | 4200 | the MCP server (Streamable HTTP); it holds no secret and relays each call's token to the API |
+| Command         | Port       | What it runs                                                                                 |
+| --------------- | ---------- | -------------------------------------------------------------------------------------------- |
+| `all` (default) | 3100, 4200 | `server` (with its job queue) and `web` in one container                                     |
+| `server`        | 4200       | REST `/api/v1`, sign-in, public pages, the endpoint Trino asks, MCP on `/mcp`; the job queue with `INPROCESS_WORKER=1` |
+| `web`           | 3100       | the Next.js interface                                                                        |
+| `worker`        | —          | the job queue alone; several workers can run together                                        |
 
 ### Tags
 
-| Tag | Tracks |
-|---|---|
-| `0.2.3` | exactly this version |
-| `0.2` | the latest release in the 0.2 series |
-| `latest` | the latest release |
+| Tag      | Tracks                               |
+| -------- | ------------------------------------ |
+| `0.2.3`  | exactly this version                 |
+| `0.2`    | the latest release in the 0.2 series |
+| `latest` | the latest release                   |
 
 A prerelease (`0.3.0-rc.1`) is published under its exact tag only. In production, pin an exact
 version rather than following `latest`.
@@ -189,40 +187,42 @@ version rather than following `latest`.
 
 ### Required in production
 
-| Variable | Purpose |
-|---|---|
-| `DATABASE_URL` | the PostgreSQL catalog: users, groups, rights, encrypted source credentials, questions, dashboards, jobs |
-| `SECRET_KEY` | 64 hex characters encrypting the data source credentials: `openssl rand -hex 32`. **Keep it**: without it, a backup of the catalog cannot be read |
-| `OPA_SECRET` | the secret in the path of the endpoint Trino asks: `openssl rand -hex 24` |
-| `TRINO_URL` | Trino, e.g. `http://trino:8080` |
-| `PUBLIC_URL` | the public address; with `https:`, the session cookie is `Secure` |
+| Variable       | Purpose                                                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL` | the PostgreSQL catalog: users, groups, rights, encrypted source credentials, questions, dashboards, jobs                                          |
+| `SECRET_KEY`   | 64 hex characters encrypting the data source credentials: `openssl rand -hex 32`. **Keep it**: without it, a backup of the catalog cannot be read |
+| `OPA_SECRET`   | the secret in the path of the endpoint Trino asks: `openssl rand -hex 24`                                                                         |
+| `TRINO_URL`    | Trino, e.g. `http://trino:8080`                                                                                                                   |
+| `PUBLIC_URL`   | the public address; with `https:`, the session cookie is `Secure`                                                                                 |
 
 ### Optional
 
-| Variable | Purpose |
-|---|---|
-| `AI_PROVIDER` | `anthropic`, `openai`, `mistral`, `openai-compatible` or `none`; guessed from `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` |
-| `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL` | the copilot's provider; `AI_API_KEY` needs `AI_PROVIDER` |
-| `AI_HOURLY_QUOTA` | copilot messages per person and per hour (`60`) |
-| `AI_PROVIDER_SSL_VERIFY` | `false`: the provider's certificate is not checked — a proxy that re-signs, an internal authority; its calls only (`true`) |
-| `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_LABEL` | sign-in through an identity provider |
-| `OIDC_ATTRIBUTE_CLAIMS`, `OIDC_GROUPS_CLAIM` | claims copied into user attributes (for row rules) and groups |
-| `PASSWORD_LOGIN` | `0` turns password sign-in off (SSO only) |
-| `SMTP_URL`, `SMTP_FROM` | e-mail: invitations, subscriptions, alerts |
-| `RENDER_URL`, `RENDER_PAGE_URL` | subscriptions as PDF or image: a [Gotenberg](https://gotenberg.dev) service, and the interface's address as it sees it |
-| `MAX_ROWS`, `QUERY_TIMEOUT_MS`, `CACHE_TTL` | `2000` rows per interface query, `120000` ms per query, results cached `300` s |
-| `SESSION_DAYS` | session length (`14`) |
-| `TRINO_SERVICE_USER`, `TRINO_PASSWORD` | Trino identity of the service (`eodia-service`) |
-| `DATABASE_SCHEMA` | the catalog schema (`eodia`) |
-| `API_URL` | for `web` and `mcp` run on their own: the API's address |
+| Variable                                                            | Purpose                                                                                                                    |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `AI_PROVIDER`                                                       | `anthropic`, `openai`, `mistral`, `openai-compatible` or `none`; guessed from `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`      |
+| `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL`                             | the copilot's provider; `AI_API_KEY` needs `AI_PROVIDER`                                                                   |
+| `AI_HOURLY_QUOTA`                                                   | copilot messages per person and per hour (`60`)                                                                            |
+| `AI_PROVIDER_SSL_VERIFY`                                            | `false`: the provider's certificate is not checked — a proxy that re-signs, an internal authority; its calls only (`true`) |
+| `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_LABEL` | sign-in through an identity provider                                                                                       |
+| `OIDC_ATTRIBUTE_CLAIMS`, `OIDC_GROUPS_CLAIM`                        | claims copied into user attributes (for row rules) and groups                                                              |
+| `PASSWORD_LOGIN`                                                    | `0` turns password sign-in off (SSO only)                                                                                  |
+| `SMTP_URL`, `SMTP_FROM`                                             | e-mail: invitations, subscriptions, alerts                                                                                 |
+| `RENDER_URL`, `RENDER_PAGE_URL`                                     | subscriptions as PDF or image: a [Gotenberg](https://gotenberg.dev) service, and the interface's address as it sees it     |
+| `MAX_ROWS`, `QUERY_TIMEOUT_MS`, `CACHE_TTL`                         | `2000` rows per interface query, `120000` ms per query, results cached `300` s                                             |
+| `SESSION_DAYS`                                                      | session length (`14`)                                                                                                      |
+| `INSIGHTS_BASE_PATH`                                                | the path the whole of insights is served under behind a proxy, e.g. `/insights`; written into the interface as it starts   |
+| `HOST_SSO_SECRET`, `HOST_SSO_ISSUER`, `HOST_ACCESS_URL`, `HOST_PUBLIC_URL` | inside a host application (basedb, say): the shared secret, its token issuer, where a person's rights are asked, its public address |
+| `TRINO_SERVICE_USER`, `TRINO_PASSWORD`                              | Trino identity of the service (`eodia-service`)                                                                            |
+| `DATABASE_SCHEMA`                                                   | the catalog schema (`eodia`)                                                                                               |
+| `API_URL`                                                           | for `web` run on its own: the server's address                                                                             |
 
 The full list, with defaults:
 [Environment variables](https://eodia.github.io/insights/en/hebergement/variables/).
 
 ## In production
 
-The repository ships the complete `docker-compose.prod.yml` — the catalog, Trino, `api`,
-`worker`, `web`, `mcp` and Caddy for certificates — with the Trino configuration
+The repository ships the complete `docker-compose.prod.yml` — the catalog, Trino, `server`,
+`web` and Caddy for certificates — with the Trino configuration
 (`docker/trino/etc`) and the `docker/Caddyfile`. You need a server with **4 GB of memory** and
 a domain name pointing to it:
 
@@ -243,14 +243,15 @@ docker compose -f docker-compose.prod.yml up -d
 
 Good to know, for this layout or your own:
 
-- **Start order matters.** The API must listen **before** Trino talks to it: Trino asks it about
-  every query, the service's own included. Make the API wait for the catalog, not for Trino.
+- **Start order matters.** The server must listen **before** Trino talks to it: Trino asks it
+  about every query, the service's own included. Make the server wait for the catalog, not for
+  Trino.
 - **Never expose `/internal/*`.** Only Trino calls it, on the private network; the bundled
   Caddyfile answers 404.
 - **No buffering on `/api/*` and `/mcp`**: the copilot and sync progress use server-sent events.
-- **The interface's `/api/*` relay is fixed at build time** (`http://127.0.0.1:4100`, which suits
-  `all` mode). Behind the bundled Caddy, `/api/*` goes straight to the API. For any other
-  layout, build your own: `docker build --build-arg API_URL=http://api:4100 -t my-insights .`
+- **The interface's `/api/*` relay is fixed at build time** (`http://127.0.0.1:4200`, which suits
+  `all` mode). Behind the bundled Caddy, `/api/*` goes straight to the server. For any other
+  layout, build your own: `docker build --build-arg API_URL=http://server:4200 -t my-insights .`
 
 To upgrade:
 

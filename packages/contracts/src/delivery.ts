@@ -73,7 +73,13 @@ export const ScheduleSchema = z.object({
   hour: z.number().int().min(0).max(23),
   minute: z.number().int().min(0).max(59),
   weekdays: z.array(z.number().int().min(1).max(7)).max(7).optional(),
-  day: z.number().int().min(-1).max(28).refine((d) => d !== 0).optional(),
+  day: z
+    .number()
+    .int()
+    .min(-1)
+    .max(28)
+    .refine((d) => d !== 0)
+    .optional(),
   timezone: z.string().min(1).max(64),
 })
 
@@ -113,7 +119,14 @@ function wallOf(at: Date, zone: string): Wall {
 }
 
 /** The instant a clock in `zone` reads this date and time — the earlier one on a fall-back night. */
-function instantOf(year: number, month: number, day: number, hour: number, minute: number, zone: string): Date {
+function instantOf(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+  zone: string,
+): Date {
   const guess = Date.UTC(year, month - 1, day, hour, minute)
   // The zone's offset at the guess, then at the corrected instant: twice settles a change of time.
   let at = guess
@@ -162,12 +175,16 @@ export function nextRun(schedule: Schedule, after: Date): Date {
     const month = d.getUTCMonth() + 1
     const day = d.getUTCDate()
     const weekday = ((d.getUTCDay() + 6) % 7) + 1
-    if (schedule.frequency === 'weekly' || (schedule.frequency === 'daily' && schedule.weekdays?.length)) {
+    if (
+      schedule.frequency === 'weekly' ||
+      (schedule.frequency === 'daily' && schedule.weekdays?.length)
+    ) {
       const days = schedule.weekdays?.length ? schedule.weekdays : [1]
       if (!days.includes(weekday)) continue
     }
     if (schedule.frequency === 'monthly') {
-      const wanted = schedule.day === -1 ? daysIn(year, month) : Math.min(schedule.day ?? 1, daysIn(year, month))
+      const wanted =
+        schedule.day === -1 ? daysIn(year, month) : Math.min(schedule.day ?? 1, daysIn(year, month))
       if (day !== wanted) continue
     }
     const at = instantOf(year, month, day, schedule.hour, schedule.minute, zone)
@@ -260,11 +277,23 @@ export type AlertCondition =
   /** The question returns rows (`some`), or none (`none`). */
   | { readonly kind: 'rows'; readonly test: 'some' | 'none' }
   /** « Le CA du jour passe sous 10 000 » : a value of a column against a threshold. */
-  | { readonly kind: 'threshold'; readonly column: string; readonly read: AlertRead; readonly op: AlertOp; readonly value: number }
+  | {
+      readonly kind: 'threshold'
+      readonly column: string
+      readonly read: AlertRead
+      readonly op: AlertOp
+      readonly value: number
+    }
 
 export const AlertConditionSchema = z.union([
   z.object({ kind: z.literal('rows'), test: z.enum(['some', 'none']) }),
-  z.object({ kind: z.literal('threshold'), column: z.string().min(1).max(256), read: z.enum(ALERT_READS), op: z.enum(ALERT_OPS), value: z.number().finite() }),
+  z.object({
+    kind: z.literal('threshold'),
+    column: z.string().min(1).max(256),
+    read: z.enum(ALERT_READS),
+    op: z.enum(ALERT_OPS),
+    value: z.number().finite(),
+  }),
 ])
 
 const toNumber = (v: unknown): number | null => {
@@ -275,12 +304,26 @@ const toNumber = (v: unknown): number | null => {
 }
 
 const compare = (a: number, op: AlertOp, b: number): boolean =>
-  op === 'lt' ? a < b : op === 'lte' ? a <= b : op === 'gt' ? a > b : op === 'gte' ? a >= b : op === 'eq' ? a === b : a !== b
+  op === 'lt'
+    ? a < b
+    : op === 'lte'
+      ? a <= b
+      : op === 'gt'
+        ? a > b
+        : op === 'gte'
+          ? a >= b
+          : op === 'eq'
+            ? a === b
+            : a !== b
 
 /** Whether a result says what the alert waits for — and the value it read. */
-export function alertHolds(condition: AlertCondition, result: Pick<QueryResult, 'columns' | 'rows'>): { holds: boolean; value: number | null; rows: number } {
+export function alertHolds(
+  condition: AlertCondition,
+  result: Pick<QueryResult, 'columns' | 'rows'>,
+): { holds: boolean; value: number | null; rows: number } {
   const rows = result.rows.length
-  if (condition.kind === 'rows') return { holds: condition.test === 'some' ? rows > 0 : rows === 0, value: rows, rows }
+  if (condition.kind === 'rows')
+    return { holds: condition.test === 'some' ? rows > 0 : rows === 0, value: rows, rows }
   const index = result.columns.findIndex((c) => c.name === condition.column)
   if (index < 0 || rows === 0) return { holds: false, value: null, rows }
   const values = result.rows.map((r) => toNumber(r[index])).filter((v): v is number => v !== null)

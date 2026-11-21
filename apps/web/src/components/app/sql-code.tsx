@@ -2,13 +2,17 @@
 
 import { SQLDialect, StandardSQL, sql } from '@codemirror/lang-sql'
 import { highlightCode, tagHighlighter, tags } from '@lezer/highlight'
+import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { ALL_SQL_KEYWORDS } from '@/lib/trino-sql'
 import { cn } from '@/lib/utils'
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
 
 /** Trino SQL as the editor reads it: its keywords, its quoted names. */
 const parser = sql({
-  dialect: SQLDialect.define({ ...StandardSQL.spec, keywords: ALL_SQL_KEYWORDS, identifierQuotes: '"' }),
+  dialect: SQLDialect.define({
+    ...StandardSQL.spec,
+    keywords: ALL_SQL_KEYWORDS,
+    identifierQuotes: '"',
+  }),
 }).language.parser
 
 /** The editor's colours, as classes (`globals.css`): keywords green, strings warm, numbers blue… */
@@ -32,7 +36,16 @@ function highlighted(code: string): ReactNode[] {
     code,
     parser.parse(code),
     highlighter,
-    (text, classes) => line.push(classes ? <span key={key++} className={classes}>{text}</span> : text),
+    (text, classes) =>
+      line.push(
+        classes ? (
+          <span key={key++} className={classes}>
+            {text}
+          </span>
+        ) : (
+          text
+        ),
+      ),
     () => {
       out.push(<div key={key++}>{line.length ? line : '\u00a0'}</div>)
       line = []
@@ -52,7 +65,14 @@ export function SqlCode({ sql: source, className }: { sql: string; className?: s
     let live = true
     setCode(source)
     void import('sql-formatter')
-      .then(({ format }) => format(source, { language: 'trino', tabWidth: 2, keywordCase: 'upper', paramTypes: { custom: [{ regex: String.raw`\{\{[^}]+\}\}|\[\[|\]\]` }] } }))
+      .then(({ format }) =>
+        format(source, {
+          language: 'trino',
+          tabWidth: 2,
+          keywordCase: 'upper',
+          paramTypes: { custom: [{ regex: String.raw`\{\{[^}]+\}\}|\[\[|\]\]` }] },
+        }),
+      )
       .then((formatted) => {
         if (live) setCode(formatted)
       })
@@ -62,5 +82,9 @@ export function SqlCode({ sql: source, className }: { sql: string; className?: s
     }
   }, [source])
   const lines = useMemo(() => highlighted(code), [code])
-  return <pre className={cn('overflow-x-auto font-mono text-[12.5px] leading-relaxed', className)}>{lines}</pre>
+  return (
+    <pre className={cn('overflow-x-auto font-mono text-[12.5px] leading-relaxed', className)}>
+      {lines}
+    </pre>
+  )
 }

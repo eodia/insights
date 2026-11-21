@@ -1,16 +1,16 @@
 /**
- * Superviseur minimal du mode `all` : lance l'API, le web, le worker et le serveur MCP (sauf
- * WITH_MCP=0) dans un seul conteneur, préfixe leurs journaux, relaie SIGTERM, et
+ * Superviseur minimal du mode `all` : lance le serveur (avec sa file de jobs) et le web dans un
+ * seul conteneur, préfixe leurs journaux, relaie SIGTERM, et
  * s'arrête dès que l'un d'eux meurt — l'orchestrateur redémarre alors le conteneur entier,
  * plutôt que de laisser tourner une instance à moitié vivante.
  */
 import { spawn } from 'node:child_process'
 
-// The MCP server too, unless WITH_MCP=0: the web relays `/mcp` to it, the address the docs give.
-const roles = ['api', 'web', 'worker', ...(process.env.WITH_MCP === '0' ? [] : ['mcp'])]
+// The server serves `/mcp` itself; the web relays `/api/*` and `/mcp` to it.
+const roles = ['server', 'web']
 
-// The worker runs on its own here: the API must not run the jobs a second time.
-const env = { ...process.env, INPROCESS_WORKER: '0' }
+// One process runs the jobs: the server, unless told otherwise.
+const env = { ...process.env, INPROCESS_WORKER: process.env.INPROCESS_WORKER ?? '1' }
 
 const children = new Map()
 let stopping = false
@@ -47,7 +47,10 @@ function stop(code) {
 }
 
 for (const role of roles) {
-  const child = spawn('/bin/sh', ['/app/docker/entrypoint.sh', role], { env, stdio: ['ignore', 'pipe', 'pipe'] })
+  const child = spawn('/bin/sh', ['/app/docker/entrypoint.sh', role], {
+    env,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
   children.set(role, child)
   prefix(role, child.stdout, process.stdout)
   prefix(role, child.stderr, process.stderr)

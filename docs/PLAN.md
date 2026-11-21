@@ -2,7 +2,14 @@
 
 > Application de BI « à la Metabase », construite avec les briques et l'UI de BaseDB (`C:\data\dev\basedb`) et les connecteurs multi-moteurs de dblumi (`C:\data\dev\dblumi`).
 > Statut : **validé** — 2026-10-02 (décisions au §11).
-
+>
+> **Mise à jour — le serveur est en Rust.** Le back Node décrit au §3 (Hono, `packages/core`,
+> `compiler`, `engine`, `drivers`, `catalog-schema`, `apps/api`, `apps/worker`, `apps/mcp`) a été
+> porté à l'identique dans `apps/server` (workspace cargo, binaire `eodia-server` : API, endpoint
+> OPA, MCP sur `/mcp`, file de jobs), validé par un banc de parité sans aucune différence, puis
+> supprimé. Les migrations du catalogue vivent dans `apps/server/migrations`, les décisions
+> d'accès dans `apps/server/crates/base/src/decide.rs`. Voir `apps/server/README.md`. Le reste du
+> plan (modèle, sécurité, fonctionnalités) reste valable.
 ---
 
 ## 1. Ce qu'on reprend, et d'où
@@ -77,6 +84,9 @@ L'exploration des deux projets a montré que BaseDB ne fournit qu'une partie du 
 - **i18n** : convention BaseDB, `$t('phrase française')` avec extraction.
 - **Tests** : Vitest (unitaires + intégration Testcontainers Postgres **et Trino**), Playwright pour l'e2e.
 - **Déploiement** : image Docker unique, Caddy en frontal, `docker-compose` avec postgres, trino et l'application.
+
+Arborescence d'origine (Node) — aujourd'hui `apps/server` (Rust), `apps/web`, `apps/mcp-view`
+et `packages/contracts` :
 
 ```
 apps/

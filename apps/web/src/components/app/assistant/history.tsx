@@ -1,13 +1,13 @@
 'use client'
 
+import { useQueryClient } from '@tanstack/react-query'
+import { MessageSquare, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { ConfirmDialog } from '@/components/app/dialogs'
 import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
 import { $t } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { useQueryClient } from '@tanstack/react-query'
-import { MessageSquare, Pencil, Plus, Search, Trash2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
 
 export interface ConversationSummary {
   readonly id: string
@@ -51,7 +51,11 @@ function Item({
   c,
   active,
   onOpen,
-}: { c: ConversationSummary; active: boolean; onOpen: () => void }) {
+}: {
+  c: ConversationSummary
+  active: boolean
+  onOpen: () => void
+}) {
   const qc = useQueryClient()
   const [editing, setEditing] = useState(false)
   const [title, setTitle] = useState(c.title)

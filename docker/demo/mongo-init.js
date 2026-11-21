@@ -58,10 +58,43 @@ const AGENTS = [
   { name: 'Julie P.', speed: 0.85, mood: 0.2 },
   { name: 'Maxime T.', speed: 1.2, mood: -0.2 },
 ]
-const MOTIFS = { Livraison: 30, Retour: 18, Remboursement: 14, 'Produit défectueux': 12, Facturation: 9, 'Compte client': 9, Paiement: 8 }
-const HOURS = { Livraison: 20, Retour: 30, Remboursement: 40, 'Produit défectueux': 36, Facturation: 18, 'Compte client': 6, Paiement: 10 }
-const FIRST_CONTACT = { 'Compte client': 0.8, Facturation: 0.6, Paiement: 0.55, Livraison: 0.45, Retour: 0.3, Remboursement: 0.25, 'Produit défectueux': 0.2 }
-const PRODUCTS = ['Smartphone Novéa 12', 'Friteuse sans huile Brise XL', 'Chaussures Altitude Trail 3', 'Robot pâtissier Opaline', 'Casque Kerys Studio ANC', 'Tondeuse sans fil Altitude 40', 'Montre GPS Kerys Run', 'Matelas Arvor Mémoire 160']
+const MOTIFS = {
+  Livraison: 30,
+  Retour: 18,
+  Remboursement: 14,
+  'Produit défectueux': 12,
+  Facturation: 9,
+  'Compte client': 9,
+  Paiement: 8,
+}
+const HOURS = {
+  Livraison: 20,
+  Retour: 30,
+  Remboursement: 40,
+  'Produit défectueux': 36,
+  Facturation: 18,
+  'Compte client': 6,
+  Paiement: 10,
+}
+const FIRST_CONTACT = {
+  'Compte client': 0.8,
+  Facturation: 0.6,
+  Paiement: 0.55,
+  Livraison: 0.45,
+  Retour: 0.3,
+  Remboursement: 0.25,
+  'Produit défectueux': 0.2,
+}
+const PRODUCTS = [
+  'Smartphone Novéa 12',
+  'Friteuse sans huile Brise XL',
+  'Chaussures Altitude Trail 3',
+  'Robot pâtissier Opaline',
+  'Casque Kerys Studio ANC',
+  'Tondeuse sans fil Altitude 40',
+  'Montre GPS Kerys Run',
+  'Matelas Arvor Mémoire 160',
+]
 
 const tickets = []
 let ticketId = 0
@@ -86,23 +119,48 @@ for (let t = 0; t <= T; t++) {
       const tf = (created - debut) / DAY
       const motif = forced ?? pick(MOTIFS)
       const f = tf / T
-      const canal = pick({ chat: 0.25 + 0.25 * f + (bug ? 0.3 : 0), 'e-mail': 0.4 - 0.1 * f, téléphone: 0.35 - 0.15 * f })
+      const canal = pick({
+        chat: 0.25 + 0.25 * f + (bug ? 0.3 : 0),
+        'e-mail': 0.4 - 0.1 * f,
+        téléphone: 0.35 - 0.15 * f,
+      })
       const agent = AGENTS[Math.floor(rnd() * AGENTS.length)]
       const backlog = strike ? 2.8 : defect && motif === 'Produit défectueux' ? 1.5 : 1
       const hours =
         Math.round(
-          HOURS[motif] * agent.speed * backlog * ({ chat: 0.5, téléphone: 0.4, 'e-mail': 1.3 }[canal] ?? 1) * Math.exp(normal() * 0.55) * 10,
+          HOURS[motif] *
+            agent.speed *
+            backlog *
+            ({ chat: 0.5, téléphone: 0.4, 'e-mail': 1.3 }[canal] ?? 1) *
+            Math.exp(normal() * 0.55) *
+            10,
         ) / 10
       const resolved = created + hours * 3600000 <= now
-      const mood = 4.6 - 0.018 * Math.min(hours, 120) + agent.mood + normal() * 0.7 - (strike && motif === 'Livraison' ? 0.6 : 0)
+      const mood =
+        4.6 -
+        0.018 * Math.min(hours, 120) +
+        agent.mood +
+        normal() * 0.7 -
+        (strike && motif === 'Livraison' ? 0.6 : 0)
       ticketId++
       tickets.push({
         ticket_id: ticketId,
         client_id: Math.max(1, idmax(tf) - Math.floor((idmax(tf) - 1) * rnd() ** 1.6)),
         motif,
-        statut: resolved ? (rnd() < 0.85 ? 'résolu' : 'fermé') : rnd() < 0.5 ? 'ouvert' : 'en cours',
+        statut: resolved
+          ? rnd() < 0.85
+            ? 'résolu'
+            : 'fermé'
+          : rnd() < 0.5
+            ? 'ouvert'
+            : 'en cours',
         canal,
-        priorite: (strike && motif === 'Livraison') || (defect && motif === 'Produit défectueux') ? (rnd() < 0.4 ? 'haute' : 'normale') : pick({ haute: 0.12, normale: 0.68, basse: 0.2 }),
+        priorite:
+          (strike && motif === 'Livraison') || (defect && motif === 'Produit défectueux')
+            ? rnd() < 0.4
+              ? 'haute'
+              : 'normale'
+            : pick({ haute: 0.12, normale: 0.68, basse: 0.2 }),
         agent: agent.name,
         // The first ticket carries every field: Trino reads the shape of a collection from it.
         produit:
@@ -111,7 +169,10 @@ for (let t = 0; t <= T; t++) {
             : ticketId === 1 || motif === 'Produit défectueux' || motif === 'Retour'
               ? PRODUCTS[Math.floor(rnd() * PRODUCTS.length)]
               : null,
-        satisfaction: ticketId === 1 || (resolved && rnd() < 0.65) ? Math.min(5, Math.max(1, Math.round(mood))) : null,
+        satisfaction:
+          ticketId === 1 || (resolved && rnd() < 0.65)
+            ? Math.min(5, Math.max(1, Math.round(mood)))
+            : null,
         premier_contact_resolu: rnd() < FIRST_CONTACT[motif] * (strike ? 0.35 : 1),
         delai_resolution_h: hours,
         cree_le: new Date(created),
@@ -145,7 +206,14 @@ for (let back = 90; back >= 0; back--) {
     if (at > now) continue
     session++
     const appareil = pick({ mobile: 0.58, ordinateur: 0.34, tablette: 0.08 })
-    const source = pick({ SEO: 0.3, SEA: 0.22, 'Réseaux sociaux': 0.16, Direct: 0.18, Newsletter: 0.08, Parrainage: 0.06 })
+    const source = pick({
+      SEO: 0.3,
+      SEA: 0.22,
+      'Réseaux sociaux': 0.16,
+      Direct: 0.18,
+      Newsletter: 0.08,
+      Parrainage: 0.06,
+    })
     const logged = session === 1 || rnd() < 0.4
     const client = logged ? Math.max(1, idmax(t) - Math.floor((idmax(t) - 1) * rnd() ** 1.4)) : null
     const go = [
@@ -179,5 +247,6 @@ for (let back = 90; back >= 0; back--) {
     else if (logged && rnd() < 0.08) push('Compte', 0, '/compte')
   }
 }
-for (let i = 0; i < events.length; i += 10000) db.evenements_web.insertMany(events.slice(i, i + 10000))
+for (let i = 0; i < events.length; i += 10000)
+  db.evenements_web.insertMany(events.slice(i, i + 10000))
 db.evenements_web.createIndex({ survenu_le: 1 })

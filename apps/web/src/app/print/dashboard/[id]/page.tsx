@@ -1,15 +1,5 @@
 'use client'
 
-import { valueLabel } from '@/components/app/dashboard/parameters'
-import { substitute } from '@/components/app/dashboard/view'
-import { LookIcon } from '@/components/app/look'
-import { Visualization } from '@/components/app/visualization'
-import { Button } from '@/components/ui/button'
-import { type RunResult, api } from '@/lib/api'
-import { $t, intlLocale } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
-import { useDashboard } from '@/lib/queries'
-import { ThemeLogo, ThemeScope } from '@/lib/theme'
 import {
   DASHBOARD_COLUMNS,
   DASHBOARD_ROW_HEIGHT,
@@ -27,6 +17,16 @@ import { useSearchParams } from 'next/navigation'
 import { Suspense, use, useEffect, useMemo, useRef, useState } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { valueLabel } from '@/components/app/dashboard/parameters'
+import { substitute } from '@/components/app/dashboard/view'
+import { LookIcon } from '@/components/app/look'
+import { Visualization } from '@/components/app/visualization'
+import { Button } from '@/components/ui/button'
+import { api, type RunResult } from '@/lib/api'
+import { $t, intlLocale } from '@/lib/i18n'
+import { useDashboard } from '@/lib/queries'
+import { ThemeLogo, ThemeScope } from '@/lib/theme'
+import { cn } from '@/lib/utils'
 
 /**
  * Un tableau de bord mis en pages pour l'imprimer ou l'enregistrer en PDF : une page de garde
@@ -45,7 +45,13 @@ const PAGES: Record<PaperSize, Record<'landscape' | 'portrait', { w: number; h: 
 }
 
 /** What one clicks — filter panes, buttons, variables, links — and what only a screen shows. */
-const INTERACTIVE = new Set<DashboardCard['kind']>(['filter', 'buttons', 'variable', 'link', 'summary'])
+const INTERACTIVE = new Set<DashboardCard['kind']>([
+  'filter',
+  'buttons',
+  'variable',
+  'link',
+  'summary',
+])
 
 declare global {
   interface Window {
@@ -130,7 +136,12 @@ function PrintCard({
   if (card.kind === 'image') {
     const src = card.image?.url ?? ''
     return /^(https?:\/\/|data:image\/)/i.test(src) ? (
-      <img src={src} alt={card.image?.alt ?? ''} className="h-full w-full rounded-xl" style={{ objectFit: card.image?.fit ?? 'contain' }} />
+      <img
+        src={src}
+        alt={card.image?.alt ?? ''}
+        className="h-full w-full rounded-xl"
+        style={{ objectFit: card.image?.fit ?? 'contain' }}
+      />
     ) : null
   }
   return (
@@ -189,7 +200,8 @@ function PrintScreen({ id }: { id: string }) {
     }
   }, [params])
   const chosenTabs = options.tabs?.length ? new Set(options.tabs) : null
-  const inTabs = (c: DashboardCard) => !chosenTabs || !dashboard?.tabs.length || (c.tab !== null && chosenTabs.has(c.tab))
+  const inTabs = (c: DashboardCard) =>
+    !chosenTabs || !dashboard?.tabs.length || (c.tab !== null && chosenTabs.has(c.tab))
   const shown = (c: DashboardCard) => inTabs(c) && (options.interactive || !INTERACTIVE.has(c.kind))
   // Opened by the renderer: no toolbar, and for a picture, the pages as a screen shows them.
   const rendering = params.has('render')
@@ -264,7 +276,9 @@ function PrintScreen({ id }: { id: string }) {
   const colPx = (page.w + GAP) / DASHBOARD_COLUMNS
   const rowPx = DASHBOARD_ROW_HEIGHT + 14
   const tabs = dashboard.tabs.length
-    ? dashboard.tabs.filter((t) => !chosenTabs || chosenTabs.has(t.id)).map((t) => (tabTitles ? t : { ...t, label: '' }))
+    ? dashboard.tabs
+        .filter((t) => !chosenTabs || chosenTabs.has(t.id))
+        .map((t) => (tabTitles ? t : { ...t, label: '' }))
     : [{ id: null as string | null, label: '' }]
   const resultOf = new Map(questionCards.map((c, i) => [c.id, runs[i]]))
   const date = new Intl.DateTimeFormat(intlLocale(), {
@@ -278,7 +292,12 @@ function PrintScreen({ id }: { id: string }) {
   // Every page, counted before any is drawn: its number, and how many there are.
   const sheets = tabs.flatMap((tab, ti) => {
     const cards = dashboard.cards.filter((c) => (tab.id ? c.tab === tab.id : true) && shown(c))
-    return pages(bands(cards), rowPx, page.h - (tab.label ? 44 : 0)).map((group, pi) => ({ tab, ti, pi, group }))
+    return pages(bands(cards), rowPx, page.h - (tab.label ? 44 : 0)).map((group, pi) => ({
+      tab,
+      ti,
+      pi,
+      group,
+    }))
   })
   const font = s.font_body ? `'${s.font_body}', sans-serif` : 'sans-serif'
 
@@ -321,7 +340,12 @@ function PrintScreen({ id }: { id: string }) {
         </Button>
       </div>
 
-      <div className={cn('flex flex-col items-center print:block print:py-0', screen ? 'gap-0 py-4' : 'gap-8 py-8')}>
+      <div
+        className={cn(
+          'flex flex-col items-center print:block print:py-0',
+          screen ? 'gap-0 py-4' : 'gap-8 py-8',
+        )}
+      >
         {cover ? (
           <section
             className="sheet flex flex-col justify-between rounded-sm bg-[var(--theme-bg,var(--background))] p-12 shadow-lg"
@@ -339,7 +363,9 @@ function PrintScreen({ id }: { id: string }) {
                 <p className="max-w-2xl text-lg text-muted-foreground">{dashboard.description}</p>
               ) : null}
               <div className="h-1 w-24 rounded-full bg-primary" />
-              {options.note ? <p className="max-w-2xl pt-2 text-base whitespace-pre-wrap">{options.note}</p> : null}
+              {options.note ? (
+                <p className="max-w-2xl pt-2 text-base whitespace-pre-wrap">{options.note}</p>
+              ) : null}
             </div>
             <div className="space-y-1 text-sm text-muted-foreground">
               <p>{date}</p>
@@ -347,7 +373,12 @@ function PrintScreen({ id }: { id: string }) {
                 <p>{$t('Filtres : {filters}', { filters: filters.join(' · ') })}</p>
               ) : null}
               {chosenTabs && dashboard.tabs.length > 1 ? (
-                <p>{dashboard.tabs.filter((t) => chosenTabs.has(t.id)).map((t) => t.label).join(' · ')}</p>
+                <p>
+                  {dashboard.tabs
+                    .filter((t) => chosenTabs.has(t.id))
+                    .map((t) => t.label)
+                    .join(' · ')}
+                </p>
               ) : null}
             </div>
           </section>
@@ -416,9 +447,14 @@ function PrintScreen({ id }: { id: string }) {
                     })}
                 </div>
                 {/* The foot of the page: the theme's words on the left; its logo and the page's number on the right, on one line. */}
-                <footer className="absolute inset-x-0 bottom-0 flex items-center gap-3 text-[8pt] text-muted-foreground" style={{ height: FOOTER - 8, fontFamily: font }}>
+                <footer
+                  className="absolute inset-x-0 bottom-0 flex items-center gap-3 text-[8pt] text-muted-foreground"
+                  style={{ height: FOOTER - 8, fontFamily: font }}
+                >
                   <span className="min-w-0 flex-1 truncate">{s.pdf_footer ?? ''}</span>
-                  {s.logo ? <img src={s.logo} alt="" className="h-4 w-auto object-contain" /> : null}
+                  {s.logo ? (
+                    <img src={s.logo} alt="" className="h-4 w-auto object-contain" />
+                  ) : null}
                   {options.page_numbers !== false ? (
                     <span className="tabular-nums">
                       {k + 1 + (cover ? 1 : 0)} / {sheets.length + (cover ? 1 : 0)}

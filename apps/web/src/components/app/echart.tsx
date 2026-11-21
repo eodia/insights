@@ -1,29 +1,26 @@
 'use client'
 
-import { $t } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
 import type { ECElementEvent, EChartsOption } from 'echarts'
 import {
   BarChart,
   CandlestickChart,
   CustomChart,
   FunnelChart,
-  GraphChart,
   GaugeChart,
+  GraphChart,
   HeatmapChart,
-  SunburstChart,
-  TreemapChart,
   LineChart,
   MapChart,
   PieChart,
   RadarChart,
   SankeyChart,
   ScatterChart,
+  SunburstChart,
+  TreemapChart,
 } from 'echarts/charts'
 import {
   CalendarComponent,
   DataZoomComponent,
-  PolarComponent,
   GeoComponent,
   GraphicComponent,
   GridComponent,
@@ -31,6 +28,7 @@ import {
   MarkAreaComponent,
   MarkLineComponent,
   MarkPointComponent,
+  PolarComponent,
   RadarComponent,
   TimelineComponent,
   TitleComponent,
@@ -41,6 +39,8 @@ import * as echarts from 'echarts/core'
 import { SVGRenderer } from 'echarts/renderers'
 import { ZoomOut } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { $t } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
 
 /**
  * One chart, drawn by echarts — only the pieces the dashboards use, rendered in SVG: crisp
@@ -91,9 +91,12 @@ echarts.use([
 function shapeOf(option: EChartsOption): string {
   const o = option as Record<string, unknown>
   if (o.baseOption !== undefined) return `timeline:${Math.random()}`
-  const list = (v: unknown) => (Array.isArray(v) ? v : v === undefined ? [] : [v]) as Record<string, unknown>[]
+  const list = (v: unknown) =>
+    (Array.isArray(v) ? v : v === undefined ? [] : [v]) as Record<string, unknown>[]
   return JSON.stringify({
-    keys: Object.keys(o).filter((k) => o[k] !== undefined).sort(),
+    keys: Object.keys(o)
+      .filter((k) => o[k] !== undefined)
+      .sort(),
     series: list(o.series).map((s) => [s.type, s.name, s.stack, s.coordinateSystem]),
     axes: [...list(o.xAxis), ...list(o.yAxis)].map((a) => a.type),
   })
@@ -106,7 +109,9 @@ function shapeOf(option: EChartsOption): string {
 function withSeriesIds(option: EChartsOption): EChartsOption {
   const o = option as Record<string, unknown>
   if (!Array.isArray(o.series)) return option
-  const series = (o.series as Record<string, unknown>[]).map((s, i) => (s.id === undefined ? { ...s, id: `${i}:${String(s.type)}:${String(s.name ?? '')}` } : s))
+  const series = (o.series as Record<string, unknown>[]).map((s, i) =>
+    s.id === undefined ? { ...s, id: `${i}:${String(s.type)}:${String(s.name ?? '')}` } : s,
+  )
   return { ...option, series } as EChartsOption
 }
 
@@ -117,19 +122,39 @@ function withSeriesIds(option: EChartsOption): EChartsOption {
  */
 function withZoom(option: EChartsOption): EChartsOption {
   const o = option as Record<string, unknown>
-  const one = (v: unknown) => (Array.isArray(v) ? (v.length === 1 ? v[0] : undefined) : v) as { type?: string } | undefined
+  const one = (v: unknown) =>
+    (Array.isArray(v) ? (v.length === 1 ? v[0] : undefined) : v) as { type?: string } | undefined
   const x = one(o.xAxis)
   const y = one(o.yAxis)
   if (o.baseOption !== undefined || x === undefined || y === undefined) return option
-  const mouse = { type: 'inside', zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false, moveOnMouseMove: true, preventDefaultMouseMove: false }
+  const mouse = {
+    type: 'inside',
+    zoomOnMouseWheel: 'ctrl',
+    moveOnMouseWheel: false,
+    moveOnMouseMove: true,
+    preventDefaultMouseMove: false,
+  }
   if (o.dataZoom !== undefined) {
-    const list = (Array.isArray(o.dataZoom) ? o.dataZoom : [o.dataZoom]) as Record<string, unknown>[]
-    return { ...option, dataZoom: list.map((z) => (z.type === 'inside' ? { ...z, ...mouse } : z)) } as EChartsOption
+    const list = (Array.isArray(o.dataZoom) ? o.dataZoom : [o.dataZoom]) as Record<
+      string,
+      unknown
+    >[]
+    return {
+      ...option,
+      dataZoom: list.map((z) => (z.type === 'inside' ? { ...z, ...mouse } : z)),
+    } as EChartsOption
   }
   // Framed, not filtered: the marks keep their rank, which the tooltips and the clicks read.
   const frame = { ...mouse, filterMode: 'none' }
   const along = (a: { type?: string }) => a.type === 'category' || a.type === 'time'
-  const dataZoom = along(x) ? [{ ...frame, xAxisIndex: 0 }] : along(y) ? [{ ...frame, yAxisIndex: 0 }] : [{ ...frame, xAxisIndex: 0 }, { ...frame, yAxisIndex: 0 }]
+  const dataZoom = along(x)
+    ? [{ ...frame, xAxisIndex: 0 }]
+    : along(y)
+      ? [{ ...frame, yAxisIndex: 0 }]
+      : [
+          { ...frame, xAxisIndex: 0 },
+          { ...frame, yAxisIndex: 0 },
+        ]
   return { ...option, dataZoom } as EChartsOption
 }
 
@@ -193,7 +218,8 @@ export function EChart({
     waiting.current = null
     instance.on('click', (event) => click.current?.(event as ECElementEvent))
     instance.on('datazoom', () => {
-      const zooms = ((instance.getOption() as { dataZoom?: { start?: number; end?: number }[] }).dataZoom ?? [])
+      const zooms =
+        (instance.getOption() as { dataZoom?: { start?: number; end?: number }[] }).dataZoom ?? []
       setZoomed(zooms.some((z) => (z.start ?? 0) > 0 || (z.end ?? 100) < 100))
     })
     // The mouse event a mark answered, so that the axis does not answer it a second time.
@@ -209,17 +235,26 @@ export function EChart({
     })
     // The period the axis tooltip shows, as long as it shows one.
     let tip: number | null = null
+    // Whether a tooltip shows, axis or mark: what the guards against a lingering one read.
+    let shown = false
     instance.on('showTip', (event) => {
       const index = (event as { dataIndex?: number }).dataIndex
       tip = typeof index === 'number' ? index : null
+      shown = true
     })
     instance.on('hideTip', () => {
       tip = null
+      shown = false
     })
     instance.getZr().on('contextmenu', (event) => {
       const open = axisMenu.current
       const index = tip
-      if (open === undefined || index === null || !instance.containPixel({ gridIndex: 0 }, [event.offsetX, event.offsetY])) return
+      if (
+        open === undefined ||
+        index === null ||
+        !instance.containPixel({ gridIndex: 0 }, [event.offsetX, event.offsetY])
+      )
+        return
       const native = event.event as unknown as MouseEvent
       native.preventDefault()
       // After the marks: one that was right-clicked has opened its own menu.
@@ -258,7 +293,23 @@ export function EChart({
       }
     })
     observer.observe(element)
+    // The tooltip lives out of the card (`appendTo`): ECharts can miss the pointer leaving — a
+    // quick exit, a scroll that moves the chart away, the window losing focus — and leave it shown.
+    const hide = () => {
+      if (shown && !instance.isDisposed()) instance.dispatchAction({ type: 'hideTip' })
+    }
+    const away = (e: PointerEvent) => {
+      if (shown && !(e.target instanceof Node && element.contains(e.target))) hide()
+    }
+    element.addEventListener('pointerleave', hide)
+    document.addEventListener('pointermove', away, { passive: true })
+    window.addEventListener('scroll', hide, { capture: true, passive: true })
+    window.addEventListener('blur', hide)
     return () => {
+      element.removeEventListener('pointerleave', hide)
+      document.removeEventListener('pointermove', away)
+      window.removeEventListener('scroll', hide, { capture: true })
+      window.removeEventListener('blur', hide)
       observer.disconnect()
       instance.dispose()
       chart.current = null
@@ -282,7 +333,10 @@ export function EChart({
       return
     }
     if (next !== shape.current) setZoomed(false)
-    instance.setOption(withZoom(withSeriesIds(option)), next === shape.current ? { notMerge: false, replaceMerge: ['series'] } : { notMerge: true })
+    instance.setOption(
+      withZoom(withSeriesIds(option)),
+      next === shape.current ? { notMerge: false, replaceMerge: ['series'] } : { notMerge: true },
+    )
     shape.current = next
   }, [option])
 
@@ -290,7 +344,9 @@ export function EChart({
     const instance = chart.current
     if (instance === null) return
     const zooms = (instance.getOption() as { dataZoom?: unknown[] }).dataZoom ?? []
-    zooms.forEach((_, dataZoomIndex) => instance.dispatchAction({ type: 'dataZoom', dataZoomIndex, start: 0, end: 100 }))
+    zooms.forEach((_, dataZoomIndex) =>
+      instance.dispatchAction({ type: 'dataZoom', dataZoomIndex, start: 0, end: 100 }),
+    )
     setZoomed(false)
   }
 
@@ -300,7 +356,10 @@ export function EChart({
         ref={host}
         role="img"
         aria-label={label}
-        className={cn('absolute inset-0', (onClick !== undefined || onBandClick !== undefined) && '[&_path]:cursor-pointer')}
+        className={cn(
+          'absolute inset-0',
+          (onClick !== undefined || onBandClick !== undefined) && '[&_path]:cursor-pointer',
+        )}
       />
       {zoomed ? (
         <button

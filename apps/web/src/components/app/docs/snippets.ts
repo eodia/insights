@@ -2,6 +2,7 @@
  * Les extraits de code de la colonne de droite : curl et fetch pour un endpoint, configuration
  * des clients MCP. Le jeton n'y figure jamais en clair : `$EODIA_TOKEN`, ou `eoi_…` à remplacer.
  */
+import { BASE_PATH } from '@/lib/base-path'
 import { type McpTool, mcpUrl } from './mcp-tools'
 import { type Endpoint, type OpenApiDoc, exampleBody, exampleUrl } from './openapi'
 
@@ -11,7 +12,7 @@ export interface Sample {
   readonly code: string
 }
 
-const origin = () => (typeof window === 'undefined' ? 'http://localhost:3100' : window.location.origin)
+const origin = () => (typeof window === 'undefined' ? 'http://localhost:3100' : window.location.origin) + BASE_PATH
 
 /** A JSON body inside single quotes, as a shell reads it. */
 const shellQuote = (text: string) => `'${text.replace(/'/g, `'\\''`)}'`
@@ -93,8 +94,8 @@ export function mcpSetupSamples(): Sample[] {
   const stdio = {
     mcpServers: {
       'eodia-insights': {
-        command: 'npx',
-        args: ['tsx', '/chemin/vers/eodia-insights/apps/mcp/src/server.ts', '--stdio'],
+        command: '/chemin/vers/eodia-insights/apps/server/target/release/eodia-mcp',
+        args: ['--stdio'],
         env: { EODIA_URL: origin(), EODIA_TOKEN: 'eoi_…' },
       },
     },

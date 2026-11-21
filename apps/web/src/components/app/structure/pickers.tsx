@@ -1,21 +1,21 @@
 'use client'
 
 import { LOOK_COLORS, type LookColor } from '@eodia/contracts'
+import { Ban, ImagePlus, Palette, Shapes, Smile, Upload } from 'lucide-react'
+import { iconNames } from 'lucide-react/dynamic'
+import { type ReactElement, useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { LookIcon } from '@/components/app/look'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Segmented } from '@/components/ui/segmented'
 import { Textarea } from '@/components/ui/textarea'
 import { Hint } from '@/components/ui/tooltip'
 import { LOOK_HEX } from '@/lib/format'
 import { $t, intlLocale, msg } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
-import { Ban, ImagePlus, Palette, Shapes, Smile, Upload } from 'lucide-react'
-import { iconNames } from 'lucide-react/dynamic'
-import { Segmented } from '@/components/ui/segmented'
 import { EMOJI_GROUPS, ICON_GROUPS } from '@/lib/icon-library'
-import { type ReactElement, useEffect, useRef, useState } from 'react'
-import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
 
 export const COLOR_NAMES: Record<LookColor, string> = {
   gray: msg('Gris'),
@@ -38,14 +38,23 @@ export const COLOR_NAMES: Record<LookColor, string> = {
 }
 
 /** The palette's colours as dots, and « none ». */
-export function ColorSwatches({ value, onChange }: { value: LookColor | null | undefined; onChange: (c: LookColor | null) => void }) {
+export function ColorSwatches({
+  value,
+  onChange,
+}: {
+  value: LookColor | null | undefined
+  onChange: (c: LookColor | null) => void
+}) {
   return (
     <div className="flex flex-wrap gap-1.5">
       <Hint label={$t('Aucune couleur')}>
         <button
           type="button"
           onClick={() => onChange(null)}
-          className={cn('inline-flex size-6 items-center justify-center rounded-full border text-muted-foreground', !value && 'ring-2 ring-primary ring-offset-1 ring-offset-background')}
+          className={cn(
+            'inline-flex size-6 items-center justify-center rounded-full border text-muted-foreground',
+            !value && 'ring-2 ring-primary ring-offset-1 ring-offset-background',
+          )}
           aria-label={$t('Aucune couleur')}
         >
           <Ban className="size-3.5" />
@@ -56,7 +65,10 @@ export function ColorSwatches({ value, onChange }: { value: LookColor | null | u
           <button
             type="button"
             onClick={() => onChange(c)}
-            className={cn('size-6 rounded-full', value === c && 'ring-2 ring-primary ring-offset-1 ring-offset-background')}
+            className={cn(
+              'size-6 rounded-full',
+              value === c && 'ring-2 ring-primary ring-offset-1 ring-offset-background',
+            )}
             style={{ background: LOOK_HEX[c] }}
             aria-label={$t(COLOR_NAMES[c])}
           />
@@ -66,18 +78,40 @@ export function ColorSwatches({ value, onChange }: { value: LookColor | null | u
   )
 }
 
-export function ColorPicker({ value, onChange, disabled, size = 'sm' }: { value: LookColor | null | undefined; onChange: (c: LookColor | null) => void; disabled?: boolean; size?: 'sm' | 'xs' }) {
+export function ColorPicker({
+  value,
+  onChange,
+  disabled,
+  size = 'sm',
+}: {
+  value: LookColor | null | undefined
+  onChange: (c: LookColor | null) => void
+  disabled?: boolean
+  size?: 'sm' | 'xs'
+}) {
   const [open, setOpen] = useState(false)
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild disabled={disabled}>
-        <Button type="button" variant="outline" size={size === 'xs' ? 'icon-sm' : 'sm'} className={cn(size === 'xs' && 'size-7')} aria-label={$t('Couleur')}>
-          {value ? <span className="size-3.5 rounded-full" style={{ background: LOOK_HEX[value] }} /> : <Palette className="text-muted-foreground" />}
+        <Button
+          type="button"
+          variant="outline"
+          size={size === 'xs' ? 'icon-sm' : 'sm'}
+          className={cn(size === 'xs' && 'size-7')}
+          aria-label={$t('Couleur')}
+        >
+          {value ? (
+            <span className="size-3.5 rounded-full" style={{ background: LOOK_HEX[value] }} />
+          ) : (
+            <Palette className="text-muted-foreground" />
+          )}
           {size === 'sm' ? <span>{value ? $t(COLOR_NAMES[value]) : $t('Couleur')}</span> : null}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-64">
-        <div className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{$t('Couleur')}</div>
+        <div className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          {$t('Couleur')}
+        </div>
         <ColorSwatches
           value={value}
           onChange={(c) => {
@@ -118,7 +152,8 @@ export const COMMON_ICONS = ICON_GROUPS.flatMap((g) => g.icons)
 const KNOWN = new Set<string>(iconNames)
 const fold = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
-const kindOf = (v: string | null | undefined) => (v?.startsWith('emoji:') ? 'emoji' : v?.startsWith('img:') ? 'image' : 'icon')
+const kindOf = (v: string | null | undefined) =>
+  v?.startsWith('emoji:') ? 'emoji' : v?.startsWith('img:') ? 'image' : 'icon'
 
 /**
  * A pictogram to choose: one of lucide's (by theme, or searched among all of them), an emoji,
@@ -126,7 +161,23 @@ const kindOf = (v: string | null | undefined) => (v?.startsWith('emoji:') ? 'emo
  * `onColorChange`, its colour is chosen in the same place, above; with `trigger`, it opens from
  * that element rather than its own button.
  */
-export function IconPicker({ value, onChange, disabled, color, onColorChange, trigger, size = 'sm' }: { value: string | null | undefined; onChange: (icon: string | null) => void; disabled?: boolean; color?: LookColor | null; onColorChange?: (c: LookColor | null) => void; trigger?: ReactElement; size?: 'sm' | 'xs' }) {
+export function IconPicker({
+  value,
+  onChange,
+  disabled,
+  color,
+  onColorChange,
+  trigger,
+  size = 'sm',
+}: {
+  value: string | null | undefined
+  onChange: (icon: string | null) => void
+  disabled?: boolean
+  color?: LookColor | null
+  onColorChange?: (c: LookColor | null) => void
+  trigger?: ReactElement
+  size?: 'sm' | 'xs'
+}) {
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState<'icon' | 'emoji' | 'image'>(kindOf(value))
   const [search, setSearch] = useState('')
@@ -144,14 +195,28 @@ export function IconPicker({ value, onChange, disabled, color, onColorChange, tr
   }
   const q = fold(search.trim())
   // Searched: every lucide name that contains the words, themed ones first.
-  const found = q ? [...new Set([...COMMON_ICONS.filter((i) => i.includes(q)), ...iconNames.filter((i) => i.includes(q.replace(/\s+/g, '-')))])].slice(0, 160) : []
-  const label = value?.startsWith('emoji:') ? value.slice(6) : value?.startsWith('img:') ? $t('Image') : value
+  const found = q
+    ? [
+        ...new Set([
+          ...COMMON_ICONS.filter((i) => i.includes(q)),
+          ...iconNames.filter((i) => i.includes(q.replace(/\s+/g, '-'))),
+        ]),
+      ].slice(0, 160)
+    : []
+  const label = value?.startsWith('emoji:')
+    ? value.slice(6)
+    : value?.startsWith('img:')
+      ? $t('Image')
+      : value
   const iconButton = (icon: string) => (
     <Hint key={icon} label={icon}>
       <button
         type="button"
         onClick={() => choose(icon)}
-        className={cn('inline-flex size-8 items-center justify-center rounded-md hover:bg-muted', value === icon && 'bg-primary/10 text-primary ring-1 ring-primary')}
+        className={cn(
+          'inline-flex size-8 items-center justify-center rounded-md hover:bg-muted',
+          value === icon && 'bg-primary/10 text-primary ring-1 ring-primary',
+        )}
         aria-label={icon}
       >
         <LookIcon name={icon} color={color ?? null} />
@@ -162,16 +227,30 @@ export function IconPicker({ value, onChange, disabled, color, onColorChange, tr
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild disabled={disabled}>
         {trigger ?? (
-          <Button type="button" variant="outline" size={size === 'xs' ? 'icon-sm' : 'sm'} className={cn(size === 'xs' && 'size-7')} aria-label={$t('Picto')}>
-            {value ? <LookIcon name={value} color={color ?? null} /> : <Smile className="text-muted-foreground" />}
-            {size === 'sm' ? <span className="max-w-28 truncate">{label || $t('Picto')}</span> : null}
+          <Button
+            type="button"
+            variant="outline"
+            size={size === 'xs' ? 'icon-sm' : 'sm'}
+            className={cn(size === 'xs' && 'size-7')}
+            aria-label={$t('Picto')}
+          >
+            {value ? (
+              <LookIcon name={value} color={color ?? null} />
+            ) : (
+              <Smile className="text-muted-foreground" />
+            )}
+            {size === 'sm' ? (
+              <span className="max-w-28 truncate">{label || $t('Picto')}</span>
+            ) : null}
           </Button>
         )}
       </PopoverTrigger>
       <PopoverContent className="w-[22rem] p-3">
         {onColorChange ? (
           <div className="mb-3 border-b pb-3">
-            <div className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{$t('Couleur')}</div>
+            <div className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              {$t('Couleur')}
+            </div>
             <ColorSwatches value={color} onChange={onColorChange} />
           </div>
         ) : null}
@@ -188,20 +267,36 @@ export function IconPicker({ value, onChange, disabled, color, onColorChange, tr
         />
         {tab === 'icon' ? (
           <>
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={$t('Chercher parmi {n} pictos…', { n: new Intl.NumberFormat(intlLocale()).format(iconNames.length) })} className="mb-2 h-8" autoFocus />
-            <p className="-mt-1 mb-2 text-[11px] text-muted-foreground">{$t('Les noms sont en anglais : truck, star, euro, user…')}</p>
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={$t('Chercher parmi {n} pictos…', {
+                n: new Intl.NumberFormat(intlLocale()).format(iconNames.length),
+              })}
+              className="mb-2 h-8"
+              autoFocus
+            />
+            <p className="-mt-1 mb-2 text-[11px] text-muted-foreground">
+              {$t('Les noms sont en anglais : truck, star, euro, user…')}
+            </p>
             <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
               {q ? (
                 found.length ? (
                   <div className="grid grid-cols-9 gap-0.5">{found.map(iconButton)}</div>
                 ) : (
-                  <p className="py-6 text-center text-xs text-muted-foreground">{$t('Aucun picto pour « {q} ».', { q: search })}</p>
+                  <p className="py-6 text-center text-xs text-muted-foreground">
+                    {$t('Aucun picto pour « {q} ».', { q: search })}
+                  </p>
                 )
               ) : (
                 ICON_GROUPS.map((g) => (
                   <div key={g.label}>
-                    <div className="sticky top-0 z-10 bg-popover py-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{$t(g.label)}</div>
-                    <div className="grid grid-cols-9 gap-0.5">{g.icons.filter((i) => KNOWN.has(i)).map(iconButton)}</div>
+                    <div className="sticky top-0 z-10 bg-popover py-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                      {$t(g.label)}
+                    </div>
+                    <div className="grid grid-cols-9 gap-0.5">
+                      {g.icons.filter((i) => KNOWN.has(i)).map(iconButton)}
+                    </div>
                   </div>
                 ))
               )}
@@ -211,14 +306,19 @@ export function IconPicker({ value, onChange, disabled, color, onColorChange, tr
           <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
             {EMOJI_GROUPS.map((g) => (
               <div key={g.label}>
-                <div className="sticky top-0 z-10 bg-popover py-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{$t(g.label)}</div>
+                <div className="sticky top-0 z-10 bg-popover py-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  {$t(g.label)}
+                </div>
                 <div className="grid grid-cols-9 gap-0.5">
                   {g.emojis.map((e) => (
                     <button
                       key={e}
                       type="button"
                       onClick={() => choose(`emoji:${e}`)}
-                      className={cn('inline-flex size-8 items-center justify-center rounded-md text-lg hover:bg-muted', value === `emoji:${e}` && 'bg-primary/10 ring-1 ring-primary')}
+                      className={cn(
+                        'inline-flex size-8 items-center justify-center rounded-md text-lg hover:bg-muted',
+                        value === `emoji:${e}` && 'bg-primary/10 ring-1 ring-primary',
+                      )}
                       aria-label={e}
                     >
                       {e}
@@ -259,9 +359,18 @@ export function IconPicker({ value, onChange, disabled, color, onColorChange, tr
                   <ImagePlus className="size-5 text-muted-foreground" />
                 )}
               </span>
-              <p className="text-xs text-muted-foreground">{$t('Un logo, une photo, un drapeau… envoyé depuis votre ordinateur, ou par son adresse (https). Il s’affiche petit et carré, partout où le picto apparaît.')}</p>
+              <p className="text-xs text-muted-foreground">
+                {$t(
+                  'Un logo, une photo, un drapeau… envoyé depuis votre ordinateur, ou par son adresse (https). Il s’affiche petit et carré, partout où le picto apparaît.',
+                )}
+              </p>
             </div>
-            <label className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-full cursor-pointer')}>
+            <label
+              className={cn(
+                buttonVariants({ variant: 'outline', size: 'sm' }),
+                'w-full cursor-pointer',
+              )}
+            >
               <Upload /> {$t('Envoyer une image…')}
               <input
                 type="file"
@@ -284,7 +393,13 @@ export function IconPicker({ value, onChange, disabled, color, onColorChange, tr
               {$t('ou par son adresse')}
               <span className="h-px flex-1 bg-border" />
             </div>
-            <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…/logo.png" className="h-8 font-mono text-xs" autoFocus />
+            <Input
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://…/logo.png"
+              className="h-8 font-mono text-xs"
+              autoFocus
+            />
             <div className="flex justify-end">
               <Button type="submit" size="sm" disabled={!/^https?:\/\//i.test(url.trim())}>
                 {$t('Utiliser cette image')}
@@ -293,8 +408,16 @@ export function IconPicker({ value, onChange, disabled, color, onColorChange, tr
           </form>
         )}
         <div className="mt-3 flex items-center justify-between border-t pt-2">
-          <span className="text-[11px] text-muted-foreground">{value ? $t('Actuel : {v}', { v: label ?? '' }) : $t('Aucun picto')}</span>
-          <Button type="button" variant="ghost" size="sm" onClick={() => choose(null)} disabled={!value}>
+          <span className="text-[11px] text-muted-foreground">
+            {value ? $t('Actuel : {v}', { v: label ?? '' }) : $t('Aucun picto')}
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => choose(null)}
+            disabled={!value}
+          >
             {$t('Retirer')}
           </Button>
         </div>
@@ -303,7 +426,15 @@ export function IconPicker({ value, onChange, disabled, color, onColorChange, tr
   )
 }
 
-export function ImageUrlPicker({ value, onChange, disabled }: { value: string | null | undefined; onChange: (url: string | null) => void; disabled?: boolean }) {
+export function ImageUrlPicker({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: string | null | undefined
+  onChange: (url: string | null) => void
+  disabled?: boolean
+}) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState(value ?? '')
   useEffect(() => {
@@ -312,7 +443,13 @@ export function ImageUrlPicker({ value, onChange, disabled }: { value: string | 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild disabled={disabled}>
-        <Button type="button" variant="outline" size="icon-sm" className="size-7 overflow-hidden p-0" aria-label={$t('Image')}>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon-sm"
+          className="size-7 overflow-hidden p-0"
+          aria-label={$t('Image')}
+        >
           {value ? (
             <img src={value} alt="" className="size-full object-cover" />
           ) : (
@@ -329,8 +466,16 @@ export function ImageUrlPicker({ value, onChange, disabled }: { value: string | 
             setOpen(false)
           }}
         >
-          <div className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{$t('URL de l’image')}</div>
-          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="https://…/logo.png" className="h-8 font-mono text-xs" autoFocus />
+          <div className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            {$t('URL de l’image')}
+          </div>
+          <Input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="https://…/logo.png"
+            className="h-8 font-mono text-xs"
+            autoFocus
+          />
           <div className="flex justify-end gap-2">
             {value ? (
               <Button

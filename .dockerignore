@@ -8,3 +8,7 @@
 .git
 .playwright-mcp
 docker-compose*.yml
+**/.next-basedb
+**/target
+**/target-*
+apps/server/.dl

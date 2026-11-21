@@ -16,7 +16,8 @@ export function todayIso(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-export const resolvePeriod = (expression: string): DaySpan | null => resolveDateExpression(expression, todayIso(), weekStart())
+export const resolvePeriod = (expression: string): DaySpan | null =>
+  resolveDateExpression(expression, todayIso(), weekStart())
 
 export interface PeriodPreset {
   readonly value: string
@@ -24,7 +25,10 @@ export interface PeriodPreset {
 }
 
 /** The shortcuts, by kind: the recent days, each calendar period, and what lies before. */
-export const PERIOD_GROUPS: readonly { readonly label: string; readonly presets: readonly PeriodPreset[] }[] = [
+export const PERIOD_GROUPS: readonly {
+  readonly label: string
+  readonly presets: readonly PeriodPreset[]
+}[] = [
   {
     label: msg('Jours'),
     presets: [
@@ -87,7 +91,9 @@ export const PERIOD_GROUPS: readonly { readonly label: string; readonly presets:
   },
 ]
 
-const PRESETS = new Map(PERIOD_GROUPS.flatMap((g) => g.presets.map((p) => [p.value, p.label] as const)))
+const PRESETS = new Map(
+  PERIOD_GROUPS.flatMap((g) => g.presets.map((p) => [p.value, p.label] as const)),
+)
 
 // ── Words ───────────────────────────────────────────────────────────────────
 
@@ -162,7 +168,11 @@ function agoNoun(unit: PeriodUnit, n: number): string {
     case 'month':
       return $tp(n, "le mois d'il y a {count} mois", "le mois d'il y a {count} mois")
     case 'quarter':
-      return $tp(n, "le trimestre d'il y a {count} trimestre", "le trimestre d'il y a {count} trimestres")
+      return $tp(
+        n,
+        "le trimestre d'il y a {count} trimestre",
+        "le trimestre d'il y a {count} trimestres",
+      )
     case 'year':
       return $tp(n, "l'année d'il y a {count} an", "l'année d'il y a {count} ans")
   }
@@ -207,7 +217,11 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/
 
 function dayLabel(day: string): string {
   const [y, m, d] = day.split('-').map(Number)
-  return new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(y ?? 0, (m ?? 1) - 1, d ?? 1))
+  return new Intl.DateTimeFormat(intlLocale(), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(y ?? 0, (m ?? 1) - 1, d ?? 1))
 }
 
 /**
@@ -221,7 +235,8 @@ function noun(expression: string): string | null {
   const current = THIS.exec(e)
   if (current) return $t(THIS_NOUN[current[1] as PeriodUnit])
   const rel = RELATIVE.exec(e)
-  if (rel && rel[1] === 'last' && (rel[2] === '' || rel[2] === '1')) return $t(LAST_NOUN[rel[3] as PeriodUnit])
+  if (rel && rel[1] === 'last' && (rel[2] === '' || rel[2] === '1'))
+    return $t(LAST_NOUN[rel[3] as PeriodUnit])
   const ago = AGO_RE.exec(e)
   if (ago) return agoNoun(ago[2] as PeriodUnit, Number(ago[1]))
   if (DAY.test(e)) return $t('le {day}', { day: dayLabel(e) })
@@ -229,8 +244,12 @@ function noun(expression: string): string | null {
 }
 
 /** « jusqu'à » + « le mois dernier » reads « jusqu'au mois dernier » ; « de » + « le » reads « du ». */
-const untilNoun = (n: string) => (n.startsWith('le ') ? $t("jusqu'au {rest}", { rest: n.slice(3) }) : $t("jusqu'à {what}", { what: n }))
-const fromNoun = (n: string) => (n.startsWith('le ') ? $t('du {rest}', { rest: n.slice(3) }) : $t('de {what}', { what: n }))
+const untilNoun = (n: string) =>
+  n.startsWith('le ')
+    ? $t("jusqu'au {rest}", { rest: n.slice(3) })
+    : $t("jusqu'à {what}", { what: n })
+const fromNoun = (n: string) =>
+  n.startsWith('le ') ? $t('du {rest}', { rest: n.slice(3) }) : $t('de {what}', { what: n })
 
 /** The name, in plain words, of a date expression: what a filter chip says. */
 export function periodLabel(expression: string): string {
@@ -271,7 +290,10 @@ export function periodSpanLabel(expression: string): string | null {
   if (!span) return null
   if (span.start && span.end) {
     const days = Math.round((Date.parse(span.end) - Date.parse(span.start)) / 86_400_000) + 1
-    const range = span.start === span.end ? dayLabel(span.start) : $t('du {from} au {to}', { from: dayLabel(span.start), to: dayLabel(span.end) })
+    const range =
+      span.start === span.end
+        ? dayLabel(span.start)
+        : $t('du {from} au {to}', { from: dayLabel(span.start), to: dayLabel(span.end) })
     return `${range} · ${$tp(days, '{count} jour', '{count} jours')}`
   }
   if (span.start) return $t('à partir du {day}', { day: dayLabel(span.start) })
@@ -281,11 +303,27 @@ export function periodSpanLabel(expression: string): string | null {
 
 // ── Reading an expression back into the picker's modes ──────────────────────
 
-export type Rolling = { readonly direction: 'past' | 'next' | 'ago'; readonly count: number; readonly unit: PeriodUnit; readonly current: boolean }
-export type Anchor = { readonly kind: 'today' | 'this' | 'last' | 'ago' | 'date'; readonly unit: PeriodUnit; readonly count: number; readonly date: string }
-export type Bound = { readonly relation: 'before' | 'after' | 'since' | 'until'; readonly anchor: Anchor }
+export type Rolling = {
+  readonly direction: 'past' | 'next' | 'ago'
+  readonly count: number
+  readonly unit: PeriodUnit
+  readonly current: boolean
+}
+export type Anchor = {
+  readonly kind: 'today' | 'this' | 'last' | 'ago' | 'date'
+  readonly unit: PeriodUnit
+  readonly count: number
+  readonly date: string
+}
+export type Bound = {
+  readonly relation: 'before' | 'after' | 'since' | 'until'
+  readonly anchor: Anchor
+}
 
-export type PeriodMode = { readonly mode: 'rolling'; readonly rolling: Rolling } | { readonly mode: 'bound'; readonly bound: Bound } | { readonly mode: 'dates'; readonly from: string; readonly to: string }
+export type PeriodMode =
+  | { readonly mode: 'rolling'; readonly rolling: Rolling }
+  | { readonly mode: 'bound'; readonly bound: Bound }
+  | { readonly mode: 'dates'; readonly from: string; readonly to: string }
 
 export const DEFAULT_ROLLING: Rolling = { direction: 'past', count: 30, unit: 'day', current: true }
 export const DEFAULT_ANCHOR: Anchor = { kind: 'last', unit: 'month', count: 2, date: '' }
@@ -332,9 +370,11 @@ function readAnchor(expression: string): Anchor | null {
   const current = THIS.exec(e)
   if (current) return { ...DEFAULT_ANCHOR, kind: 'this', unit: current[1] as PeriodUnit }
   const rel = RELATIVE.exec(e)
-  if (rel && rel[1] === 'last' && (rel[2] === '' || rel[2] === '1')) return { ...DEFAULT_ANCHOR, kind: 'last', unit: rel[3] as PeriodUnit }
+  if (rel && rel[1] === 'last' && (rel[2] === '' || rel[2] === '1'))
+    return { ...DEFAULT_ANCHOR, kind: 'last', unit: rel[3] as PeriodUnit }
   const ago = AGO_RE.exec(e)
-  if (ago) return { ...DEFAULT_ANCHOR, kind: 'ago', unit: ago[2] as PeriodUnit, count: Number(ago[1]) }
+  if (ago)
+    return { ...DEFAULT_ANCHOR, kind: 'ago', unit: ago[2] as PeriodUnit, count: Number(ago[1]) }
   if (DAY.test(e)) return { ...DEFAULT_ANCHOR, kind: 'date', date: e }
   return null
 }
@@ -346,10 +386,27 @@ export function readPeriod(expression: string | null | undefined): PeriodMode | 
   const rel = RELATIVE.exec(e)
   if (rel) {
     const count = rel[2] === '' ? 1 : Number(rel[2])
-    return { mode: 'rolling', rolling: { direction: rel[1] === 'next' ? 'next' : 'past', count, unit: rel[3] as PeriodUnit, current: rel[1] === 'past' } }
+    return {
+      mode: 'rolling',
+      rolling: {
+        direction: rel[1] === 'next' ? 'next' : 'past',
+        count,
+        unit: rel[3] as PeriodUnit,
+        current: rel[1] === 'past',
+      },
+    }
   }
   const ago = AGO_RE.exec(e)
-  if (ago) return { mode: 'rolling', rolling: { direction: 'ago', count: Number(ago[1]), unit: ago[2] as PeriodUnit, current: true } }
+  if (ago)
+    return {
+      mode: 'rolling',
+      rolling: {
+        direction: 'ago',
+        count: Number(ago[1]),
+        unit: ago[2] as PeriodUnit,
+        current: true,
+      },
+    }
   const side = /^(before|after):(.+)$/.exec(e)
   if (side) {
     const anchor = readAnchor(side[2] ?? '')
@@ -357,7 +414,8 @@ export function readPeriod(expression: string | null | undefined): PeriodMode | 
   }
   if (e.includes('~')) {
     const [from = '', to = ''] = e.split('~')
-    if ((from === '' || DAY.test(from)) && (to === '' || DAY.test(to))) return { mode: 'dates', from, to }
+    if ((from === '' || DAY.test(from)) && (to === '' || DAY.test(to)))
+      return { mode: 'dates', from, to }
     const anchor = from && !to ? readAnchor(from) : !from && to ? readAnchor(to) : null
     if (anchor) return { mode: 'bound', bound: { relation: from ? 'since' : 'until', anchor } }
   }

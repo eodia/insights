@@ -1,29 +1,13 @@
 'use client'
 
-import { SqlCode } from '@/components/app/sql-code'
-import { type Proposal, ProposalCard, stashDraft } from '@/components/app/copilot'
-import { VIZ_ICONS } from '@/components/app/question/viz-settings'
-import { Visualization } from '@/components/app/visualization'
-import { Button } from '@/components/ui/button'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Hint } from '@/components/ui/tooltip'
-import { type RunResult, api } from '@/lib/api'
-import { formatCount } from '@/lib/format'
-import { $t, $tp, msg } from '@/lib/i18n'
-import { keys } from '@/lib/queries'
-import { useUi } from '@/lib/store'
-import { cn } from '@/lib/utils'
-import { VIZ_LABELS, vizFits } from '@/lib/viz'
-import { DASHBOARD_COLUMNS, type Dashboard, type ItemSummary, type VisualizationType, cardSize, placedAfter } from '@eodia/contracts'
+  cardSize,
+  DASHBOARD_COLUMNS,
+  type Dashboard,
+  type ItemSummary,
+  placedAfter,
+  type VisualizationType,
+} from '@eodia/contracts'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AlertTriangle,
@@ -40,12 +24,35 @@ import {
   Table2,
   Wrench,
 } from 'lucide-react'
-import { useRouter } from '@/lib/router'
 import { type ReactNode, useState } from 'react'
 import Markdown from 'react-markdown'
-import { tidyFences } from '@/lib/markdown'
 import remarkGfm from 'remark-gfm'
 import { toast } from 'sonner'
+import { type Proposal, ProposalCard, stashDraft } from '@/components/app/copilot'
+import { VIZ_ICONS } from '@/components/app/question/viz-settings'
+import { SqlCode } from '@/components/app/sql-code'
+import { Visualization } from '@/components/app/visualization'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Hint } from '@/components/ui/tooltip'
+import { api, type RunResult } from '@/lib/api'
+import { formatCount } from '@/lib/format'
+import { $t, $tp, msg } from '@/lib/i18n'
+import { tidyFences } from '@/lib/markdown'
+import { keys } from '@/lib/queries'
+import { useRouter } from '@/lib/router'
+import { useUi } from '@/lib/store'
+import { cn } from '@/lib/utils'
+import { VIZ_LABELS, vizFits } from '@/lib/viz'
 
 /** A chart the assistant shows: its question, run here under the person's identity. */
 export interface Chart {
@@ -126,8 +133,18 @@ export function CodeBlock({ language, children }: { language: string; children: 
   // SQL as the editor shows it: laid out and coloured, on the page's light.
   const isSql = language.toLowerCase() === 'sql'
   return (
-    <div className={cn('my-3 overflow-hidden rounded-xl border', isSql ? 'bg-muted/40' : 'bg-code text-code-foreground')}>
-      <div className={cn('flex items-center justify-between border-b px-3 py-1.5 text-[11px]', isSql ? 'text-muted-foreground' : 'border-white/10 text-code-foreground/60')}>
+    <div
+      className={cn(
+        'my-3 overflow-hidden rounded-xl border',
+        isSql ? 'bg-muted/40' : 'bg-code text-code-foreground',
+      )}
+    >
+      <div
+        className={cn(
+          'flex items-center justify-between border-b px-3 py-1.5 text-[11px]',
+          isSql ? 'text-muted-foreground' : 'border-white/10 text-code-foreground/60',
+        )}
+      >
         <span className="font-mono uppercase tracking-wide">{language || 'code'}</span>
         <button
           type="button"
@@ -136,7 +153,10 @@ export function CodeBlock({ language, children }: { language: string; children: 
             setDone(true)
             setTimeout(() => setDone(false), 1500)
           }}
-          className={cn('flex items-center gap-1 rounded px-1.5 py-0.5', isSql ? 'hover:bg-muted' : 'hover:bg-white/10')}
+          className={cn(
+            'flex items-center gap-1 rounded px-1.5 py-0.5',
+            isSql ? 'hover:bg-muted' : 'hover:bg-white/10',
+          )}
         >
           {done ? <Check className="size-3" /> : <Copy className="size-3" />}{' '}
           {done ? $t('Copié') : $t('Copier')}
@@ -265,13 +285,24 @@ export function ChartPart({ chart }: { chart: Chart }) {
   const editingSink = useUi((s) => s.dashboardDraft)
   const dashboards = useQuery({
     queryKey: ['all-dashboards'],
-    queryFn: () => api.get<{ items: ItemSummary[] }>('/v1/search?q=').then((r) => r.items.filter((i) => i.kind === 'dashboard')),
+    queryFn: () =>
+      api
+        .get<{ items: ItemSummary[] }>('/v1/search?q=')
+        .then((r) => r.items.filter((i) => i.kind === 'dashboard')),
     staleTime: 60_000,
   })
   const here = context.kind === 'dashboard' ? context.id : null
   const addTo = async (id: string, name: string) => {
     const size = cardSize('question', type)
-    const card = { id: `c${Date.now().toString(36)}`, kind: 'question' as const, title: chart.title, query: chart.query as never, visualization: { type }, w: Math.min(size.w, DASHBOARD_COLUMNS), h: size.h }
+    const card = {
+      id: `c${Date.now().toString(36)}`,
+      kind: 'question' as const,
+      title: chart.title,
+      query: chart.query as never,
+      visualization: { type },
+      w: Math.min(size.w, DASHBOARD_COLUMNS),
+      h: size.h,
+    }
     try {
       if (editingSink && editingSink.id === id) {
         editingSink.add([card])
@@ -283,7 +314,9 @@ export function ChartPart({ chart }: { chart: Chart }) {
       const [placed] = placedAfter(dash.cards, tab, [{ ...card, tab }])
       await api.patch(`/v1/dashboards/${id}`, { cards: [...dash.cards, placed] })
       await qc.invalidateQueries({ queryKey: keys.dashboard(id) })
-      toast.success($t('Ajouté à « {name} ».', { name }), { action: { label: $t('Ouvrir'), onClick: () => router.push(`/dashboard/${id}`) } })
+      toast.success($t('Ajouté à « {name} ».', { name }), {
+        action: { label: $t('Ouvrir'), onClick: () => router.push(`/dashboard/${id}`) },
+      })
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err))
     }
@@ -298,11 +331,15 @@ export function ChartPart({ chart }: { chart: Chart }) {
         <LayoutDashboard className="size-4" /> {$t('Ajouter à un tableau de bord')}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="max-h-80 w-64 overflow-y-auto">
-        {targets.length === 0 ? <DropdownMenuItem disabled>{$t('Aucun tableau de bord')}</DropdownMenuItem> : null}
+        {targets.length === 0 ? (
+          <DropdownMenuItem disabled>{$t('Aucun tableau de bord')}</DropdownMenuItem>
+        ) : null}
         {targets.map((d) => (
           <DropdownMenuItem key={d.id} onSelect={() => void addTo(d.id, d.name)}>
             <span className="min-w-0 flex-1 truncate">{d.name}</span>
-            {d.id === here ? <span className="shrink-0 text-[11px] text-primary">{$t('celui-ci')}</span> : null}
+            {d.id === here ? (
+              <span className="shrink-0 text-[11px] text-primary">{$t('celui-ci')}</span>
+            ) : null}
           </DropdownMenuItem>
         ))}
       </DropdownMenuSubContent>
@@ -401,16 +438,24 @@ export function ChartPart({ chart }: { chart: Chart }) {
         <span className="flex-1" />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button type="button" title={$t('Ajouter à un tableau de bord')} className="flex shrink-0 items-center gap-1 font-medium whitespace-nowrap text-foreground/80 hover:text-primary">
+            <button
+              type="button"
+              title={$t('Ajouter à un tableau de bord')}
+              className="flex shrink-0 items-center gap-1 font-medium whitespace-nowrap text-foreground/80 hover:text-primary"
+            >
               <LayoutDashboard className="size-3" /> {$t('Au tableau de bord')}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="max-h-80 w-64 overflow-y-auto">
-            {targets.length === 0 ? <DropdownMenuItem disabled>{$t('Aucun tableau de bord')}</DropdownMenuItem> : null}
+            {targets.length === 0 ? (
+              <DropdownMenuItem disabled>{$t('Aucun tableau de bord')}</DropdownMenuItem>
+            ) : null}
             {targets.map((d) => (
               <DropdownMenuItem key={d.id} onSelect={() => void addTo(d.id, d.name)}>
                 <span className="min-w-0 flex-1 truncate">{d.name}</span>
-                {d.id === here ? <span className="shrink-0 text-[11px] text-primary">{$t('celui-ci')}</span> : null}
+                {d.id === here ? (
+                  <span className="shrink-0 text-[11px] text-primary">{$t('celui-ci')}</span>
+                ) : null}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>

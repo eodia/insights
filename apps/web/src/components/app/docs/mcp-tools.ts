@@ -1,7 +1,8 @@
 /**
- * Les outils du serveur MCP (`apps/mcp`), décrits pour la documentation. Le front ne parle
+ * Les outils du serveur MCP (`apps/server/crates/mcp`), décrits pour la documentation. Le front ne parle
  * qu'à l'API : cette liste reprend celle du serveur et doit évoluer avec elle.
  */
+import { BASE_PATH } from '@/lib/base-path'
 import { msg } from '@/lib/i18n'
 
 export interface McpParam {
@@ -146,5 +147,5 @@ export const MCP_TOOLS: readonly McpTool[] = [
 export function mcpUrl(): string {
   if (typeof window === 'undefined') return 'http://localhost:4200/mcp'
   const { protocol, hostname, port, origin } = window.location
-  return port === '3100' ? `${protocol}//${hostname}:4200/mcp` : `${origin}/mcp`
+  return port === '3100' ? `${protocol}//${hostname}:4200/mcp` : `${origin}${BASE_PATH}/mcp`
 }

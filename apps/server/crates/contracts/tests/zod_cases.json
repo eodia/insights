@@ -1,0 +1,2533 @@
+[
+ {
+  "schema": "RunQuerySchema",
+  "input": {
+   "query": {
+    "kind": "sql",
+    "sql": "select 1"
+   }
+  },
+  "expected": {
+   "ok": {
+    "query": {
+     "kind": "sql",
+     "sql": "select 1"
+    }
+   }
+  }
+ },
+ {
+  "schema": "RunQuerySchema",
+  "input": {
+   "query": {
+    "kind": "sql",
+    "sql": ""
+   },
+   "limit": 0
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "string",
+     "code": "too_small",
+     "minimum": 1,
+     "inclusive": true,
+     "path": [
+      "query",
+      "sql"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "origin": "number",
+     "code": "too_small",
+     "minimum": 0,
+     "inclusive": false,
+     "path": [
+      "limit"
+     ],
+     "message": "Too small: expected number to be >0"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "RunQuerySchema",
+  "input": {
+   "query": {
+    "kind": "nope"
+   }
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_union",
+     "errors": [],
+     "note": "No matching discriminator",
+     "discriminator": "kind",
+     "options": [
+      "builder",
+      "sql",
+      "native"
+     ],
+     "path": [
+      "query",
+      "kind"
+     ],
+     "message": "Invalid discriminator value. Expected 'builder' | 'sql' | 'native'"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "RunQuerySchema",
+  "input": {},
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_type",
+     "expected": "object",
+     "path": [
+      "query"
+     ],
+     "message": "Invalid input: expected object, received undefined"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "RunQuerySchema",
+  "input": "x",
+  "expected": {
+   "issues": [
+    {
+     "expected": "object",
+     "code": "invalid_type",
+     "path": [],
+     "message": "Invalid input: expected object, received string"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "RunQuerySchema",
+  "input": {
+   "query": {
+    "kind": "builder",
+    "source": {
+     "kind": "table",
+     "id": "t1"
+    },
+    "limit": null,
+    "extra": 1
+   },
+   "fresh": true,
+   "parameters": {
+    "a": "x",
+    "b": null,
+    "c": [
+     1,
+     null
+    ],
+    "d": [
+     "x"
+    ]
+   }
+  },
+  "expected": {
+   "ok": {
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "t1"
+     },
+     "limit": null
+    },
+    "parameters": {
+     "a": "x",
+     "b": null,
+     "c": [
+      1,
+      null
+     ],
+     "d": [
+      "x"
+     ]
+    },
+    "fresh": true
+   }
+  }
+ },
+ {
+  "schema": "RunQuerySchema",
+  "input": {
+   "query": {
+    "kind": "builder",
+    "source": {
+     "kind": "view",
+     "id": ""
+    }
+   }
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_union",
+     "errors": [
+      [
+       {
+        "code": "invalid_value",
+        "values": [
+         "table"
+        ],
+        "path": [
+         "kind"
+        ],
+        "message": "Invalid input: expected \"table\""
+       },
+       {
+        "origin": "string",
+        "code": "too_small",
+        "minimum": 1,
+        "inclusive": true,
+        "path": [
+         "id"
+        ],
+        "message": "Too small: expected string to have >=1 characters"
+       }
+      ],
+      [
+       {
+        "code": "invalid_value",
+        "values": [
+         "question"
+        ],
+        "path": [
+         "kind"
+        ],
+        "message": "Invalid input: expected \"question\""
+       },
+       {
+        "origin": "string",
+        "code": "too_small",
+        "minimum": 1,
+        "inclusive": true,
+        "path": [
+         "id"
+        ],
+        "message": "Too small: expected string to have >=1 characters"
+       }
+      ]
+     ],
+     "path": [
+      "query",
+      "source"
+     ],
+     "message": "Invalid input"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "RunQuerySchema",
+  "input": {
+   "query": {
+    "kind": "builder",
+    "source": {
+     "kind": "table",
+     "id": "t"
+    },
+    "filters": [
+     {
+      "column": {
+       "field": "a"
+      },
+      "op": "is",
+      "values": [
+       "x",
+       1,
+       true
+      ]
+     },
+     {
+      "sql": ""
+     },
+     {
+      "op": "zz"
+     }
+    ]
+   }
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "string",
+     "code": "too_small",
+     "minimum": 1,
+     "inclusive": true,
+     "path": [
+      "query",
+      "filters",
+      1,
+      "sql"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "code": "invalid_union",
+     "errors": [
+      [
+       {
+        "expected": "object",
+        "code": "invalid_type",
+        "path": [
+         "column"
+        ],
+        "message": "Invalid input: expected object, received undefined"
+       },
+       {
+        "code": "invalid_value",
+        "values": [
+         "is",
+         "is_not",
+         "contains",
+         "not_contains",
+         "starts_with",
+         "ends_with",
+         "eq",
+         "ne",
+         "gt",
+         "gte",
+         "lt",
+         "lte",
+         "between",
+         "date",
+         "before",
+         "after",
+         "true",
+         "false",
+         "has_any",
+         "has_all",
+         "has_none",
+         "empty",
+         "not_empty"
+        ],
+        "path": [
+         "op"
+        ],
+        "message": "Invalid option: expected one of \"is\"|\"is_not\"|\"contains\"|\"not_contains\"|\"starts_with\"|\"ends_with\"|\"eq\"|\"ne\"|\"gt\"|\"gte\"|\"lt\"|\"lte\"|\"between\"|\"date\"|\"before\"|\"after\"|\"true\"|\"false\"|\"has_any\"|\"has_all\"|\"has_none\"|\"empty\"|\"not_empty\""
+       },
+       {
+        "expected": "array",
+        "code": "invalid_type",
+        "path": [
+         "values"
+        ],
+        "message": "Invalid input: expected array, received undefined"
+       }
+      ],
+      [
+       {
+        "expected": "string",
+        "code": "invalid_type",
+        "path": [
+         "sql"
+        ],
+        "message": "Invalid input: expected string, received undefined"
+       }
+      ]
+     ],
+     "path": [
+      "query",
+      "filters",
+      2
+     ],
+     "message": "Invalid input"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "RunQuerySchema",
+  "input": {
+   "query": {
+    "kind": "builder",
+    "source": {
+     "kind": "table",
+     "id": "t"
+    },
+    "breakouts": [
+     {
+      "field": "d",
+      "unit": "month_of_year"
+     },
+     {
+      "field": "p",
+      "bin": "auto"
+     },
+     {
+      "field": "q",
+      "bin": 0
+     },
+     {
+      "field": "r",
+      "unit": "century"
+     }
+    ]
+   }
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "array",
+     "code": "too_big",
+     "maximum": 3,
+     "inclusive": true,
+     "path": [
+      "query",
+      "breakouts"
+     ],
+     "message": "Too big: expected array to have <=3 items"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "RunQuerySchema",
+  "input": {
+   "query": {
+    "kind": "builder",
+    "source": {
+     "kind": "table",
+     "id": "t"
+    },
+    "sort": [
+     {
+      "target": {
+       "kind": "aggregation",
+       "index": -1
+      }
+     },
+     {
+      "target": {
+       "kind": "column",
+       "column": {}
+      }
+     }
+    ],
+    "limit": 1.5
+   }
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "number",
+     "code": "too_small",
+     "minimum": 0,
+     "inclusive": true,
+     "path": [
+      "query",
+      "sort",
+      0,
+      "target",
+      "index"
+     ],
+     "message": "Too small: expected number to be >=0"
+    },
+    {
+     "code": "invalid_union",
+     "errors": [
+      [
+       {
+        "code": "invalid_value",
+        "values": [
+         "aggregation"
+        ],
+        "path": [
+         "kind"
+        ],
+        "message": "Invalid input: expected \"aggregation\""
+       },
+       {
+        "expected": "number",
+        "code": "invalid_type",
+        "path": [
+         "index"
+        ],
+        "message": "Invalid input: expected number, received undefined"
+       }
+      ],
+      [
+       {
+        "code": "invalid_value",
+        "values": [
+         "breakout"
+        ],
+        "path": [
+         "kind"
+        ],
+        "message": "Invalid input: expected \"breakout\""
+       },
+       {
+        "expected": "number",
+        "code": "invalid_type",
+        "path": [
+         "index"
+        ],
+        "message": "Invalid input: expected number, received undefined"
+       }
+      ],
+      [
+       {
+        "expected": "string",
+        "code": "invalid_type",
+        "path": [
+         "column",
+         "field"
+        ],
+        "message": "Invalid input: expected string, received undefined"
+       }
+      ]
+     ],
+     "path": [
+      "query",
+      "sort",
+      1,
+      "target"
+     ],
+     "message": "Invalid input"
+    },
+    {
+     "expected": "int",
+     "format": "safeint",
+     "code": "invalid_type",
+     "path": [
+      "query",
+      "limit"
+     ],
+     "message": "Invalid input: expected int, received number"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "RunQuerySchema",
+  "input": {
+   "query": {
+    "kind": "builder",
+    "source": {
+     "kind": "table",
+     "id": "t"
+    },
+    "joins": [
+     {},
+     {},
+     {},
+     {},
+     {}
+    ]
+   }
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "array",
+     "code": "too_big",
+     "maximum": 4,
+     "inclusive": true,
+     "path": [
+      "query",
+      "joins"
+     ],
+     "message": "Too big: expected array to have <=4 items"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "RunQuerySchema",
+  "input": {
+   "query": {
+    "kind": "sql",
+    "sql": "x",
+    "variables": [
+     {
+      "name": "",
+      "label": "L",
+      "type": "text",
+      "default": [
+       1,
+       2,
+       3
+      ]
+     }
+    ]
+   },
+   "constraints": [
+    {
+     "target": {
+      "variable": "v"
+     },
+     "type": "text",
+     "value": "a"
+    },
+    {
+     "target": {},
+     "type": "bad",
+     "value": 5
+    }
+   ],
+   "compare": "previous_week",
+   "search": {
+    "text": "   ",
+    "columns": []
+   }
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "string",
+     "code": "too_small",
+     "minimum": 1,
+     "inclusive": true,
+     "path": [
+      "query",
+      "variables",
+      0,
+      "name"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "code": "invalid_union",
+     "errors": [
+      [
+       {
+        "expected": "string",
+        "code": "invalid_type",
+        "path": [],
+        "message": "Invalid input: expected string, received array"
+       }
+      ],
+      [
+       {
+        "expected": "string",
+        "code": "invalid_type",
+        "path": [
+         0
+        ],
+        "message": "Invalid input: expected string, received number"
+       },
+       {
+        "expected": "string",
+        "code": "invalid_type",
+        "path": [
+         1
+        ],
+        "message": "Invalid input: expected string, received number"
+       },
+       {
+        "expected": "string",
+        "code": "invalid_type",
+        "path": [
+         2
+        ],
+        "message": "Invalid input: expected string, received number"
+       }
+      ],
+      [
+       {
+        "origin": "array",
+        "code": "too_big",
+        "maximum": 2,
+        "inclusive": true,
+        "path": [],
+        "message": "Too big: expected array to have <=2 items"
+       }
+      ]
+     ],
+     "path": [
+      "query",
+      "variables",
+      0,
+      "default"
+     ],
+     "message": "Invalid input"
+    },
+    {
+     "code": "invalid_union",
+     "errors": [
+      [
+       {
+        "expected": "object",
+        "code": "invalid_type",
+        "path": [
+         "column"
+        ],
+        "message": "Invalid input: expected object, received undefined"
+       }
+      ],
+      [
+       {
+        "expected": "string",
+        "code": "invalid_type",
+        "path": [
+         "variable"
+        ],
+        "message": "Invalid input: expected string, received undefined"
+       }
+      ]
+     ],
+     "path": [
+      "constraints",
+      1,
+      "target"
+     ],
+     "message": "Invalid input"
+    },
+    {
+     "code": "invalid_value",
+     "values": [
+      "date",
+      "category",
+      "text",
+      "number",
+      "temporal_unit"
+     ],
+     "path": [
+      "constraints",
+      1,
+      "type"
+     ],
+     "message": "Invalid option: expected one of \"date\"|\"category\"|\"text\"|\"number\"|\"temporal_unit\""
+    },
+    {
+     "code": "invalid_union",
+     "errors": [
+      [
+       {
+        "expected": "string",
+        "code": "invalid_type",
+        "path": [],
+        "message": "Invalid input: expected string, received number"
+       }
+      ],
+      [
+       {
+        "expected": "array",
+        "code": "invalid_type",
+        "path": [],
+        "message": "Invalid input: expected array, received number"
+       }
+      ],
+      [
+       {
+        "expected": "array",
+        "code": "invalid_type",
+        "path": [],
+        "message": "Invalid input: expected array, received number"
+       }
+      ]
+     ],
+     "path": [
+      "constraints",
+      1,
+      "value"
+     ],
+     "message": "Invalid input"
+    },
+    {
+     "code": "invalid_value",
+     "values": [
+      "previous_year",
+      "previous_period"
+     ],
+     "path": [
+      "compare"
+     ],
+     "message": "Invalid option: expected one of \"previous_year\"|\"previous_period\""
+    },
+    {
+     "origin": "string",
+     "code": "too_small",
+     "minimum": 1,
+     "inclusive": true,
+     "path": [
+      "search",
+      "text"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "origin": "array",
+     "code": "too_small",
+     "minimum": 1,
+     "inclusive": true,
+     "path": [
+      "search",
+      "columns"
+     ],
+     "message": "Too small: expected array to have >=1 items"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "RunQuerySchema",
+  "input": {
+   "query": {
+    "kind": "native",
+    "datasource": "ds",
+    "sql": "select 1"
+   },
+   "search": {
+    "text": "  abc ",
+    "columns": [
+     "a"
+    ]
+   },
+   "limit": 100001
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "number",
+     "code": "too_big",
+     "maximum": 100000,
+     "inclusive": true,
+     "path": [
+      "limit"
+     ],
+     "message": "Too big: expected number to be <=100000"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "QuestionInputSchema",
+  "input": {
+   "name": "  Ventes  ",
+   "query": {
+    "kind": "sql",
+    "sql": "select 1"
+   },
+   "visualization": {
+    "type": "bar",
+    "settings": {
+     "x": 1
+    }
+   }
+  },
+  "expected": {
+   "ok": {
+    "name": "Ventes",
+    "query": {
+     "kind": "sql",
+     "sql": "select 1"
+    },
+    "visualization": {
+     "type": "bar",
+     "settings": {
+      "x": 1
+     }
+    }
+   }
+  }
+ },
+ {
+  "schema": "QuestionInputSchema",
+  "input": {
+   "name": "   ",
+   "query": {
+    "kind": "sql",
+    "sql": "select 1"
+   },
+   "visualization": {
+    "type": "camembert"
+   },
+   "cache_ttl": -1,
+   "columns_meta": {
+    "a": {
+     "b": 1
+    }
+   }
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "string",
+     "code": "too_small",
+     "minimum": 1,
+     "inclusive": true,
+     "path": [
+      "name"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "code": "invalid_value",
+     "values": [
+      "table",
+      "scalar",
+      "trend",
+      "progress",
+      "gauge",
+      "bar",
+      "row",
+      "line",
+      "area",
+      "combo",
+      "pie",
+      "scatter",
+      "bubble",
+      "funnel",
+      "radar",
+      "polar",
+      "bar_race",
+      "line_race",
+      "treemap",
+      "sankey",
+      "candlestick",
+      "calendar",
+      "pivot",
+      "map"
+     ],
+     "path": [
+      "visualization",
+      "type"
+     ],
+     "message": "Invalid option: expected one of \"table\"|\"scalar\"|\"trend\"|\"progress\"|\"gauge\"|\"bar\"|\"row\"|\"line\"|\"area\"|\"combo\"|\"pie\"|\"scatter\"|\"bubble\"|\"funnel\"|\"radar\"|\"polar\"|\"bar_race\"|\"line_race\"|\"treemap\"|\"sankey\"|\"candlestick\"|\"calendar\"|\"pivot\"|\"map\""
+    },
+    {
+     "origin": "number",
+     "code": "too_small",
+     "minimum": 0,
+     "inclusive": true,
+     "path": [
+      "cache_ttl"
+     ],
+     "message": "Too small: expected number to be >=0"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "DashboardInputSchema",
+  "input": {
+   "name": "T",
+   "tabs": [
+    {
+     "id": "a",
+     "label": "A",
+     "color": "red",
+     "condition": {
+      "match": "all",
+      "rules": [
+       {
+        "kind": "filter",
+        "parameter": "p",
+        "test": "one"
+       },
+       {
+        "kind": "query",
+        "sql": "select true",
+        "mappings": [
+         {
+          "parameter": "p",
+          "target": {
+           "variable": "v"
+          }
+         }
+        ]
+       },
+       {
+        "kind": "rows",
+        "test": "at_least",
+        "value": 3
+       }
+      ]
+     }
+    }
+   ],
+   "cards": [
+    {
+     "id": "c1",
+     "x": 0
+    }
+   ],
+   "auto_refresh": 5
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "number",
+     "code": "too_small",
+     "minimum": 10,
+     "inclusive": true,
+     "path": [
+      "auto_refresh"
+     ],
+     "message": "Too small: expected number to be >=10"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "DashboardInputSchema",
+  "input": {
+   "name": "T",
+   "tabs": [
+    {
+     "id": "a",
+     "label": "A",
+     "condition": {
+      "match": "all",
+      "rules": [
+       {
+        "kind": "nope"
+       },
+       {
+        "test": "one"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_union",
+     "errors": [],
+     "note": "No matching discriminator",
+     "discriminator": "kind",
+     "options": [
+      "filter",
+      "query",
+      "rows"
+     ],
+     "path": [
+      "tabs",
+      0,
+      "condition",
+      "rules",
+      0,
+      "kind"
+     ],
+     "message": "Invalid discriminator value. Expected 'filter' | 'query' | 'rows'"
+    },
+    {
+     "code": "invalid_union",
+     "errors": [],
+     "note": "No matching discriminator",
+     "discriminator": "kind",
+     "options": [
+      "filter",
+      "query",
+      "rows"
+     ],
+     "path": [
+      "tabs",
+      0,
+      "condition",
+      "rules",
+      1,
+      "kind"
+     ],
+     "message": "Invalid discriminator value. Expected 'filter' | 'query' | 'rows'"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "DashboardImportSchema",
+  "input": {
+   "format": "eodia-insights/dashboard",
+   "version": 2,
+   "name": "x",
+   "cards": []
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_value",
+     "values": [
+      1
+     ],
+     "path": [
+      "version"
+     ],
+     "message": "Invalid input: expected 1"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "FolderInputSchema",
+  "input": {
+   "name": "Dossier",
+   "icon": "img:ftp://x",
+   "color": "black"
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_value",
+     "values": [
+      "gray",
+      "red",
+      "orange",
+      "amber",
+      "yellow",
+      "lime",
+      "green",
+      "emerald",
+      "teal",
+      "cyan",
+      "sky",
+      "blue",
+      "indigo",
+      "violet",
+      "purple",
+      "pink",
+      "rose"
+     ],
+     "path": [
+      "color"
+     ],
+     "message": "Invalid option: expected one of \"gray\"|\"red\"|\"orange\"|\"amber\"|\"yellow\"|\"lime\"|\"green\"|\"emerald\"|\"teal\"|\"cyan\"|\"sky\"|\"blue\"|\"indigo\"|\"violet\"|\"purple\"|\"pink\"|\"rose\""
+    },
+    {
+     "code": "custom",
+     "path": [
+      "icon"
+     ],
+     "message": "Image : une adresse https ou une image envoyée."
+    }
+   ]
+  }
+ },
+ {
+  "schema": "FolderInputSchema",
+  "input": {
+   "name": "Dossier",
+   "icon": "img:https://x/y.png",
+   "color": null,
+   "parent": null
+  },
+  "expected": {
+   "ok": {
+    "name": "Dossier",
+    "parent": null,
+    "color": null,
+    "icon": "img:https://x/y.png"
+   }
+  }
+ },
+ {
+  "schema": "TablePatchSchema",
+  "input": {
+   "label": "x",
+   "visibility": "secret",
+   "icon": "emoji:🙂",
+   "unknown": 1
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_value",
+     "values": [
+      "normal",
+      "hidden",
+      "technical"
+     ],
+     "path": [
+      "visibility"
+     ],
+     "message": "Invalid option: expected one of \"normal\"|\"hidden\"|\"technical\""
+    }
+   ]
+  }
+ },
+ {
+  "schema": "ColumnPatchSchema",
+  "input": {
+   "semantic": "email",
+   "format": {
+    "currency": "EURO",
+    "decimals": 11,
+    "number_style": "currency"
+   }
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "number",
+     "code": "too_big",
+     "maximum": 10,
+     "inclusive": true,
+     "path": [
+      "format",
+      "decimals"
+     ],
+     "message": "Too big: expected number to be <=10"
+    },
+    {
+     "origin": "string",
+     "code": "too_big",
+     "maximum": 3,
+     "inclusive": true,
+     "exact": true,
+     "path": [
+      "format",
+      "currency"
+     ],
+     "message": "Too big: expected string to have exactly 3 characters"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "ColumnPatchSchema",
+  "input": {
+   "semantic": "nope",
+   "format": {
+    "decimals": null
+   }
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_value",
+     "values": [
+      "pk",
+      "fk",
+      "entity_name",
+      "title",
+      "category",
+      "status",
+      "business_boolean",
+      "description",
+      "comment",
+      "email",
+      "url",
+      "image_url",
+      "avatar_url",
+      "phone",
+      "json",
+      "country",
+      "region",
+      "city",
+      "zip",
+      "address",
+      "latitude",
+      "longitude",
+      "created_at",
+      "updated_at",
+      "event_at",
+      "birth_date",
+      "cancelled_at",
+      "amount",
+      "price",
+      "cost",
+      "discount",
+      "percentage",
+      "quantity",
+      "score",
+      "rating",
+      "duration"
+     ],
+     "path": [
+      "semantic"
+     ],
+     "message": "Invalid option: expected one of \"pk\"|\"fk\"|\"entity_name\"|\"title\"|\"category\"|\"status\"|\"business_boolean\"|\"description\"|\"comment\"|\"email\"|\"url\"|\"image_url\"|\"avatar_url\"|\"phone\"|\"json\"|\"country\"|\"region\"|\"city\"|\"zip\"|\"address\"|\"latitude\"|\"longitude\"|\"created_at\"|\"updated_at\"|\"event_at\"|\"birth_date\"|\"cancelled_at\"|\"amount\"|\"price\"|\"cost\"|\"discount\"|\"percentage\"|\"quantity\"|\"score\"|\"rating\"|\"duration\""
+    }
+   ]
+  }
+ },
+ {
+  "schema": "DatasourceInputSchema",
+  "input": {
+   "name": "Démo",
+   "engine": "postgresql",
+   "catalog": "Demo",
+   "config": {
+    "host": "x",
+    "port": 5432,
+    "ssl": false,
+    "bad": null
+   },
+   "options": {
+    "schema_labels": {
+     "public": "Public"
+    },
+    "cache_ttl": -5
+   }
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "string",
+     "code": "invalid_format",
+     "format": "regex",
+     "pattern": "/^[a-z][a-z0-9_-]{0,62}$/",
+     "path": [
+      "catalog"
+     ],
+     "message": "minuscules, chiffres, _ et - ; commence par une lettre"
+    },
+    {
+     "code": "invalid_union",
+     "errors": [
+      [
+       {
+        "expected": "string",
+        "code": "invalid_type",
+        "path": [],
+        "message": "Invalid input: expected string, received null"
+       }
+      ],
+      [
+       {
+        "expected": "number",
+        "code": "invalid_type",
+        "path": [],
+        "message": "Invalid input: expected number, received null"
+       }
+      ],
+      [
+       {
+        "expected": "boolean",
+        "code": "invalid_type",
+        "path": [],
+        "message": "Invalid input: expected boolean, received null"
+       }
+      ]
+     ],
+     "path": [
+      "config",
+      "bad"
+     ],
+     "message": "Invalid input"
+    },
+    {
+     "origin": "number",
+     "code": "too_small",
+     "minimum": 0,
+     "inclusive": true,
+     "path": [
+      "options",
+      "cache_ttl"
+     ],
+     "message": "Too small: expected number to be >=0"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "DatasourceInputSchema",
+  "input": {
+   "name": "Démo",
+   "engine": "db2",
+   "config": {}
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_value",
+     "values": [
+      "postgresql",
+      "mysql",
+      "sqlserver",
+      "oracle",
+      "snowflake",
+      "mongodb",
+      "iceberg",
+      "trino"
+     ],
+     "path": [
+      "engine"
+     ],
+     "message": "Invalid option: expected one of \"postgresql\"|\"mysql\"|\"sqlserver\"|\"oracle\"|\"snowflake\"|\"mongodb\"|\"iceberg\"|\"trino\""
+    }
+   ]
+  }
+ },
+ {
+  "schema": "AnnotationInputSchema",
+  "input": {
+   "at": "2026-1-1",
+   "label": " ",
+   "color": "#zzz"
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "string",
+     "code": "invalid_format",
+     "format": "regex",
+     "pattern": "/^\\d{4}-\\d{2}-\\d{2}$/",
+     "path": [
+      "at"
+     ],
+     "message": "Invalid string: must match pattern /^\\d{4}-\\d{2}-\\d{2}$/"
+    },
+    {
+     "origin": "string",
+     "code": "too_small",
+     "minimum": 1,
+     "inclusive": true,
+     "path": [
+      "label"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "origin": "string",
+     "code": "invalid_format",
+     "format": "regex",
+     "pattern": "/^#[0-9a-fA-F]{6}$/",
+     "path": [
+      "color"
+     ],
+     "message": "Invalid string: must match pattern /^#[0-9a-fA-F]{6}$/"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "AnnotationInputSchema",
+  "input": {
+   "at": "2026-01-01",
+   "end": null,
+   "label": " Pic ",
+   "color": "#a1B2c3"
+  },
+  "expected": {
+   "ok": {
+    "at": "2026-01-01",
+    "end": null,
+    "label": "Pic",
+    "color": "#a1B2c3"
+   }
+  }
+ },
+ {
+  "schema": "SourceViewInputSchema",
+  "input": {
+   "schema": "s",
+   "name": "1vue",
+   "sql": "select 1",
+   "refresh_hours": 0
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "string",
+     "code": "invalid_format",
+     "format": "regex",
+     "pattern": "/^[A-Za-z_][A-Za-z0-9_]{0,127}$/",
+     "path": [
+      "name"
+     ],
+     "message": "Lettres, chiffres et « _ », sans commencer par un chiffre."
+    },
+    {
+     "origin": "number",
+     "code": "too_small",
+     "minimum": 1,
+     "inclusive": true,
+     "path": [
+      "refresh_hours"
+     ],
+     "message": "Too small: expected number to be >=1"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "SavedViewInputSchema",
+  "input": {
+   "name": "V",
+   "values": {
+    "a": [
+     "x"
+    ],
+    "b": {}
+   }
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_union",
+     "errors": [
+      [
+       {
+        "expected": "string",
+        "code": "invalid_type",
+        "path": [],
+        "message": "Invalid input: expected string, received object"
+       }
+      ],
+      [
+       {
+        "expected": "array",
+        "code": "invalid_type",
+        "path": [],
+        "message": "Invalid input: expected array, received object"
+       }
+      ],
+      [
+       {
+        "expected": "array",
+        "code": "invalid_type",
+        "path": [],
+        "message": "Invalid input: expected array, received object"
+       }
+      ]
+     ],
+     "path": [
+      "values",
+      "b"
+     ],
+     "message": "Invalid input"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "RowPolicyInputSchema",
+  "input": {
+   "group": "g",
+   "table": "t",
+   "match": "all",
+   "conditions": []
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "array",
+     "code": "too_small",
+     "minimum": 1,
+     "inclusive": true,
+     "path": [
+      "conditions"
+     ],
+     "message": "Too small: expected array to have >=1 items"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "RowPolicyInputSchema",
+  "input": {
+   "group": "g",
+   "table": "t",
+   "match": "any",
+   "conditions": [
+    {
+     "column": "pays",
+     "op": "in",
+     "values": [
+      "FR",
+      1,
+      true
+     ]
+    }
+   ]
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_union",
+     "errors": [
+      [
+       {
+        "expected": "string",
+        "code": "invalid_type",
+        "path": [],
+        "message": "Invalid input: expected string, received boolean"
+       }
+      ],
+      [
+       {
+        "expected": "number",
+        "code": "invalid_type",
+        "path": [],
+        "message": "Invalid input: expected number, received boolean"
+       }
+      ]
+     ],
+     "path": [
+      "conditions",
+      0,
+      "values",
+      2
+     ],
+     "message": "Invalid input"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "ShareInputSchema",
+  "input": {
+   "item_kind": "table",
+   "item_id": "",
+   "principal_kind": "user",
+   "principal_id": "u",
+   "access": "admin"
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_value",
+     "values": [
+      "question",
+      "model",
+      "metric",
+      "dashboard",
+      "folder"
+     ],
+     "path": [
+      "item_kind"
+     ],
+     "message": "Invalid option: expected one of \"question\"|\"model\"|\"metric\"|\"dashboard\"|\"folder\""
+    },
+    {
+     "origin": "string",
+     "code": "too_small",
+     "minimum": 1,
+     "inclusive": true,
+     "path": [
+      "item_id"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "code": "invalid_value",
+     "values": [
+      "view",
+      "edit"
+     ],
+     "path": [
+      "access"
+     ],
+     "message": "Invalid option: expected one of \"view\"|\"edit\""
+    }
+   ]
+  }
+ },
+ {
+  "schema": "ExplainInputSchema",
+  "input": {
+   "query": {
+    "kind": "sql",
+    "sql": "x"
+   },
+   "time": {
+    "field": "d",
+    "unit": "decade"
+   },
+   "previous": "",
+   "current": "b",
+   "labels": {}
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_value",
+     "values": [
+      "builder"
+     ],
+     "path": [
+      "query",
+      "kind"
+     ],
+     "message": "Invalid input: expected \"builder\""
+    },
+    {
+     "code": "invalid_union",
+     "errors": [
+      [
+       {
+        "expected": "object",
+        "code": "invalid_type",
+        "path": [],
+        "message": "Invalid input: expected object, received undefined"
+       }
+      ],
+      [
+       {
+        "expected": "object",
+        "code": "invalid_type",
+        "path": [],
+        "message": "Invalid input: expected object, received undefined"
+       }
+      ]
+     ],
+     "path": [
+      "query",
+      "source"
+     ],
+     "message": "Invalid input"
+    },
+    {
+     "code": "invalid_value",
+     "values": [
+      "minute",
+      "hour",
+      "day",
+      "week",
+      "month",
+      "quarter",
+      "year"
+     ],
+     "path": [
+      "time",
+      "unit"
+     ],
+     "message": "Invalid option: expected one of \"minute\"|\"hour\"|\"day\"|\"week\"|\"month\"|\"quarter\"|\"year\""
+    },
+    {
+     "origin": "string",
+     "code": "too_small",
+     "minimum": 1,
+     "inclusive": true,
+     "path": [
+      "previous"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "expected": "string",
+     "code": "invalid_type",
+     "path": [
+      "labels",
+      "previous"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    },
+    {
+     "expected": "string",
+     "code": "invalid_type",
+     "path": [
+      "labels",
+      "current"
+     ],
+     "message": "Invalid input: expected string, received undefined"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "SubscriptionInputSchema",
+  "input": {
+   "dashboard": "6f1d2b1e-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
+   "schedule": {
+    "frequency": "weekly",
+    "hour": 8,
+    "minute": 0,
+    "weekdays": [
+     1,
+     5
+    ],
+    "timezone": "Europe/Paris"
+   },
+   "format": "pdf"
+  },
+  "expected": {
+   "ok": {
+    "dashboard": "6f1d2b1e-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
+    "name": "",
+    "schedule": {
+     "frequency": "weekly",
+     "hour": 8,
+     "minute": 0,
+     "weekdays": [
+      1,
+      5
+     ],
+     "timezone": "Europe/Paris"
+    },
+    "format": "pdf",
+    "options": {},
+    "values": {},
+    "recipients": [],
+    "channels": [],
+    "message": "",
+    "enabled": true
+   }
+  }
+ },
+ {
+  "schema": "SubscriptionInputSchema",
+  "input": {
+   "dashboard": "not-a-uuid",
+   "schedule": {
+    "frequency": "monthly",
+    "hour": 24,
+    "minute": 0,
+    "day": 0,
+    "timezone": ""
+   },
+   "format": "doc",
+   "recipients": [
+    "x"
+   ],
+   "channels": [
+    {
+     "kind": "teams",
+     "label": "",
+     "url": "pas une url"
+    }
+   ]
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "string",
+     "code": "invalid_format",
+     "format": "uuid",
+     "pattern": "/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/",
+     "path": [
+      "dashboard"
+     ],
+     "message": "Invalid UUID"
+    },
+    {
+     "origin": "number",
+     "code": "too_big",
+     "maximum": 23,
+     "inclusive": true,
+     "path": [
+      "schedule",
+      "hour"
+     ],
+     "message": "Too big: expected number to be <=23"
+    },
+    {
+     "code": "custom",
+     "path": [
+      "schedule",
+      "day"
+     ],
+     "message": "Invalid input"
+    },
+    {
+     "origin": "string",
+     "code": "too_small",
+     "minimum": 1,
+     "inclusive": true,
+     "path": [
+      "schedule",
+      "timezone"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "code": "invalid_value",
+     "values": [
+      "pdf",
+      "png",
+      "summary"
+     ],
+     "path": [
+      "format"
+     ],
+     "message": "Invalid option: expected one of \"pdf\"|\"png\"|\"summary\""
+    },
+    {
+     "origin": "string",
+     "code": "invalid_format",
+     "format": "uuid",
+     "pattern": "/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/",
+     "path": [
+      "recipients",
+      0
+     ],
+     "message": "Invalid UUID"
+    },
+    {
+     "origin": "string",
+     "code": "too_small",
+     "minimum": 1,
+     "inclusive": true,
+     "path": [
+      "channels",
+      0,
+      "label"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "code": "invalid_format",
+     "format": "url",
+     "path": [
+      "channels",
+      0,
+      "url"
+     ],
+     "message": "Invalid URL"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "AlertInputSchema",
+  "input": {
+   "question": "6f1d2b1e-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
+   "condition": {
+    "kind": "threshold",
+    "column": "ca",
+    "read": "sum",
+    "op": "lt",
+    "value": 10000
+   },
+   "schedule": {
+    "frequency": "daily",
+    "hour": 7,
+    "minute": 30,
+    "timezone": "Europe/Paris"
+   }
+  },
+  "expected": {
+   "ok": {
+    "question": "6f1d2b1e-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
+    "name": "",
+    "condition": {
+     "kind": "threshold",
+     "column": "ca",
+     "read": "sum",
+     "op": "lt",
+     "value": 10000
+    },
+    "schedule": {
+     "frequency": "daily",
+     "hour": 7,
+     "minute": 30,
+     "timezone": "Europe/Paris"
+    },
+    "mode": "change",
+    "email": true,
+    "channels": [],
+    "message": "",
+    "enabled": true
+   }
+  }
+ },
+ {
+  "schema": "AlertInputSchema",
+  "input": {
+   "question": "6f1d2b1e-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
+   "condition": {
+    "kind": "rows",
+    "test": "many"
+   },
+   "schedule": {
+    "frequency": "daily",
+    "hour": 7,
+    "minute": 30,
+    "timezone": "Europe/Paris"
+   }
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_union",
+     "errors": [
+      [
+       {
+        "code": "invalid_value",
+        "values": [
+         "some",
+         "none"
+        ],
+        "path": [
+         "test"
+        ],
+        "message": "Invalid option: expected one of \"some\"|\"none\""
+       }
+      ],
+      [
+       {
+        "code": "invalid_value",
+        "values": [
+         "threshold"
+        ],
+        "path": [
+         "kind"
+        ],
+        "message": "Invalid input: expected \"threshold\""
+       },
+       {
+        "expected": "string",
+        "code": "invalid_type",
+        "path": [
+         "column"
+        ],
+        "message": "Invalid input: expected string, received undefined"
+       },
+       {
+        "code": "invalid_value",
+        "values": [
+         "first",
+         "last",
+         "sum",
+         "min",
+         "max"
+        ],
+        "path": [
+         "read"
+        ],
+        "message": "Invalid option: expected one of \"first\"|\"last\"|\"sum\"|\"min\"|\"max\""
+       },
+       {
+        "code": "invalid_value",
+        "values": [
+         "lt",
+         "lte",
+         "gt",
+         "gte",
+         "eq",
+         "ne"
+        ],
+        "path": [
+         "op"
+        ],
+        "message": "Invalid option: expected one of \"lt\"|\"lte\"|\"gt\"|\"gte\"|\"eq\"|\"ne\""
+       },
+       {
+        "expected": "number",
+        "code": "invalid_type",
+        "path": [
+         "value"
+        ],
+        "message": "Invalid input: expected number, received undefined"
+       }
+      ]
+     ],
+     "path": [
+      "condition"
+     ],
+     "message": "Invalid input"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "AlertConditionSchema",
+  "input": {
+   "kind": "threshold",
+   "column": "",
+   "read": "avg",
+   "op": "lt",
+   "value": "1"
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_union",
+     "errors": [
+      [
+       {
+        "code": "invalid_value",
+        "values": [
+         "rows"
+        ],
+        "path": [
+         "kind"
+        ],
+        "message": "Invalid input: expected \"rows\""
+       },
+       {
+        "code": "invalid_value",
+        "values": [
+         "some",
+         "none"
+        ],
+        "path": [
+         "test"
+        ],
+        "message": "Invalid option: expected one of \"some\"|\"none\""
+       }
+      ],
+      [
+       {
+        "origin": "string",
+        "code": "too_small",
+        "minimum": 1,
+        "inclusive": true,
+        "path": [
+         "column"
+        ],
+        "message": "Too small: expected string to have >=1 characters"
+       },
+       {
+        "code": "invalid_value",
+        "values": [
+         "first",
+         "last",
+         "sum",
+         "min",
+         "max"
+        ],
+        "path": [
+         "read"
+        ],
+        "message": "Invalid option: expected one of \"first\"|\"last\"|\"sum\"|\"min\"|\"max\""
+       },
+       {
+        "expected": "number",
+        "code": "invalid_type",
+        "path": [
+         "value"
+        ],
+        "message": "Invalid input: expected number, received string"
+       }
+      ]
+     ],
+     "path": [],
+     "message": "Invalid input"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "ChannelInputSchema",
+  "input": {
+   "kind": "slack",
+   "label": "#ventes",
+   "url": "https://hooks.slack.com/x"
+  },
+  "expected": {
+   "ok": {
+    "kind": "slack",
+    "label": "#ventes",
+    "url": "https://hooks.slack.com/x"
+   }
+  }
+ },
+ {
+  "schema": "ThemeInputSchema",
+  "input": {
+   "name": " Thème ",
+   "settings": {
+    "font_body": "Inter",
+    "title_weight": 600,
+    "colors": [
+     "#000000",
+     "red"
+    ],
+    "logo": "ftp://x",
+    "card_radius": 30,
+    "extra": true,
+    "more": 1
+   }
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "number",
+     "code": "too_big",
+     "maximum": 24,
+     "inclusive": true,
+     "path": [
+      "settings",
+      "card_radius"
+     ],
+     "message": "Too big: expected number to be <=24"
+    },
+    {
+     "origin": "string",
+     "code": "invalid_format",
+     "format": "regex",
+     "pattern": "/^#[0-9a-fA-F]{6}$/",
+     "path": [
+      "settings",
+      "colors",
+      1
+     ],
+     "message": "Invalid string: must match pattern /^#[0-9a-fA-F]{6}$/"
+    },
+    {
+     "origin": "string",
+     "code": "invalid_format",
+     "format": "regex",
+     "pattern": "/^(https:\\/\\/|data:image\\/(png|jpeg|svg\\+xml|webp|gif);base64,)/",
+     "path": [
+      "settings",
+      "logo"
+     ],
+     "message": "Invalid string: must match pattern /^(https:\\/\\/|data:image\\/(png|jpeg|svg\\+xml|webp|gif);base64,)/"
+    },
+    {
+     "code": "unrecognized_keys",
+     "keys": [
+      "extra",
+      "more"
+     ],
+     "path": [
+      "settings"
+     ],
+     "message": "Unrecognized keys: \"extra\", \"more\""
+    }
+   ]
+  }
+ },
+ {
+  "schema": "ThemeInputSchema",
+  "input": {
+   "name": "T",
+   "settings": {
+    "title_weight": 450
+   }
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_union",
+     "errors": [
+      [
+       {
+        "code": "invalid_value",
+        "values": [
+         400
+        ],
+        "path": [],
+        "message": "Invalid input: expected 400"
+       }
+      ],
+      [
+       {
+        "code": "invalid_value",
+        "values": [
+         500
+        ],
+        "path": [],
+        "message": "Invalid input: expected 500"
+       }
+      ],
+      [
+       {
+        "code": "invalid_value",
+        "values": [
+         600
+        ],
+        "path": [],
+        "message": "Invalid input: expected 600"
+       }
+      ],
+      [
+       {
+        "code": "invalid_value",
+        "values": [
+         700
+        ],
+        "path": [],
+        "message": "Invalid input: expected 700"
+       }
+      ],
+      [
+       {
+        "code": "invalid_value",
+        "values": [
+         800
+        ],
+        "path": [],
+        "message": "Invalid input: expected 800"
+       }
+      ]
+     ],
+     "path": [
+      "settings",
+      "title_weight"
+     ],
+     "message": "Invalid input"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "ColumnValueSchema",
+  "input": {
+   "value": "FR",
+   "label": null,
+   "color": "blue",
+   "icon": "img:data:image/png;base64,AAA"
+  },
+  "expected": {
+   "ok": {
+    "value": "FR",
+    "label": null,
+    "color": "blue",
+    "icon": "img:data:image/png;base64,AAA"
+   }
+  }
+ },
+ {
+  "schema": "CardCommentInputSchema",
+  "input": {
+   "card": "c",
+   "body": "  "
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "string",
+     "code": "too_small",
+     "minimum": 1,
+     "inclusive": true,
+     "path": [
+      "body"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "SourceSchemasInputSchema",
+  "input": {
+   "schemas": [
+    "a"
+   ],
+   "labels": {
+    "a": "A"
+   }
+  },
+  "expected": {
+   "ok": {
+    "schemas": [
+     "a"
+    ],
+    "labels": {
+     "a": "A"
+    }
+   }
+  }
+ },
+ {
+  "schema": "HomeLayoutSchema",
+  "input": {
+   "cards": [
+    1,
+    {
+     "a": 1
+    }
+   ]
+  },
+  "expected": {
+   "issues": [
+    {
+     "expected": "record",
+     "code": "invalid_type",
+     "path": [
+      "cards",
+      0
+     ],
+     "message": "Invalid input: expected record, received number"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "DashboardPasteSchema",
+  "input": {
+   "folder": null
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_type",
+     "expected": "nonoptional",
+     "path": [
+      "dashboard"
+     ],
+     "message": "Invalid input: expected nonoptional, received undefined"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "DataPermissionSchema",
+  "input": {
+   "group": "g",
+   "datasource": "d",
+   "schema": null,
+   "table": null,
+   "access": "write"
+  },
+  "expected": {
+   "issues": [
+    {
+     "code": "invalid_value",
+     "values": [
+      "none",
+      "read",
+      "restricted"
+     ],
+     "path": [
+      "access"
+     ],
+     "message": "Invalid option: expected one of \"none\"|\"read\"|\"restricted\""
+    }
+   ]
+  }
+ },
+ {
+  "schema": "ViewRefreshScheduleSchema",
+  "input": {
+   "hours": 200
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "number",
+     "code": "too_big",
+     "maximum": 168,
+     "inclusive": true,
+     "path": [
+      "hours"
+     ],
+     "message": "Too big: expected number to be <=168"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "MakeDependencySchema",
+  "input": {
+   "main": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "string",
+     "code": "too_big",
+     "maximum": 64,
+     "inclusive": true,
+     "path": [
+      "main"
+     ],
+     "message": "Too big: expected string to have <=64 characters"
+    }
+   ]
+  }
+ },
+ {
+  "schema": "RunQuerySchema",
+  "input": {
+   "query": {
+    "kind": "builder",
+    "source": {
+     "kind": "table",
+     "id": "t"
+    },
+    "aggregations": [
+     {
+      "fn": "custom",
+      "expression": "sum(prix * quantite)",
+      "label": "CA"
+     }
+    ]
+   }
+  },
+  "expected": {
+   "ok": {
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "t"
+     },
+     "aggregations": [
+      {
+       "fn": "custom",
+       "expression": "sum(prix * quantite)",
+       "label": "CA"
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "schema": "RunQuerySchema",
+  "input": {
+   "query": {
+    "kind": "builder",
+    "source": {
+     "kind": "table",
+     "id": "t"
+    },
+    "aggregations": [
+     {
+      "fn": "custom",
+      "expression": ""
+     },
+     {
+      "fn": "custom",
+      "expression": 5
+     },
+     {
+      "fn": "mode"
+     }
+    ]
+   }
+  },
+  "expected": {
+   "issues": [
+    {
+     "origin": "string",
+     "code": "too_small",
+     "minimum": 1,
+     "inclusive": true,
+     "path": [
+      "query",
+      "aggregations",
+      0,
+      "expression"
+     ],
+     "message": "Too small: expected string to have >=1 characters"
+    },
+    {
+     "expected": "string",
+     "code": "invalid_type",
+     "path": [
+      "query",
+      "aggregations",
+      1,
+      "expression"
+     ],
+     "message": "Invalid input: expected string, received number"
+    },
+    {
+     "code": "invalid_value",
+     "values": [
+      "count",
+      "distinct",
+      "sum",
+      "avg",
+      "median",
+      "min",
+      "max",
+      "stddev",
+      "cum_count",
+      "cum_sum",
+      "metric",
+      "custom"
+     ],
+     "path": [
+      "query",
+      "aggregations",
+      2,
+      "fn"
+     ],
+     "message": "Invalid option: expected one of \"count\"|\"distinct\"|\"sum\"|\"avg\"|\"median\"|\"min\"|\"max\"|\"stddev\"|\"cum_count\"|\"cum_sum\"|\"metric\"|\"custom\""
+    }
+   ]
+  }
+ }
+]

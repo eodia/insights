@@ -1,11 +1,11 @@
 'use client'
 
+import { ArrowLeft, Home } from 'lucide-react'
+import Link from 'next/link'
 import { Brand } from '@/components/app/brand'
 import { StatusPage } from '@/components/app/status-page'
 import { Button } from '@/components/ui/button'
 import { $t } from '@/lib/i18n'
-import { ArrowLeft, Home } from 'lucide-react'
-import Link from 'next/link'
 
 export default function NotFound() {
   return (
@@ -18,7 +18,9 @@ export default function NotFound() {
       <StatusPage
         variant="not-found"
         title={$t('Page introuvable')}
-        text={$t('Cette adresse ne mène nulle part : la page a peut-être été déplacée ou supprimée, ou le lien est incomplet.')}
+        text={$t(
+          'Cette adresse ne mène nulle part : la page a peut-être été déplacée ou supprimée, ou le lien est incomplet.',
+        )}
         actions={
           <>
             <Button variant="outline" onClick={() => window.history.back()}>

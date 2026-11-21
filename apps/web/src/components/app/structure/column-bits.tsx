@@ -1,16 +1,35 @@
 'use client'
 
 import type { ColumnMeta, Fingerprint, Visibility } from '@eodia/contracts'
-import { SEMANTIC_GROUPS, type SemanticType, VISIBILITIES, kindOfTrinoType } from '@eodia/contracts'
+import { kindOfTrinoType, SEMANTIC_GROUPS, type SemanticType, VISIBILITIES } from '@eodia/contracts'
+import * as SelectPrimitive from '@radix-ui/react-select'
+import {
+  Activity,
+  Binary,
+  Braces,
+  Calendar,
+  CalendarClock,
+  Clock,
+  Hash,
+  KeyRound,
+  Link2,
+  ToggleLeft,
+  Type,
+} from 'lucide-react'
 import { Choice } from '@/components/ui/choice'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Hint } from '@/components/ui/tooltip'
 import { formatCount } from '@/lib/format'
 import { $t, $tp, intlLocale, msg } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import * as SelectPrimitive from '@radix-ui/react-select'
-import { Activity, Binary, Braces, Calendar, CalendarClock, Clock, Hash, KeyRound, Link2, ToggleLeft, Type } from 'lucide-react'
 
 const NONE = 'semantic:none'
 
@@ -73,17 +92,40 @@ export const VISIBILITY_TEXT: Record<Visibility, string> = {
 }
 
 /** The semantic type, chosen in the groups of the plan: Identité, Catégorie, Texte… */
-export function SemanticSelect({ value, onChange, disabled, className }: { value: string | null; onChange: (v: SemanticType | null) => void; disabled?: boolean; className?: string }) {
+export function SemanticSelect({
+  value,
+  onChange,
+  disabled,
+  className,
+}: {
+  value: string | null
+  onChange: (v: SemanticType | null) => void
+  disabled?: boolean
+  className?: string
+}) {
   return (
-    <Select value={value ?? NONE} onValueChange={(v) => onChange(v === NONE ? null : (v as SemanticType))} disabled={disabled}>
-      <SelectTrigger aria-label={$t('Type sémantique')} className={cn('h-8 min-w-0 px-2.5 text-sm [&>span]:min-w-0 [&>span]:truncate', !value && 'text-muted-foreground', className)}>
+    <Select
+      value={value ?? NONE}
+      onValueChange={(v) => onChange(v === NONE ? null : (v as SemanticType))}
+      disabled={disabled}
+    >
+      <SelectTrigger
+        aria-label={$t('Type sémantique')}
+        className={cn(
+          'h-8 min-w-0 px-2.5 text-sm [&>span]:min-w-0 [&>span]:truncate',
+          !value && 'text-muted-foreground',
+          className,
+        )}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent className="max-h-80">
         <SelectItem value={NONE}>{$t('Aucun type')}</SelectItem>
         {SEMANTIC_GROUPS.map((g) => (
           <SelectGroup key={g.key}>
-            <SelectPrimitive.Label className="px-2 pt-2.5 pb-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">{$t(SEMANTIC_GROUP_TEXT[g.key])}</SelectPrimitive.Label>
+            <SelectPrimitive.Label className="px-2 pt-2.5 pb-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+              {$t(SEMANTIC_GROUP_TEXT[g.key])}
+            </SelectPrimitive.Label>
             {g.types.map((t) => (
               <SelectItem key={t} value={t}>
                 {$t(SEMANTIC_TEXT[t])}
@@ -96,7 +138,17 @@ export function SemanticSelect({ value, onChange, disabled, className }: { value
   )
 }
 
-export function VisibilitySelect({ value, onChange, disabled, className }: { value: Visibility; onChange: (v: Visibility) => void; disabled?: boolean; className?: string }) {
+export function VisibilitySelect({
+  value,
+  onChange,
+  disabled,
+  className,
+}: {
+  value: Visibility
+  onChange: (v: Visibility) => void
+  disabled?: boolean
+  className?: string
+}) {
   return (
     <Choice
       value={value}
@@ -112,7 +164,16 @@ export function VisibilitySelect({ value, onChange, disabled, className }: { val
 /** A small glyph for the kind of a Trino type. */
 export function TypeGlyph({ type, className }: { type: string; className?: string }) {
   const kind = kindOfTrinoType(type)
-  const Icon = { number: Hash, text: Type, date: Calendar, datetime: CalendarClock, time: Clock, boolean: ToggleLeft, json: Braces, other: Binary }[kind]
+  const Icon = {
+    number: Hash,
+    text: Type,
+    date: Calendar,
+    datetime: CalendarClock,
+    time: Clock,
+    boolean: ToggleLeft,
+    json: Braces,
+    other: Binary,
+  }[kind]
   return <Icon className={cn('size-3.5 shrink-0 text-muted-foreground', className)} />
 }
 
@@ -136,7 +197,10 @@ export function KeyBadge({ column }: { column: ColumnMeta }) {
   return null
 }
 
-const percent = (pct: number) => new Intl.NumberFormat(intlLocale(), { style: 'percent', maximumFractionDigits: 1 }).format(pct / 100)
+const percent = (pct: number) =>
+  new Intl.NumberFormat(intlLocale(), { style: 'percent', maximumFractionDigits: 1 }).format(
+    pct / 100,
+  )
 
 const short = (v: string | number | null | undefined) => {
   if (v === null || v === undefined) return '—'
@@ -146,7 +210,9 @@ const short = (v: string | number | null | undefined) => {
 
 export function fingerprintLine(fp: Fingerprint): string {
   const nulls = fp.sample ? (fp.nulls / fp.sample) * 100 : 0
-  return $tp(fp.distinct, '{count} distincte · {pct} nulls', '{count} distinctes · {pct} nulls', { pct: percent(nulls) })
+  return $tp(fp.distinct, '{count} distincte · {pct} nulls', '{count} distinctes · {pct} nulls', {
+    pct: percent(nulls),
+  })
 }
 
 /** What the sync measured: distinct values, nulls, min and max, in a popover. */
@@ -157,7 +223,12 @@ export function FingerprintPopover({ fp }: { fp: Fingerprint | null }) {
     <Popover>
       <Hint label={$t('Empreinte')}>
         <PopoverTrigger asChild>
-          <button type="button" onClick={(e) => e.stopPropagation()} className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={$t('Empreinte')}>
+          <button
+            type="button"
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+            aria-label={$t('Empreinte')}
+          >
             <Activity className="size-4" />
           </button>
         </PopoverTrigger>
@@ -169,19 +240,35 @@ export function FingerprintPopover({ fp }: { fp: Fingerprint | null }) {
   )
 }
 
-export function FingerprintDetails({ fp, nullPct = fp.sample ? (fp.nulls / fp.sample) * 100 : 0 }: { fp: Fingerprint; nullPct?: number }) {
+export function FingerprintDetails({
+  fp,
+  nullPct = fp.sample ? (fp.nulls / fp.sample) * 100 : 0,
+}: {
+  fp: Fingerprint
+  nullPct?: number
+}) {
   const rows: [string, string][] = [
     [$t('Échantillon'), $tp(fp.sample, '{count} ligne', '{count} lignes')],
     [$t('Valeurs distinctes'), formatCount(fp.distinct)],
     [$t('Nulls'), `${formatCount(fp.nulls)} (${percent(nullPct)})`],
-    ...(fp.min !== undefined && fp.min !== null ? [[$t('Minimum'), short(fp.min)] as [string, string]] : []),
-    ...(fp.max !== undefined && fp.max !== null ? [[$t('Maximum'), short(fp.max)] as [string, string]] : []),
-    ...(fp.avg !== undefined && fp.avg !== null ? [[$t('Moyenne'), short(fp.avg)] as [string, string]] : []),
-    ...(fp.avg_length !== undefined && fp.avg_length !== null ? [[$t('Longueur moyenne'), short(fp.avg_length)] as [string, string]] : []),
+    ...(fp.min !== undefined && fp.min !== null
+      ? [[$t('Minimum'), short(fp.min)] as [string, string]]
+      : []),
+    ...(fp.max !== undefined && fp.max !== null
+      ? [[$t('Maximum'), short(fp.max)] as [string, string]]
+      : []),
+    ...(fp.avg !== undefined && fp.avg !== null
+      ? [[$t('Moyenne'), short(fp.avg)] as [string, string]]
+      : []),
+    ...(fp.avg_length !== undefined && fp.avg_length !== null
+      ? [[$t('Longueur moyenne'), short(fp.avg_length)] as [string, string]]
+      : []),
   ]
   return (
     <div className="space-y-2">
-      <div className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{$t('Empreinte')}</div>
+      <div className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+        {$t('Empreinte')}
+      </div>
       <dl className="space-y-1.5 text-sm">
         {rows.map(([k, v]) => (
           <div key={k} className="flex gap-2">
@@ -191,7 +278,10 @@ export function FingerprintDetails({ fp, nullPct = fp.sample ? (fp.nulls / fp.sa
         ))}
       </dl>
       <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-        <div className="h-full rounded-full bg-amber-400" style={{ width: `${Math.min(100, nullPct)}%` }} />
+        <div
+          className="h-full rounded-full bg-amber-400"
+          style={{ width: `${Math.min(100, nullPct)}%` }}
+        />
       </div>
       <div className="text-[11px] text-muted-foreground">{$t('Part de valeurs nulles')}</div>
     </div>

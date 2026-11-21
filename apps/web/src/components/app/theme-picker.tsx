@@ -1,5 +1,11 @@
 'use client'
 
+import type { Folder, ResolvedTheme, Theme, ThemeSettings } from '@eodia/contracts'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Check, Settings2 } from 'lucide-react'
+import Link from 'next/link'
+import type { ComponentType, ReactNode } from 'react'
+import { toast } from 'sonner'
 import { Choice } from '@/components/ui/choice'
 import { api } from '@/lib/api'
 import { $t } from '@/lib/i18n'
@@ -7,12 +13,6 @@ import { schemeColors } from '@/lib/palettes'
 import { keys, useMe } from '@/lib/queries'
 import { ThemeScope } from '@/lib/theme'
 import { cn } from '@/lib/utils'
-import type { Folder, ResolvedTheme, Theme, ThemeSettings } from '@eodia/contracts'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, Settings2 } from 'lucide-react'
-import Link from 'next/link'
-import type { ComponentType, ReactNode } from 'react'
-import { toast } from 'sonner'
 
 export const useThemes = () =>
   useQuery({
@@ -46,7 +46,10 @@ const BARS = [45, 80, 60, 95]
 export function ThemeThumb({
   settings,
   className,
-}: { settings: ThemeSettings | null; className?: string }) {
+}: {
+  settings: ThemeSettings | null
+  className?: string
+}) {
   const s = settings ?? {}
   const colors = schemeColors(s.scheme, s.colors, false, 4).slice(0, 4)
   return (
@@ -85,7 +88,12 @@ export function ThemeThumb({
 
 /** The pieces of a menu — a dropdown's or a right click's — the theme entries are made of. */
 export interface MenuParts {
-  readonly Item: ComponentType<{ onSelect?: (event: Event) => void; className?: string; asChild?: boolean; children?: ReactNode }>
+  readonly Item: ComponentType<{
+    onSelect?: (event: Event) => void
+    className?: string
+    asChild?: boolean
+    children?: ReactNode
+  }>
   readonly Separator: ComponentType<{ className?: string }>
 }
 
@@ -97,7 +105,10 @@ export function ThemeEntries({ folderId, M }: { folderId: string; M: MenuParts }
   const qc = useQueryClient()
   const { data: me } = useMe()
   const { data: themes = [] } = useThemes()
-  const { data: folder } = useQuery({ queryKey: ['folder', folderId], queryFn: () => api.get<Folder>(`/v1/folders/${folderId}`) })
+  const { data: folder } = useQuery({
+    queryKey: ['folder', folderId],
+    queryFn: () => api.get<Folder>(`/v1/folders/${folderId}`),
+  })
   const value = folder?.theme ?? null
   const resolved = folder?.resolved_theme ?? null
   const inherited = resolved && resolved.from.id !== folderId ? resolved : null
@@ -105,14 +116,33 @@ export function ThemeEntries({ folderId, M }: { folderId: string; M: MenuParts }
     if (theme === value) return
     try {
       await api.patch(`/v1/folders/${folderId}`, { theme })
-      await Promise.all([qc.invalidateQueries({ queryKey: ['folder', folderId] }), qc.invalidateQueries({ queryKey: keys.folders }), qc.invalidateQueries({ queryKey: ['dashboard'] })])
-      toast.success(theme ? $t('Thème posé : tout le dossier le porte.') : $t('Le dossier reprend le thème dont il hérite.'))
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['folder', folderId] }),
+        qc.invalidateQueries({ queryKey: keys.folders }),
+        qc.invalidateQueries({ queryKey: ['dashboard'] }),
+      ])
+      toast.success(
+        theme
+          ? $t('Thème posé : tout le dossier le porte.')
+          : $t('Le dossier reprend le thème dont il hérite.'),
+      )
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err))
     }
   }
-  const entry = (key: string, settings: ThemeSettings | null, name: string, hint: string | null, on: boolean, theme: string | null) => (
-    <M.Item key={key} onSelect={() => void choose(theme)} className={cn('gap-3 py-1.5', on && 'bg-primary/5')}>
+  const entry = (
+    key: string,
+    settings: ThemeSettings | null,
+    name: string,
+    hint: string | null,
+    on: boolean,
+    theme: string | null,
+  ) => (
+    <M.Item
+      key={key}
+      onSelect={() => void choose(theme)}
+      className={cn('gap-3 py-1.5', on && 'bg-primary/5')}
+    >
       <ThemeThumb settings={settings} />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{name}</span>
@@ -128,7 +158,9 @@ export function ThemeEntries({ folderId, M }: { folderId: string; M: MenuParts }
           'inherit',
           inherited?.settings ?? null,
           inherited ? $t('Hériter : {theme}', { theme: inherited.name }) : $t('Aucun thème'),
-          inherited ? $t('du dossier « {from} »', { from: inherited.from.name }) : $t('L’habillage par défaut'),
+          inherited
+            ? $t('du dossier « {from} »', { from: inherited.from.name })
+            : $t('L’habillage par défaut'),
           value === null,
           null,
         )}
@@ -136,7 +168,11 @@ export function ThemeEntries({ folderId, M }: { folderId: string; M: MenuParts }
         {themes.map((t) => entry(t.id, t.settings, t.name, null, value === t.id, t.id))}
       </div>
       <M.Separator />
-      <p className="w-72 px-2 py-1 text-[11px] text-muted-foreground">{$t('Ses sous-dossiers, questions et tableaux de bord le portent, sauf là où un autre thème est posé.')}</p>
+      <p className="w-72 px-2 py-1 text-[11px] text-muted-foreground">
+        {$t(
+          'Ses sous-dossiers, questions et tableaux de bord le portent, sauf là où un autre thème est posé.',
+        )}
+      </p>
       {me?.is_admin ? (
         <M.Item asChild>
           <Link href="/admin/themes">

@@ -1,5 +1,6 @@
 'use client'
 
+import { apiUrl, BASE_PATH } from '@/lib/base-path'
 import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
 import { $t, $tp } from '@/lib/i18n'
@@ -33,7 +34,7 @@ const fold = (s: string) =>
     .toLowerCase()
 
 function Overview({ doc, endpoints, onSelect, onToken }: { doc: OpenApiDoc; endpoints: number; onSelect: (s: Selection) => void; onToken: () => void }) {
-  const origin = typeof window === 'undefined' ? '' : window.location.origin
+  const origin = typeof window === 'undefined' ? '' : window.location.origin + BASE_PATH
   const { data: me } = useMe()
   const cards = [
     { label: $t('Adresse de base'), value: `${origin}/api/v1` },
@@ -209,7 +210,7 @@ export function DocsViewer() {
           <KeyRound /> {$t('Créer un jeton')}
         </Button>
       </div>
-      <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs text-code-foreground/65 hover:text-code-foreground">
+      <a href={apiUrl('/v1/openapi.json')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs text-code-foreground/65 hover:text-code-foreground">
         <Download className="size-3.5" /> {$t('Télécharger la spécification OpenAPI 3.1')}
       </a>
     </div>

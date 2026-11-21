@@ -1,10 +1,38 @@
 'use client'
 
 import type { DashboardCard, DashboardTab, LookColor, Question } from '@eodia/contracts'
+import { useQueries } from '@tanstack/react-query'
+import {
+  BarChart3,
+  Copy,
+  Eye,
+  Heading,
+  ImageIcon,
+  LayoutGrid,
+  Link2,
+  ListFilter,
+  type LucideIcon,
+  Minus,
+  MousePointerClick,
+  SlidersHorizontal,
+  Smile,
+  Sparkles,
+  Trash2,
+  Type,
+} from 'lucide-react'
+import { domToJpeg } from 'modern-screenshot'
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { LookIcon } from '@/components/app/look'
 import { IconPicker } from '@/components/app/structure/pickers'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -14,10 +42,6 @@ import { LOOK_HEX } from '@/lib/format'
 import { $t, $tp } from '@/lib/i18n'
 import { keys } from '@/lib/queries'
 import { cn } from '@/lib/utils'
-import { useQueries } from '@tanstack/react-query'
-import { BarChart3, Copy, Eye, type LucideIcon, Heading, ImageIcon, Link2, ListFilter, Minus, MousePointerClick, Smile, SlidersHorizontal, Sparkles, Trash2, Type, LayoutGrid } from 'lucide-react'
-import { domToJpeg } from 'modern-screenshot'
-import { useState, useSyncExternalStore } from 'react'
 
 // ── Pictures of the tabs ────────────────────────────────────────────────────
 // A tab is pictured when it has been shown with its cards loaded; hovering it afterwards shows
@@ -78,20 +102,84 @@ export async function pictureTab(key: string, grid: HTMLElement): Promise<void> 
 }
 
 /** A tab's name, after its pictogram — in its colour, when it has one. */
-export function TabLabel({ tab, className }: { tab: Pick<DashboardTab, 'label' | 'icon' | 'color'>; className?: string }) {
+export function TabLabel({
+  tab,
+  className,
+}: {
+  tab: Pick<DashboardTab, 'label' | 'icon' | 'color'>
+  className?: string
+}) {
   return (
     <span className={cn('inline-flex min-w-0 items-center gap-1.5', className)}>
-      {tab.icon ? <LookIcon name={tab.icon} color={tab.color ?? null} className="size-3.5 shrink-0" /> : null}
+      {tab.icon ? (
+        <LookIcon name={tab.icon} color={tab.color ?? null} className="size-3.5 shrink-0" />
+      ) : null}
       <span className="truncate">{tab.label}</span>
     </span>
   )
 }
 
-/** The underline of the open tab: the tab's colour, or the theme's. */
-export function TabMark({ color }: { color?: LookColor | undefined }) {
-  return <span className={cn('pointer-events-none absolute inset-x-0 bottom-0 h-0.5 rounded-full', !color && 'bg-primary')} style={color ? { background: LOOK_HEX[color] } : undefined} />
-}
+type Box = { x: number; w: number }
 
+/**
+ * The open tab's underline, in its colour (or the theme's): it slides from one tab to the next.
+ * It sits first in the row and follows the child marked `data-active="true"`; `layout` changes
+ * whenever the tabs may have moved.
+ */
+export function TabThumb({
+  active,
+  color,
+  layout,
+}: {
+  active: string | null
+  color?: LookColor | undefined
+  layout: string
+}) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [box, setBox] = useState<Box | null>(null)
+  // Placed at once the first time, slid afterwards.
+  const [slide, setSlide] = useState(false)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `active` and `layout` say when to measure again.
+  useLayoutEffect(() => {
+    const row = ref.current?.parentElement
+    if (!row) return
+    const measure = () => {
+      const el = row.querySelector<HTMLElement>(':scope > [data-active="true"]')
+      setBox((b) => {
+        if (!el) return null
+        const n = { x: el.offsetLeft, w: el.offsetWidth }
+        return b && b.x === n.x && b.w === n.w ? b : n
+      })
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    for (const child of row.children) observer.observe(child)
+    return () => observer.disconnect()
+  }, [active, layout])
+  useLayoutEffect(() => {
+    if (!box || slide) return
+    const frame = requestAnimationFrame(() => setSlide(true))
+    return () => cancelAnimationFrame(frame)
+  }, [box, slide])
+  return (
+    <span
+      ref={ref}
+      aria-hidden="true"
+      className={cn(
+        'pointer-events-none absolute bottom-0 left-0 h-0.5 rounded-full',
+        !color && 'bg-primary',
+        slide &&
+          'transition-[transform,width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none',
+        !box && 'opacity-0',
+      )}
+      style={{
+        transform: `translateX(${box?.x ?? 0}px)`,
+        width: box?.w ?? 0,
+        ...(color ? { background: LOOK_HEX[color] } : {}),
+      }}
+    />
+  )
+}
 const KIND_ICONS: Record<DashboardCard['kind'], LucideIcon> = {
   question: BarChart3,
   heading: Heading,
@@ -111,11 +199,32 @@ const KIND_ICONS: Record<DashboardCard['kind'], LucideIcon> = {
  * What a tab holds, seen from its name: its description, then its cards drawn small, where they
  * sit — a map of the tab, before one opens it. Questions' names are read once, then cached.
  */
-export function TabPreview({ tab, cards, columns, names = true, shotKey }: { tab: DashboardTab; cards: readonly DashboardCard[]; columns: number; names?: boolean; shotKey: string }) {
+export function TabPreview({
+  tab,
+  cards,
+  columns,
+  names = true,
+  shotKey,
+}: {
+  tab: DashboardTab
+  cards: readonly DashboardCard[]
+  columns: number
+  names?: boolean
+  shotKey: string
+}) {
   const shot = useTabShot(shotKey)
-  const ids = [...new Set(cards.flatMap((c) => (c.kind === 'question' && !c.title && c.question ? [c.question] : [])))]
+  const ids = [
+    ...new Set(
+      cards.flatMap((c) => (c.kind === 'question' && !c.title && c.question ? [c.question] : [])),
+    ),
+  ]
   const questions = useQueries({
-    queries: ids.map((id) => ({ queryKey: keys.question(id), queryFn: () => api.get<Question>(`/v1/questions/${id}`), enabled: names && !shot, staleTime: 60_000 })),
+    queries: ids.map((id) => ({
+      queryKey: keys.question(id),
+      queryFn: () => api.get<Question>(`/v1/questions/${id}`),
+      enabled: names && !shot,
+      staleTime: 60_000,
+    })),
   })
   const nameOf = new Map(ids.map((id, i) => [id, questions[i]?.data?.name]))
   const placed = cards.filter((c) => c.kind !== 'separator')
@@ -125,19 +234,33 @@ export function TabPreview({ tab, cards, columns, names = true, shotKey }: { tab
   const unit = width / columns
   const height = Math.min(rows * unit * 0.55, 190)
   const scaleY = height / rows
-  const titleOf = (c: DashboardCard) => c.title || (c.kind === 'heading' ? c.text : undefined) || (c.question ? nameOf.get(c.question) : undefined) || ''
+  const titleOf = (c: DashboardCard) =>
+    c.title ||
+    (c.kind === 'heading' ? c.text : undefined) ||
+    (c.question ? nameOf.get(c.question) : undefined) ||
+    ''
   return (
     <div className="w-[18.5rem] space-y-2 p-1">
       <div>
         <div className="text-sm font-semibold text-foreground">
           <TabLabel tab={tab} />
         </div>
-        {tab.description ? <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{tab.description}</p> : null}
+        {tab.description ? (
+          <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{tab.description}</p>
+        ) : null}
       </div>
       {shot ? (
-        <img src={shot} alt="" className="block w-[272px] rounded-lg border object-cover object-top shadow-xs" style={{ maxHeight: 190 }} />
+        <img
+          src={shot}
+          alt=""
+          className="block w-[272px] rounded-lg border object-cover object-top shadow-xs"
+          style={{ maxHeight: 190 }}
+        />
       ) : placed.length ? (
-        <div className="relative overflow-hidden rounded-lg border bg-muted/40" style={{ width, height }}>
+        <div
+          className="relative overflow-hidden rounded-lg border bg-muted/40"
+          style={{ width, height }}
+        >
           {placed.map((c) => {
             const Icon = KIND_ICONS[c.kind] ?? BarChart3
             const title = titleOf(c)
@@ -145,9 +268,17 @@ export function TabPreview({ tab, cards, columns, names = true, shotKey }: { tab
               <div
                 key={c.id}
                 className="absolute flex items-start gap-1 overflow-hidden rounded-[4px] border bg-background px-1 py-0.5 text-[9px] leading-tight text-muted-foreground"
-                style={{ left: c.x * unit + 1.5, top: c.y * scaleY + 1.5, width: c.w * unit - 3, height: Math.max(c.h * scaleY - 3, 8) }}
+                style={{
+                  left: c.x * unit + 1.5,
+                  top: c.y * scaleY + 1.5,
+                  width: c.w * unit - 3,
+                  height: Math.max(c.h * scaleY - 3, 8),
+                }}
               >
-                <Icon className="mt-px size-2.5 shrink-0" style={tab.color ? { color: LOOK_HEX[tab.color] } : undefined} />
+                <Icon
+                  className="mt-px size-2.5 shrink-0"
+                  style={tab.color ? { color: LOOK_HEX[tab.color] } : undefined}
+                />
                 <span className="line-clamp-2 min-w-0">{title}</span>
               </div>
             )
@@ -156,7 +287,9 @@ export function TabPreview({ tab, cards, columns, names = true, shotKey }: { tab
       ) : (
         <p className="text-xs text-muted-foreground">{$t('Onglet vide.')}</p>
       )}
-      <p className="text-[11px] text-muted-foreground">{$tp(placed.length, '{count} carte', '{count} cartes')}</p>
+      <p className="text-[11px] text-muted-foreground">
+        {$tp(placed.length, '{count} carte', '{count} cartes')}
+      </p>
     </div>
   )
 }
@@ -176,7 +309,13 @@ export function TabSettingsDialog({
   /** How the display condition reads, when the tab has one. */
   conditionLabel?: string | undefined
   canRemove: boolean
-  onSave: (patch: Pick<DashboardTab, 'label'> & { icon: string | undefined; color: LookColor | undefined; description: string | undefined }) => void
+  onSave: (
+    patch: Pick<DashboardTab, 'label'> & {
+      icon: string | undefined
+      color: LookColor | undefined
+      description: string | undefined
+    },
+  ) => void
   onCondition: () => void
   onRemove: () => void
   /** A copy of the tab and its cards, just after it. */
@@ -188,7 +327,12 @@ export function TabSettingsDialog({
   const [color, setColor] = useState<LookColor | null>(tab.color ?? null)
   const [description, setDescription] = useState(tab.description ?? '')
   const save = () => {
-    onSave({ label: label.trim() || tab.label, icon: icon ?? undefined, color: color ?? undefined, description: description.trim() || undefined })
+    onSave({
+      label: label.trim() || tab.label,
+      icon: icon ?? undefined,
+      color: color ?? undefined,
+      description: description.trim() || undefined,
+    })
     onClose()
   }
   return (
@@ -196,7 +340,11 @@ export function TabSettingsDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{$t('Réglages de l’onglet')}</DialogTitle>
-          <DialogDescription>{$t('Son nom, son pictogramme et sa couleur dans la rangée d’onglets ; sa description s’affiche au survol, avec un aperçu de ses cartes.')}</DialogDescription>
+          <DialogDescription>
+            {$t(
+              'Son nom, son pictogramme et sa couleur dans la rangée d’onglets ; sa description s’affiche au survol, avec un aperçu de ses cartes.',
+            )}
+          </DialogDescription>
         </DialogHeader>
         <form
           className="space-y-4"
@@ -214,23 +362,51 @@ export function TabSettingsDialog({
                 color={color}
                 onColorChange={setColor}
                 trigger={
-                  <button type="button" aria-label={$t('Pictogramme et couleur')} className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background hover:bg-accent">
-                    {icon ? <LookIcon name={icon} color={color} className="size-4" /> : <Smile className="size-4 text-muted-foreground" />}
+                  <button
+                    type="button"
+                    aria-label={$t('Pictogramme et couleur')}
+                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background hover:bg-accent"
+                  >
+                    {icon ? (
+                      <LookIcon name={icon} color={color} className="size-4" />
+                    ) : (
+                      <Smile className="size-4 text-muted-foreground" />
+                    )}
                   </button>
                 }
               />
-              <Input autoFocus value={label} onChange={(e) => setLabel(e.target.value)} maxLength={120} />
+              <Input
+                autoFocus
+                value={label}
+                onChange={(e) => setLabel(e.target.value)}
+                maxLength={120}
+              />
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">{$t('Description (facultatif)')}</Label>
-            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} placeholder={$t('Les ventes du mois, par canal et par région…')} className="min-h-16 text-sm" />
+            <Label className="text-xs text-muted-foreground">
+              {$t('Description (facultatif)')}
+            </Label>
+            <Textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              maxLength={300}
+              placeholder={$t('Les ventes du mois, par canal et par région…')}
+              className="min-h-16 text-sm"
+            />
           </div>
           <div className="flex items-center gap-3 rounded-lg border px-3 py-2.5">
-            <Eye className={cn('size-4 shrink-0', conditionLabel ? 'text-violet-600' : 'text-muted-foreground')} />
+            <Eye
+              className={cn(
+                'size-4 shrink-0',
+                conditionLabel ? 'text-violet-600' : 'text-muted-foreground',
+              )}
+            />
             <div className="min-w-0 flex-1 text-sm">
               <div className="font-medium">{$t('Condition d’affichage')}</div>
-              <div className="truncate text-xs text-muted-foreground">{conditionLabel ? `${$t('Affiché si')} ${conditionLabel}` : $t('Toujours affiché')}</div>
+              <div className="truncate text-xs text-muted-foreground">
+                {conditionLabel ? `${$t('Affiché si')} ${conditionLabel}` : $t('Toujours affiché')}
+              </div>
             </div>
             <Button
               type="button"

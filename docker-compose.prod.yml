@@ -4,8 +4,8 @@
 #   docker compose -f docker-compose.prod.yml up -d --build
 #
 # Services : catalog (PostgreSQL de l'application), trino (moteur unique ; il demande chaque
-# autorisation à l'API via l'endpoint OPA interne), api, worker, web, mcp, caddy (HTTPS).
-# Une seule image (Dockerfile à la racine) sert api, worker, web et mcp.
+# autorisation au serveur via l'endpoint OPA interne), server (API, OPA, MCP et file de jobs),
+# web, caddy (HTTPS). Une seule image (Dockerfile à la racine) sert server et web.
 #
 # ── Variables (fichier .env à côté de ce fichier, ou environnement) ─────────────
 # Obligatoires
@@ -23,6 +23,10 @@
 #   MAX_ROWS             lignes lues au plus par requête de l'interface (2000)
 #   QUERY_TIMEOUT_MS     délai maximal d'une requête (120000)
 #   CACHE_TTL            durée du cache de résultats en secondes (300)
+#   CACHE_STALE_TTL      secondes où un résultat expiré s'affiche encore, recalculé derrière (604800)
+#   WORKER_CONCURRENCY   tâches menées en même temps par la file de jobs (3)
+#   SYNC_CONCURRENCY     requêtes en même temps d'une synchronisation sur sa source (4)
+#   SYNC_QUERY_TIMEOUT_MS délai d'une requête de synchro ; au-delà, l'élément est sauté (120000)
 #   PASSWORD_LOGIN       connexion par mot de passe, 0 pour la couper (1)
 #   OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET, OIDC_LABEL,
 #   OIDC_SCOPES, OIDC_ATTRIBUTE_CLAIMS, OIDC_GROUPS_CLAIM
@@ -48,7 +52,7 @@ x-app: &app
     context: .
     args:
       # Next fige ses rewrites au build ; derrière Caddy, /api/* ne passe de toute façon pas par lui.
-      API_URL: http://api:4100
+      API_URL: http://server:4200
       # Les pages pré-rendues doivent annoncer l'adresse publique de leur image de partage.
       PUBLIC_URL: ${PUBLIC_URL:-https://${DOMAIN:?DOMAIN manquant}}
   restart: unless-stopped
@@ -66,6 +70,10 @@ x-app: &app
     MAX_ROWS: ${MAX_ROWS:-2000}
     QUERY_TIMEOUT_MS: ${QUERY_TIMEOUT_MS:-120000}
     CACHE_TTL: ${CACHE_TTL:-300}
+    CACHE_STALE_TTL: ${CACHE_STALE_TTL:-604800}
+    WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-3}
+    SYNC_CONCURRENCY: ${SYNC_CONCURRENCY:-4}
+    SYNC_QUERY_TIMEOUT_MS: ${SYNC_QUERY_TIMEOUT_MS:-120000}
     PASSWORD_LOGIN: ${PASSWORD_LOGIN:-1}
     OIDC_ISSUER: ${OIDC_ISSUER:-}
     OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
@@ -87,8 +95,8 @@ x-app: &app
     AI_HOURLY_QUOTA: ${AI_HOURLY_QUOTA:-60}
     AI_PROVIDER_SSL_VERIFY: ${AI_PROVIDER_SSL_VERIFY:-true}
     DEMO: ${DEMO:-0}
-    # Les jobs tournent dans le service worker, pas dans l'API.
-    INPROCESS_WORKER: '0'
+    # Les jobs tournent dans le serveur (un seul processus pour l'API, l'OPA, le MCP et la file).
+    INPROCESS_WORKER: "1"
 
 services:
   catalog:
@@ -100,7 +108,7 @@ services:
       POSTGRES_DB: eodia
     volumes: [catalog-data:/var/lib/postgresql/data]
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U eodia']
+      test: ["CMD-SHELL", "pg_isready -U eodia"]
       interval: 5s
       retries: 20
 
@@ -109,56 +117,44 @@ services:
     restart: unless-stopped
     environment:
       CATALOG_MANAGEMENT: dynamic
-      # Trino demande chaque autorisation à l'API : allow, batch, row-filters, column-masks.
-      OPA_URL: http://api:4100/internal/opa/${OPA_SECRET:?OPA_SECRET manquant}
+      # Trino demande chaque autorisation au serveur : allow, batch, row-filters, column-masks.
+      OPA_URL: http://server:4200/internal/opa/${OPA_SECRET:?OPA_SECRET manquant}
     volumes:
       - ./docker/trino/etc/config.properties:/etc/trino/config.properties:ro
       - ./docker/trino/etc/access-control.properties:/etc/trino/access-control.properties:ro
       - ./docker/trino/etc/jvm.config:/etc/trino/jvm.config:ro
     healthcheck:
-      test: ['CMD', 'curl', '-fs', 'http://localhost:8080/v1/info']
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/v1/info"]
       interval: 5s
       retries: 60
 
-  api:
+  # Le serveur : API REST, endpoint OPA de Trino, MCP (/mcp) et file de jobs.
+  server:
     <<: *app
-    command: ['api']
+    command: ["server"]
     depends_on:
       catalog: { condition: service_healthy }
-      # Pas d'attente de Trino : l'API doit écouter avant que Trino ne l'interroge.
+      # Pas d'attente de Trino : le serveur doit écouter avant que Trino ne l'interroge.
     healthcheck:
-      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:4100/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4200/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
       interval: 10s
       start_period: 30s
       retries: 6
 
-  worker:
-    <<: *app
-    command: ['worker']
-    depends_on:
-      api: { condition: service_healthy }
-      trino: { condition: service_healthy }
-
   web:
     <<: *app
-    command: ['web']
+    command: ["web"]
     environment:
       <<: *app-env
-      API_URL: http://api:4100
-      MCP_URL: http://mcp:4200
+      API_URL: http://server:4200
     depends_on:
-      api: { condition: service_healthy }
-
-  mcp:
-    <<: *app
-    command: ['mcp']
-    environment:
-      NODE_ENV: production
-      # Le serveur MCP ne détient aucun secret : il relaie le jeton de chaque appel à l'API.
-      API_URL: http://api:4100
-      MCP_PORT: '4200'
-    depends_on:
-      api: { condition: service_healthy }
+      server: { condition: service_healthy }
 
   # Le rendu des abonnements en PDF ou en image (Gotenberg, un Chromium sans écran) : facultatif.
   # Il n'ouvre que l'interface, sur le réseau de la pile : la page d'impression et ce qu'elle charge.
@@ -166,12 +162,18 @@ services:
     image: gotenberg/gotenberg:8.20.1
     profiles: [render]
     restart: unless-stopped
-    command: ['gotenberg', '--chromium-allow-list=^http://web:3100/.*', '--api-timeout=90s', '--libreoffice-auto-start=false']
+    command:
+      [
+        "gotenberg",
+        "--chromium-allow-list=^http://web:3100/.*",
+        "--api-timeout=90s",
+        "--libreoffice-auto-start=false",
+      ]
 
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
-    ports: ['80:80', '443:443', '443:443/udp']
+    ports: ["80:80", "443:443", "443:443/udp"]
     environment:
       DOMAIN: ${DOMAIN:?DOMAIN manquant}
       # Caddy refuse une directive « email » vide : à défaut, admin@ le domaine.
@@ -180,7 +182,7 @@ services:
       - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
-    depends_on: [web, api, mcp]
+    depends_on: [web, server]
 
 volumes:
   catalog-data:

@@ -3,8 +3,8 @@
 import type { BarFill, ColorScheme, ResolvedTheme, ThemeSettings } from '@eodia/contracts'
 import {
   type CSSProperties,
-  type ReactNode,
   createContext,
+  type ReactNode,
   useContext,
   useEffect,
   useSyncExternalStore,
@@ -46,9 +46,22 @@ export function fontReady(family: string): Promise<void> {
   let p = ready.get(family)
   if (!p) {
     loadFont(family)
-    const link = [...document.head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].find((l) => l.href.includes(`family=${encodeURIComponent(family).replace(/%20/g, '+')}:`))
-    const sheet = link && !link.sheet ? new Promise<void>((resolve) => link.addEventListener('load', () => resolve(), { once: true })) : Promise.resolve()
-    p = sheet.then(() => document.fonts.load(`600 12px '${family}'`)).then(() => document.fonts.load(`400 12px '${family}'`)).then(() => undefined, () => undefined)
+    const link = [
+      ...document.head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
+    ].find((l) => l.href.includes(`family=${encodeURIComponent(family).replace(/%20/g, '+')}:`))
+    const sheet =
+      link && !link.sheet
+        ? new Promise<void>((resolve) =>
+            link.addEventListener('load', () => resolve(), { once: true }),
+          )
+        : Promise.resolve()
+    p = sheet
+      .then(() => document.fonts.load(`600 12px '${family}'`))
+      .then(() => document.fonts.load(`400 12px '${family}'`))
+      .then(
+        () => undefined,
+        () => undefined,
+      )
     ready.set(family, p)
   }
   return p
@@ -162,7 +175,10 @@ export function ThemeScope({
 export function ThemeLogo({
   theme,
   className,
-}: { theme: ResolvedTheme | ThemeSettings | null | undefined; className?: string }) {
+}: {
+  theme: ResolvedTheme | ThemeSettings | null | undefined
+  className?: string
+}) {
   const s: ThemeSettings | null = theme
     ? 'settings' in theme
       ? (theme as ResolvedTheme).settings

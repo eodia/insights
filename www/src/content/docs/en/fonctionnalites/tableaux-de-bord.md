@@ -338,6 +338,12 @@ The retention time is decided from the most specific to the most general:
    query is kept about 17 minutes, between 1 minute and 24 hours);
 5. failing that, `CACHE_TTL` (300 seconds).
 
+Past that time, a result is not thrown away at once: it is kept `CACHE_STALE_TTL` seconds more
+(7 days by default, `0` to do without). A dashboard being opened shows it **right away**, the
+result’s time at the top of the card, while the query runs again; the card updates as soon as
+the fresh data arrives. Like the rest of the cache, it is only shown to people with exactly the
+same permissions.
+
 Results are kept in the PostgreSQL catalog, shared by all replicas, with a small in-memory cache
 in front. **Clear cache**, in **Administration › Settings**, forces the
 next queries to hit the sources again.

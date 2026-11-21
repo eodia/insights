@@ -1,5 +1,7 @@
 'use client'
 
+import { ArrowLeftRight, CalendarDays, CalendarRange, Repeat2, X } from 'lucide-react'
+import { useId, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Choice } from '@/components/ui/choice'
@@ -10,33 +12,33 @@ import { $t } from '@/lib/i18n'
 import {
   type Anchor,
   type Bound,
+  boundExpression,
   DEFAULT_ANCHOR,
   DEFAULT_ROLLING,
   PERIOD_GROUPS,
   PERIOD_UNITS,
   type PeriodUnit,
-  type Rolling,
-  boundExpression,
   periodLabel,
   periodSpanLabel,
+  type Rolling,
   readPeriod,
   resolvePeriod,
   rollingExpression,
   unitName,
 } from '@/lib/periods'
 import { cn } from '@/lib/utils'
-import { ArrowLeftRight, CalendarDays, CalendarRange, Repeat2, X } from 'lucide-react'
-import { useId, useMemo, useState } from 'react'
 
 type Mode = 'rolling' | 'bound' | 'dates'
 
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const iso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const fromIso = (s: string) => {
   const [y, m, d] = s.split('-').map(Number)
   return new Date(y ?? 0, (m ?? 1) - 1, d ?? 1)
 }
 
-const unitOptions = (count: number) => PERIOD_UNITS.map((u) => ({ value: u, label: unitName(u, count) }))
+const unitOptions = (count: number) =>
+  PERIOD_UNITS.map((u) => ({ value: u, label: unitName(u, count) }))
 
 /**
  * The period of a date filter, as complete as a person needs: shortcuts on the left — the
@@ -58,11 +60,24 @@ export function PeriodPicker({
   const currentId = useId()
   const read = useMemo(() => readPeriod(value), [value])
   const [mode, setMode] = useState<Mode>(read?.mode ?? 'rolling')
-  const [rolling, setRolling] = useState<Rolling>(read?.mode === 'rolling' ? read.rolling : DEFAULT_ROLLING)
-  const [bound, setBound] = useState<Bound>(read?.mode === 'bound' ? read.bound : { relation: 'before', anchor: DEFAULT_ANCHOR })
-  const [dates, setDates] = useState<{ from: string; to: string }>(read?.mode === 'dates' ? { from: read.from, to: read.to } : { from: '', to: '' })
+  const [rolling, setRolling] = useState<Rolling>(
+    read?.mode === 'rolling' ? read.rolling : DEFAULT_ROLLING,
+  )
+  const [bound, setBound] = useState<Bound>(
+    read?.mode === 'bound' ? read.bound : { relation: 'before', anchor: DEFAULT_ANCHOR },
+  )
+  const [dates, setDates] = useState<{ from: string; to: string }>(
+    read?.mode === 'dates' ? { from: read.from, to: read.to } : { from: '', to: '' },
+  )
 
-  const draft = mode === 'rolling' ? rollingExpression(rolling) : mode === 'bound' ? boundExpression(bound) : dates.from || dates.to ? `${dates.from}~${dates.to}` : ''
+  const draft =
+    mode === 'rolling'
+      ? rollingExpression(rolling)
+      : mode === 'bound'
+        ? boundExpression(bound)
+        : dates.from || dates.to
+          ? `${dates.from}~${dates.to}`
+          : ''
   const valid = draft !== '' && resolvePeriod(draft) !== null
   const anchor = bound.anchor
   const setAnchor = (a: Partial<Anchor>) => setBound({ ...bound, anchor: { ...anchor, ...a } })
@@ -73,7 +88,9 @@ export function PeriodPicker({
       <nav aria-label={$t('Raccourcis')} className="w-48 shrink-0 overflow-y-auto border-r p-1.5">
         {PERIOD_GROUPS.map((g) => (
           <div key={g.label} className="pb-1.5">
-            <div className="px-2 pt-1.5 pb-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{$t(g.label)}</div>
+            <div className="px-2 pt-1.5 pb-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+              {$t(g.label)}
+            </div>
             {g.presets.map((p) => (
               <button
                 key={p.value}
@@ -96,9 +113,24 @@ export function PeriodPicker({
           value={mode}
           onValueChange={setMode}
           options={[
-            { value: 'rolling', label: $t('Glissante'), icon: Repeat2, hint: $t('Les N derniers ou prochains jours, mois… ou il y a N périodes') },
-            { value: 'bound', label: $t('Avant, après'), icon: ArrowLeftRight, hint: $t('Avant, après, depuis ou jusqu’à un moment') },
-            { value: 'dates', label: $t('Dates'), icon: CalendarRange, hint: $t('Des jours précis sur le calendrier') },
+            {
+              value: 'rolling',
+              label: $t('Glissante'),
+              icon: Repeat2,
+              hint: $t('Les N derniers ou prochains jours, mois… ou il y a N périodes'),
+            },
+            {
+              value: 'bound',
+              label: $t('Avant, après'),
+              icon: ArrowLeftRight,
+              hint: $t('Avant, après, depuis ou jusqu’à un moment'),
+            },
+            {
+              value: 'dates',
+              label: $t('Dates'),
+              icon: CalendarRange,
+              hint: $t('Des jours précis sur le calendrier'),
+            },
           ]}
           aria-label={$t('Façon de dire la période')}
         />
@@ -126,20 +158,34 @@ export function PeriodPicker({
                   className="h-8 w-24"
                   aria-label={$t('Nombre')}
                 />
-                <Choice value={rolling.unit} onValueChange={(u) => setRolling({ ...rolling, unit: u as PeriodUnit })} options={unitOptions(rolling.count)} aria-label={$t('Unité')} className="w-40" />
+                <Choice
+                  value={rolling.unit}
+                  onValueChange={(u) => setRolling({ ...rolling, unit: u as PeriodUnit })}
+                  options={unitOptions(rolling.count)}
+                  aria-label={$t('Unité')}
+                  className="w-40"
+                />
               </div>
               {rolling.direction === 'past' ? (
                 <div className="flex items-center gap-2 text-[13px]">
-                  <Switch id={currentId} checked={rolling.current} onCheckedChange={(current) => setRolling({ ...rolling, current })} />
+                  <Switch
+                    id={currentId}
+                    checked={rolling.current}
+                    onCheckedChange={(current) => setRolling({ ...rolling, current })}
+                  />
                   <label htmlFor={currentId}>{$t('Inclure la période en cours')}</label>
                 </div>
               ) : null}
               <p className="text-xs text-muted-foreground">
                 {rolling.direction === 'ago'
-                  ? $t('Une seule période entière : le mois d’il y a 2 mois, l’année d’il y a 1 an…')
+                  ? $t(
+                      'Une seule période entière : le mois d’il y a 2 mois, l’année d’il y a 1 an…',
+                    )
                   : rolling.direction === 'past'
                     ? rolling.current
-                      ? $t('La période en cours compte pour une : « 3 derniers mois » couvre ce mois-ci et les deux d’avant.')
+                      ? $t(
+                          'La période en cours compte pour une : « 3 derniers mois » couvre ce mois-ci et les deux d’avant.',
+                        )
                       : $t('Des périodes complètes, la période en cours laissée de côté.')
                     : $t('À partir de la prochaine période.')}
               </p>
@@ -172,10 +218,24 @@ export function PeriodPicker({
                   className="w-52"
                 />
                 {anchor.kind === 'ago' ? (
-                  <Input type="number" min={1} max={9999} value={anchor.count} onChange={(e) => setAnchor({ count: Number(e.target.value) })} className="h-8 w-20" aria-label={$t('Nombre')} />
+                  <Input
+                    type="number"
+                    min={1}
+                    max={9999}
+                    value={anchor.count}
+                    onChange={(e) => setAnchor({ count: Number(e.target.value) })}
+                    className="h-8 w-20"
+                    aria-label={$t('Nombre')}
+                  />
                 ) : null}
                 {anchor.kind === 'this' || anchor.kind === 'last' || anchor.kind === 'ago' ? (
-                  <Choice value={anchor.unit} onValueChange={(u) => setAnchor({ unit: u as PeriodUnit })} options={unitOptions(anchor.kind === 'ago' ? anchor.count : 1)} aria-label={$t('Unité')} className="w-36" />
+                  <Choice
+                    value={anchor.unit}
+                    onValueChange={(u) => setAnchor({ unit: u as PeriodUnit })}
+                    options={unitOptions(anchor.kind === 'ago' ? anchor.count : 1)}
+                    aria-label={$t('Unité')}
+                    className="w-36"
+                  />
                 ) : null}
               </div>
               {anchor.kind === 'date' ? (
@@ -200,17 +260,36 @@ export function PeriodPicker({
           ) : (
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <DateField value={dates.from} onChange={(from) => setDates({ ...dates, from })} label={$t('Début')} placeholder={$t('Sans début')} />
+                <DateField
+                  value={dates.from}
+                  onChange={(from) => setDates({ ...dates, from })}
+                  label={$t('Début')}
+                  placeholder={$t('Sans début')}
+                />
                 <span className="text-muted-foreground">→</span>
-                <DateField value={dates.to} onChange={(to) => setDates({ ...dates, to })} label={$t('Fin')} placeholder={$t('Sans fin')} />
+                <DateField
+                  value={dates.to}
+                  onChange={(to) => setDates({ ...dates, to })}
+                  label={$t('Fin')}
+                  placeholder={$t('Sans fin')}
+                />
               </div>
               <Calendar
                 mode="range"
                 numberOfMonths={2}
-                selected={{ from: dates.from ? fromIso(dates.from) : undefined, to: dates.to ? fromIso(dates.to) : undefined }}
+                selected={{
+                  from: dates.from ? fromIso(dates.from) : undefined,
+                  to: dates.to ? fromIso(dates.to) : undefined,
+                }}
                 // The past is what one filters on most: last month and this one, when nothing is chosen.
-                defaultMonth={dates.from ? fromIso(dates.from) : new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)}
-                onSelect={(r) => setDates({ from: r?.from ? iso(r.from) : '', to: r?.to ? iso(r.to) : '' })}
+                defaultMonth={
+                  dates.from
+                    ? fromIso(dates.from)
+                    : new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
+                }
+                onSelect={(r) =>
+                  setDates({ from: r?.from ? iso(r.from) : '', to: r?.to ? iso(r.to) : '' })
+                }
                 className="rounded-lg border"
               />
             </div>
@@ -221,8 +300,12 @@ export function PeriodPicker({
         <div className="flex items-center gap-3 border-t pt-3">
           <CalendarDays className="size-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0 flex-1">
-            <div className="truncate font-medium">{valid ? periodLabel(draft) : $t('Période incomplète')}</div>
-            <div className="truncate text-xs text-muted-foreground">{valid ? periodSpanLabel(draft) : $t('Précisez au moins un jour.')}</div>
+            <div className="truncate font-medium">
+              {valid ? periodLabel(draft) : $t('Période incomplète')}
+            </div>
+            <div className="truncate text-xs text-muted-foreground">
+              {valid ? periodSpanLabel(draft) : $t('Précisez au moins un jour.')}
+            </div>
           </div>
           {onClear && value ? (
             <Button variant="ghost" size="sm" onClick={onClear}>
@@ -239,12 +322,34 @@ export function PeriodPicker({
 }
 
 /** A day typed or cleared — empty is an open side. */
-function DateField({ value, onChange, label, placeholder }: { value: string; onChange: (v: string) => void; label: string; placeholder: string }) {
+function DateField({
+  value,
+  onChange,
+  label,
+  placeholder,
+}: {
+  value: string
+  onChange: (v: string) => void
+  label: string
+  placeholder: string
+}) {
   return (
     <div className="relative flex-1">
-      <Input type="date" value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} placeholder={placeholder} className={cn('h-8 pr-7', !value && 'text-muted-foreground')} />
+      <Input
+        type="date"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label={label}
+        placeholder={placeholder}
+        className={cn('h-8 pr-7', !value && 'text-muted-foreground')}
+      />
       {value ? (
-        <button type="button" onClick={() => onChange('')} aria-label={$t('Effacer {what}', { what: label })} className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:bg-accent">
+        <button
+          type="button"
+          onClick={() => onChange('')}
+          aria-label={$t('Effacer {what}', { what: label })}
+          className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:bg-accent"
+        >
           <X className="size-3.5" />
         </button>
       ) : null}

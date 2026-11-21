@@ -1,5 +1,9 @@
 'use client'
 
+import type { LookColor } from '@eodia/contracts'
+import { useQuery } from '@tanstack/react-query'
+import { Check, Loader2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { LookIcon } from '@/components/app/look'
 import { SearchBox } from '@/components/app/question/pickers'
 import { Hint } from '@/components/ui/tooltip'
@@ -7,10 +11,6 @@ import { api } from '@/lib/api'
 import { LOOK_HEX } from '@/lib/format'
 import { $t, $tp, intlLocale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import type { LookColor } from '@eodia/contracts'
-import { useQuery } from '@tanstack/react-query'
-import { Check, Loader2 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
 
 /** A value as the scope endpoint gives it: its look, its rows, its rows within the other filters. */
 interface ScopedValue {
@@ -174,7 +174,8 @@ export function ValueList({
     if (!list || !row) return
     const top = row.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop
     if (top < list.scrollTop) list.scrollTop = top
-    else if (top + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top + row.offsetHeight - list.clientHeight
+    else if (top + row.offsetHeight > list.scrollTop + list.clientHeight)
+      list.scrollTop = top + row.offsetHeight - list.clientHeight
   }, [active])
 
   const click = (index: number, e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => {
@@ -258,8 +259,16 @@ export function ValueList({
   ]
 
   return (
-    <div className={cn('flex flex-col gap-2', fill ? 'h-full min-h-0 w-full' : 'w-80 p-3')} onKeyDown={onKey}>
-      <SearchBox value={q} onChange={setQ} placeholder={$t('Chercher une valeur…')} autoFocus={!fill} />
+    <div
+      className={cn('flex flex-col gap-2', fill ? 'h-full min-h-0 w-full' : 'w-80 p-3')}
+      onKeyDown={onKey}
+    >
+      <SearchBox
+        value={q}
+        onChange={setQ}
+        placeholder={$t('Chercher une valeur…')}
+        autoFocus={!fill}
+      />
 
       {/* What the selection keeps */}
       <div className="space-y-1">
@@ -321,7 +330,10 @@ export function ValueList({
         aria-multiselectable={multiple}
         tabIndex={0}
         aria-activedescendant={rows[active] ? `v-${active}` : undefined}
-        className={cn('overflow-y-auto rounded-lg border outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/40', fill ? 'min-h-0 flex-1' : 'max-h-72')}
+        className={cn(
+          'overflow-y-auto rounded-lg border outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/40',
+          fill ? 'min-h-0 flex-1' : 'max-h-72',
+        )}
       >
         {loading ? (
           <div className="flex items-center justify-center gap-2 p-4 text-xs text-muted-foreground">

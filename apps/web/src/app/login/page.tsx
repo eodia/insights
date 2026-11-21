@@ -1,17 +1,18 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
+import { ArrowRight, KeyRound, Loader2, MapPin, ShieldCheck } from 'lucide-react'
+import { useSearchParams } from 'next/navigation'
+import { Suspense, useEffect, useState } from 'react'
 import { Brand } from '@/components/app/brand'
 import { LoginStage, STAGE_VIEWS, type StageView } from '@/components/app/login-stage'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ApiError, api } from '@/lib/api'
+import { apiUrl, withBase } from '@/lib/base-path'
 import { $t } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, KeyRound, Loader2, MapPin, ShieldCheck } from 'lucide-react'
-import { useSearchParams } from 'next/navigation'
-import { Suspense, useEffect, useState } from 'react'
 
 interface AuthState {
   setup_required: boolean
@@ -32,7 +33,10 @@ function Showcase() {
     builder: { tab: $t('Sans SQL'), title: $t('Une question, sans une ligne de SQL.') },
     sql: { tab: $t('En SQL'), title: $t('Ou tout le SQL que vous voulez.') },
     assistant: { tab: $t('Assistant IA'), title: $t('Demandez. Il répond, graphique à l’appui.') },
-    dashboard: { tab: $t('Tableau de bord'), title: $t('Tout se retrouve sur un tableau de bord.') },
+    dashboard: {
+      tab: $t('Tableau de bord'),
+      title: $t('Tout se retrouve sur un tableau de bord.'),
+    },
     forecast: { tab: $t('Prévisions'), title: $t('Et ce qui vient ensuite.') },
   }
   const [index, setIndex] = useState(0)
@@ -50,24 +54,49 @@ function Showcase() {
         <div className="space-y-3 text-center">
           <h2 className="text-[clamp(36px,4.2vw,64px)] leading-[1.02] font-extrabold tracking-[-0.045em]">
             <span className="block">{$t('Toutes vos bases.')}</span>
-            <span className="block bg-gradient-to-r from-[#1f9d4a] via-[#3fb83a] to-[#8bd14a] bg-clip-text text-transparent">{$t('Une seule vérité.')}</span>
+            <span className="block bg-gradient-to-r from-[#1f9d4a] via-[#3fb83a] to-[#8bd14a] bg-clip-text text-transparent">
+              {$t('Une seule vérité.')}
+            </span>
           </h2>
-          <p className="text-lg text-muted-foreground">
-            {steps[view].title}
-          </p>
+          <p className="text-lg text-muted-foreground">{steps[view].title}</p>
         </div>
         <LoginStage view={view} className="w-full" />
-        <nav aria-label={$t('Les étapes de la démonstration')} className="grid w-full max-w-[640px] grid-cols-5 gap-3">
+        <nav
+          aria-label={$t('Les étapes de la démonstration')}
+          className="grid w-full max-w-[640px] grid-cols-5 gap-3"
+        >
           {STAGE_VIEWS.map((v, i) => (
-            <button key={v} type="button" onClick={() => setIndex(i)} aria-current={i === index ? 'step' : undefined} className="group space-y-2 text-center">
+            <button
+              key={v}
+              type="button"
+              onClick={() => setIndex(i)}
+              aria-current={i === index ? 'step' : undefined}
+              className="group space-y-2 text-center"
+            >
               <span className="block h-[3px] overflow-hidden rounded-full bg-foreground/10">
                 <span
                   key={i === index ? `${v}-on` : v}
-                  className={cn('block h-full origin-left bg-primary', i < index ? 'scale-x-100' : i === index ? 'animate-[step-fill_linear_forwards]' : 'scale-x-0')}
+                  className={cn(
+                    'block h-full origin-left bg-primary',
+                    i < index
+                      ? 'scale-x-100'
+                      : i === index
+                        ? 'animate-[step-fill_linear_forwards]'
+                        : 'scale-x-0',
+                  )}
                   style={i === index ? { animationDuration: `${STEP_MS}ms` } : undefined}
                 />
               </span>
-              <span className={cn('block text-xs transition-colors', i === index ? 'font-medium text-foreground' : 'text-muted-foreground group-hover:text-foreground')}>{steps[v].tab}</span>
+              <span
+                className={cn(
+                  'block text-xs transition-colors',
+                  i === index
+                    ? 'font-medium text-foreground'
+                    : 'text-muted-foreground group-hover:text-foreground',
+                )}
+              >
+                {steps[v].tab}
+              </span>
             </button>
           ))}
         </nav>
@@ -79,7 +108,10 @@ function Showcase() {
 function LoginForm() {
   const params = useSearchParams()
   const back = params.get('return') ?? '/'
-  const { data: state, isLoading } = useQuery({ queryKey: ['auth-state'], queryFn: () => api.get<AuthState>('/auth/state') })
+  const { data: state, isLoading } = useQuery({
+    queryKey: ['auth-state'],
+    queryFn: () => api.get<AuthState>('/auth/state'),
+  })
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
@@ -92,8 +124,9 @@ function LoginForm() {
     setError(null)
     try {
       if (state?.setup_required) await api.post('/auth/setup', credentials)
-      else await api.post('/auth/login', { email: credentials.email, password: credentials.password })
-      window.location.href = back.startsWith('/') && !back.startsWith('//') ? back : '/'
+      else
+        await api.post('/auth/login', { email: credentials.email, password: credentials.password })
+      window.location.href = withBase(back.startsWith('/') && !back.startsWith('//') ? back : '/')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : $t('Connexion impossible.'))
       setShake((s) => s + 1)
@@ -118,18 +151,28 @@ function LoginForm() {
     <div className="mx-auto flex h-full w-full max-w-[380px] flex-col justify-center gap-8 py-10">
       <Brand />
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{setup ? $t('Bienvenue') : state.demo?.public ? $t('Essayez eodia insights') : $t('Connexion')}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {setup
+            ? $t('Bienvenue')
+            : state.demo?.public
+              ? $t('Essayez eodia insights')
+              : $t('Connexion')}
+        </h1>
         <p className="text-sm text-muted-foreground">
           {setup
             ? $t('Créez le compte administrateur de cette instance.')
             : state.demo?.public
-              ? $t('Une boutique en ligne, ses bases PostgreSQL et MongoDB, trois ans d’historique — et tout ce qu’on en tire.')
+              ? $t(
+                  'Une boutique en ligne, ses bases PostgreSQL et MongoDB, trois ans d’historique — et tout ce qu’on en tire.',
+                )
               : $t('Retrouvez vos tableaux de bord et vos questions.')}
         </p>
       </div>
       {state.demo?.public && !setup ? (
         <div className="space-y-3">
-          <p className="text-sm font-medium">{$t('Entrez dans la démo sous l’un de ces deux profils :')}</p>
+          <p className="text-sm font-medium">
+            {$t('Entrez dans la démo sous l’un de ces deux profils :')}
+          </p>
           {[
             {
               email: state.demo.email,
@@ -162,38 +205,72 @@ function LoginForm() {
             </button>
           ))}
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
-          <p className="text-xs text-muted-foreground">{$t('Maison Arvor est une boutique fictive. Tout ce que vous modifiez est remis à zéro chaque nuit.')}</p>
+          <p className="text-xs text-muted-foreground">
+            {$t(
+              'Maison Arvor est une boutique fictive. Tout ce que vous modifiez est remis à zéro chaque nuit.',
+            )}
+          </p>
         </div>
       ) : null}
       {state.oidc && !setup ? (
         <>
           <Button asChild variant="outline" size="lg" className="w-full">
-            <a href={`/api/auth/oidc/start?return=${encodeURIComponent(back)}`}>
-              <KeyRound /> {state.oidc.label === 'Se connecter avec SSO' ? $t('Se connecter avec SSO') : state.oidc.label}
+            <a href={apiUrl(`/auth/oidc/start?return=${encodeURIComponent(back)}`)}>
+              <KeyRound />{' '}
+              {state.oidc.label === 'Se connecter avec SSO'
+                ? $t('Se connecter avec SSO')
+                : state.oidc.label}
             </a>
           </Button>
           {state.password ? (
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="h-px flex-1 bg-border" /> {$t('ou')} <span className="h-px flex-1 bg-border" />
+              <span className="h-px flex-1 bg-border" /> {$t('ou')}{' '}
+              <span className="h-px flex-1 bg-border" />
             </div>
           ) : null}
         </>
       ) : null}
       {state.demo?.public && !setup ? null : state.password || setup ? (
-        <form onSubmit={submit} key={shake} className={cn('space-y-4', shake > 0 && 'animate-shake')}>
+        <form
+          onSubmit={submit}
+          key={shake}
+          className={cn('space-y-4', shake > 0 && 'animate-shake')}
+        >
           {setup ? (
             <div className="space-y-1.5">
               <Label htmlFor="name">{$t('Nom')}</Label>
-              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                autoComplete="name"
+              />
             </div>
           ) : null}
           <div className="space-y-1.5">
             <Label htmlFor="email">{$t('Adresse e-mail')}</Label>
-            <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" autoFocus />
+            <Input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="username"
+              autoFocus
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="password">{$t('Mot de passe')}</Label>
-            <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={setup ? 10 : 1} autoComplete={setup ? 'new-password' : 'current-password'} />
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={setup ? 10 : 1}
+              autoComplete={setup ? 'new-password' : 'current-password'}
+            />
           </div>
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
           <Button type="submit" size="lg" className="w-full" disabled={busy}>
@@ -204,7 +281,9 @@ function LoginForm() {
       ) : null}
       {state.demo && !state.demo.public && !setup ? (
         <div className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground">
-          <div className="mb-1.5 font-medium text-foreground">{$t('Instance de démonstration')}</div>
+          <div className="mb-1.5 font-medium text-foreground">
+            {$t('Instance de démonstration')}
+          </div>
           {[
             [state.demo.email, $t('administrateur')],
             [state.demo.analyst, $t('équipe régionale — lignes filtrées, e-mails masqués')],

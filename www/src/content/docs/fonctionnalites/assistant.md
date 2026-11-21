@@ -24,6 +24,13 @@ dans un écran à lui, pour converser avec ses données sans quitter la page.
 Le **micro**, dans la zone de saisie, dicte la question ; la réponse à une question posée à voix
 haute est lue à voix haute. Voir [le mode vocal du copilot](/insights/fonctionnalites/copilot/#filtrer-à-la-voix).
 
+## Joindre des fichiers
+
+Le **trombone**, dans la zone de saisie, joint au message des PDF, classeurs Excel, documents
+Word ou PowerPoint, fichiers texte ou CSV et images — on peut aussi les glisser ou les coller.
+L’assistant les lit avec la question, et peut les rapprocher de vos données. Formats et limites :
+voir [le copilot](/insights/fonctionnalites/copilot/#joindre-des-fichiers).
+
 ## Filtrer les sources
 
 Le bouton **Toutes les sources**, dans la zone de saisie, limite l’assistant à une ou plusieurs

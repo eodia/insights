@@ -118,7 +118,23 @@ follows live:
    the filter lists and the appearance of values.
 
 Each engine's system schemas are ignored. If the native driver fails, the sync
-makes do with Trino: keys and comments simply remain unknown this time.
+makes do with Trino: keys and comments keep what was known about them, and the report names
+what could not be read again.
+
+On a very large database, the structure is read schema by schema and in batches of tables,
+several tables are read at once (`SYNC_CONCURRENCY`), and each query has its own time limit
+(`SYNC_QUERY_TIMEOUT_MS`). A schema, table or column that is too slow or unreadable is
+**skipped this time**: it keeps what was known about it, and the report names it. Once a column
+of a table has run past the time limit, the other columns of that table wait for the next sync.
+
+On **Oracle**, whose dictionary (`ALL_*`) is slow on a large database, the native driver reads
+only the synced schemas, and reads its five parts at once, each with its own time limit: tables,
+columns, comments, primary keys and foreign keys. A part that is too slow is the only one
+skipped. On the Trino side, the case-insensitive name mapping is cached for 10 minutes instead
+of one, so the whole dictionary is not listed again during the sync. The setting applies to
+catalogs created or edited after the update, or to all of them when Trino restarts. If it is
+still slow, narrow the source's **schemas** and have the DBA gather dictionary statistics
+(`DBMS_STATS.GATHER_DICTIONARY_STATS`).
 
 :::tip[What you write is never overwritten]
 The guessed semantic type is only a suggestion: what you choose in **Structure**

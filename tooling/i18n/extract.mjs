@@ -13,8 +13,9 @@ const root = path.resolve(
   '../..',
 )
 const web = path.join(root, 'apps/web')
-const require = createRequire(path.join(web, 'package.json'))
-const ts = require('typescript')
+// TypeScript 7 is a native compiler without the JS API: the parser is TypeScript 5's.
+const require = createRequire(import.meta.url)
+const ts = require('typescript5')
 
 const entries = new Map()
 const dynamic = []
@@ -45,7 +46,10 @@ function walk(dir, found = []) {
   return found
 }
 
-for (const file of [...walk(path.join(web, 'src')), ...walk(path.join(root, 'apps/mcp/view'))]) {
+for (const file of [
+  ...walk(path.join(web, 'src')),
+  ...walk(path.join(root, 'apps/mcp-view/view')),
+]) {
   const text = fs.readFileSync(file, 'utf8')
   if (!text.includes('$t') && !text.includes('msg(')) continue
   const sf = ts.createSourceFile(
@@ -84,7 +88,11 @@ for (const file of walk(contracts)) {
   const sf = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.ES2022, true)
   const rel = path.relative(root, file).replace(/\\/g, '/')
   const visit = (node, inLabels) => {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && /_LABELS$/.test(node.name.text))
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      /_LABELS$/.test(node.name.text)
+    )
       inLabels = true
     if (ts.isPropertyAssignment(node)) {
       const key = ts.isIdentifier(node.name) || ts.isStringLiteral(node.name) ? node.name.text : ''

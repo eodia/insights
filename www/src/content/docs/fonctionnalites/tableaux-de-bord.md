@@ -350,6 +350,12 @@ La durée de conservation se décide, du plus précis au plus général :
    reste environ 17 minutes, entre 1 minute et 24 heures) ;
 5. à défaut, `CACHE_TTL` (300 secondes).
 
+Passé cette durée, un résultat n’est pas jeté tout de suite : il reste gardé `CACHE_STALE_TTL`
+secondes (7 jours par défaut, `0` pour s’en passer). Un tableau de bord qui s’ouvre l’affiche
+**aussitôt**, l’heure du résultat en tête de carte, pendant que la requête est relancée ; la
+carte se met à jour dès que les données fraîches arrivent. Comme le reste du cache, ce résultat
+n’est montré qu’aux personnes qui ont exactement les mêmes droits.
+
 Les résultats sont gardés dans le catalogue PostgreSQL, partagé par toutes les répliques, avec
 un petit cache en mémoire devant. **Vider le cache**, dans **Administration › Réglages**, oblige
 les prochaines requêtes à interroger à nouveau les sources.

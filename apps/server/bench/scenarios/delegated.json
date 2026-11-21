@@ -1,0 +1,368 @@
+{
+  "ignore": [
+    "synced_at",
+    "last_at",
+    "created_at",
+    "updated_at",
+    "row_count",
+    "cached_at",
+    "stale",
+    "duration_ms"
+  ],
+  "vars": {
+    "ds": "ed4369b6-70db-4ff5-a5c2-c9aae89aeea2",
+    "boutique": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "lecteur": "host:01a1f9f6-4ac8-7dee-8257-3cd389d71c47:lecteur@basedb.local",
+    "hostadmin": "host:01a1f43c-241d-7b83-ae36-1e46731ff29d:admin@basedb.local",
+    "table": "4165d357-755f-4bf9-a73f-d15313442e4c",
+    "column": "0651d8f0-6319-4be3-b5dc-f60546fbf9f8",
+    "avis": "f526ae21-398f-4b9a-83b8-92dfd797b149"
+  },
+  "steps": [
+    {
+      "name": "sources : liste admin",
+      "path": "/api/v1/datasources"
+    },
+    {
+      "name": "sources : liste analyste",
+      "as": "analyste",
+      "path": "/api/v1/datasources"
+    },
+    {
+      "name": "sources : liste lecteur hôte",
+      "as": "host:01a1f9f6-4ac8-7dee-8257-3cd389d71c47:lecteur@basedb.local",
+      "path": "/api/v1/datasources"
+    },
+    {
+      "name": "sources : liste admin hôte",
+      "as": "host:01a1f43c-241d-7b83-ae36-1e46731ff29d:admin@basedb.local",
+      "path": "/api/v1/datasources"
+    },
+    {
+      "name": "schema-tree admin",
+      "path": "/api/v1/schema-tree"
+    },
+    {
+      "name": "schema-tree analyste",
+      "as": "analyste",
+      "path": "/api/v1/schema-tree"
+    },
+    {
+      "name": "schema-tree lecteur hôte",
+      "as": "host:01a1f9f6-4ac8-7dee-8257-3cd389d71c47:lecteur@basedb.local",
+      "path": "/api/v1/schema-tree"
+    },
+    {
+      "name": "tables admin",
+      "path": "/api/v1/tables"
+    },
+    {
+      "name": "tables analyste",
+      "as": "analyste",
+      "path": "/api/v1/tables"
+    },
+    {
+      "name": "tables lecteur hôte",
+      "as": "host:01a1f9f6-4ac8-7dee-8257-3cd389d71c47:lecteur@basedb.local",
+      "path": "/api/v1/tables"
+    },
+    {
+      "name": "tables de la source déléguée, admin",
+      "path": "/api/v1/tables?datasource={{ds}}&columns=1"
+    },
+    {
+      "name": "tables de la source déléguée, analyste",
+      "as": "analyste",
+      "path": "/api/v1/tables?datasource={{ds}}&columns=1"
+    },
+    {
+      "name": "tables de la source déléguée, lecteur hôte",
+      "as": "host:01a1f9f6-4ac8-7dee-8257-3cd389d71c47:lecteur@basedb.local",
+      "path": "/api/v1/tables?datasource={{ds}}&columns=1"
+    },
+    {
+      "name": "tables de la source déléguée, admin hôte",
+      "as": "host:01a1f43c-241d-7b83-ae36-1e46731ff29d:admin@basedb.local",
+      "path": "/api/v1/tables?datasource={{ds}}&columns=1"
+    },
+    {
+      "name": "une table déléguée, admin",
+      "path": "/api/v1/tables/{{table}}"
+    },
+    {
+      "name": "une table déléguée, analyste",
+      "as": "analyste",
+      "path": "/api/v1/tables/{{table}}"
+    },
+    {
+      "name": "une table déléguée, lecteur hôte",
+      "as": "host:01a1f9f6-4ac8-7dee-8257-3cd389d71c47:lecteur@basedb.local",
+      "path": "/api/v1/tables/{{table}}"
+    },
+    {
+      "name": "une table déléguée, admin hôte",
+      "as": "host:01a1f43c-241d-7b83-ae36-1e46731ff29d:admin@basedb.local",
+      "path": "/api/v1/tables/{{avis}}"
+    },
+    {
+      "name": "la source déléguée, lecteur hôte",
+      "as": "host:01a1f9f6-4ac8-7dee-8257-3cd389d71c47:lecteur@basedb.local",
+      "path": "/api/v1/datasources/{{ds}}"
+    },
+    {
+      "name": "valeurs d'une colonne déléguée, lecteur hôte",
+      "as": "host:01a1f9f6-4ac8-7dee-8257-3cd389d71c47:lecteur@basedb.local",
+      "path": "/api/v1/columns/{{column}}/values"
+    },
+    {
+      "name": "valeurs d'une colonne déléguée, analyste",
+      "as": "analyste",
+      "path": "/api/v1/columns/{{column}}/values"
+    },
+    {
+      "name": "relations de la source déléguée",
+      "path": "/api/v1/datasources/{{ds}}/relations"
+    },
+    {
+      "name": "view-owners Boutique, admin",
+      "path": "/api/v1/datasources/{{boutique}}/view-owners"
+    },
+    {
+      "name": "view-owners Boutique, analyste",
+      "as": "analyste",
+      "path": "/api/v1/datasources/{{boutique}}/view-owners"
+    },
+    {
+      "name": "view-owners de la source déléguée",
+      "path": "/api/v1/datasources/{{ds}}/view-owners"
+    },
+    {
+      "name": "view-owners introuvable",
+      "path": "/api/v1/datasources/00000000-0000-0000-0000-000000000000/view-owners"
+    },
+    {
+      "name": "accueil admin",
+      "path": "/api/v1/home/insights",
+      "ignore": [
+        "sql"
+      ]
+    },
+    {
+      "name": "accueil analyste",
+      "as": "analyste",
+      "path": "/api/v1/home/insights",
+      "ignore": [
+        "sql"
+      ]
+    },
+    {
+      "name": "accueil lecteur hôte",
+      "as": "host:01a1f9f6-4ac8-7dee-8257-3cd389d71c47:lecteur@basedb.local",
+      "path": "/api/v1/home/insights",
+      "ignore": [
+        "sql"
+      ]
+    },
+    {
+      "name": "accueil sans identité",
+      "as": "nobody",
+      "path": "/api/v1/home/insights"
+    },
+    {
+      "name": "requête builder sur une table déléguée, lecteur hôte",
+      "as": "host:01a1f9f6-4ac8-7dee-8257-3cd389d71c47:lecteur@basedb.local",
+      "method": "POST",
+      "path": "/api/v1/query",
+      "body": {
+        "query": {
+          "kind": "builder",
+          "source": {
+            "kind": "table",
+            "id": "{{table}}"
+          },
+          "aggregations": [
+            {
+              "fn": "count"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "requête builder sur une table déléguée, analyste",
+      "as": "analyste",
+      "method": "POST",
+      "path": "/api/v1/query",
+      "body": {
+        "query": {
+          "kind": "builder",
+          "source": {
+            "kind": "table",
+            "id": "{{table}}"
+          },
+          "aggregations": [
+            {
+              "fn": "count"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "requête builder sur une table déléguée, admin",
+      "method": "POST",
+      "path": "/api/v1/query",
+      "body": {
+        "query": {
+          "kind": "builder",
+          "source": {
+            "kind": "table",
+            "id": "{{table}}"
+          },
+          "aggregations": [
+            {
+              "fn": "count"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "SQL sur le catalogue délégué, lecteur hôte",
+      "as": "host:01a1f9f6-4ac8-7dee-8257-3cd389d71c47:lecteur@basedb.local",
+      "method": "POST",
+      "path": "/api/v1/query",
+      "body": {
+        "query": {
+          "kind": "sql",
+          "sql": "SELECT count(*) AS n FROM basedb.b_t4z56fq_demo_atelier_lumen.factures"
+        }
+      }
+    },
+    {
+      "name": "SQL sur le catalogue délégué, admin hôte",
+      "as": "host:01a1f43c-241d-7b83-ae36-1e46731ff29d:admin@basedb.local",
+      "method": "POST",
+      "path": "/api/v1/query",
+      "body": {
+        "query": {
+          "kind": "sql",
+          "sql": "SELECT count(*) AS n FROM basedb.b_t4z56fq_demo_atelier_lumen.factures"
+        }
+      }
+    },
+    {
+      "name": "SQL sur le catalogue délégué, analyste",
+      "as": "analyste",
+      "method": "POST",
+      "path": "/api/v1/query",
+      "body": {
+        "query": {
+          "kind": "sql",
+          "sql": "SELECT count(*) AS n FROM basedb.b_t4z56fq_demo_atelier_lumen.factures"
+        }
+      }
+    },
+    {
+      "name": "SQL sur le catalogue délégué, admin",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/query",
+      "body": {
+        "query": {
+          "kind": "sql",
+          "sql": "SELECT count(*) AS n FROM basedb.b_t4z56fq_demo_atelier_lumen.factures"
+        }
+      }
+    },
+    {
+      "name": "builder groupé sur une table déléguée, admin hôte",
+      "as": "host:01a1f43c-241d-7b83-ae36-1e46731ff29d:admin@basedb.local",
+      "method": "POST",
+      "path": "/api/v1/query",
+      "body": {
+        "query": {
+          "kind": "builder",
+          "source": {
+            "kind": "table",
+            "id": "{{avis}}"
+          },
+          "aggregations": [
+            {
+              "fn": "count"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "SQL natif sur la source déléguée, admin",
+      "method": "POST",
+      "path": "/api/v1/query",
+      "body": {
+        "query": {
+          "kind": "native",
+          "datasource": "{{ds}}",
+          "sql": "SELECT 1"
+        }
+      }
+    },
+    {
+      "name": "source de l'hôte : sans jeton",
+      "as": "nobody",
+      "method": "PUT",
+      "path": "/api/v1/host/source",
+      "body": {
+        "catalog": "basedb"
+      }
+    },
+    {
+      "name": "source de l'hôte : jeton de personne",
+      "as": "host:01a1f9f6-4ac8-7dee-8257-3cd389d71c47:lecteur@basedb.local",
+      "method": "PUT",
+      "path": "/api/v1/host/source",
+      "body": {
+        "catalog": "basedb"
+      }
+    },
+    {
+      "name": "source de l'hôte : description incomplète",
+      "as": "host-service",
+      "method": "PUT",
+      "path": "/api/v1/host/source",
+      "body": {
+        "catalog": "basedb",
+        "name": "Base"
+      }
+    },
+    {
+      "name": "source de l'hôte : catalogue invalide",
+      "as": "host-service",
+      "method": "PUT",
+      "path": "/api/v1/host/source",
+      "body": {
+        "catalog": "Pas-Un-Nom"
+      }
+    },
+    {
+      "name": "source de l'hôte : corps illisible",
+      "as": "host-service",
+      "method": "PUT",
+      "path": "/api/v1/host/source",
+      "body": "{pas du json"
+    },
+    {
+      "name": "source de l'hôte : catalogue créé à la main",
+      "as": "host-service",
+      "method": "PUT",
+      "path": "/api/v1/host/source",
+      "body": {
+        "catalog": "boutique",
+        "name": "B",
+        "host": "h",
+        "database": "d",
+        "user": "u"
+      }
+    }
+  ]
+}

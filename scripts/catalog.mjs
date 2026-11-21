@@ -1,7 +1,9 @@
 /**
- * Les migrations du catalogue — `packages/catalog-schema/migrations/NNNN_nom.sql`.
+ * Les migrations du catalogue — `apps/server/migrations/NNNN_nom.sql`, embarquées dans le
+ * serveur à la compilation (`crates/base/build.rs`) et appliquées à son démarrage.
  *
- *   pnpm catalog status          # chaque migration : scellée ou non, appliquée ou non
+ *   pnpm catalog status          # chaque migration : scellée ou non (appliquée ou non :
+ *                                # `cargo run --release -p eodia-server -- catalog`)
  *   pnpm catalog new <nom>       # le fichier suivant, prêt à remplir
  *   pnpm catalog seal <version>  # fige celles qui ne le sont pas, à la publication
  *   pnpm catalog check           # une migration scellée a-t-elle été modifiée ?
@@ -13,18 +15,17 @@
  * version publiée aux fichiers qu'elle a figés : `{ "0.1.0": { "0001_catalogue.sql": "<sha256>" } }`.
  */
 import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const PACKAGE = fileURLToPath(new URL('../packages/catalog-schema/', import.meta.url))
-const ROOT = join(PACKAGE, 'migrations')
+const ROOT = fileURLToPath(new URL('../apps/server/migrations/', import.meta.url))
 const SEALED = join(ROOT, 'sealed.json')
 const NAME = /^(\d{4})_([a-z0-9_]+)\.sql$/
 
-/** As `listMigrations` in `@eodia/catalog-schema`: SHA-256 hex, line endings brought to LF. */
-const checksumOf = (text) => createHash('sha256').update(text.replace(/\r\n/g, '\n'), 'utf8').digest('hex')
+/** As `checksum_of` in `crates/base/src/migrate.rs`: SHA-256 hex, line endings brought to LF. */
+const checksumOf = (text) =>
+  createHash('sha256').update(text.replace(/\r\n/g, '\n'), 'utf8').digest('hex')
 
 function fail(message) {
   console.error(`✗ ${message}`)
@@ -39,7 +40,8 @@ function migrations() {
       const match = NAME.exec(file)
       if (match === null) fail(`${file} : nom attendu NNNN_nom.sql (minuscules, chiffres, _).`)
       const version = Number.parseInt(match[1], 10)
-      if (version !== index + 1) fail(`${file} devrait porter le numéro ${String(index + 1).padStart(4, '0')}.`)
+      if (version !== index + 1)
+        fail(`${file} devrait porter le numéro ${String(index + 1).padStart(4, '0')}.`)
       return { version, file, sha256: checksumOf(readFileSync(join(ROOT, file), 'utf8')) }
     })
 }
@@ -66,38 +68,19 @@ function verify(all, frozen) {
     const found = all.find((m) => m.file === s.file)
     if (found === undefined) {
       const renamed = all.find((m) => m.file.slice(0, 4) === s.file.slice(0, 4))
-      problems.push(renamed ? `${s.file} (scellée en ${s.release}) a été renommée en ${renamed.file}.` : `${s.file} (scellée en ${s.release}) a disparu.`)
+      problems.push(
+        renamed
+          ? `${s.file} (scellée en ${s.release}) a été renommée en ${renamed.file}.`
+          : `${s.file} (scellée en ${s.release}) a disparu.`,
+      )
     } else if (found.sha256 !== s.sha256) {
       problems.push(
-        `${s.file} a été modifiée après sa publication en ${s.release}. Remettez-la telle quelle (git show v${s.release}:packages/catalog-schema/migrations/${s.file}) et écrivez le changement dans une nouvelle migration : pnpm catalog new <nom>`,
+        `${s.file} a été modifiée après sa publication en ${s.release}. Remettez-la telle quelle (git show v${s.release}:apps/server/migrations/${s.file}) et écrivez le changement dans une nouvelle migration : pnpm catalog new <nom>`,
       )
     }
   }
   return problems
 }
-
-/** What the catalog database recorded, or null when it cannot be reached. */
-async function applied() {
-  const url = process.env.DATABASE_URL || 'postgres://eodia:eodia@localhost:55435/eodia'
-  const schema = process.env.DATABASE_SCHEMA || 'eodia'
-  if (!/^[a-z_][a-z0-9_]*$/i.test(schema)) fail(`DATABASE_SCHEMA invalide : ${schema}`)
-  // `pg` is a dependency of the catalog-schema package, not of the repository root.
-  const pg = createRequire(join(PACKAGE, 'package.json'))('pg')
-  const client = new pg.Client({ connectionString: url, connectionTimeoutMillis: 3000 })
-  try {
-    await client.connect()
-    const exists = await client.query('SELECT to_regclass($1) AS t', [`${schema}.catalog_migration`])
-    if (!exists.rows[0]?.t) return { url, rows: new Map() }
-    const { rows } = await client.query(`SELECT id, name, checksum, applied_at FROM ${schema}.catalog_migration ORDER BY id`)
-    return { url, rows: new Map(rows.map((r) => [`${String(r.id).padStart(4, '0')}_${r.name}.sql`, r])) }
-  } catch (err) {
-    return { url, error: err.message }
-  } finally {
-    await client.end().catch(() => undefined)
-  }
-}
-
-const redact = (url) => url.replace(/\/\/([^:/@]+):[^@]*@/, '//$1:***@')
 
 const [command, argument] = process.argv.slice(2)
 const all = migrations()
@@ -105,27 +88,19 @@ const { raw, list: frozen } = sealed()
 
 switch (command) {
   case 'status': {
-    const db = await applied()
-    if (db.error) console.log(`(catalogue injoignable — ${redact(db.url)} : ${db.error})\n`)
     for (const m of all) {
       const s = frozen.find((f) => f.file === m.file)
-      const seal = s === undefined ? 'à sceller' : s.sha256 === m.sha256 ? `scellée (${s.release})` : 'MODIFIÉE'
-      let state = ''
-      if (!db.error) {
-        const row = db.rows.get(m.file)
-        state = !row
-          ? 'non appliquée'
-          : row.checksum === m.sha256
-            ? `appliquée le ${new Date(row.applied_at).toLocaleString('fr-FR')}`
-            : 'APPLIQUÉE AVEC UNE AUTRE SOMME'
-      }
-      console.log(`${m.file.padEnd(40)} ${seal.padEnd(20)} ${state}`)
+      const seal =
+        s === undefined
+          ? 'à sceller'
+          : s.sha256 === m.sha256
+            ? `scellée (${s.release})`
+            : 'MODIFIÉE'
+      console.log(`${m.file.padEnd(40)} ${seal}`)
     }
-    if (!db.error) {
-      for (const file of db.rows.keys()) {
-        if (!all.some((m) => m.file === file)) console.log(`${file.padEnd(40)} ${'absente du dépôt'.padEnd(20)} appliquée`)
-      }
-    }
+    console.log(
+      '\nAppliquées ou non dans le catalogue : cargo run --release -p eodia-server -- catalog (dans apps/server)',
+    )
     break
   }
 
@@ -152,7 +127,8 @@ switch (command) {
   }
 
   case 'seal': {
-    if (argument === undefined || !/^\d+\.\d+\.\d+/.test(argument)) fail('Donnez la version publiée : pnpm catalog seal 0.2.0')
+    if (argument === undefined || !/^\d+\.\d+\.\d+/.test(argument))
+      fail('Donnez la version publiée : pnpm catalog seal 0.2.0')
     if (raw[argument]) fail(`La version ${argument} est déjà scellée.`)
     const problems = verify(all, frozen)
     if (problems.length > 0) fail(problems.join('\n  '))

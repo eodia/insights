@@ -1,0 +1,6198 @@
+{
+ "dossiers admin": {
+  "status": 200,
+  "body": [
+   {
+    "id": "<id>",
+    "parent": null,
+    "name": "Catalogue",
+    "description": "Produits, marges et avis.",
+    "color": "amber",
+    "icon": "package",
+    "personal": null,
+    "access": "manage",
+    "path": [],
+    "theme": null
+   },
+   {
+    "id": "<id>",
+    "parent": null,
+    "name": "Direction",
+    "description": "Le pilotage de Maison Arvor : chiffre d’affaires, objectifs, prévisions.",
+    "color": "indigo",
+    "icon": "landmark",
+    "personal": null,
+    "access": "manage",
+    "path": [],
+    "theme": null
+   },
+   {
+    "id": "<id>",
+    "parent": null,
+    "name": "Logistique",
+    "description": "Entrepôts, délais et annulations.",
+    "color": "sky",
+    "icon": "truck",
+    "personal": null,
+    "access": "manage",
+    "path": [],
+    "theme": null
+   },
+   {
+    "id": "<id>",
+    "parent": null,
+    "name": "Marketing",
+    "description": "Acquisition, fidélité, parcours sur le site.",
+    "color": "pink",
+    "icon": "megaphone",
+    "personal": null,
+    "access": "manage",
+    "path": [],
+    "theme": null
+   },
+   {
+    "id": "<id>",
+    "parent": null,
+    "name": "Ventes",
+    "description": "Le suivi commercial de la boutique.",
+    "color": "green",
+    "icon": "shopping-bag",
+    "personal": null,
+    "access": "manage",
+    "path": [],
+    "theme": null
+   },
+   {
+    "id": "<id>",
+    "parent": null,
+    "name": "Dossier de Administration",
+    "description": null,
+    "color": null,
+    "icon": null,
+    "personal": "<id>",
+    "access": "manage",
+    "path": [],
+    "theme": null
+   },
+   {
+    "id": "<id>",
+    "parent": null,
+    "name": "Dossier de Camille Durand",
+    "description": null,
+    "color": null,
+    "icon": null,
+    "personal": "<id>",
+    "access": "manage",
+    "path": [],
+    "theme": null
+   },
+   {
+    "id": "<id>",
+    "parent": null,
+    "name": "Dossier de Équipe data",
+    "description": null,
+    "color": null,
+    "icon": null,
+    "personal": "<id>",
+    "access": "manage",
+    "path": [],
+    "theme": null
+   },
+   {
+    "id": "<id>",
+    "parent": null,
+    "name": "Dossier de Lecteur",
+    "description": null,
+    "color": null,
+    "icon": null,
+    "personal": "<id>",
+    "access": "manage",
+    "path": [],
+    "theme": null
+   },
+   {
+    "id": "<id>",
+    "parent": null,
+    "name": "Dossier de Marc Jamain",
+    "description": null,
+    "color": null,
+    "icon": null,
+    "personal": "<id>",
+    "access": "manage",
+    "path": [],
+    "theme": null
+   }
+  ]
+ },
+ "dossiers analyste": {
+  "status": 200,
+  "body": [
+   {
+    "id": "<id>",
+    "parent": null,
+    "name": "Catalogue",
+    "description": "Produits, marges et avis.",
+    "color": "amber",
+    "icon": "package",
+    "personal": null,
+    "access": "edit",
+    "path": [],
+    "theme": null
+   },
+   {
+    "id": "<id>",
+    "parent": null,
+    "name": "Direction",
+    "description": "Le pilotage de Maison Arvor : chiffre d’affaires, objectifs, prévisions.",
+    "color": "indigo",
+    "icon": "landmark",
+    "personal": null,
+    "access": "edit",
+    "path": [],
+    "theme": null
+   },
+   {
+    "id": "<id>",
+    "parent": null,
+    "name": "Logistique",
+    "description": "Entrepôts, délais et annulations.",
+    "color": "sky",
+    "icon": "truck",
+    "personal": null,
+    "access": "edit",
+    "path": [],
+    "theme": null
+   },
+   {
+    "id": "<id>",
+    "parent": null,
+    "name": "Marketing",
+    "description": "Acquisition, fidélité, parcours sur le site.",
+    "color": "pink",
+    "icon": "megaphone",
+    "personal": null,
+    "access": "edit",
+    "path": [],
+    "theme": null
+   },
+   {
+    "id": "<id>",
+    "parent": null,
+    "name": "Ventes",
+    "description": "Le suivi commercial de la boutique.",
+    "color": "green",
+    "icon": "shopping-bag",
+    "personal": null,
+    "access": "edit",
+    "path": [],
+    "theme": null
+   },
+   {
+    "id": "<id>",
+    "parent": null,
+    "name": "Dossier de Camille Durand",
+    "description": null,
+    "color": null,
+    "icon": null,
+    "personal": "<id>",
+    "access": "manage",
+    "path": [],
+    "theme": null
+   }
+  ]
+ },
+ "dossiers sans session → 401": {
+  "status": 401,
+  "body": {
+   "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "Sign in to continue."
+   }
+  }
+ },
+ "dossier Ventes": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "parent": null,
+   "name": "Ventes",
+   "description": "Le suivi commercial de la boutique.",
+   "color": "green",
+   "icon": "shopping-bag",
+   "personal": null,
+   "access": "manage",
+   "path": [],
+   "theme": null,
+   "resolved_theme": null
+  }
+ },
+ "dossier Ventes analyste": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "parent": null,
+   "name": "Ventes",
+   "description": "Le suivi commercial de la boutique.",
+   "color": "green",
+   "icon": "shopping-bag",
+   "personal": null,
+   "access": "edit",
+   "path": [],
+   "theme": null,
+   "resolved_theme": null
+  }
+ },
+ "dossier inconnu → 404": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Folder not found."
+   }
+  }
+ },
+ "contenu de Ventes": {
+  "status": 200,
+  "body": {
+   "folders": 0,
+   "dashboards": 1,
+   "questions": 14
+  }
+ },
+ "éléments de Ventes": {
+  "status": 200,
+  "body": {
+   "folders": [],
+   "items": [
+    {
+     "kind": "metric",
+     "id": "<id>",
+     "name": "Chiffre d'affaires",
+     "description": "Somme des montants TTC des commandes payées, expédiées ou livrées, avant remise.",
+     "folder": "<id>",
+     "viz": "scalar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Chiffre d'affaires par mois",
+     "description": null,
+     "folder": "<id>",
+     "viz": "area",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Chiffre d'affaires par région",
+     "description": null,
+     "folder": "<id>",
+     "viz": "row",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "model",
+     "id": "<id>",
+     "name": "Commandes enrichies",
+     "description": "Chaque commande avec la région, la ville, le segment et le canal d’acquisition de son client.",
+     "folder": "<id>",
+     "viz": "table",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Commandes par canal",
+     "description": null,
+     "folder": "<id>",
+     "viz": "pie",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Commandes par jour",
+     "description": "Le Black Friday, Noël, les soldes et le creux d’août sautent aux yeux.",
+     "folder": "<id>",
+     "viz": "calendar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Commandes par semaine",
+     "description": null,
+     "folder": "<id>",
+     "viz": "trend",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Commandes par statut",
+     "description": null,
+     "folder": "<id>",
+     "viz": "bar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "La course des catégories",
+     "description": "Le chiffre d’affaires cumulé de chaque catégorie, mois après mois, sur deux ans.",
+     "folder": "<id>",
+     "viz": "bar_race",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Nombre de commandes",
+     "description": null,
+     "folder": "<id>",
+     "viz": "scalar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Panier moyen",
+     "description": null,
+     "folder": "<id>",
+     "viz": "scalar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Part des canaux de vente",
+     "description": "L’application mobile prend près de la moitié des commandes en six mois.",
+     "folder": "<id>",
+     "viz": "area",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Produits les mieux notés",
+     "description": null,
+     "folder": "<id>",
+     "viz": "table",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "dashboard",
+     "id": "<id>",
+     "name": "Ventes de la boutique",
+     "description": "Chiffre d'affaires, commandes et clients — filtrable par période et canal.",
+     "folder": "<id>",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": true
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Ventes par région et par rayon",
+     "description": "Douze derniers mois.",
+     "folder": "<id>",
+     "viz": "pivot",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    }
+   ]
+  }
+ },
+ "éléments de Ventes analyste": {
+  "status": 200,
+  "body": {
+   "folders": [],
+   "items": [
+    {
+     "kind": "metric",
+     "id": "<id>",
+     "name": "Chiffre d'affaires",
+     "description": "Somme des montants TTC des commandes payées, expédiées ou livrées, avant remise.",
+     "folder": "<id>",
+     "viz": "scalar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Chiffre d'affaires par mois",
+     "description": null,
+     "folder": "<id>",
+     "viz": "area",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Chiffre d'affaires par région",
+     "description": null,
+     "folder": "<id>",
+     "viz": "row",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "model",
+     "id": "<id>",
+     "name": "Commandes enrichies",
+     "description": "Chaque commande avec la région, la ville, le segment et le canal d’acquisition de son client.",
+     "folder": "<id>",
+     "viz": "table",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Commandes par canal",
+     "description": null,
+     "folder": "<id>",
+     "viz": "pie",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Commandes par jour",
+     "description": "Le Black Friday, Noël, les soldes et le creux d’août sautent aux yeux.",
+     "folder": "<id>",
+     "viz": "calendar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Commandes par semaine",
+     "description": null,
+     "folder": "<id>",
+     "viz": "trend",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Commandes par statut",
+     "description": null,
+     "folder": "<id>",
+     "viz": "bar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "La course des catégories",
+     "description": "Le chiffre d’affaires cumulé de chaque catégorie, mois après mois, sur deux ans.",
+     "folder": "<id>",
+     "viz": "bar_race",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Nombre de commandes",
+     "description": null,
+     "folder": "<id>",
+     "viz": "scalar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Panier moyen",
+     "description": null,
+     "folder": "<id>",
+     "viz": "scalar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Part des canaux de vente",
+     "description": "L’application mobile prend près de la moitié des commandes en six mois.",
+     "folder": "<id>",
+     "viz": "area",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Produits les mieux notés",
+     "description": null,
+     "folder": "<id>",
+     "viz": "table",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "dashboard",
+     "id": "<id>",
+     "name": "Ventes de la boutique",
+     "description": "Chiffre d'affaires, commandes et clients — filtrable par période et canal.",
+     "folder": "<id>",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Ventes par région et par rayon",
+     "description": "Douze derniers mois.",
+     "folder": "<id>",
+     "viz": "pivot",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    }
+   ]
+  }
+ },
+ "éléments de la racine": {
+  "status": 200,
+  "body": {
+   "folders": [
+    {
+     "id": "<id>",
+     "parent": null,
+     "name": "Catalogue",
+     "description": "Produits, marges et avis.",
+     "color": "amber",
+     "icon": "package",
+     "personal": null,
+     "access": "manage",
+     "path": [],
+     "theme": null
+    },
+    {
+     "id": "<id>",
+     "parent": null,
+     "name": "Direction",
+     "description": "Le pilotage de Maison Arvor : chiffre d’affaires, objectifs, prévisions.",
+     "color": "indigo",
+     "icon": "landmark",
+     "personal": null,
+     "access": "manage",
+     "path": [],
+     "theme": null
+    },
+    {
+     "id": "<id>",
+     "parent": null,
+     "name": "Dossier de Marc Jamain",
+     "description": null,
+     "color": null,
+     "icon": null,
+     "personal": "<id>",
+     "access": "manage",
+     "path": [],
+     "theme": null
+    },
+    {
+     "id": "<id>",
+     "parent": null,
+     "name": "Logistique",
+     "description": "Entrepôts, délais et annulations.",
+     "color": "sky",
+     "icon": "truck",
+     "personal": null,
+     "access": "manage",
+     "path": [],
+     "theme": null
+    },
+    {
+     "id": "<id>",
+     "parent": null,
+     "name": "Marketing",
+     "description": "Acquisition, fidélité, parcours sur le site.",
+     "color": "pink",
+     "icon": "megaphone",
+     "personal": null,
+     "access": "manage",
+     "path": [],
+     "theme": null
+    },
+    {
+     "id": "<id>",
+     "parent": null,
+     "name": "Ventes",
+     "description": "Le suivi commercial de la boutique.",
+     "color": "green",
+     "icon": "shopping-bag",
+     "personal": null,
+     "access": "manage",
+     "path": [],
+     "theme": null
+    }
+   ],
+   "items": []
+  }
+ },
+ "éléments de la racine analyste": {
+  "status": 200,
+  "body": {
+   "folders": [
+    {
+     "id": "<id>",
+     "parent": null,
+     "name": "Catalogue",
+     "description": "Produits, marges et avis.",
+     "color": "amber",
+     "icon": "package",
+     "personal": null,
+     "access": "edit",
+     "path": [],
+     "theme": null
+    },
+    {
+     "id": "<id>",
+     "parent": null,
+     "name": "Direction",
+     "description": "Le pilotage de Maison Arvor : chiffre d’affaires, objectifs, prévisions.",
+     "color": "indigo",
+     "icon": "landmark",
+     "personal": null,
+     "access": "edit",
+     "path": [],
+     "theme": null
+    },
+    {
+     "id": "<id>",
+     "parent": null,
+     "name": "Dossier de Camille Durand",
+     "description": null,
+     "color": null,
+     "icon": null,
+     "personal": "<id>",
+     "access": "manage",
+     "path": [],
+     "theme": null
+    },
+    {
+     "id": "<id>",
+     "parent": null,
+     "name": "Logistique",
+     "description": "Entrepôts, délais et annulations.",
+     "color": "sky",
+     "icon": "truck",
+     "personal": null,
+     "access": "edit",
+     "path": [],
+     "theme": null
+    },
+    {
+     "id": "<id>",
+     "parent": null,
+     "name": "Marketing",
+     "description": "Acquisition, fidélité, parcours sur le site.",
+     "color": "pink",
+     "icon": "megaphone",
+     "personal": null,
+     "access": "edit",
+     "path": [],
+     "theme": null
+    },
+    {
+     "id": "<id>",
+     "parent": null,
+     "name": "Ventes",
+     "description": "Le suivi commercial de la boutique.",
+     "color": "green",
+     "icon": "shopping-bag",
+     "personal": null,
+     "access": "edit",
+     "path": [],
+     "theme": null
+    }
+   ],
+   "items": []
+  }
+ },
+ "éléments d'un dossier inconnu": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Folder not found."
+   }
+  }
+ },
+ "thèmes": {
+  "status": 200,
+  "body": []
+ },
+ "thème inconnu → 404": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Theme not found."
+   }
+  }
+ },
+ "modèles": {
+  "status": 200,
+  "body": [
+   {
+    "kind": "model",
+    "id": "<id>",
+    "name": "Commandes enrichies",
+    "description": "Chaque commande avec la région, la ville, le segment et le canal d’acquisition de son client.",
+    "folder": "<id>",
+    "viz": "table",
+    "updated_at": "<ts>",
+    "updated_by": {
+     "id": "<id>",
+     "name": "Équipe data",
+     "email": "equipe-data@eodia.local",
+     "color": "blue"
+    },
+    "bookmarked": false
+   }
+  ]
+ },
+ "modèles analyste": {
+  "status": 200,
+  "body": [
+   {
+    "kind": "model",
+    "id": "<id>",
+    "name": "Commandes enrichies",
+    "description": "Chaque commande avec la région, la ville, le segment et le canal d’acquisition de son client.",
+    "folder": "<id>",
+    "viz": "table",
+    "updated_at": "<ts>",
+    "updated_by": {
+     "id": "<id>",
+     "name": "Équipe data",
+     "email": "equipe-data@eodia.local",
+     "color": "blue"
+    },
+    "bookmarked": false
+   }
+  ]
+ },
+ "métriques": {
+  "status": 200,
+  "body": [
+   {
+    "kind": "metric",
+    "id": "<id>",
+    "name": "Chiffre d'affaires",
+    "description": "Somme des montants TTC des commandes payées, expédiées ou livrées, avant remise.",
+    "folder": "<id>",
+    "viz": "scalar",
+    "updated_at": "<ts>",
+    "updated_by": {
+     "id": "<id>",
+     "name": "Équipe data",
+     "email": "equipe-data@eodia.local",
+     "color": "blue"
+    },
+    "bookmarked": false
+   }
+  ]
+ },
+ "recherche": {
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Kerys Air 2 : ventes par semaine",
+     "description": "Un lancement fracassant, un lot défectueux, le rappel.",
+     "folder": "<id>",
+     "viz": "area",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Les 15 meilleures ventes (12 mois)",
+     "description": null,
+     "folder": "<id>",
+     "viz": "table",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Prix, note et ventes des produits",
+     "description": "Les meilleures ventes de l’année : leur prix, leur note, leur chiffre d’affaires. La bulle tombée tout en bas, ce sont les Kerys Air 2.",
+     "folder": "<id>",
+     "viz": "bubble",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "dashboard",
+     "id": "<id>",
+     "name": "Ventes de la boutique",
+     "description": "Chiffre d'affaires, commandes et clients — filtrable par période et canal.",
+     "folder": "<id>",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": true
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Ventes par région et par rayon",
+     "description": "Douze derniers mois.",
+     "folder": "<id>",
+     "viz": "pivot",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    }
+   ],
+   "folders": [
+    {
+     "id": "<id>",
+     "parent": null,
+     "name": "Ventes",
+     "description": "Le suivi commercial de la boutique.",
+     "color": "green",
+     "icon": "shopping-bag",
+     "personal": null,
+     "access": "manage",
+     "path": [],
+     "theme": null
+    }
+   ]
+  }
+ },
+ "recherche par type": {
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Commandes du dernier mois",
+     "description": null,
+     "folder": "<id>",
+     "viz": "trend",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Commandes par canal",
+     "description": null,
+     "folder": "<id>",
+     "viz": "pie",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Commandes par entrepôt et mode de livraison",
+     "description": "Douze derniers mois.",
+     "folder": "<id>",
+     "viz": "bar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Commandes par jour",
+     "description": "Le Black Friday, Noël, les soldes et le creux d’août sautent aux yeux.",
+     "folder": "<id>",
+     "viz": "calendar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Commandes par semaine",
+     "description": null,
+     "folder": "<id>",
+     "viz": "trend",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Commandes par statut",
+     "description": null,
+     "folder": "<id>",
+     "viz": "bar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Nombre de commandes",
+     "description": null,
+     "folder": "<id>",
+     "viz": "scalar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Part des canaux de vente",
+     "description": "L’application mobile prend près de la moitié des commandes en six mois.",
+     "folder": "<id>",
+     "viz": "area",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    }
+   ],
+   "folders": []
+  }
+ },
+ "recherche analyste": {
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Atteinte de l’objectif annuel",
+     "description": "Le chiffre d’affaires net depuis le 1er janvier, rapporté à l’objectif de la même période.",
+     "folder": "<id>",
+     "viz": "gauge",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "metric",
+     "id": "<id>",
+     "name": "Chiffre d'affaires",
+     "description": "Somme des montants TTC des commandes payées, expédiées ou livrées, avant remise.",
+     "folder": "<id>",
+     "viz": "scalar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Chiffre d'affaires par mois",
+     "description": null,
+     "folder": "<id>",
+     "viz": "area",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Chiffre d’affaires par rayon et catégorie",
+     "description": "Douze derniers mois.",
+     "folder": "<id>",
+     "viz": "treemap",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Chiffre d'affaires par région",
+     "description": null,
+     "folder": "<id>",
+     "viz": "row",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "La course des catégories",
+     "description": "Le chiffre d’affaires cumulé de chaque catégorie, mois après mois, sur deux ans.",
+     "folder": "<id>",
+     "viz": "bar_race",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Prix, note et ventes des produits",
+     "description": "Les meilleures ventes de l’année : leur prix, leur note, leur chiffre d’affaires. La bulle tombée tout en bas, ce sont les Kerys Air 2.",
+     "folder": "<id>",
+     "viz": "bubble",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Taux de marge du dernier mois",
+     "description": "Marge brute hors taxes rapportée au chiffre d’affaires hors taxes.",
+     "folder": "<id>",
+     "viz": "trend",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "dashboard",
+     "id": "<id>",
+     "name": "Ventes de la boutique",
+     "description": "Chiffre d'affaires, commandes et clients — filtrable par période et canal.",
+     "folder": "<id>",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Équipe data",
+      "email": "equipe-data@eodia.local",
+      "color": "blue"
+     },
+     "bookmarked": false
+    }
+   ],
+   "folders": []
+  }
+ },
+ "recherche sans texte → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid input — q : Invalid input: expected string, received undefined",
+    "details": [
+     {
+      "expected": "string",
+      "code": "invalid_type",
+      "path": [
+       "q"
+      ],
+      "message": "Invalid input: expected string, received undefined"
+     }
+    ]
+   }
+  }
+ },
+ "recherche type invalide → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid input — kind : Invalid option: expected one of \"question\"|\"model\"|\"metric\"|\"dashboard\"",
+    "details": [
+     {
+      "code": "invalid_value",
+      "values": [
+       "question",
+       "model",
+       "metric",
+       "dashboard"
+      ],
+      "path": [
+       "kind"
+      ],
+      "message": "Invalid option: expected one of \"question\"|\"model\"|\"metric\"|\"dashboard\""
+     }
+    ]
+   }
+  }
+ },
+ "recherche sans session → 401": {
+  "status": 401,
+  "body": {
+   "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "Sign in to continue."
+   }
+  }
+ },
+ "accueil (structure)": {
+  "status": 200,
+  "body": {
+   "bookmarks": [
+    {
+     "bookmarked": "boolean",
+     "description": "string",
+     "folder": "string",
+     "id": "string",
+     "kind": "string",
+     "name": "string",
+     "updated_at": "string",
+     "updated_by": {
+      "color": "string",
+      "email": "string",
+      "id": "string",
+      "name": "string"
+     }
+    }
+   ],
+   "latest": [
+    {
+     "bookmarked": "boolean",
+     "description": "string",
+     "folder": "string",
+     "id": "string",
+     "kind": "string",
+     "name": "string",
+     "updated_at": "string",
+     "updated_by": {
+      "color": "string",
+      "email": "string",
+      "id": "string",
+      "name": "string"
+     }
+    }
+   ],
+   "recent": [
+    {
+     "bookmarked": "boolean",
+     "description": "string",
+     "folder": "string",
+     "id": "string",
+     "kind": "string",
+     "name": "string",
+     "updated_at": "string",
+     "updated_by": {
+      "color": "string",
+      "email": "string",
+      "id": "string",
+      "name": "string"
+     },
+     "viz": "string"
+    }
+   ]
+  }
+ },
+ "accueil analyste (structure)": {
+  "status": 200,
+  "body": {
+   "bookmarks": [],
+   "latest": [
+    {
+     "bookmarked": "boolean",
+     "description": "string",
+     "folder": "string",
+     "id": "string",
+     "kind": "string",
+     "name": "string",
+     "updated_at": "string",
+     "updated_by": {
+      "color": "string",
+      "email": "string",
+      "id": "string",
+      "name": "string"
+     }
+    }
+   ],
+   "recent": [
+    {
+     "bookmarked": "boolean",
+     "description": "string",
+     "folder": "string",
+     "id": "string",
+     "kind": "string",
+     "name": "string",
+     "updated_at": "string",
+     "updated_by": {
+      "color": "string",
+      "email": "string",
+      "id": "string",
+      "name": "string"
+     }
+    }
+   ]
+  }
+ },
+ "page d'accueil": {
+  "status": 200,
+  "body": {
+   "layout": null
+  }
+ },
+ "page d'accueil : saisie invalide → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid input — layout.cards : Invalid input: expected array, received string",
+    "details": [
+     {
+      "expected": "array",
+      "code": "invalid_type",
+      "path": [
+       "layout",
+       "cards"
+      ],
+      "message": "Invalid input: expected array, received string"
+     }
+    ]
+   }
+  }
+ },
+ "page d'accueil sans session → 401": {
+  "status": 401,
+  "body": {
+   "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "Sign in to continue."
+   }
+  }
+ },
+ "extraits": {
+  "status": 200,
+  "body": []
+ },
+ "notifications": {
+  "status": 200,
+  "body": {
+   "unread": 0,
+   "items": []
+  }
+ },
+ "notifications analyste": {
+  "status": 200,
+  "body": {
+   "unread": 0,
+   "items": []
+  }
+ },
+ "notifications lues (inconnues)": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "notifications lues : saisie invalide → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid input — ids.0 : Invalid UUID",
+    "details": [
+     {
+      "origin": "string",
+      "code": "invalid_format",
+      "format": "uuid",
+      "pattern": "/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/",
+      "path": [
+       "ids",
+       0
+      ],
+      "message": "Invalid UUID"
+     }
+    ]
+   }
+  }
+ },
+ "question": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "type": "question",
+   "name": "Nombre de commandes",
+   "description": null,
+   "folder": "<id>",
+   "dashboard": null,
+   "query": {
+    "kind": "builder",
+    "source": {
+     "id": "<id>",
+     "kind": "table"
+    },
+    "aggregations": [
+     {
+      "fn": "count"
+     }
+    ]
+   },
+   "visualization": {
+    "type": "scalar"
+   },
+   "columns_meta": null,
+   "cache_ttl": null,
+   "created_by": {
+    "id": "<id>",
+    "name": "Équipe data",
+    "email": "equipe-data@eodia.local",
+    "color": "blue"
+   },
+   "updated_by": {
+    "id": "<id>",
+    "name": "Équipe data",
+    "email": "equipe-data@eodia.local",
+    "color": "blue"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "resolved_theme": null
+  }
+ },
+ "question analyste": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "type": "question",
+   "name": "Nombre de commandes",
+   "description": null,
+   "folder": "<id>",
+   "dashboard": null,
+   "query": {
+    "kind": "builder",
+    "source": {
+     "id": "<id>",
+     "kind": "table"
+    },
+    "aggregations": [
+     {
+      "fn": "count"
+     }
+    ]
+   },
+   "visualization": {
+    "type": "scalar"
+   },
+   "columns_meta": null,
+   "cache_ttl": null,
+   "created_by": {
+    "id": "<id>",
+    "name": "Équipe data",
+    "email": "equipe-data@eodia.local",
+    "color": "blue"
+   },
+   "updated_by": {
+    "id": "<id>",
+    "name": "Équipe data",
+    "email": "equipe-data@eodia.local",
+    "color": "blue"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "edit",
+   "archived": false,
+   "resolved_theme": null
+  }
+ },
+ "question inconnue → 404": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Question not found."
+   }
+  }
+ },
+ "annotations d'une question": {
+  "status": 200,
+  "body": []
+ },
+ "tableau": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "name": "Pilotage de Maison Arvor",
+   "description": "Le dernier mois clos, l’objectif de l’année, la prévision — et ce qui se passe dans les régions.",
+   "folder": "<id>",
+   "tabs": [],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "id": "titre",
+     "tab": null,
+     "kind": "heading",
+     "text": "Le dernier mois en un coup d’œil"
+    },
+    {
+     "h": 5,
+     "w": 6,
+     "x": 0,
+     "y": 2,
+     "id": "ca",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 5,
+     "w": 6,
+     "x": 6,
+     "y": 2,
+     "id": "commandes",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 5,
+     "w": 6,
+     "x": 12,
+     "y": 2,
+     "id": "panier",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 5,
+     "w": 6,
+     "x": 18,
+     "y": 2,
+     "id": "marge",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 9,
+     "w": 16,
+     "x": 0,
+     "y": 7,
+     "id": "objectif-mois",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 9,
+     "w": 8,
+     "x": 16,
+     "y": 7,
+     "id": "objectif",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 9,
+     "w": 16,
+     "x": 0,
+     "y": 16,
+     "id": "prevision",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 9,
+     "w": 8,
+     "x": 16,
+     "y": 16,
+     "id": "histoires",
+     "tab": null,
+     "kind": "text",
+     "text": "### Trois histoires à explorer\n- **La grève du transporteur** : délais, annulations, tickets et satisfaction — [Livraisons](/dashboard/3f7fd9a4-70c0-4997-a64c-026a2ea7d5e0), [Service client](/dashboard/0812ff0c-2598-4315-91d9-17181e8aaa96).\n- **L’affaire Kerys Air 2** : un succès, un défaut de batterie, le rappel — [Produits et marges](/dashboard/5525c97e-c1c7-4ce0-a864-ba78796b4040).\n- **Le bug de paiement mobile** : cinq jours noirs dans le tunnel — [Acquisition et fidélité](/dashboard/76866ac3-d9d2-4328-ab68-24a510b95699).\n\nOu demandez à l’assistant : *« Pourquoi les tickets ont-ils explosé cet été ? »*"
+    },
+    {
+     "h": 10,
+     "w": 12,
+     "x": 0,
+     "y": 25,
+     "id": "croissance",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 10,
+     "w": 12,
+     "x": 12,
+     "y": 25,
+     "id": "regions",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 24,
+     "x": 0,
+     "y": 35,
+     "id": "calendrier",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": null,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "id": "<id>",
+    "name": "Équipe data",
+    "email": "equipe-data@eodia.local",
+    "color": "blue"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": null,
+   "resolved_theme": null,
+   "width": "full"
+  }
+ },
+ "tableau analyste": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "name": "Pilotage de Maison Arvor",
+   "description": "Le dernier mois clos, l’objectif de l’année, la prévision — et ce qui se passe dans les régions.",
+   "folder": "<id>",
+   "tabs": [],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "id": "titre",
+     "tab": null,
+     "kind": "heading",
+     "text": "Le dernier mois en un coup d’œil"
+    },
+    {
+     "h": 5,
+     "w": 6,
+     "x": 0,
+     "y": 2,
+     "id": "ca",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 5,
+     "w": 6,
+     "x": 6,
+     "y": 2,
+     "id": "commandes",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 5,
+     "w": 6,
+     "x": 12,
+     "y": 2,
+     "id": "panier",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 5,
+     "w": 6,
+     "x": 18,
+     "y": 2,
+     "id": "marge",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 9,
+     "w": 16,
+     "x": 0,
+     "y": 7,
+     "id": "objectif-mois",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 9,
+     "w": 8,
+     "x": 16,
+     "y": 7,
+     "id": "objectif",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 9,
+     "w": 16,
+     "x": 0,
+     "y": 16,
+     "id": "prevision",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 9,
+     "w": 8,
+     "x": 16,
+     "y": 16,
+     "id": "histoires",
+     "tab": null,
+     "kind": "text",
+     "text": "### Trois histoires à explorer\n- **La grève du transporteur** : délais, annulations, tickets et satisfaction — [Livraisons](/dashboard/3f7fd9a4-70c0-4997-a64c-026a2ea7d5e0), [Service client](/dashboard/0812ff0c-2598-4315-91d9-17181e8aaa96).\n- **L’affaire Kerys Air 2** : un succès, un défaut de batterie, le rappel — [Produits et marges](/dashboard/5525c97e-c1c7-4ce0-a864-ba78796b4040).\n- **Le bug de paiement mobile** : cinq jours noirs dans le tunnel — [Acquisition et fidélité](/dashboard/76866ac3-d9d2-4328-ab68-24a510b95699).\n\nOu demandez à l’assistant : *« Pourquoi les tickets ont-ils explosé cet été ? »*"
+    },
+    {
+     "h": 10,
+     "w": 12,
+     "x": 0,
+     "y": 25,
+     "id": "croissance",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 10,
+     "w": 12,
+     "x": 12,
+     "y": 25,
+     "id": "regions",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 24,
+     "x": 0,
+     "y": 35,
+     "id": "calendrier",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": null,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "id": "<id>",
+    "name": "Équipe data",
+    "email": "equipe-data@eodia.local",
+    "color": "blue"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "edit",
+   "archived": false,
+   "theme": null,
+   "resolved_theme": null,
+   "width": "full"
+  }
+ },
+ "tableau inconnu → 404": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Dashboard not found."
+   }
+  }
+ },
+ "tableau sans session → 401": {
+  "status": 401,
+  "body": {
+   "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "Sign in to continue."
+   }
+  }
+ },
+ "export d'un tableau": {
+  "status": 200,
+  "body": {
+   "format": "eodia-insights/dashboard",
+   "version": 1,
+   "name": "Pilotage de Maison Arvor",
+   "description": "Le dernier mois clos, l’objectif de l’année, la prévision — et ce qui se passe dans les régions.",
+   "tabs": [],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "id": "titre",
+     "tab": null,
+     "kind": "heading",
+     "text": "Le dernier mois en un coup d’œil"
+    },
+    {
+     "h": 5,
+     "w": 6,
+     "x": 0,
+     "y": 2,
+     "id": "ca",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 5,
+     "w": 6,
+     "x": 6,
+     "y": 2,
+     "id": "commandes",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 5,
+     "w": 6,
+     "x": 12,
+     "y": 2,
+     "id": "panier",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 5,
+     "w": 6,
+     "x": 18,
+     "y": 2,
+     "id": "marge",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 9,
+     "w": 16,
+     "x": 0,
+     "y": 7,
+     "id": "objectif-mois",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 9,
+     "w": 8,
+     "x": 16,
+     "y": 7,
+     "id": "objectif",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 9,
+     "w": 16,
+     "x": 0,
+     "y": 16,
+     "id": "prevision",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 9,
+     "w": 8,
+     "x": 16,
+     "y": 16,
+     "id": "histoires",
+     "tab": null,
+     "kind": "text",
+     "text": "### Trois histoires à explorer\n- **La grève du transporteur** : délais, annulations, tickets et satisfaction — [Livraisons](/dashboard/3f7fd9a4-70c0-4997-a64c-026a2ea7d5e0), [Service client](/dashboard/0812ff0c-2598-4315-91d9-17181e8aaa96).\n- **L’affaire Kerys Air 2** : un succès, un défaut de batterie, le rappel — [Produits et marges](/dashboard/5525c97e-c1c7-4ce0-a864-ba78796b4040).\n- **Le bug de paiement mobile** : cinq jours noirs dans le tunnel — [Acquisition et fidélité](/dashboard/76866ac3-d9d2-4328-ab68-24a510b95699).\n\nOu demandez à l’assistant : *« Pourquoi les tickets ont-ils explosé cet été ? »*"
+    },
+    {
+     "h": 10,
+     "w": 12,
+     "x": 0,
+     "y": 25,
+     "id": "croissance",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 10,
+     "w": 12,
+     "x": 12,
+     "y": 25,
+     "id": "regions",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 24,
+     "x": 0,
+     "y": 35,
+     "id": "calendrier",
+     "tab": null,
+     "kind": "question",
+     "mappings": [],
+     "question": "<id>"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": null,
+   "cache_ttl": null
+  }
+ },
+ "versions d'un tableau": {
+  "status": 200,
+  "body": [
+   {
+    "id": "6",
+    "at": "<ts>",
+    "author": {
+     "id": "<id>",
+     "name": "Équipe data",
+     "email": "equipe-data@eodia.local",
+     "color": "blue"
+    },
+    "note": "create",
+    "snapshot": {
+     "name": "Pilotage de Maison Arvor",
+     "tabs": [],
+     "cards": [
+      {
+       "h": 2,
+       "w": 24,
+       "x": 0,
+       "y": 0,
+       "id": "titre",
+       "tab": null,
+       "kind": "heading",
+       "text": "Le dernier mois en un coup d’œil"
+      },
+      {
+       "h": 5,
+       "w": 6,
+       "x": 0,
+       "y": 2,
+       "id": "ca",
+       "tab": null,
+       "kind": "question",
+       "mappings": [],
+       "question": "<id>"
+      },
+      {
+       "h": 5,
+       "w": 6,
+       "x": 6,
+       "y": 2,
+       "id": "commandes",
+       "tab": null,
+       "kind": "question",
+       "mappings": [],
+       "question": "<id>"
+      },
+      {
+       "h": 5,
+       "w": 6,
+       "x": 12,
+       "y": 2,
+       "id": "panier",
+       "tab": null,
+       "kind": "question",
+       "mappings": [],
+       "question": "<id>"
+      },
+      {
+       "h": 5,
+       "w": 6,
+       "x": 18,
+       "y": 2,
+       "id": "marge",
+       "tab": null,
+       "kind": "question",
+       "mappings": [],
+       "question": "<id>"
+      },
+      {
+       "h": 9,
+       "w": 16,
+       "x": 0,
+       "y": 7,
+       "id": "objectif-mois",
+       "tab": null,
+       "kind": "question",
+       "mappings": [],
+       "question": "<id>"
+      },
+      {
+       "h": 9,
+       "w": 8,
+       "x": 16,
+       "y": 7,
+       "id": "objectif",
+       "tab": null,
+       "kind": "question",
+       "mappings": [],
+       "question": "<id>"
+      },
+      {
+       "h": 9,
+       "w": 16,
+       "x": 0,
+       "y": 16,
+       "id": "prevision",
+       "tab": null,
+       "kind": "question",
+       "mappings": [],
+       "question": "<id>"
+      },
+      {
+       "h": 9,
+       "w": 8,
+       "x": 16,
+       "y": 16,
+       "id": "histoires",
+       "tab": null,
+       "kind": "text",
+       "text": "### Trois histoires à explorer\n- **La grève du transporteur** : délais, annulations, tickets et satisfaction — [Livraisons](/dashboard/3f7fd9a4-70c0-4997-a64c-026a2ea7d5e0), [Service client](/dashboard/0812ff0c-2598-4315-91d9-17181e8aaa96).\n- **L’affaire Kerys Air 2** : un succès, un défaut de batterie, le rappel — [Produits et marges](/dashboard/5525c97e-c1c7-4ce0-a864-ba78796b4040).\n- **Le bug de paiement mobile** : cinq jours noirs dans le tunnel — [Acquisition et fidélité](/dashboard/76866ac3-d9d2-4328-ab68-24a510b95699).\n\nOu demandez à l’assistant : *« Pourquoi les tickets ont-ils explosé cet été ? »*"
+      },
+      {
+       "h": 10,
+       "w": 12,
+       "x": 0,
+       "y": 25,
+       "id": "croissance",
+       "tab": null,
+       "kind": "question",
+       "mappings": [],
+       "question": "<id>"
+      },
+      {
+       "h": 10,
+       "w": 12,
+       "x": 12,
+       "y": 25,
+       "id": "regions",
+       "tab": null,
+       "kind": "question",
+       "mappings": [],
+       "question": "<id>"
+      },
+      {
+       "h": 8,
+       "w": 24,
+       "x": 0,
+       "y": 35,
+       "id": "calendrier",
+       "tab": null,
+       "kind": "question",
+       "mappings": [],
+       "question": "<id>"
+      }
+     ],
+     "theme": null,
+     "width": "full",
+     "preload": false,
+     "cache_ttl": null,
+     "parameters": [],
+     "description": "Le dernier mois clos, l’objectif de l’année, la prévision — et ce qui se passe dans les régions.",
+     "auto_refresh": null
+    }
+   }
+  ]
+ },
+ "vues d'un tableau": {
+  "status": 200,
+  "body": []
+ },
+ "commentaires d'un tableau": {
+  "status": 200,
+  "body": []
+ },
+ "annotations d'un tableau": {
+  "status": 200,
+  "body": []
+ },
+ "versions d'un tableau inconnu → 404": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Dashboard not found."
+   }
+  }
+ },
+ "dossier : saisie invalide → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid input — name : Too small: expected string to have >=1 characters",
+    "details": [
+     {
+      "origin": "string",
+      "code": "too_small",
+      "minimum": 1,
+      "inclusive": true,
+      "path": [
+       "name"
+      ],
+      "message": "Too small: expected string to have >=1 characters"
+     }
+    ]
+   }
+  }
+ },
+ "dossier sans CSRF → 403": {
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "CSRF",
+    "message": "Request rejected (CSRF protection)."
+   }
+  }
+ },
+ "dossier : parent inconnu": {
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "FORBIDDEN",
+    "message": "You cannot create a folder here."
+   }
+  }
+ },
+ "création d'un dossier": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "parent": null,
+   "name": "Parité contenu",
+   "description": "Dossier de test",
+   "color": "green",
+   "icon": "package",
+   "personal": null,
+   "access": "manage",
+   "path": [],
+   "theme": null,
+   "resolved_theme": null
+  }
+ },
+ "sous-dossier": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "parent": "<id>",
+   "name": "Parité sous-dossier",
+   "description": null,
+   "color": null,
+   "icon": null,
+   "personal": null,
+   "access": "manage",
+   "path": [
+    {
+     "id": "<id>",
+     "name": "Parité contenu"
+    }
+   ],
+   "theme": null,
+   "resolved_theme": null
+  }
+ },
+ "dossier modifié": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "parent": null,
+   "name": "Parité contenu",
+   "description": "Modifié",
+   "color": "pink",
+   "icon": "package",
+   "personal": null,
+   "access": "manage",
+   "path": [],
+   "theme": null,
+   "resolved_theme": null
+  }
+ },
+ "dossier relu": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "parent": null,
+   "name": "Parité contenu",
+   "description": "Modifié",
+   "color": "pink",
+   "icon": "package",
+   "personal": null,
+   "access": "manage",
+   "path": [],
+   "theme": null,
+   "resolved_theme": null
+  }
+ },
+ "dossier relu analyste": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "parent": null,
+   "name": "Parité contenu",
+   "description": "Modifié",
+   "color": "pink",
+   "icon": "package",
+   "personal": null,
+   "access": "edit",
+   "path": [],
+   "theme": null,
+   "resolved_theme": null
+  }
+ },
+ "dossier modifié par l'analyste": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "parent": null,
+   "name": "Parité contenu",
+   "description": "Par l'analyste",
+   "color": "pink",
+   "icon": "package",
+   "personal": null,
+   "access": "edit",
+   "path": [],
+   "theme": null,
+   "resolved_theme": null
+  }
+ },
+ "dossier : parent sur lui-même": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "A folder cannot be placed inside itself."
+   }
+  }
+ },
+ "suppression sans mode → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Précisez mode=move ou mode=delete."
+   }
+  }
+ },
+ "suppression sans mode ni session → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Précisez mode=move ou mode=delete."
+   }
+  }
+ },
+ "suppression par l'analyste": {
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "FORBIDDEN",
+    "message": "Deleting the folder requires the right to manage it."
+   }
+  }
+ },
+ "thème : saisie invalide → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid input — settings.accent : Invalid string: must match pattern /^#[0-9a-fA-F]{6}$/",
+    "details": [
+     {
+      "origin": "string",
+      "code": "invalid_format",
+      "format": "regex",
+      "pattern": "/^#[0-9a-fA-F]{6}$/",
+      "path": [
+       "settings",
+       "accent"
+      ],
+      "message": "Invalid string: must match pattern /^#[0-9a-fA-F]{6}$/"
+     }
+    ]
+   }
+  }
+ },
+ "création d'un thème": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "name": "Parité thème",
+   "settings": {
+    "accent": "#112233",
+    "card_radius": 8
+   },
+   "updated_at": "<ts>"
+  }
+ },
+ "thème relu": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "name": "Parité thème",
+   "settings": {
+    "accent": "#112233",
+    "card_radius": 8
+   },
+   "updated_at": "<ts>"
+  }
+ },
+ "thème modifié": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "name": "Parité thème",
+   "settings": {
+    "accent": "#445566"
+   },
+   "updated_at": "<ts>"
+  }
+ },
+ "thème créé par l'analyste": {
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "FORBIDDEN",
+    "message": "Only an administrator can create or edit a theme."
+   }
+  }
+ },
+ "thème appliqué au dossier": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "parent": null,
+   "name": "Parité contenu",
+   "description": "Par l'analyste",
+   "color": "pink",
+   "icon": "package",
+   "personal": null,
+   "access": "manage",
+   "path": [],
+   "theme": "<id>",
+   "resolved_theme": {
+    "id": "<id>",
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "id": "<id>",
+     "name": "Parité contenu"
+    }
+   }
+  }
+ },
+ "dossier : thème inconnu": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Theme not found."
+   }
+  }
+ },
+ "tableau : saisie invalide → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid input — auto_refresh : Too small: expected number to be >=10",
+    "details": [
+     {
+      "origin": "number",
+      "code": "too_small",
+      "minimum": 10,
+      "inclusive": true,
+      "path": [
+       "auto_refresh"
+      ],
+      "message": "Too small: expected number to be >=10"
+     }
+    ]
+   }
+  }
+ },
+ "tableau : carte invalide": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "name": "x",
+   "description": null,
+   "folder": "<id>",
+   "tabs": [],
+   "cards": [
+    {
+     "h": 4,
+     "w": 6,
+     "x": 0,
+     "y": 0,
+     "id": "a",
+     "kind": "question",
+     "question": "<id>"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": null,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": null,
+   "resolved_theme": {
+    "id": "<id>",
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "id": "<id>",
+     "name": "Parité contenu"
+    }
+   },
+   "width": "full"
+  }
+ },
+ "création d'un tableau": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "name": "Parité tableau",
+   "description": "Pour la parité",
+   "folder": "<id>",
+   "tabs": [
+    {
+     "id": "a",
+     "label": "Un"
+    },
+    {
+     "id": "b",
+     "label": "Deux"
+    }
+   ],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "id": "titre",
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": null,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": null,
+   "resolved_theme": {
+    "id": "<id>",
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "id": "<id>",
+     "name": "Parité contenu"
+    }
+   },
+   "width": "full"
+  }
+ },
+ "tableau personnel": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "name": "Parité perso",
+   "description": null,
+   "folder": "<id>",
+   "tabs": [],
+   "cards": [],
+   "parameters": [],
+   "auto_refresh": null,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": null,
+   "resolved_theme": null,
+   "width": "full"
+  }
+ },
+ "tableau personnel vu par l'analyste": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Dashboard not found."
+   }
+  }
+ },
+ "partage : saisie invalide → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid input — principal_kind : Invalid option: expected one of \"user\"|\"group\" ; principal_id : Invalid input: expected string, received undefined ; access : Invalid option: expected one of \"view\"|\"edit\"",
+    "details": [
+     {
+      "code": "invalid_value",
+      "values": [
+       "user",
+       "group"
+      ],
+      "path": [
+       "principal_kind"
+      ],
+      "message": "Invalid option: expected one of \"user\"|\"group\""
+     },
+     {
+      "expected": "string",
+      "code": "invalid_type",
+      "path": [
+       "principal_id"
+      ],
+      "message": "Invalid input: expected string, received undefined"
+     },
+     {
+      "code": "invalid_value",
+      "values": [
+       "view",
+       "edit"
+      ],
+      "path": [
+       "access"
+      ],
+      "message": "Invalid option: expected one of \"view\"|\"edit\""
+     }
+    ]
+   }
+  }
+ },
+ "partage à l'analyste": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "partage à un groupe": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "partage à un groupe inconnu": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Group not found in this space."
+   }
+  }
+ },
+ "partages du tableau": {
+  "status": 200,
+  "body": [
+   {
+    "id": "<id>",
+    "principal_kind": "user",
+    "principal_id": "<id>",
+    "access": "view",
+    "name": "Camille Durand",
+    "email": "analyste@eodia.local"
+   },
+   {
+    "id": "<id>",
+    "principal_kind": "group",
+    "principal_id": "<id>",
+    "access": "edit",
+    "name": "Équipe régionale",
+    "email": null
+   }
+  ]
+ },
+ "tableau personnel partagé, vu par l'analyste": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "name": "Parité perso",
+   "description": null,
+   "folder": "<id>",
+   "tabs": [],
+   "cards": [],
+   "parameters": [],
+   "auto_refresh": null,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "edit",
+   "archived": false,
+   "theme": null,
+   "resolved_theme": null,
+   "width": "full"
+  }
+ },
+ "partage repris par l'analyste": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "partage repris": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Item not found."
+   }
+  }
+ },
+ "partages restants": {
+  "status": 200,
+  "body": [
+   {
+    "id": "<id>",
+    "principal_kind": "group",
+    "principal_id": "<id>",
+    "access": "edit",
+    "name": "Équipe régionale",
+    "email": null
+   }
+  ]
+ },
+ "partage au groupe repris": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "partages d'un tableau inconnu": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Item not found."
+   }
+  }
+ },
+ "question : saisie invalide → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid input — query.sql : Invalid input: expected string, received undefined",
+    "details": [
+     {
+      "expected": "string",
+      "code": "invalid_type",
+      "path": [
+       "query",
+       "sql"
+      ],
+      "message": "Invalid input: expected string, received undefined"
+     }
+    ]
+   }
+  }
+ },
+ "question dans le tableau": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "type": "question",
+   "name": "Parité question du tableau",
+   "description": null,
+   "folder": null,
+   "dashboard": {
+    "id": "<id>",
+    "name": "Parité tableau"
+   },
+   "query": {
+    "sql": "select 1 as un",
+    "kind": "sql"
+   },
+   "visualization": {
+    "type": "table"
+   },
+   "columns_meta": null,
+   "cache_ttl": null,
+   "created_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "updated_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "resolved_theme": {
+    "id": "<id>",
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "id": "<id>",
+     "name": "Parité contenu"
+    }
+   }
+  }
+ },
+ "question dans le dossier": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "type": "question",
+   "name": "Parité question",
+   "description": null,
+   "folder": "<id>",
+   "dashboard": null,
+   "query": {
+    "sql": "select 2 as deux",
+    "kind": "sql"
+   },
+   "visualization": {
+    "type": "scalar"
+   },
+   "columns_meta": null,
+   "cache_ttl": null,
+   "created_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "updated_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "resolved_theme": {
+    "id": "<id>",
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "id": "<id>",
+     "name": "Parité contenu"
+    }
+   }
+  }
+ },
+ "modèle dans le dossier": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "type": "model",
+   "name": "Parité modèle",
+   "description": null,
+   "folder": "<id>",
+   "dashboard": null,
+   "query": {
+    "sql": "select 3 as trois",
+    "kind": "sql"
+   },
+   "visualization": {
+    "type": "table"
+   },
+   "columns_meta": null,
+   "cache_ttl": null,
+   "created_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "updated_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "resolved_theme": {
+    "id": "<id>",
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "id": "<id>",
+     "name": "Parité contenu"
+    }
+   }
+  }
+ },
+ "question créée par l'analyste dans le dossier": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "type": "question",
+   "name": "Parité analyste",
+   "description": null,
+   "folder": "<id>",
+   "dashboard": null,
+   "query": {
+    "sql": "select 4",
+    "kind": "sql"
+   },
+   "visualization": {
+    "type": "table"
+   },
+   "columns_meta": null,
+   "cache_ttl": null,
+   "created_by": {
+    "id": "<id>",
+    "name": "Camille Durand",
+    "email": "analyste@eodia.local",
+    "color": "sky"
+   },
+   "updated_by": {
+    "id": "<id>",
+    "name": "Camille Durand",
+    "email": "analyste@eodia.local",
+    "color": "sky"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "edit",
+   "archived": false,
+   "resolved_theme": {
+    "id": "<id>",
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "id": "<id>",
+     "name": "Parité contenu"
+    }
+   }
+  }
+ },
+ "question : tableau inconnu": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Dashboard not found."
+   }
+  }
+ },
+ "tableau avec sa question": {
+  "status": 200,
+  "body": {
+   "name": "Parité tableau",
+   "description": "Pour la parité",
+   "folder": "<id>",
+   "tabs": [
+    {
+     "label": "Un"
+    },
+    {
+     "label": "Deux"
+    }
+   ],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    },
+    {
+     "h": 8,
+     "w": 12,
+     "x": 0,
+     "y": 0,
+     "tab": "b",
+     "kind": "question",
+     "question": "<id>"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": null,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": null,
+   "resolved_theme": {
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "name": "Parité contenu"
+    }
+   },
+   "width": "full"
+  }
+ },
+ "question du tableau": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "type": "question",
+   "name": "Parité question du tableau",
+   "description": null,
+   "folder": null,
+   "dashboard": {
+    "id": "<id>",
+    "name": "Parité tableau"
+   },
+   "query": {
+    "sql": "select 1 as un",
+    "kind": "sql"
+   },
+   "visualization": {
+    "type": "table"
+   },
+   "columns_meta": null,
+   "cache_ttl": null,
+   "created_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "updated_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "resolved_theme": {
+    "id": "<id>",
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "id": "<id>",
+     "name": "Parité contenu"
+    }
+   }
+  }
+ },
+ "question modifiée": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "type": "question",
+   "name": "Parité question renommée",
+   "description": "Décrite",
+   "folder": "<id>",
+   "dashboard": null,
+   "query": {
+    "sql": "select 2 as deux",
+    "kind": "sql"
+   },
+   "visualization": {
+    "type": "bar",
+    "settings": {
+     "stacked": true
+    }
+   },
+   "columns_meta": null,
+   "cache_ttl": null,
+   "created_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "updated_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "resolved_theme": {
+    "id": "<id>",
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "id": "<id>",
+     "name": "Parité contenu"
+    }
+   }
+  }
+ },
+ "question archivée puis rétablie": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "type": "question",
+   "name": "Parité question renommée",
+   "description": "Décrite",
+   "folder": "<id>",
+   "dashboard": null,
+   "query": {
+    "sql": "select 2 as deux",
+    "kind": "sql"
+   },
+   "visualization": {
+    "type": "bar",
+    "settings": {
+     "stacked": true
+    }
+   },
+   "columns_meta": null,
+   "cache_ttl": null,
+   "created_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "updated_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": true,
+   "resolved_theme": {
+    "id": "<id>",
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "id": "<id>",
+     "name": "Parité contenu"
+    }
+   }
+  }
+ },
+ "question rétablie": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "type": "question",
+   "name": "Parité question renommée",
+   "description": "Décrite",
+   "folder": "<id>",
+   "dashboard": null,
+   "query": {
+    "sql": "select 2 as deux",
+    "kind": "sql"
+   },
+   "visualization": {
+    "type": "bar",
+    "settings": {
+     "stacked": true
+    }
+   },
+   "columns_meta": null,
+   "cache_ttl": null,
+   "created_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "updated_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "resolved_theme": {
+    "id": "<id>",
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "id": "<id>",
+     "name": "Parité contenu"
+    }
+   }
+  }
+ },
+ "question modifiée par l'analyste": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "type": "question",
+   "name": "Parité question renommée",
+   "description": "Analyste",
+   "folder": "<id>",
+   "dashboard": null,
+   "query": {
+    "sql": "select 2 as deux",
+    "kind": "sql"
+   },
+   "visualization": {
+    "type": "bar",
+    "settings": {
+     "stacked": true
+    }
+   },
+   "columns_meta": null,
+   "cache_ttl": null,
+   "created_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "updated_by": {
+    "id": "<id>",
+    "name": "Camille Durand",
+    "email": "analyste@eodia.local",
+    "color": "sky"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "edit",
+   "archived": false,
+   "resolved_theme": {
+    "id": "<id>",
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "id": "<id>",
+     "name": "Parité contenu"
+    }
+   }
+  }
+ },
+ "question inconnue modifiée → 404": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Question not found."
+   }
+  }
+ },
+ "question dupliquée": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "type": "question",
+   "name": "Parité question renommée (copie)",
+   "description": "Analyste",
+   "folder": "<id>",
+   "dashboard": null,
+   "query": {
+    "sql": "select 2 as deux",
+    "kind": "sql"
+   },
+   "visualization": {
+    "type": "bar",
+    "settings": {
+     "stacked": true
+    }
+   },
+   "columns_meta": null,
+   "cache_ttl": null,
+   "created_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "updated_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "resolved_theme": {
+    "id": "<id>",
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "id": "<id>",
+     "name": "Parité contenu"
+    }
+   }
+  }
+ },
+ "question du tableau dupliquée": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "type": "question",
+   "name": "Parité question du tableau (copie)",
+   "description": null,
+   "folder": "<id>",
+   "dashboard": null,
+   "query": {
+    "sql": "select 1 as un",
+    "kind": "sql"
+   },
+   "visualization": {
+    "type": "table"
+   },
+   "columns_meta": null,
+   "cache_ttl": null,
+   "created_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "updated_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "resolved_theme": null
+  }
+ },
+ "question placée dans le tableau": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "type": "question",
+   "name": "Parité question renommée (copie)",
+   "description": "Analyste",
+   "folder": null,
+   "dashboard": {
+    "id": "<id>",
+    "name": "Parité tableau"
+   },
+   "query": {
+    "sql": "select 2 as deux",
+    "kind": "sql"
+   },
+   "visualization": {
+    "type": "bar",
+    "settings": {
+     "stacked": true
+    }
+   },
+   "columns_meta": null,
+   "cache_ttl": null,
+   "created_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "updated_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "resolved_theme": {
+    "id": "<id>",
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "id": "<id>",
+     "name": "Parité contenu"
+    }
+   }
+  }
+ },
+ "question sortie du tableau": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "type": "question",
+   "name": "Parité question renommée (copie)",
+   "description": "Analyste",
+   "folder": "<id>",
+   "dashboard": null,
+   "query": {
+    "sql": "select 2 as deux",
+    "kind": "sql"
+   },
+   "visualization": {
+    "type": "bar",
+    "settings": {
+     "stacked": true
+    }
+   },
+   "columns_meta": null,
+   "cache_ttl": null,
+   "created_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "updated_by": {
+    "id": "<id>",
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "resolved_theme": {
+    "id": "<id>",
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "id": "<id>",
+     "name": "Parité contenu"
+    }
+   }
+  }
+ },
+ "modèles avec le nouveau": {
+  "status": 200,
+  "body": [
+   {
+    "kind": "model",
+    "id": "<id>",
+    "name": "Commandes enrichies",
+    "description": "Chaque commande avec la région, la ville, le segment et le canal d’acquisition de son client.",
+    "folder": "<id>",
+    "viz": "table",
+    "updated_at": "<ts>",
+    "updated_by": {
+     "id": "<id>",
+     "name": "Équipe data",
+     "email": "equipe-data@eodia.local",
+     "color": "blue"
+    },
+    "bookmarked": false
+   },
+   {
+    "kind": "model",
+    "id": "<id>",
+    "name": "Parité modèle",
+    "description": null,
+    "folder": "<id>",
+    "viz": "table",
+    "updated_at": "<ts>",
+    "updated_by": {
+     "id": "<id>",
+     "name": "Marc Jamain",
+     "email": "admin@eodia.local",
+     "color": "teal"
+    },
+    "bookmarked": false
+   },
+   {
+    "kind": "model",
+    "id": "<id>",
+    "name": "Parité modèle",
+    "description": null,
+    "folder": "<id>",
+    "viz": "table",
+    "updated_at": "<ts>",
+    "updated_by": {
+     "id": "<id>",
+     "name": "Marc Jamain",
+     "email": "admin@eodia.local",
+     "color": "teal"
+    },
+    "bookmarked": false
+   }
+  ]
+ },
+ "éléments du dossier": {
+  "status": 200,
+  "body": {
+   "folders": [
+    {
+     "id": "<id>",
+     "parent": "<id>",
+     "name": "Parité sous-dossier",
+     "description": null,
+     "color": null,
+     "icon": null,
+     "personal": null,
+     "access": "manage",
+     "path": [
+      {
+       "id": "<id>",
+       "name": "Parité contenu"
+      }
+     ],
+     "theme": null
+    }
+   ],
+   "items": [
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Parité analyste",
+     "description": null,
+     "folder": "<id>",
+     "viz": "table",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Camille Durand",
+      "email": "analyste@eodia.local",
+      "color": "sky"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "model",
+     "id": "<id>",
+     "name": "Parité modèle",
+     "description": null,
+     "folder": "<id>",
+     "viz": "table",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Marc Jamain",
+      "email": "admin@eodia.local",
+      "color": "teal"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Parité question renommée",
+     "description": "Analyste",
+     "folder": "<id>",
+     "viz": "bar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Camille Durand",
+      "email": "analyste@eodia.local",
+      "color": "sky"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "question",
+     "id": "<id>",
+     "name": "Parité question renommée (copie)",
+     "description": "Analyste",
+     "folder": "<id>",
+     "viz": "bar",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Marc Jamain",
+      "email": "admin@eodia.local",
+      "color": "teal"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "dashboard",
+     "id": "<id>",
+     "name": "Parité tableau",
+     "description": "Pour la parité",
+     "folder": "<id>",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Marc Jamain",
+      "email": "admin@eodia.local",
+      "color": "teal"
+     },
+     "bookmarked": false
+    },
+    {
+     "kind": "dashboard",
+     "id": "<id>",
+     "name": "x",
+     "description": null,
+     "folder": "<id>",
+     "updated_at": "<ts>",
+     "updated_by": {
+      "id": "<id>",
+      "name": "Marc Jamain",
+      "email": "admin@eodia.local",
+      "color": "teal"
+     },
+     "bookmarked": false
+    }
+   ]
+  }
+ },
+ "contenu du dossier": {
+  "status": 200,
+  "body": {
+   "folders": 1,
+   "dashboards": 2,
+   "questions": 5
+  }
+ },
+ "carte déplacée d'onglet": {
+  "status": 200,
+  "body": {
+   "name": "Parité tableau",
+   "description": "Pour la parité",
+   "folder": "<id>",
+   "tabs": [
+    {
+     "label": "Un"
+    },
+    {
+     "label": "Deux"
+    }
+   ],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    },
+    {
+     "h": 7,
+     "w": 12,
+     "x": 0,
+     "y": 2,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 12,
+     "x": 0,
+     "y": 9,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": null,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": null,
+   "resolved_theme": {
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "name": "Parité contenu"
+    }
+   },
+   "width": "full"
+  }
+ },
+ "carte inconnue déplacée": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Card not found."
+   }
+  }
+ },
+ "carte déplacée : saisie invalide → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid input — dashboard : Invalid input: expected string, received undefined",
+    "details": [
+     {
+      "expected": "string",
+      "code": "invalid_type",
+      "path": [
+       "dashboard"
+      ],
+      "message": "Invalid input: expected string, received undefined"
+     }
+    ]
+   }
+  }
+ },
+ "tableau modifié": {
+  "status": 200,
+  "body": {
+   "name": "Parité tableau renommé",
+   "description": "Pour la parité",
+   "folder": "<id>",
+   "tabs": [
+    {
+     "label": "Un"
+    },
+    {
+     "label": "Deux"
+    }
+   ],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    },
+    {
+     "h": 7,
+     "w": 12,
+     "x": 0,
+     "y": 2,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 12,
+     "x": 0,
+     "y": 9,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": 60,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": "<id>",
+   "resolved_theme": {
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "dashboard",
+     "name": "Parité tableau renommé"
+    }
+   },
+   "width": "a4"
+  }
+ },
+ "tableau modifié par l'analyste": {
+  "status": 200,
+  "body": {
+   "name": "Parité tableau renommé",
+   "description": "Analyste",
+   "folder": "<id>",
+   "tabs": [
+    {
+     "label": "Un"
+    },
+    {
+     "label": "Deux"
+    }
+   ],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    },
+    {
+     "h": 7,
+     "w": 12,
+     "x": 0,
+     "y": 2,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 12,
+     "x": 0,
+     "y": 9,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": 60,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "edit",
+   "archived": false,
+   "theme": "<id>",
+   "resolved_theme": {
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "dashboard",
+     "name": "Parité tableau renommé"
+    }
+   },
+   "width": "a4"
+  }
+ },
+ "tableau : thème inconnu": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Theme not found."
+   }
+  }
+ },
+ "tableau relu": {
+  "status": 200,
+  "body": {
+   "name": "Parité tableau renommé",
+   "description": "Analyste",
+   "folder": "<id>",
+   "tabs": [
+    {
+     "label": "Un"
+    },
+    {
+     "label": "Deux"
+    }
+   ],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    },
+    {
+     "h": 7,
+     "w": 12,
+     "x": 0,
+     "y": 2,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 12,
+     "x": 0,
+     "y": 9,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": 60,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": "<id>",
+   "resolved_theme": {
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "dashboard",
+     "name": "Parité tableau renommé"
+    }
+   },
+   "width": "a4"
+  }
+ },
+ "versions": {
+  "status": 200,
+  "body": [
+   {
+    "at": "<ts>",
+    "author": {
+     "name": "Camille Durand",
+     "email": "analyste@eodia.local",
+     "color": "sky"
+    },
+    "note": null,
+    "snapshot": {
+     "name": "Parité tableau renommé",
+     "tabs": [
+      {
+       "label": "Un"
+      },
+      {
+       "label": "Deux"
+      }
+     ],
+     "cards": [
+      {
+       "h": 2,
+       "w": 24,
+       "x": 0,
+       "y": 0,
+       "tab": "a",
+       "kind": "heading",
+       "text": "Bonjour"
+      },
+      {
+       "h": 7,
+       "w": 12,
+       "x": 0,
+       "y": 2,
+       "tab": "a",
+       "kind": "question",
+       "question": "<id>"
+      },
+      {
+       "h": 8,
+       "w": 12,
+       "x": 0,
+       "y": 9,
+       "tab": "a",
+       "kind": "question",
+       "question": "<id>"
+      }
+     ],
+     "theme": "<id>",
+     "width": "a4",
+     "preload": false,
+     "cache_ttl": null,
+     "parameters": [],
+     "description": "Analyste",
+     "auto_refresh": 60
+    }
+   },
+   {
+    "at": "<ts>",
+    "author": {
+     "name": "Marc Jamain",
+     "email": "admin@eodia.local",
+     "color": "teal"
+    },
+    "note": null,
+    "snapshot": {
+     "name": "Parité tableau renommé",
+     "tabs": [
+      {
+       "label": "Un"
+      },
+      {
+       "label": "Deux"
+      }
+     ],
+     "cards": [
+      {
+       "h": 2,
+       "w": 24,
+       "x": 0,
+       "y": 0,
+       "tab": "a",
+       "kind": "heading",
+       "text": "Bonjour"
+      },
+      {
+       "h": 7,
+       "w": 12,
+       "x": 0,
+       "y": 2,
+       "tab": "a",
+       "kind": "question",
+       "question": "<id>"
+      },
+      {
+       "h": 8,
+       "w": 12,
+       "x": 0,
+       "y": 9,
+       "tab": "a",
+       "kind": "question",
+       "question": "<id>"
+      }
+     ],
+     "theme": "<id>",
+     "width": "a4",
+     "preload": false,
+     "cache_ttl": null,
+     "parameters": [],
+     "description": "Pour la parité",
+     "auto_refresh": 60
+    }
+   },
+   {
+    "at": "<ts>",
+    "author": {
+     "name": "Marc Jamain",
+     "email": "admin@eodia.local",
+     "color": "teal"
+    },
+    "note": "create",
+    "snapshot": {
+     "name": "Parité tableau",
+     "tabs": [
+      {
+       "label": "Un"
+      },
+      {
+       "label": "Deux"
+      }
+     ],
+     "cards": [
+      {
+       "h": 2,
+       "w": 24,
+       "x": 0,
+       "y": 0,
+       "tab": "a",
+       "kind": "heading",
+       "text": "Bonjour"
+      }
+     ],
+     "theme": null,
+     "width": "full",
+     "preload": false,
+     "cache_ttl": null,
+     "parameters": [],
+     "description": "Pour la parité",
+     "auto_refresh": null
+    }
+   }
+  ]
+ },
+ "version restaurée": {
+  "status": 200,
+  "body": {
+   "name": "Parité tableau renommé",
+   "description": "Pour la parité",
+   "folder": "<id>",
+   "tabs": [
+    {
+     "label": "Un"
+    },
+    {
+     "label": "Deux"
+    }
+   ],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    },
+    {
+     "h": 7,
+     "w": 12,
+     "x": 0,
+     "y": 2,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 12,
+     "x": 0,
+     "y": 9,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": 60,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": "<id>",
+   "resolved_theme": {
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "dashboard",
+     "name": "Parité tableau renommé"
+    }
+   },
+   "width": "a4"
+  }
+ },
+ "version inconnue → 404": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Version introuvable."
+   }
+  }
+ },
+ "tableau restauré": {
+  "status": 200,
+  "body": {
+   "name": "Parité tableau renommé",
+   "description": "Pour la parité",
+   "folder": "<id>",
+   "tabs": [
+    {
+     "label": "Un"
+    },
+    {
+     "label": "Deux"
+    }
+   ],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    },
+    {
+     "h": 7,
+     "w": 12,
+     "x": 0,
+     "y": 2,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 12,
+     "x": 0,
+     "y": 9,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": 60,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": "<id>",
+   "resolved_theme": {
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "dashboard",
+     "name": "Parité tableau renommé"
+    }
+   },
+   "width": "a4"
+  }
+ },
+ "versions après restauration": {
+  "status": 200,
+  "body": [
+   {
+    "at": "<ts>",
+    "author": {
+     "name": "Marc Jamain",
+     "email": "admin@eodia.local",
+     "color": "teal"
+    },
+    "snapshot": {
+     "name": "Parité tableau renommé",
+     "tabs": [
+      {
+       "label": "Un"
+      },
+      {
+       "label": "Deux"
+      }
+     ],
+     "cards": [
+      {
+       "h": 2,
+       "w": 24,
+       "x": 0,
+       "y": 0,
+       "tab": "a",
+       "kind": "heading",
+       "text": "Bonjour"
+      },
+      {
+       "h": 7,
+       "w": 12,
+       "x": 0,
+       "y": 2,
+       "tab": "a",
+       "kind": "question",
+       "question": "<id>"
+      },
+      {
+       "h": 8,
+       "w": 12,
+       "x": 0,
+       "y": 9,
+       "tab": "a",
+       "kind": "question",
+       "question": "<id>"
+      }
+     ],
+     "theme": "<id>",
+     "width": "a4",
+     "preload": false,
+     "cache_ttl": null,
+     "parameters": [],
+     "description": "Pour la parité",
+     "auto_refresh": 60
+    }
+   },
+   {
+    "at": "<ts>",
+    "author": {
+     "name": "Camille Durand",
+     "email": "analyste@eodia.local",
+     "color": "sky"
+    },
+    "snapshot": {
+     "name": "Parité tableau renommé",
+     "tabs": [
+      {
+       "label": "Un"
+      },
+      {
+       "label": "Deux"
+      }
+     ],
+     "cards": [
+      {
+       "h": 2,
+       "w": 24,
+       "x": 0,
+       "y": 0,
+       "tab": "a",
+       "kind": "heading",
+       "text": "Bonjour"
+      },
+      {
+       "h": 7,
+       "w": 12,
+       "x": 0,
+       "y": 2,
+       "tab": "a",
+       "kind": "question",
+       "question": "<id>"
+      },
+      {
+       "h": 8,
+       "w": 12,
+       "x": 0,
+       "y": 9,
+       "tab": "a",
+       "kind": "question",
+       "question": "<id>"
+      }
+     ],
+     "theme": "<id>",
+     "width": "a4",
+     "preload": false,
+     "cache_ttl": null,
+     "parameters": [],
+     "description": "Analyste",
+     "auto_refresh": 60
+    }
+   },
+   {
+    "at": "<ts>",
+    "author": {
+     "name": "Marc Jamain",
+     "email": "admin@eodia.local",
+     "color": "teal"
+    },
+    "snapshot": {
+     "name": "Parité tableau renommé",
+     "tabs": [
+      {
+       "label": "Un"
+      },
+      {
+       "label": "Deux"
+      }
+     ],
+     "cards": [
+      {
+       "h": 2,
+       "w": 24,
+       "x": 0,
+       "y": 0,
+       "tab": "a",
+       "kind": "heading",
+       "text": "Bonjour"
+      },
+      {
+       "h": 7,
+       "w": 12,
+       "x": 0,
+       "y": 2,
+       "tab": "a",
+       "kind": "question",
+       "question": "<id>"
+      },
+      {
+       "h": 8,
+       "w": 12,
+       "x": 0,
+       "y": 9,
+       "tab": "a",
+       "kind": "question",
+       "question": "<id>"
+      }
+     ],
+     "theme": "<id>",
+     "width": "a4",
+     "preload": false,
+     "cache_ttl": null,
+     "parameters": [],
+     "description": "Pour la parité",
+     "auto_refresh": 60
+    }
+   },
+   {
+    "at": "<ts>",
+    "author": {
+     "name": "Marc Jamain",
+     "email": "admin@eodia.local",
+     "color": "teal"
+    },
+    "snapshot": {
+     "name": "Parité tableau",
+     "tabs": [
+      {
+       "label": "Un"
+      },
+      {
+       "label": "Deux"
+      }
+     ],
+     "cards": [
+      {
+       "h": 2,
+       "w": 24,
+       "x": 0,
+       "y": 0,
+       "tab": "a",
+       "kind": "heading",
+       "text": "Bonjour"
+      }
+     ],
+     "theme": null,
+     "width": "full",
+     "preload": false,
+     "cache_ttl": null,
+     "parameters": [],
+     "description": "Pour la parité",
+     "auto_refresh": null
+    }
+   }
+  ]
+ },
+ "versions vues par l'analyste": {
+  "status": 200,
+  "body": [
+   {
+    "at": "<ts>",
+    "author": {
+     "name": "Marc Jamain",
+     "email": "admin@eodia.local",
+     "color": "teal"
+    },
+    "snapshot": {
+     "name": "Parité tableau renommé",
+     "tabs": [
+      {
+       "label": "Un"
+      },
+      {
+       "label": "Deux"
+      }
+     ],
+     "cards": [
+      {
+       "h": 2,
+       "w": 24,
+       "x": 0,
+       "y": 0,
+       "tab": "a",
+       "kind": "heading",
+       "text": "Bonjour"
+      },
+      {
+       "h": 7,
+       "w": 12,
+       "x": 0,
+       "y": 2,
+       "tab": "a",
+       "kind": "question",
+       "question": "<id>"
+      },
+      {
+       "h": 8,
+       "w": 12,
+       "x": 0,
+       "y": 9,
+       "tab": "a",
+       "kind": "question",
+       "question": "<id>"
+      }
+     ],
+     "theme": "<id>",
+     "width": "a4",
+     "preload": false,
+     "cache_ttl": null,
+     "parameters": [],
+     "description": "Pour la parité",
+     "auto_refresh": 60
+    }
+   },
+   {
+    "at": "<ts>",
+    "author": {
+     "name": "Camille Durand",
+     "email": "analyste@eodia.local",
+     "color": "sky"
+    },
+    "snapshot": {
+     "name": "Parité tableau renommé",
+     "tabs": [
+      {
+       "label": "Un"
+      },
+      {
+       "label": "Deux"
+      }
+     ],
+     "cards": [
+      {
+       "h": 2,
+       "w": 24,
+       "x": 0,
+       "y": 0,
+       "tab": "a",
+       "kind": "heading",
+       "text": "Bonjour"
+      },
+      {
+       "h": 7,
+       "w": 12,
+       "x": 0,
+       "y": 2,
+       "tab": "a",
+       "kind": "question",
+       "question": "<id>"
+      },
+      {
+       "h": 8,
+       "w": 12,
+       "x": 0,
+       "y": 9,
+       "tab": "a",
+       "kind": "question",
+       "question": "<id>"
+      }
+     ],
+     "theme": "<id>",
+     "width": "a4",
+     "preload": false,
+     "cache_ttl": null,
+     "parameters": [],
+     "description": "Analyste",
+     "auto_refresh": 60
+    }
+   },
+   {
+    "at": "<ts>",
+    "author": {
+     "name": "Marc Jamain",
+     "email": "admin@eodia.local",
+     "color": "teal"
+    },
+    "snapshot": {
+     "name": "Parité tableau renommé",
+     "tabs": [
+      {
+       "label": "Un"
+      },
+      {
+       "label": "Deux"
+      }
+     ],
+     "cards": [
+      {
+       "h": 2,
+       "w": 24,
+       "x": 0,
+       "y": 0,
+       "tab": "a",
+       "kind": "heading",
+       "text": "Bonjour"
+      },
+      {
+       "h": 7,
+       "w": 12,
+       "x": 0,
+       "y": 2,
+       "tab": "a",
+       "kind": "question",
+       "question": "<id>"
+      },
+      {
+       "h": 8,
+       "w": 12,
+       "x": 0,
+       "y": 9,
+       "tab": "a",
+       "kind": "question",
+       "question": "<id>"
+      }
+     ],
+     "theme": "<id>",
+     "width": "a4",
+     "preload": false,
+     "cache_ttl": null,
+     "parameters": [],
+     "description": "Pour la parité",
+     "auto_refresh": 60
+    }
+   },
+   {
+    "at": "<ts>",
+    "author": {
+     "name": "Marc Jamain",
+     "email": "admin@eodia.local",
+     "color": "teal"
+    },
+    "snapshot": {
+     "name": "Parité tableau",
+     "tabs": [
+      {
+       "label": "Un"
+      },
+      {
+       "label": "Deux"
+      }
+     ],
+     "cards": [
+      {
+       "h": 2,
+       "w": 24,
+       "x": 0,
+       "y": 0,
+       "tab": "a",
+       "kind": "heading",
+       "text": "Bonjour"
+      }
+     ],
+     "theme": null,
+     "width": "full",
+     "preload": false,
+     "cache_ttl": null,
+     "parameters": [],
+     "description": "Pour la parité",
+     "auto_refresh": null
+    }
+   }
+  ]
+ },
+ "commentaire : saisie invalide → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid input — body : Too small: expected string to have >=1 characters",
+    "details": [
+     {
+      "origin": "string",
+      "code": "too_small",
+      "minimum": 1,
+      "inclusive": true,
+      "path": [
+       "body"
+      ],
+      "message": "Too small: expected string to have >=1 characters"
+     }
+    ]
+   }
+  }
+ },
+ "commentaire": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "commentaire de l'analyste": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "commentaire sur une carte inconnue": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Card not found."
+   }
+  }
+ },
+ "commentaires": {
+  "status": 200,
+  "body": [
+   {
+    "id": "<id>",
+    "card": "titre",
+    "body": "Un premier commentaire",
+    "author": {
+     "id": "<id>",
+     "name": "Marc Jamain",
+     "email": "admin@eodia.local",
+     "color": "teal"
+    },
+    "created_at": "<ts>",
+    "edited_at": null,
+    "mine": true
+   },
+   {
+    "id": "<id>",
+    "card": "titre",
+    "body": "Celui de l'analyste",
+    "author": {
+     "id": "<id>",
+     "name": "Camille Durand",
+     "email": "analyste@eodia.local",
+     "color": "sky"
+    },
+    "created_at": "<ts>",
+    "edited_at": null,
+    "mine": false
+   }
+  ]
+ },
+ "commentaire de l'admin supprimé par l'analyste": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "commentaire supprimé": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Comment not found."
+   }
+  }
+ },
+ "commentaire de l'analyste supprimé par lui": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "commentaire inconnu supprimé": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Comment not found."
+   }
+  }
+ },
+ "annotation : saisie invalide → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid input — at : Invalid string: must match pattern /^\\d{4}-\\d{2}-\\d{2}$/",
+    "details": [
+     {
+      "origin": "string",
+      "code": "invalid_format",
+      "format": "regex",
+      "pattern": "/^\\d{4}-\\d{2}-\\d{2}$/",
+      "path": [
+       "at"
+      ],
+      "message": "Invalid string: must match pattern /^\\d{4}-\\d{2}-\\d{2}$/"
+     }
+    ]
+   }
+  }
+ },
+ "annotation sans cible": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "An annotation is on a question, or on a card of a dashboard."
+   }
+  }
+ },
+ "annotation d'une carte": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "annotation d'une question": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "annotations du tableau": {
+  "status": 200,
+  "body": [
+   {
+    "id": "<id>",
+    "question": null,
+    "dashboard": "<id>",
+    "card": "titre",
+    "at": "2026-01-01",
+    "end": "2026-01-15",
+    "label": "Soldes",
+    "color": "#ff0000",
+    "author": {
+     "id": "<id>",
+     "name": "Marc Jamain",
+     "email": "admin@eodia.local",
+     "color": "teal"
+    },
+    "mine": true
+   }
+  ]
+ },
+ "annotations de la question": {
+  "status": 200,
+  "body": [
+   {
+    "id": "<id>",
+    "question": "<id>",
+    "dashboard": null,
+    "card": null,
+    "at": "2026-02-01",
+    "end": null,
+    "label": "Lancement",
+    "color": null,
+    "author": {
+     "id": "<id>",
+     "name": "Marc Jamain",
+     "email": "admin@eodia.local",
+     "color": "teal"
+    },
+    "mine": true
+   }
+  ]
+ },
+ "annotation supprimée par l'analyste": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "annotation supprimée": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Annotation not found."
+   }
+  }
+ },
+ "annotation de question supprimée": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "annotation inconnue supprimée": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Annotation not found."
+   }
+  }
+ },
+ "vue : saisie invalide → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid input — name : Too small: expected string to have >=1 characters ; values : Invalid input: expected record, received undefined",
+    "details": [
+     {
+      "origin": "string",
+      "code": "too_small",
+      "minimum": 1,
+      "inclusive": true,
+      "path": [
+       "name"
+      ],
+      "message": "Too small: expected string to have >=1 characters"
+     },
+     {
+      "expected": "record",
+      "code": "invalid_type",
+      "path": [
+       "values"
+      ],
+      "message": "Invalid input: expected record, received undefined"
+     }
+    ]
+   }
+  }
+ },
+ "vue partagée": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "name": "Ma vue",
+   "values": {},
+   "tab": "b",
+   "shared": true,
+   "is_default": true,
+   "mine": true,
+   "author": null
+  }
+ },
+ "vue de l'analyste": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "name": "Sa vue",
+   "values": {},
+   "tab": null,
+   "shared": false,
+   "is_default": false,
+   "mine": true,
+   "author": null
+  }
+ },
+ "vue modifiée": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "name": "Ma vue renommée",
+   "values": {},
+   "tab": null,
+   "shared": false,
+   "is_default": false,
+   "mine": true,
+   "author": null
+  }
+ },
+ "vue de l'admin modifiée par l'analyste": {
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "FORBIDDEN",
+    "message": "This view belongs to someone else: save one of your own."
+   }
+  }
+ },
+ "vues": {
+  "status": 200,
+  "body": [
+   {
+    "id": "<id>",
+    "name": "Ma vue renommée",
+    "values": {},
+    "tab": null,
+    "shared": false,
+    "is_default": false,
+    "mine": true,
+    "author": {
+     "id": "<id>",
+     "name": "Marc Jamain",
+     "email": "admin@eodia.local",
+     "color": "teal"
+    }
+   }
+  ]
+ },
+ "vues de l'analyste": {
+  "status": 200,
+  "body": [
+   {
+    "id": "<id>",
+    "name": "Sa vue",
+    "values": {},
+    "tab": null,
+    "shared": false,
+    "is_default": false,
+    "mine": true,
+    "author": {
+     "id": "<id>",
+     "name": "Camille Durand",
+     "email": "analyste@eodia.local",
+     "color": "sky"
+    }
+   }
+  ]
+ },
+ "vue de l'admin supprimée par l'analyste": {
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "FORBIDDEN",
+    "message": "This view belongs to someone else: save one of your own."
+   }
+  }
+ },
+ "vue supprimée": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "vue de l'analyste supprimée": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "favori": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "favori : saisie invalide → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid input — kind : Invalid option: expected one of \"question\"|\"model\"|\"metric\"|\"dashboard\"|\"folder\"",
+    "details": [
+     {
+      "code": "invalid_value",
+      "values": [
+       "question",
+       "model",
+       "metric",
+       "dashboard",
+       "folder"
+      ],
+      "path": [
+       "kind"
+      ],
+      "message": "Invalid option: expected one of \"question\"|\"model\"|\"metric\"|\"dashboard\"|\"folder\""
+     }
+    ]
+   }
+  }
+ },
+ "favoris ordonnés": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "tableau en favori": {
+  "status": 200,
+  "body": {
+   "name": "Parité tableau renommé",
+   "description": "Pour la parité",
+   "folder": "<id>",
+   "tabs": [
+    {
+     "label": "Un"
+    },
+    {
+     "label": "Deux"
+    }
+   ],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    },
+    {
+     "h": 7,
+     "w": 12,
+     "x": 0,
+     "y": 2,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 12,
+     "x": 0,
+     "y": 9,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": 60,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": "<id>",
+   "resolved_theme": {
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "dashboard",
+     "name": "Parité tableau renommé"
+    }
+   },
+   "width": "a4"
+  }
+ },
+ "favori retiré": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "export": {
+  "status": 200,
+  "body": {
+   "format": "eodia-insights/dashboard",
+   "version": 1,
+   "name": "Parité tableau renommé",
+   "description": "Pour la parité",
+   "tabs": [
+    {
+     "label": "Un"
+    },
+    {
+     "label": "Deux"
+    }
+   ],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    },
+    {
+     "h": 7,
+     "w": 12,
+     "x": 0,
+     "y": 2,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 12,
+     "x": 0,
+     "y": 9,
+     "tab": "a",
+     "kind": "question",
+     "title": "Parité question du tableau",
+     "query": {
+      "sql": "select 1 as un",
+      "kind": "sql"
+     },
+     "visualization": {
+      "type": "table"
+     }
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": 60,
+   "cache_ttl": null,
+   "width": "a4"
+  }
+ },
+ "import : saisie invalide → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "This JSON is not a dashboard copied from eodia insights."
+   }
+  }
+ },
+ "import": {
+  "status": 200,
+  "body": {
+   "name": "Parité tableau renommé",
+   "description": "Pour la parité",
+   "folder": "<id>",
+   "tabs": [
+    {
+     "label": "Un"
+    },
+    {
+     "label": "Deux"
+    }
+   ],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    },
+    {
+     "h": 7,
+     "w": 12,
+     "x": 0,
+     "y": 2,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 12,
+     "x": 0,
+     "y": 9,
+     "tab": "a",
+     "kind": "question",
+     "query": {
+      "sql": "select 1 as un",
+      "kind": "sql"
+     },
+     "title": "Parité question du tableau",
+     "visualization": {
+      "type": "table"
+     }
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": 60,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": null,
+   "resolved_theme": {
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "name": "Parité contenu"
+    }
+   },
+   "width": "a4"
+  }
+ },
+ "tableau importé": {
+  "status": 200,
+  "body": {
+   "name": "Parité tableau renommé",
+   "description": "Pour la parité",
+   "folder": "<id>",
+   "tabs": [
+    {
+     "label": "Un"
+    },
+    {
+     "label": "Deux"
+    }
+   ],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    },
+    {
+     "h": 7,
+     "w": 12,
+     "x": 0,
+     "y": 2,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 12,
+     "x": 0,
+     "y": 9,
+     "tab": "a",
+     "kind": "question",
+     "query": {
+      "sql": "select 1 as un",
+      "kind": "sql"
+     },
+     "title": "Parité question du tableau",
+     "visualization": {
+      "type": "table"
+     }
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": 60,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": null,
+   "resolved_theme": {
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "name": "Parité contenu"
+    }
+   },
+   "width": "a4"
+  }
+ },
+ "tableau dupliqué": {
+  "status": 200,
+  "body": {
+   "name": "Parité tableau renommé (copie)",
+   "description": "Pour la parité",
+   "folder": "<id>",
+   "tabs": [
+    {
+     "label": "Un"
+    },
+    {
+     "label": "Deux"
+    }
+   ],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    },
+    {
+     "h": 7,
+     "w": 12,
+     "x": 0,
+     "y": 2,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 12,
+     "x": 0,
+     "y": 9,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": 60,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": null,
+   "resolved_theme": {
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "name": "Parité contenu"
+    }
+   },
+   "width": "a4"
+  }
+ },
+ "tableau dupliqué relu": {
+  "status": 200,
+  "body": {
+   "name": "Parité tableau renommé (copie)",
+   "description": "Pour la parité",
+   "folder": "<id>",
+   "tabs": [
+    {
+     "label": "Un"
+    },
+    {
+     "label": "Deux"
+    }
+   ],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    },
+    {
+     "h": 7,
+     "w": 12,
+     "x": 0,
+     "y": 2,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 12,
+     "x": 0,
+     "y": 9,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": 60,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": null,
+   "resolved_theme": {
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "name": "Parité contenu"
+    }
+   },
+   "width": "a4"
+  }
+ },
+ "carte déplacée vers un autre tableau": {
+  "status": 200,
+  "body": {
+   "name": "Parité tableau renommé (copie)",
+   "description": "Pour la parité",
+   "folder": "<id>",
+   "tabs": [
+    {
+     "label": "Un"
+    },
+    {
+     "label": "Deux"
+    }
+   ],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    },
+    {
+     "h": 7,
+     "w": 12,
+     "x": 0,
+     "y": 2,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 12,
+     "x": 0,
+     "y": 9,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    },
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 17,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": 60,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": null,
+   "resolved_theme": {
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "name": "Parité contenu"
+    }
+   },
+   "width": "a4"
+  }
+ },
+ "tableau d'arrivée": {
+  "status": 200,
+  "body": {
+   "name": "Parité tableau renommé (copie)",
+   "description": "Pour la parité",
+   "folder": "<id>",
+   "tabs": [
+    {
+     "label": "Un"
+    },
+    {
+     "label": "Deux"
+    }
+   ],
+   "cards": [
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 0,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    },
+    {
+     "h": 7,
+     "w": 12,
+     "x": 0,
+     "y": 2,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    },
+    {
+     "h": 8,
+     "w": 12,
+     "x": 0,
+     "y": 9,
+     "tab": "a",
+     "kind": "question",
+     "question": "<id>"
+    },
+    {
+     "h": 2,
+     "w": 24,
+     "x": 0,
+     "y": 17,
+     "tab": "a",
+     "kind": "heading",
+     "text": "Bonjour"
+    }
+   ],
+   "parameters": [],
+   "auto_refresh": 60,
+   "cache_ttl": null,
+   "preload": false,
+   "created_by": {
+    "name": "Marc Jamain",
+    "email": "admin@eodia.local",
+    "color": "teal"
+   },
+   "created_at": "<ts>",
+   "updated_at": "<ts>",
+   "access": "manage",
+   "archived": false,
+   "theme": null,
+   "resolved_theme": {
+    "name": "Parité thème",
+    "settings": {
+     "accent": "#445566"
+    },
+    "updated_at": "<ts>",
+    "from": {
+     "kind": "folder",
+     "name": "Parité contenu"
+    }
+   },
+   "width": "a4"
+  }
+ },
+ "recherche des objets de test (structure)": {
+  "status": 200,
+  "body": {
+   "folders": [
+    {
+     "access": "string",
+     "color": "null",
+     "description": "null",
+     "icon": "null",
+     "id": "string",
+     "name": "string",
+     "parent": "string",
+     "path": [
+      {
+       "id": "string",
+       "name": "string"
+      }
+     ],
+     "personal": "null",
+     "theme": "null"
+    }
+   ],
+   "items": [
+    {
+     "bookmarked": "boolean",
+     "description": "null",
+     "folder": "string",
+     "id": "string",
+     "kind": "string",
+     "name": "string",
+     "updated_at": "string",
+     "updated_by": {
+      "color": "string",
+      "email": "string",
+      "id": "string",
+      "name": "string"
+     },
+     "viz": "string"
+    }
+   ]
+  }
+ },
+ "extrait : saisie invalide → 400": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid input — content : Invalid input: expected string, received undefined",
+    "details": [
+     {
+      "expected": "string",
+      "code": "invalid_type",
+      "path": [
+       "content"
+      ],
+      "message": "Invalid input: expected string, received undefined"
+     }
+    ]
+   }
+  }
+ },
+ "extrait : nom invalide": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid snippet name (letters, digits, spaces, - and _)."
+   }
+  }
+ },
+ "extrait": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "description": "Test",
+   "content": "select 1"
+  }
+ },
+ "extrait en double": {
+  "status": 500,
+  "body": {
+   "error": {
+    "code": "INTERNAL",
+    "message": "Internal server error."
+   }
+  }
+ },
+ "extrait modifié": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "description": null,
+   "content": "select 3"
+  }
+ },
+ "extrait modifié par l'analyste": {
+  "status": 200,
+  "body": {
+   "id": "<id>",
+   "description": null,
+   "content": "select 4"
+  }
+ },
+ "extrait inconnu modifié": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Snippet not found."
+   }
+  }
+ },
+ "extrait supprimé par l'analyste": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "extrait supprimé": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "thème en usage supprimé": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "thème supprimé par l'analyste": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Theme not found."
+   }
+  }
+ },
+ "question supprimée par l'analyste": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "question supprimée": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "question supprimée (déjà)": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Question not found."
+   }
+  }
+ },
+ "tableau supprimé par l'analyste": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "tableau dupliqué supprimé": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Item not found."
+   }
+  }
+ },
+ "tableau importé supprimé": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "tableau personnel supprimé": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "dossier à déplacer": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "dossier supprimé avec son contenu": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "tableau supprimé → 404": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Dashboard not found."
+   }
+  }
+ },
+ "question supprimée → 404": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Question not found."
+   }
+  }
+ },
+ "question isolée supprimée": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "thème supprimé": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Theme not found."
+   }
+  }
+ },
+ "thème supprimé → 404": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Theme not found."
+   }
+  }
+ }
+}

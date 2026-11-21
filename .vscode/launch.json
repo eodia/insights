@@ -1,21 +1,22 @@
 {
-  // eodia insights — débogage local. Ports libres : web 3300, API 4300, MCP 4400.
-  // Terminal forcé en Windows PowerShell (.vscode/settings.json) ; binaires appelés par `node`
-  // directement, sans pnpm ni npx : moins de processus intermédiaires, démarrage plus rapide.
-  // Trino joint l'endpoint OPA de l'API : OPA_URL (fichier .env à la racine) pointe sur 4300.
+  // eodia insights — débogage local. Ports libres : web 3300, serveur 4300 (API et MCP sur /mcp).
+  // Terminal forcé en Windows PowerShell (.vscode/settings.json) ; binaires appelés directement,
+  // sans pnpm ni npx : moins de processus intermédiaires, démarrage plus rapide.
+  // Trino joint l'endpoint OPA du serveur : OPA_URL (fichier .env à la racine) pointe sur 4300.
+  // Le serveur se construit avec la chaîne GNU (apps/server/README.md, « Construire ») : le
+  // mingw64 de WinLibs doit être dans le PATH.
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "API (4300)",
+      "name": "Serveur (4300)",
       "type": "node-terminal",
       "request": "launch",
-      "cwd": "${workspaceFolder}/apps/api",
-      "command": "node node_modules/tsx/dist/cli.mjs watch --clear-screen=false src/server.ts",
+      "cwd": "${workspaceFolder}/apps/server",
+      "command": "cargo run --release -p eodia-server",
       "env": {
-        "API_PORT": "4300",
+        "RUST_PORT": "4300",
         "PUBLIC_URL": "http://localhost:3300"
-      },
-      "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
+      }
     },
     {
       "name": "Web (3300)",
@@ -24,8 +25,7 @@
       "cwd": "${workspaceFolder}/apps/web",
       "command": "node node_modules/next/dist/bin/next dev --port 3300",
       "env": {
-        "API_URL": "http://localhost:4300",
-        "MCP_URL": "http://localhost:4400"
+        "API_URL": "http://localhost:4300"
       },
       "skipFiles": ["<node_internals>/**", "**/node_modules/**"],
       "serverReadyAction": {
@@ -33,29 +33,12 @@
         "uriFormat": "%s",
         "action": "debugWithChrome"
       }
-    },
-    {
-      "name": "MCP (4400)",
-      "type": "node-terminal",
-      "request": "launch",
-      "cwd": "${workspaceFolder}/apps/mcp",
-      "command": "node node_modules/tsx/dist/cli.mjs watch --clear-screen=false src/server.ts",
-      "env": {
-        "MCP_PORT": "4400",
-        "EODIA_URL": "http://localhost:4300"
-      },
-      "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
     }
   ],
   "compounds": [
     {
-      "name": "eodia insights (API + Web)",
-      "configurations": ["API (4300)", "Web (3300)"],
-      "stopAll": true
-    },
-    {
-      "name": "eodia insights (API + Web + MCP)",
-      "configurations": ["API (4300)", "Web (3300)", "MCP (4400)"],
+      "name": "eodia insights (Serveur + Web)",
+      "configurations": ["Serveur (4300)", "Web (3300)"],
       "stopAll": true
     }
   ]

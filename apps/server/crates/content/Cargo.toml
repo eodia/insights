@@ -1,0 +1,19 @@
+[package]
+name = "eodia-content"
+description = "Contenu : questions, tableaux de bord, dossiers, collections, favoris, commentaires, annotations, partages, thèmes, accueil."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "eodia_content"
+
+[dependencies]
+eodia_base.workspace = true
+eodia_contracts.workspace = true
+axum.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+getrandom.workspace = true

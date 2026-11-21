@@ -10,14 +10,14 @@ Ce qui le distingue :
   carte de tableau de bord, copilot, API ou MCP, est exécutée par Trino. On peut donc joindre
   une table PostgreSQL et une collection MongoDB dans la même requête.
 - **Les permissions sont appliquées par Trino lui-même.** Trino interroge l'endpoint OPA intégré
-  à l'API (`/internal/opa/<secret>/…`) avant chaque instruction : accès aux tables, colonnes
+  au serveur (`/internal/opa/<secret>/…`) avant chaque instruction : accès aux tables, colonnes
   masquées ou cachées, règles de ligne par groupe ou par attribut. Aucun chemin, pas même le
   SQL libre, ne contourne ces règles.
 - **7 moteurs** : PostgreSQL, MySQL, SQL Server, Oracle, Snowflake, MongoDB et Trino. Les pilotes
   natifs ne servent qu'à l'administration (test de connexion, introspection enrichie).
 - **Copilot IA** (Anthropic, OpenAI, Mistral ou compatible OpenAI) : il décrit un schéma, écrit
   une requête, construit une question ou un tableau de bord, en streaming.
-- **API REST documentée** (OpenAPI 3.1 générée depuis les schémas zod) et **serveur MCP** :
+- **API REST documentée** (OpenAPI 3.1, schémas des contrats partagés) et **serveur MCP** :
   Claude ou tout client MCP interroge vos métriques sous les droits du jeton.
 - Licence **AGPL-3.0-or-later**.
 
@@ -26,15 +26,15 @@ Ce qui le distingue :
 ```
                          ┌──────────────── Caddy (HTTPS) ────────────────┐
   navigateur ───────────►│  /        → web  :3100   (Next.js)            │
-  scripts, SDK ─────────►│  /api/*   → api  :4100   (Hono, REST + auth)  │
-  Claude, agents MCP ───►│  /mcp     → mcp  :4200   (MCP Streamable HTTP)│
+  scripts, SDK ─────────►│  /api/*   → server :4200 (Rust, REST + auth)  │
+  Claude, agents MCP ───►│  /mcp     → server :4200 (MCP Streamable HTTP)│
                          └───────────────────────────────────────────────┘
                                           │
           ┌───────────────────────────────┼─────────────────────────────┐
           ▼                               ▼                             ▼
   ┌───────────────┐   requêtes   ┌─────────────────┐  connecteurs  ┌──────────────┐
-  │ api / worker  │─────────────►│      Trino      │──────────────►│ vos bases :  │
-  │ @eodia/core   │◄─────────────│ (moteur unique) │               │ PG, MySQL,   │
+  │    server     │─────────────►│      Trino      │──────────────►│ vos bases :  │
+  │ (apps/server) │◄─────────────│ (moteur unique) │               │ PG, MySQL,   │
   └───────┬───────┘  OPA : allow,└─────────────────┘               │ SQL Server,  │
           │          filtres de ligne,                             │ Oracle,      │
           │          masques de colonne                            │ Snowflake,   │
@@ -45,40 +45,39 @@ Ce qui le distingue :
   └───────────────┘
 ```
 
-- Le **web** ne parle qu'HTTP à l'API ; il ne touche jamais aux données.
-- L'**API** sert le REST `/api/v1`, l'authentification (mot de passe, OIDC), les pages publiques
-  et l'endpoint OPA appelé par Trino. Elle recrée les catalogues Trino au démarrage
+- Le **web** ne parle qu'HTTP au serveur ; il ne touche jamais aux données.
+- Le **serveur** (`apps/server`, un binaire Rust : `eodia-server`) sert le REST `/api/v1`,
+  l'authentification (mot de passe, OIDC), les pages publiques, le MCP sur `/mcp` et l'endpoint
+  OPA appelé par Trino. Il migre le catalogue et recrée les catalogues Trino au démarrage
   (`catalog.store=memory` : l'application reste la source de vérité).
-- Le **worker** vide la file de jobs du catalogue (synchronisations de schéma, scan de valeurs,
-  préchauffage des tableaux de bord). En développement, il tourne dans l'API.
-- Le serveur **MCP** ne détient aucun secret : il relaie le jeton de chaque appel à l'API.
+- La **file de jobs** du catalogue (synchronisations de schéma, scan de valeurs, préchauffage des
+  tableaux de bord, abonnements) tourne dans le serveur (`INPROCESS_WORKER=1`, par défaut en
+  développement) ou à part (`eodia-server worker`).
 
 ## Démarrage rapide (développement)
 
-Prérequis : Node.js ≥ 22, pnpm 9, Docker.
+Prérequis : Rust (stable), Node.js ≥ 22, pnpm 9, Docker. Sous Windows, le serveur se construit
+avec la chaîne GNU (voir [apps/server/README.md](apps/server/README.md)).
 
 ```bash
 docker compose up -d            # catalogue Postgres :55435, Trino :58080, démo Postgres :55434, démo MongoDB :57017
 pnpm install
-pnpm --filter @eodia/api dev    # API :4100 (worker inclus)
+pnpm dev:server                 # serveur :4200 (API, OPA, MCP, file de jobs) — cargo run --release
 pnpm --filter @eodia/web dev    # interface :3100
 ```
+
+Le serveur doit écouter **avant** de parler à Trino : Trino interroge son endpoint OPA pour
+chaque requête, y compris celles du service.
 
 Ouvrez <http://localhost:3100>. En développement, une instance de démonstration est créée au
 premier démarrage (une boutique en ligne sur PostgreSQL et un support client sur MongoDB) :
 
-| Compte | Mot de passe | Ce qu'il voit |
-|---|---|---|
-| `admin@eodia.local` | `eodia-insights` | Administrateur : tout |
+| Compte                 | Mot de passe     | Ce qu'il voit                                      |
+| ---------------------- | ---------------- | -------------------------------------------------- |
+| `admin@eodia.local`    | `eodia-insights` | Administrateur : tout                              |
 | `analyste@eodia.local` | `eodia-insights` | Les lignes de sa région seulement, e-mails masqués |
 
-Pour le serveur MCP en développement :
-
-```bash
-pnpm --filter @eodia/mcp dev    # http://localhost:4200/mcp
-```
-
-Créez un jeton depuis la page **API et MCP** de l'application (surface MCP), puis déclarez le
+Le serveur MCP est servi par le serveur lui-même, sur `http://localhost:4200/mcp`. Créez un jeton depuis la page **API et MCP** de l'application (surface MCP), puis déclarez le
 serveur dans votre client : Streamable HTTP `http://localhost:4200/mcp` avec l'en-tête
 `Authorization: Bearer eoi_…`, ou en stdio :
 
@@ -86,9 +85,9 @@ serveur dans votre client : Streamable HTTP `http://localhost:4200/mcp` avec l'e
 {
   "mcpServers": {
     "eodia-insights": {
-      "command": "npx",
-      "args": ["tsx", "/chemin/vers/eodia-insights/apps/mcp/src/server.ts", "--stdio"],
-      "env": { "EODIA_URL": "http://localhost:4100", "EODIA_TOKEN": "eoi_…" }
+      "command": "/chemin/vers/eodia-insights/apps/server/target/release/eodia-mcp",
+      "args": ["--stdio"],
+      "env": { "EODIA_URL": "http://localhost:4200", "EODIA_TOKEN": "eoi_…" }
     }
   }
 }
@@ -101,64 +100,139 @@ Outils MCP : `list_datasources`, `search_schema`, `describe_table`, `list_metric
 
 ```bash
 npx tsc --noEmit -p tsconfig.json          # dans apps/web
-npx tsc -p tsconfig.json                   # dans chaque paquet et application
-npx vitest run                             # dans packages/compiler et packages/core
+npx tsc -p tsconfig.json                   # dans packages/contracts et apps/mcp-view
+pnpm test:server                           # cargo test --workspace (dans apps/server)
+pnpm lint:server                           # cargo clippy --workspace
 pnpm catalog check                         # aucune migration publiée n'a été modifiée
+pnpm i18n                                  # catalogues de traduction du web et du serveur
 ```
 
 ## Variables d'environnement
 
-Lues par `packages/core/src/config.ts` (API et worker) ; les valeurs par défaut sont celles du
-développement.
+Lues par le serveur (`apps/server/crates/base/src/config.rs`) ; les valeurs par défaut sont celles
+du développement. Les fichiers `.env` puis `.env.local` de la racine du dépôt sont lus sans
+écraser une variable déjà présente.
 
-| Variable | Défaut | Rôle |
-|---|---|---|
-| `NODE_ENV` | `development` | `production` rend `SECRET_KEY` obligatoire et coupe la démo et le worker intégré par défaut |
-| `DATABASE_URL` | `postgres://eodia:eodia@localhost:55435/eodia` | Base PostgreSQL du catalogue |
-| `DATABASE_SCHEMA` | `eodia` | Schéma du catalogue |
-| `SECRET_KEY` | clé de développement | 64 caractères hexadécimaux : chiffre les secrets des sources (`openssl rand -hex 32`) |
-| `TRINO_URL` | `http://localhost:58080` | Adresse de Trino |
-| `TRINO_SERVICE_USER` | `eodia-service` | Utilisateur Trino du service (catalogues, synchro) |
-| `TRINO_PASSWORD` | — | Mot de passe Trino, s'il en exige un |
-| `TRINO_LOCALHOST_ALIAS` | `host.docker.internal` en dev | Nom par lequel Trino (en conteneur) joint `localhost` |
-| `OPA_SECRET` | `dev-opa-secret` | Secret du chemin de l'endpoint OPA appelé par Trino |
-| `PUBLIC_URL` | `http://localhost:3100` | Adresse publique ; `https://` rend le cookie de session `Secure` |
-| `SESSION_DAYS` | `14` | Durée d'une session |
-| `MAX_ROWS` | `2000` | Lignes lues au plus par requête de l'interface |
-| `QUERY_TIMEOUT_MS` | `120000` | Délai maximal d'une requête |
-| `CACHE_TTL` | `300` | Durée du cache de résultats (secondes) |
-| `PASSWORD_LOGIN` | `1` | `0` coupe la connexion par mot de passe (SSO seul) |
-| `OIDC_ISSUER` | — | Active le SSO OpenID Connect |
-| `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` | — | Client OIDC |
-| `OIDC_LABEL` | `Se connecter avec SSO` | Libellé du bouton |
-| `OIDC_SCOPES` | `openid email profile` | Portées demandées |
-| `OIDC_ATTRIBUTE_CLAIMS` | — | Claims copiés en attributs (`region,departement`), utilisables dans les règles de ligne |
-| `OIDC_GROUPS_CLAIM` | — | Claim portant les groupes à refléter |
-| `SMTP_URL` / `SMTP_FROM` | — | Envoi des invitations par e-mail |
-| `AI_PROVIDER` | selon la clé présente | `anthropic`, `openai`, `mistral`, `openai-compatible` ou `none` |
-| `AI_API_KEY` (ou `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`) | — | Clé du fournisseur du copilot |
-| `AI_MODEL` | `claude-sonnet-5-5` (Anthropic) | Modèle du copilot |
-| `AI_BASE_URL` | — | Point d'accès d'un fournisseur compatible OpenAI |
-| `AI_HOURLY_QUOTA` | `60` | Messages du copilot par personne et par heure |
-| `AI_PROVIDER_SSL_VERIFY` | `true` | `false` : le certificat du fournisseur n'est pas vérifié (proxy qui re-signe, autorité interne) — ses appels seulement |
-| `DEMO` | `1` en dev, `0` en prod | Crée l'instance de démonstration |
-| `DEMO_PUBLIC` | `0` | Démo ouverte à tous : entrée en un clic, connexions, droits et contenu de démo verrouillés ([docs/demo.md](docs/demo.md)) |
-| `DEMO_PG_HOST` / `DEMO_PG_PORT` / `DEMO_MONGO_URL` | `localhost` / `55434` / `mongodb://localhost:57017/` | Où répondent les deux bases d'exemple de la démo |
-| `INPROCESS_WORKER` | `1` en dev, `0` en prod | Fait tourner le worker dans l'API |
-| `API_PORT` / `API_HOST` | `4100` / `0.0.0.0` | Écoute de l'API |
-| `API_URL` | `http://localhost:4100` | Web (au build : relais `/api/*`) et serveur MCP : adresse de l'API |
-| `MCP_PORT` / `MCP_HOST` | `4200` / `0.0.0.0` | Écoute du serveur MCP |
-| `EODIA_URL` / `EODIA_TOKEN` | — | Serveur MCP en stdio : adresse de l'application et jeton |
+| Variable                                                | Défaut                                               | Rôle                                                                                                                                          |
+| ------------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                                              | `development`                                        | `production` rend `SECRET_KEY` obligatoire et coupe la démo et la file de jobs intégrée par défaut                                            |
+| `DATABASE_URL`                                          | `postgres://eodia:eodia@localhost:55435/eodia`       | Base PostgreSQL du catalogue                                                                                                                  |
+| `DATABASE_SCHEMA`                                       | `eodia`                                              | Schéma du catalogue                                                                                                                           |
+| `SECRET_KEY`                                            | clé de développement                                 | 64 caractères hexadécimaux : chiffre les secrets des sources (`openssl rand -hex 32`)                                                         |
+| `TRINO_URL`                                             | `http://localhost:58080`                             | Adresse de Trino                                                                                                                              |
+| `TRINO_SERVICE_USER`                                    | `eodia-service`                                      | Utilisateur Trino du service (catalogues, synchro)                                                                                            |
+| `TRINO_PASSWORD`                                        | —                                                    | Mot de passe Trino, s'il en exige un                                                                                                          |
+| `TRINO_LOCALHOST_ALIAS`                                 | `host.docker.internal` en dev                        | Nom par lequel Trino (en conteneur) joint `localhost`                                                                                         |
+| `OPA_SECRET`                                            | `dev-opa-secret`                                     | Secret du chemin de l'endpoint OPA appelé par Trino                                                                                           |
+| `PUBLIC_URL`                                            | `http://localhost:3100`                              | Adresse publique ; `https://` rend le cookie de session `Secure`                                                                              |
+| `SESSION_DAYS`                                          | `14`                                                 | Durée d'une session                                                                                                                           |
+| `MAX_ROWS`                                              | `2000`                                               | Lignes lues au plus par requête de l'interface                                                                                                |
+| `QUERY_TIMEOUT_MS`                                      | `120000`                                             | Délai maximal d'une requête                                                                                                                   |
+| `CACHE_TTL`                                             | `300`                                                | Durée du cache de résultats (secondes)                                                                                                        |
+| `CACHE_STALE_TTL`                                       | `604800`                                             | Durée pendant laquelle un résultat expiré s’affiche encore, le temps d’être recalculé (secondes, `0` : jamais)                                |
+| `WORKER_CONCURRENCY`                                    | `3`                                                  | Tâches menées en même temps par la file de jobs : une longue synchro ne bloque plus les autres                                                |
+| `SYNC_CONCURRENCY`                                      | `4`                                                  | Requêtes lancées en même temps par une synchronisation sur sa source                                                                          |
+| `SYNC_QUERY_TIMEOUT_MS`                                 | `120000`                                             | Délai d’une requête de synchronisation : au-delà, l’élément est sauté cette fois-ci et gardé tel quel                                         |
+| `PASSWORD_LOGIN`                                        | `1`                                                  | `0` coupe la connexion par mot de passe (SSO seul)                                                                                            |
+| `OIDC_ISSUER`                                           | —                                                    | Active le SSO OpenID Connect                                                                                                                  |
+| `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET`                 | —                                                    | Client OIDC                                                                                                                                   |
+| `OIDC_LABEL`                                            | `Se connecter avec SSO`                              | Libellé du bouton                                                                                                                             |
+| `OIDC_SCOPES`                                           | `openid email profile`                               | Portées demandées                                                                                                                             |
+| `OIDC_ATTRIBUTE_CLAIMS`                                 | —                                                    | Claims copiés en attributs (`region,departement`), utilisables dans les règles de ligne                                                       |
+| `OIDC_GROUPS_CLAIM`                                     | —                                                    | Claim portant les groupes à refléter                                                                                                          |
+| `SMTP_URL` / `SMTP_FROM`                                | —                                                    | Envoi des invitations par e-mail                                                                                                              |
+| `AI_PROVIDER`                                           | selon la clé présente                                | `anthropic`, `openai`, `mistral`, `openai-compatible` ou `none`                                                                               |
+| `AI_API_KEY` (ou `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`) | —                                                    | Clé du fournisseur du copilot                                                                                                                 |
+| `AI_MODEL`                                              | `claude-sonnet-5-5` (Anthropic)                      | Modèle du copilot                                                                                                                             |
+| `AI_BASE_URL`                                           | —                                                    | Point d'accès d'un fournisseur compatible OpenAI                                                                                              |
+| `AI_HOURLY_QUOTA`                                       | `60`                                                 | Messages du copilot par personne et par heure                                                                                                 |
+| `AI_PROVIDER_SSL_VERIFY`                                | `true`                                               | `false` : le certificat du fournisseur n'est pas vérifié (proxy qui re-signe, autorité interne) — ses appels seulement                        |
+| `DEMO`                                                  | `1` en dev, `0` en prod                              | Crée l'instance de démonstration                                                                                                              |
+| `DEMO_PUBLIC`                                           | `0`                                                  | Démo ouverte à tous : entrée en un clic, connexions, droits et contenu de démo verrouillés ([docs/demo.md](docs/demo.md))                     |
+| `DEMO_PG_HOST` / `DEMO_PG_PORT` / `DEMO_MONGO_URL`      | `localhost` / `55434` / `mongodb://localhost:57017/` | Où répondent les deux bases d'exemple de la démo                                                                                              |
+| `INPROCESS_WORKER`                                      | `1` en dev, `0` en prod                              | Fait tourner la file de jobs dans le serveur (sinon : `eodia-server worker`)                                                                  |
+| `RUST_PORT` / `RUST_HOST`                               | `4200` / `0.0.0.0`                                   | Écoute du serveur (API, OPA, MCP)                                                                                                             |
+| `CATALOG_MIGRATIONS_DIR`                                | —                                                    | Dossier de migrations à lire au lieu de celles embarquées dans le binaire                                                                     |
+| `API_URL`                                               | `http://localhost:4200`                              | Web (au build : relais `/api/*` et `/mcp`) : adresse du serveur                                                                               |
+| `EODIA_URL` / `EODIA_TOKEN`                             | —                                                    | `eodia-mcp --stdio` : adresse de l'application et jeton                                                                                       |
+| `HOST_SSO_SECRET`                                       | —                                                    | Secret partagé avec une application hôte : connexion unique par `/api/auth/host`, source posée par `PUT /api/v1/host/source` (voir plus bas) |
+| `HOST_SSO_ISSUER`                                       | `host`                                               | Émetteur (`iss`) des jetons de l'hôte, audience de ceux qu'insights lui envoie                                                                 |
+| `HOST_ACCESS_URL`                                       | —                                                    | Où le serveur demande les droits d'une personne sur la source de l'hôte (accès délégué)                                                            |
+| `HOST_PUBLIC_URL`                                       | —                                                    | Adresse publique de l'hôte : seule autorisée à afficher insights dans un cadre (`frame-ancestors`) ; lue aussi par le web au build            |
+| `INSIGHTS_BASE_PATH`                                    | —                                                    | Chemin de base (ex. `/insights`) : `basePath` du web **au build**, redirections du serveur ; `PUBLIC_URL` et `RENDER_PAGE_URL` l'incluent alors |
+
+### Dans une application hôte : connexion unique, mode intégré, accès délégué
+
+Une application qui affiche insights (basedb, par exemple) partage avec lui `HOST_SSO_SECRET`.
+
+**Connexion unique.** Elle signe (HS256, `iss=HOST_SSO_ISSUER`, `aud=insights`, 15 min au plus)
+un jeton qui nomme la personne : `sub` (son identifiant chez l'hôte), `email`, `name`.
+`/api/auth/host?token=…&next=/chemin` ouvre une session ; le même jeton sert aussi de
+`Authorization: Bearer` sur l'API et le MCP. La personne est retrouvée par son identité chez
+l'hôte, sinon par son adresse, sinon créée.
+
+**Mode intégré.** `/api/auth/host?…&embedded=1&theme=dark&lang=fr` ouvre l'interface sans sa
+barre latérale ni son en-tête quand elle est affichée dans un cadre ; elle écrit à l'hôte
+(`postMessage`) `{ source: 'insights', type: 'location', path }` à chaque navigation et
+`{ source: 'insights', type: 'copilot', open, available }`, et suit
+`{ source: 'host', type: 'navigate', path }`, `{ source: 'host', type: 'theme', theme }` et
+`{ source: 'host', type: 'copilot', open }`. Pour ouvrir un schéma d'un catalogue :
+`/data?catalog=<catalogue>&schema=<schéma>`, `/question/new?catalog=…&schema=…`,
+`/sql?catalog=…&schema=…`.
+
+**Source gérée et accès délégué.** L'hôte pose sa base (PostgreSQL) par
+`PUT /api/v1/host/source`, d'un jeton de service (`iss=HOST_SSO_ISSUER`, `aud=insights`,
+`scope=source`) :
+`{ catalog, name, description?, host, port, database, ssl?, user, password, schemas: [{ schema, label? }] }`
+— à son démarrage et à chaque changement ; la réponse donne `{ id, catalog, changed }`. Cette
+source se règle chez l'hôte, pas ici (ni modification ni suppression), et se voit depuis
+chaque espace. Son catalogue se connecte avec le rôle de service donné (structure seulement) ;
+chaque requête d'une personne porte son propre rôle de lecture, que le serveur demande à l'hôte
+(`POST {HOST_ACCESS_URL}`, jeton `iss=insights`, `aud=HOST_SSO_ISSUER`, `sub` = son identité
+chez l'hôte), en `X-Trino-Extra-Credential`
+(`user-credential-name=delegated_user`, `password-credential-name=delegated_password`) :
+PostgreSQL applique lui-même colonnes et règles de lignes. La réponse
+`{ user, password, ttl_seconds, schemas: [{ schema, label?, tables: { table: [colonnes] } }] }`
+(404 : personne inconnue) fixe aussi les schémas, tables et colonnes visibles ; les règles de
+groupes d'insights ne s'y ajoutent pas. Sans identité chez l'hôte, ou l'hôte injoignable : la
+source est invisible, les autres non.
+
+### Sous un chemin (`INSIGHTS_BASE_PATH`)
+
+Le web se construit avec `INSIGHTS_BASE_PATH=/insights` (et `HOST_PUBLIC_URL` le cas échéant) :
+ses pages répondent sous `/insights/…`, et il relaie lui-même `/insights/api/*` vers
+`{API_URL}/api/*` et `/insights/mcp` vers le MCP. Le serveur répond toujours sous `/api` (sans le
+préfixe) ; elle lit `INSIGHTS_BASE_PATH` à l'exécution pour ses redirections. En frontal, au choix :
+
+```caddy
+# Tout vers le web, qui relaie l'API (le plus simple) :
+handle /insights* {
+  reverse_proxy web:3100
+}
+# Ou le serveur en direct (flux SSE et gros envois sans passer par Next) — préfixe retiré :
+handle /insights/api/* {
+  uri strip_prefix /insights
+  reverse_proxy server:4200
+}
+handle /insights* {
+  reverse_proxy web:3100
+}
+```
+
+Ne retirez pas le préfixe devant le web : Next l'attend (`basePath`). `PUBLIC_URL` vaut alors
+`https://exemple.fr/insights`.
 
 ## Production
 
-Une image unique (`Dockerfile`) contient l'API, le web, le worker et le serveur MCP ; l'argument
-du conteneur choisit le rôle : `api`, `web`, `worker`, `mcp`, ou `all` (API + web + worker dans
-un seul conteneur, sous un petit superviseur ; le MCP compris, que l’interface relaie sur `/mcp` ; `WITH_MCP=0` le retire).
+Une image unique (`Dockerfile`, construction en plusieurs étapes : le binaire Rust compilé en
+croisé, puis `next build` en sortie autonome, `standalone`) contient le serveur et le web ;
+l'argument du conteneur choisit le rôle : `server` (API, OPA, MCP sur `/mcp`, et la file de jobs
+avec `INPROCESS_WORKER=1`), `worker` (la file seule), `web`, ou `all` (serveur avec sa file + web
+dans un seul conteneur, sous un petit superviseur).
 
 `docker-compose.prod.yml` assemble l'ensemble : PostgreSQL du catalogue, Trino (configuration de
-`docker/trino/etc`, OPA pointé sur `http://api:4100/internal/opa/<secret>`), api, worker, web,
-mcp et Caddy en frontal (HTTPS automatique, `docker/Caddyfile`).
+`docker/trino/etc`, OPA pointé sur `http://server:4200/internal/opa/<secret>`), server, web et
+Caddy en frontal (HTTPS automatique, `docker/Caddyfile`).
 
 ```bash
 cat > .env <<'EOF'
@@ -185,36 +259,37 @@ chaque nuit par `scripts/demo-reset.sh`. Voir [docs/demo.md](docs/demo.md).
 
 ```
 apps/
-  api/        Hono : REST /api/v1, authentification, pages publiques, endpoint OPA interne
+  server/     le serveur Rust (workspace cargo) : REST /api/v1, authentification, pages
+              publiques, endpoint OPA, MCP, file de jobs — voir apps/server/README.md
+    crates/     base, contracts, query, content, sources, admin, delivery, ai, mcp, server
+    migrations/ migrations SQL numérotées et scellées du catalogue (embarquées dans le binaire)
   web/        Next.js (App Router), React 19, Tailwind v4, shadcn/ui
-  worker/     file de jobs pour la production
-  mcp/        serveur MCP (Streamable HTTP et stdio)
+  mcp-view/   la vue MCP (graphique ECharts) : construit les ressources que le serveur embarque
 packages/
-  contracts/       types et schémas zod partagés (source de l'OpenAPI)
-  core/            logique métier : auth, droits, catalogue, requêtes, copilot, synchro, jobs
-  catalog-schema/  migrations SQL numérotées et scellées du catalogue
-  compiler/        requête du builder → SQL Trino ; règles de ligne → SQL
-  engine/          Trino : catalogues dynamiques, exécution, annulation
-  drivers/         pilotes natifs : test de connexion et introspection
+  contracts/  types et schémas zod partagés avec le web
 docker/       configuration Trino, données de démo, Caddyfile, point d'entrée de l'image
 scripts/      catalog.mjs (migrations du catalogue)
+tooling/      i18n : extraction et contrôle des catalogues de traduction
 docs/         PLAN.md : décisions et phasage
 ```
 
-Les paquets sont consommés en sources TypeScript (`exports: ./src/index.ts`) et les applications
-tournent avec `tsx` : pas d'étape de compilation, sauf `next build` pour le web.
+Le web consomme `@eodia/contracts` en sources TypeScript (`exports: ./src/index.ts`) ; le serveur
+se construit avec cargo (`pnpm build:server`).
 
 ### Migrations du catalogue
 
 ```bash
-pnpm catalog new ajout_des_rappels   # crée packages/catalog-schema/migrations/NNNN_ajout_des_rappels.sql
-pnpm catalog status                  # scellée ou non, appliquée ou non (lit DATABASE_URL)
+pnpm catalog new ajout_des_rappels   # crée apps/server/migrations/NNNN_ajout_des_rappels.sql
+pnpm catalog status                  # scellée ou non
+eodia-server catalog                 # appliquée ou non (lit DATABASE_URL) ; échoue si une scellée a changé
 pnpm catalog seal 0.2.0              # à la publication : fige les migrations non scellées
 pnpm catalog check [--release]       # échoue si une migration scellée a changé
 ```
 
 Une migration publiée ne se modifie jamais : les installations ont noté sa somme de contrôle
-et refusent de démarrer si elle change. La correction va dans la migration suivante.
+et refusent de démarrer si elle change. La correction va dans la migration suivante. Les
+migrations sont embarquées dans le binaire à la compilation (`crates/base/build.rs`) :
+reconstruisez le serveur après en avoir ajouté une.
 
 ## Espaces
 
@@ -237,9 +312,9 @@ passe de l'un à l'autre ; un lien vers un élément d'un autre de vos espaces y
 ## Modèle de sécurité
 
 - **Identité de bout en bout.** Chaque requête de données part vers Trino sous l'identité de la
-  personne (ou du propriétaire du jeton), dans son espace. Trino demande à l'endpoint OPA de l'API
-  ce qu'elle peut lire ; les décisions viennent d'une fonction pure et testée
-  (`packages/core/src/access/decide.ts`).
+  personne (ou du propriétaire du jeton), dans son espace. Trino demande à l'endpoint OPA du
+  serveur ce qu'elle peut lire ; les décisions viennent d'une fonction pure et testée
+  (`apps/server/crates/base/src/decide.rs`).
 - **Données** : accès par groupe à une source, un schéma ou une table ; niveau de requête par
   source (aucune, éditeur visuel, SQL) ; SQL natif réservé à qui n'a aucune restriction sur la
   source.

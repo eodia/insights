@@ -1,35 +1,31 @@
 #!/bin/sh
 # Point d'entrée de l'image eodia insights : un rôle par conteneur, ou tout ensemble.
 #
-#   api     API REST + endpoint OPA interne (port 4100)
+#   server  serveur Rust (port 4200) : API REST, endpoint OPA interne de Trino, MCP sur /mcp,
+#           et la file de jobs si INPROCESS_WORKER=1
+#   worker  file de jobs seule : synchronisations, préchauffage, abonnements, démo
 #   web     interface Next.js (port 3100)
-#   worker  file de jobs : synchronisations, préchauffage, démo
-#   mcp     serveur MCP Streamable HTTP (port 4200)
-#   all     api + web + worker + mcp dans un seul conteneur (WITH_MCP=0 retire mcp)
+#   all     server (avec sa file de jobs) + web dans un seul conteneur
 #
-# Les applications tournent depuis leurs sources TypeScript avec tsx, comme en développement :
-# `node --import tsx` garde un seul processus, qui reçoit SIGTERM directement.
+# `api` et `mcp`, rôles des versions Node, désignent désormais `server`.
 set -eu
 
 role="${1:-all}"
 cd /app
 
 case "$role" in
-  api)
-    cd apps/api
-    exec node --import tsx src/server.ts
+  server | api | mcp)
+    exec /usr/local/bin/eodia-server
     ;;
   worker)
-    cd apps/worker
-    exec node --import tsx src/worker.ts
-    ;;
-  mcp)
-    cd apps/mcp
-    exec node --import tsx src/server.ts
+    exec /usr/local/bin/eodia-server worker
     ;;
   web)
+    node /app/docker/base-path.mjs
     cd apps/web
-    exec node node_modules/next/dist/bin/next start --port "${WEB_PORT:-3100}" --hostname 0.0.0.0
+    # The standalone build of Next (Dockerfile): its server reads PORT and HOSTNAME.
+    export PORT="${WEB_PORT:-3100}" HOSTNAME=0.0.0.0
+    exec node server.js
     ;;
   all)
     exec node docker/supervisor.mjs
@@ -38,7 +34,7 @@ case "$role" in
     exec /bin/sh
     ;;
   *)
-    echo "Rôle inconnu : $role (api, web, worker, mcp ou all)" >&2
+    echo "Rôle inconnu : $role (server, worker, web ou all)" >&2
     exit 64
     ;;
 esac

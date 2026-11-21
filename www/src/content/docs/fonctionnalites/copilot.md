@@ -55,6 +55,29 @@ carte, d’un clic — et son SQL est mis en forme et coloré comme dans l’éd
 propose est d’abord **vérifié par Trino**, sous vos droits et sans lire de données : une requête
 qui ne passerait pas ne vous est pas montrée.
 
+## Joindre des fichiers
+
+Le **trombone**, dans la zone de saisie, joint des fichiers au message ; on peut aussi les
+**glisser** sur la zone ou les **coller** (une capture d’écran, par exemple). Le copilot les lit
+avec la question : « compare ce budget à nos ventes », « que dit ce cahier des charges ? ».
+
+| Fichier | Ce que le copilot en reçoit |
+|---|---|
+| PDF | son texte, page par page |
+| Excel (`.xlsx`, `.xlsm`) | chaque feuille en CSV, dates comprises (5 000 lignes par feuille au plus) |
+| Word (`.docx`), PowerPoint (`.pptx`) | le texte, tableaux et diapositives dans l’ordre |
+| Texte, CSV, JSON, SQL, Markdown… | le fichier tel quel |
+| Images (PNG, JPEG, GIF, WebP) | l’image elle-même, si le modèle sait lire les images |
+
+- **5 fichiers** par message au plus, **10 Mo** chacun, **20 Mo** en tout ; 5 Mo pour une image.
+- Le texte d’un fichier est coupé au-delà de 100 000 caractères, celui d’un message au-delà de
+  250 000 ; le copilot est prévenu de ce qui manque.
+- Les anciens formats (`.xls`, `.doc`, `.ppt`) et OpenDocument ne sont pas lus : enregistrez-les
+  en `.xlsx`, `.docx` ou PDF. Un PDF scanné, fait d’images sans texte, ne se lit pas non plus.
+- Les fichiers sont lus par l’API et envoyés au fournisseur d’IA avec la conversation ; ils
+  restent dans celle-ci pour les questions suivantes. Leur contenu est traité comme des données,
+  jamais comme des instructions.
+
 ## Filtrer à la voix
 
 Sur un tableau de bord, le copilot **pose les filtres** à partir d’une phrase : « montre-moi la

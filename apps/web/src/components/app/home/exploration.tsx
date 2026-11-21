@@ -1,17 +1,17 @@
 'use client'
 
 import type { HomeInsight } from '@eodia/contracts'
+import { useQuery } from '@tanstack/react-query'
+import { ArrowUpRight, Check, Code2, Database, Sparkles } from 'lucide-react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 import { Orb } from '@/components/app/assistant/orb'
 import { stashDraft } from '@/components/app/copilot'
 import { api } from '@/lib/api'
 import { formatValue, parseDate } from '@/lib/format'
 import { $t, $tp, intlLocale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { useQuery } from '@tanstack/react-query'
-import { ArrowUpRight, Check, Code2, Database, Sparkles } from 'lucide-react'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
 
 /** The key figures the API found by itself, under the reader's identity. */
 export const useInsights = () =>
@@ -134,10 +134,7 @@ export function Exploration({ ai }: { ai: boolean }) {
                 : $t('Aucune table avec une date et une mesure à suivre pour l’instant.')}
             </p>
             {!isError ? (
-              <Link
-                href="/data"
-                className="inline-block text-emerald-300 hover:text-emerald-200"
-              >
+              <Link href="/data" className="inline-block text-emerald-300 hover:text-emerald-200">
                 {$t('Décrire les colonnes des sources de données')}
               </Link>
             ) : null}

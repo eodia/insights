@@ -1,11 +1,16 @@
 'use client'
 
 import type { ResultColumn, VisualizationType } from '@eodia/contracts'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { $t, msg } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
 import { GripVertical, Plus, X } from 'lucide-react'
 import { useState } from 'react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { $t, msg } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
 
 type Zone = 'dims' | 'metrics'
 
@@ -86,9 +91,14 @@ export function DataRoles({
     next[zone].splice(Math.min(at, next[zone].length), 0, name)
     onChange({ dimensions: next.dims, metrics: next.metrics })
   }
-  const remove = (name: string) => onChange({ dimensions: dims.filter((n) => n !== name), metrics: metrics.filter((n) => n !== name) })
+  const remove = (name: string) =>
+    onChange({
+      dimensions: dims.filter((n) => n !== name),
+      metrics: metrics.filter((n) => n !== name),
+    })
   /** Where a column most likely goes: a number among the measures, anything else among the dimensions. */
-  const add = (c: ResultColumn) => place(c.name, measurable(c) && dims.length > 0 ? 'metrics' : 'dims', Number.POSITIVE_INFINITY)
+  const add = (c: ResultColumn) =>
+    place(c.name, measurable(c) && dims.length > 0 ? 'metrics' : 'dims', Number.POSITIVE_INFINITY)
 
   const dragProps = (name: string) => ({
     draggable: true,
@@ -115,27 +125,56 @@ export function DataRoles({
     },
   })
 
-  const zone = (z: Zone, title: string, roles: readonly string[] | undefined, candidates: readonly ResultColumn[]) => {
+  const zone = (
+    z: Zone,
+    title: string,
+    roles: readonly string[] | undefined,
+    candidates: readonly ResultColumn[],
+  ) => {
     const list = lists[z]
     // Every place taken: no more to add (measures without named places take any number).
     const full = roles !== undefined && list.length >= roles.length
     return (
       <div className="space-y-1">
         <div className="text-xs text-muted-foreground">{title}</div>
-        <div className="space-y-1 rounded-lg border border-dashed p-1" {...dropProps(z, list.length)}>
+        <div
+          className="space-y-1 rounded-lg border border-dashed p-1"
+          {...dropProps(z, list.length)}
+        >
           {list.map((name, i) => {
             const c = byName.get(name)
             const role = roles?.[i]
             return (
-              <div key={name} {...dropProps(z, i)} className={cn('relative', over?.zone === z && over.at === i && 'before:absolute before:inset-x-1 before:-top-[3px] before:h-0.5 before:rounded before:bg-primary')}>
+              <div
+                key={name}
+                {...dropProps(z, i)}
+                className={cn(
+                  'relative',
+                  over?.zone === z &&
+                    over.at === i &&
+                    'before:absolute before:inset-x-1 before:-top-[3px] before:h-0.5 before:rounded before:bg-primary',
+                )}
+              >
                 <div
                   {...dragProps(name)}
-                  className={cn('group flex h-8 cursor-grab items-center gap-1.5 rounded-md border bg-background pr-1 pl-1 text-[13px] shadow-xs active:cursor-grabbing', !role && roles && 'opacity-50')}
+                  className={cn(
+                    'group flex h-8 cursor-grab items-center gap-1.5 rounded-md border bg-background pr-1 pl-1 text-[13px] shadow-xs active:cursor-grabbing',
+                    !role && roles && 'opacity-50',
+                  )}
                 >
                   <GripVertical className="size-3.5 shrink-0 text-muted-foreground/60" />
-                  {roles ? <span className="w-20 shrink-0 truncate text-[11px] text-muted-foreground">{role ? $t(role) : $t('Non utilisée')}</span> : null}
+                  {roles ? (
+                    <span className="w-20 shrink-0 truncate text-[11px] text-muted-foreground">
+                      {role ? $t(role) : $t('Non utilisée')}
+                    </span>
+                  ) : null}
                   <span className="min-w-0 flex-1 truncate font-medium">{c?.label ?? name}</span>
-                  <button type="button" onClick={() => remove(name)} className="rounded p-0.5 text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100" aria-label={$t('Retirer « {column} »', { column: c?.label ?? name })}>
+                  <button
+                    type="button"
+                    onClick={() => remove(name)}
+                    className="rounded p-0.5 text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100"
+                    aria-label={$t('Retirer « {column} »', { column: c?.label ?? name })}
+                  >
                     <X className="size-3.5" />
                   </button>
                 </div>
@@ -154,7 +193,11 @@ export function DataRoles({
                   )}
                 >
                   <Plus className="size-3.5" />
-                  {roles?.[list.length] ? $t('{role} : glisser ou choisir une colonne', { role: $t(roles[list.length] as string) }) : $t('Glisser ou choisir une colonne')}
+                  {roles?.[list.length]
+                    ? $t('{role} : glisser ou choisir une colonne', {
+                        role: $t(roles[list.length] as string),
+                      })
+                    : $t('Glisser ou choisir une colonne')}
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="max-h-72 w-56 overflow-y-auto">
@@ -192,7 +235,9 @@ export function DataRoles({
               </button>
             ))}
           </div>
-          <p className="text-[11px] text-muted-foreground">{$t('Glissez une colonne à sa place, ou cliquez pour l’ajouter.')}</p>
+          <p className="text-[11px] text-muted-foreground">
+            {$t('Glissez une colonne à sa place, ou cliquez pour l’ajouter.')}
+          </p>
         </div>
       ) : null}
     </div>

@@ -59,7 +59,7 @@ export function McpSetup({ onSelect, onToken }: { onSelect: (s: Selection) => vo
             {around(
               $t('En HTTP avec l’en-tête Authorization, ou en stdio : le client lance alors {command} avec EODIA_URL et EODIA_TOKEN dans son environnement. Les configurations sont à droite.'),
               'command',
-              <code className="font-mono text-xs text-foreground">npx tsx apps/mcp/src/server.ts --stdio</code>,
+              <code className="font-mono text-xs text-foreground">eodia-mcp --stdio</code>,
             )}
           </Step>
           <Step n={3} title={$t('Poser une question')}>

@@ -64,7 +64,10 @@ export function acceptedLanguages(header: string | null | undefined): string[] {
 export const LOCALE_COOKIE = 'eodia-locale'
 
 /** The language of a request: the cookie's choice, else the browser's. */
-export function requestLocaleOf(cookie: string | null | undefined, acceptLanguage: string | null | undefined): Locale {
+export function requestLocaleOf(
+  cookie: string | null | undefined,
+  acceptLanguage: string | null | undefined,
+): Locale {
   const chosen = cookie
     ?.split(';')
     .map((part) => part.trim())

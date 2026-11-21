@@ -1,8 +1,15 @@
 'use client'
 
 import type { Folder } from '@eodia/contracts'
+import { useQueryClient } from '@tanstack/react-query'
+import { FolderOpen, FolderPlus, Palette, Pencil, Trash2 } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { type ReactElement, useState } from 'react'
+import { toast } from 'sonner'
 import { DeleteFolderDialog } from '@/components/app/folder-delete'
 import { type MenuParts, ThemeEntries } from '@/components/app/theme-picker'
+import { Button } from '@/components/ui/button'
 import {
   ContextMenu,
   ContextMenuContent,
@@ -14,6 +21,13 @@ import {
   ContextMenuTrigger,
 } from '@/components/ui/context-menu'
 import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -23,22 +37,15 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { folderLabel } from '@/lib/folders'
-import { $t } from '@/lib/i18n'
-import { keys, useFolders, useMe } from '@/lib/queries'
-import { FolderOpen, FolderPlus, Palette, Pencil, Trash2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { api } from '@/lib/api'
-import { useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { folderLabel } from '@/lib/folders'
+import { $t } from '@/lib/i18n'
+import { keys, useFolders, useMe } from '@/lib/queries'
 import { useRouter } from '@/lib/router'
-import { type ReactElement, useState } from 'react'
+import { barePath } from '@/lib/slug'
 
 const CONTEXT = {
   Root: ContextMenu,
@@ -63,7 +70,15 @@ const DROPDOWN = {
 
 /** Whether the person may dress the folder in a theme, and delete it. */
 /** A folder inside `parent`, named here; it opens once made. */
-function NewSubfolderDialog({ parent, onClose, onCreated }: { parent: Folder; onClose: () => void; onCreated: (id: string) => void }) {
+function NewSubfolderDialog({
+  parent,
+  onClose,
+  onCreated,
+}: {
+  parent: Folder
+  onClose: () => void
+  onCreated: (id: string) => void
+}) {
   const qc = useQueryClient()
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
@@ -71,7 +86,10 @@ function NewSubfolderDialog({ parent, onClose, onCreated }: { parent: Folder; on
     setBusy(true)
     try {
       const f = await api.post<Folder>('/v1/folders', { name: name.trim(), parent: parent.id })
-      await Promise.all([qc.invalidateQueries({ queryKey: keys.folders }), qc.invalidateQueries({ queryKey: ['folder-items'] })])
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: keys.folders }),
+        qc.invalidateQueries({ queryKey: ['folder-items'] }),
+      ])
       onCreated(f.id)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err))
@@ -83,7 +101,9 @@ function NewSubfolderDialog({ parent, onClose, onCreated }: { parent: Folder; on
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{$t('Nouveau sous-dossier dans « {name} »', { name: parent.name })}</DialogTitle>
+          <DialogTitle>
+            {$t('Nouveau sous-dossier dans « {name} »', { name: parent.name })}
+          </DialogTitle>
         </DialogHeader>
         <form
           className="space-y-4"
@@ -94,7 +114,13 @@ function NewSubfolderDialog({ parent, onClose, onCreated }: { parent: Folder; on
         >
           <div className="space-y-1.5">
             <Label htmlFor="subfolder-name">{$t('Nom')}</Label>
-            <Input id="subfolder-name" autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
+            <Input
+              id="subfolder-name"
+              autoFocus
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={120}
+            />
           </div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>
@@ -119,8 +145,14 @@ function RenameFolderDialog({ folder, onClose }: { folder: Folder; onClose: () =
   const save = async () => {
     setBusy(true)
     try {
-      await api.patch(`/v1/folders/${folder.id}`, { name: name.trim(), description: description.trim() || null })
-      await Promise.all([qc.invalidateQueries({ queryKey: keys.folders }), qc.invalidateQueries({ queryKey: ['folder-items'] })])
+      await api.patch(`/v1/folders/${folder.id}`, {
+        name: name.trim(),
+        description: description.trim() || null,
+      })
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: keys.folders }),
+        qc.invalidateQueries({ queryKey: ['folder-items'] }),
+      ])
       toast.success($t('Dossier renommé.'))
       onClose()
     } catch (err) {
@@ -144,11 +176,23 @@ function RenameFolderDialog({ folder, onClose }: { folder: Folder; onClose: () =
         >
           <div className="space-y-1.5">
             <Label htmlFor="folder-name">{$t('Nom')}</Label>
-            <Input id="folder-name" autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
+            <Input
+              id="folder-name"
+              autoFocus
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={120}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="folder-description">{$t('Description')}</Label>
-            <Textarea id="folder-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder={$t('Facultative')} />
+            <Textarea
+              id="folder-description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={3}
+              placeholder={$t('Facultative')}
+            />
           </div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>
@@ -178,16 +222,25 @@ export function folderRights(folder: Folder) {
  * A folder's menu — on a right click (`context`), or under a button (`dropdown`): open it, its
  * theme, delete it. The same wherever a folder shows: the sidebar, the folder tiles, its title.
  */
-export function FolderMenu({ folder, as, children }: { folder: Folder; as: 'context' | 'dropdown'; children: ReactElement }) {
+export function FolderMenu({
+  folder,
+  as,
+  children,
+}: {
+  folder: Folder
+  as: 'context' | 'dropdown'
+  children: ReactElement
+}) {
   const router = useRouter()
-  const pathname = usePathname()
+  const pathname = barePath(usePathname())
   const { data: folders = [] } = useFolders()
   const { data: me } = useMe()
   const [deleting, setDeleting] = useState(false)
   const rights = folderRights(folder)
   const [renaming, setRenaming] = useState(false)
   const [creating, setCreating] = useState(false)
-  if (!rights.theme && !rights.remove && !rights.rename && !rights.create && as === 'dropdown') return null
+  if (!rights.theme && !rights.remove && !rights.rename && !rights.create && as === 'dropdown')
+    return null
   const M = as === 'context' ? CONTEXT : DROPDOWN
   const up = folder.parent ? folders.find((f) => f.id === folder.parent) : undefined
   const href = `/browse/${folder.id}`
@@ -204,7 +257,9 @@ export function FolderMenu({ folder, as, children }: { folder: Folder; as: 'cont
               </Link>
             </M.Item>
           ) : null}
-          {as === 'context' && (rights.rename || rights.create || rights.theme) ? <M.Separator /> : null}
+          {as === 'context' && (rights.rename || rights.create || rights.theme) ? (
+            <M.Separator />
+          ) : null}
           {rights.rename ? (
             <M.Item onSelect={() => setRenaming(true)}>
               <Pencil /> {$t('Renommer…')}
@@ -256,7 +311,10 @@ export function FolderMenu({ folder, as, children }: { folder: Folder; as: 'cont
           onDeleted={(mode) => {
             // The folder shown is gone — or, with all it held, the one shown inside it.
             const current = pathname.match(/^\/browse\/([^/]+)/)?.[1]
-            const inside = current === folder.id || (mode === 'delete' && !!folders.find((f) => f.id === current)?.path.some((p) => p.id === folder.id))
+            const inside =
+              current === folder.id ||
+              (mode === 'delete' &&
+                !!folders.find((f) => f.id === current)?.path.some((p) => p.id === folder.id))
             if (inside) router.push(folder.parent ? `/browse/${folder.parent}` : '/browse')
           }}
         />

@@ -1,0 +1,7 @@
+﻿# Chaîne GNU sans Visual Studio : l'éditeur de liens et dlltool viennent de WinLibs
+# (MinGW-w64 UCRT, %LOCALAPPDATA%\mingw64\bin), à mettre en tête du PATH le temps de cargo
+# — voir README.md (« Construire »). Le mingw embarqué par rustup n'a pas d'assembleur
+# (`as.exe`) : dlltool y échoue sur les imports `raw-dylib` de windows-sys / getrandom.
+[target.x86_64-pc-windows-gnu]
+linker = "gcc"
+rustflags = ["-C", "link-self-contained=no"]

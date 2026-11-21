@@ -24,6 +24,13 @@ engine in a screen of its own, to talk with your data without leaving the page.
 The **microphone**, in the input area, dictates the question; the answer to a question asked aloud
 is read aloud. See [the copilot's voice mode](/insights/en/fonctionnalites/copilot/#filtering-by-voice).
 
+## Attaching files
+
+The **paper clip**, in the input area, attaches PDFs, Excel workbooks, Word or PowerPoint
+documents, text or CSV files and images to the message — you can also drag or paste them. The
+assistant reads them along with the question, and can compare them with your data. Formats and
+limits: see [the copilot](/insights/en/fonctionnalites/copilot/#attaching-files).
+
 ## Filtering sources
 
 The **All sources** button, in the input area, limits the assistant to one or more data sources:

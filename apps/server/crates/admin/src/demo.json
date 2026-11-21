@@ -1,0 +1,5682 @@
+{
+ "generated_by": "rust-server/tools/gen-demo.mts",
+ "source": "packages/core/src/demo.ts",
+ "sha256": "5ebab8084fb95bae7378eeba5847e76be3b38b9fdb6d26e39109a1ccd7f94e27",
+ "optional": [
+  "support.support.tickets",
+  "support.support.evenements_web"
+ ],
+ "variants": {
+  "tables-10": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,192,170,171,172,193,194,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191],
+  "tables-11": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191],
+  "tables-01": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,106,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,169,170,171,195,196,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191],
+  "tables-00": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,83,84,85,86,87,88,89,90,91,92,93,94,95,96,106,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,149,150,151,152,153,154,155,156,157,158,159,160,192,170,171,197,198,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191]
+ },
+ "ops": [
+  {
+   "op": "table",
+   "args": [
+    "boutique",
+    "public",
+    "commandes"
+   ],
+   "bind": "table-465fd39bbb"
+  },
+  {
+   "op": "table",
+   "args": [
+    "boutique",
+    "public",
+    "clients"
+   ],
+   "bind": "table-48993a9342"
+  },
+  {
+   "op": "table",
+   "args": [
+    "boutique",
+    "public",
+    "produits"
+   ],
+   "bind": "table-df30d8cb1b"
+  },
+  {
+   "op": "table",
+   "args": [
+    "boutique",
+    "public",
+    "lignes_commande"
+   ],
+   "bind": "table-78bd4d6c86"
+  },
+  {
+   "op": "table",
+   "args": [
+    "boutique",
+    "public",
+    "categories"
+   ],
+   "bind": "table-3af7b02173"
+  },
+  {
+   "op": "table",
+   "args": [
+    "boutique",
+    "public",
+    "avis"
+   ],
+   "bind": "table-1822326597"
+  },
+  {
+   "op": "table",
+   "args": [
+    "boutique",
+    "public",
+    "evenements"
+   ],
+   "bind": "table-9468cf4291"
+  },
+  {
+   "op": "table",
+   "args": [
+    "boutique",
+    "public",
+    "objectifs"
+   ],
+   "bind": "table-85457f255c"
+  },
+  {
+   "op": "table",
+   "args": [
+    "boutique",
+    "public",
+    "depenses_marketing"
+   ],
+   "bind": "table-b8c099113c"
+  },
+  {
+   "op": "table",
+   "args": [
+    "boutique",
+    "public",
+    "entrepots"
+   ],
+   "bind": "table-16b0791401"
+  },
+  {
+   "op": "table",
+   "args": [
+    "support",
+    "support",
+    "tickets"
+   ],
+   "bind": "table-160e1f4c89"
+  },
+  {
+   "op": "table",
+   "args": [
+    "support",
+    "support",
+    "evenements_web"
+   ],
+   "bind": "table-596baa3ff7"
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_table SET label = coalesce($2, label), description = $3, entity = coalesce($4, entity), icon = coalesce($5, icon), color = coalesce($6, color) WHERE id = $1",
+    [
+     "@@table-465fd39bbb@@",
+     null,
+     "Une ligne par commande passée sur le site, l’application ou une marketplace.",
+     "Commande",
+     "shopping-cart",
+     "green"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-465fd39bbb@@",
+     "passee_le",
+     "Passée le",
+     null,
+     "created_at",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-465fd39bbb@@",
+     "livree_le",
+     "Livrée le",
+     "Vide tant que la commande n’est pas livrée.",
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-465fd39bbb@@",
+     "statut",
+     null,
+     null,
+     "status",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-465fd39bbb@@",
+     "canal",
+     null,
+     "Web (site), Mobile (application, et site mobile avant elle) ou Marketplace.",
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-465fd39bbb@@",
+     "montant_total",
+     "Montant total",
+     "Montant TTC des articles, hors frais de port, avant remise.",
+     "amount",
+     "{\"number_style\":\"currency\",\"currency\":\"EUR\"}",
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-465fd39bbb@@",
+     "remise",
+     null,
+     "Remise accordée par le code promo.",
+     "discount",
+     "{\"number_style\":\"currency\",\"currency\":\"EUR\"}",
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-465fd39bbb@@",
+     "frais_port",
+     "Frais de port",
+     null,
+     null,
+     "{\"number_style\":\"currency\",\"currency\":\"EUR\"}",
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-465fd39bbb@@",
+     "code_promo",
+     "Code promo",
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-465fd39bbb@@",
+     "mode_livraison",
+     "Mode de livraison",
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-465fd39bbb@@",
+     "entrepot",
+     "Entrepôt",
+     "Paris-Nord, Lyon, ou Rennes pour l’Ouest depuis son ouverture.",
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_table SET label = coalesce($2, label), description = $3, entity = coalesce($4, entity), icon = coalesce($5, icon), color = coalesce($6, color) WHERE id = $1",
+    [
+     "@@table-48993a9342@@",
+     null,
+     "Personnes inscrites sur la boutique.",
+     "Client",
+     "users",
+     "blue"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-48993a9342@@",
+     "prenom",
+     "Prénom",
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-48993a9342@@",
+     "inscrit_le",
+     "Inscrit le",
+     null,
+     "created_at",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-48993a9342@@",
+     "region",
+     "Région",
+     null,
+     "region",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-48993a9342@@",
+     "ville",
+     null,
+     null,
+     "city",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-48993a9342@@",
+     "pays",
+     null,
+     null,
+     "country",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-48993a9342@@",
+     "latitude",
+     null,
+     null,
+     "latitude",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-48993a9342@@",
+     "longitude",
+     null,
+     null,
+     "longitude",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-48993a9342@@",
+     "email",
+     "E-mail",
+     null,
+     "email",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-48993a9342@@",
+     "segment",
+     null,
+     "Particulier, Premium (les 10 % qui dépensent le plus) ou Professionnel.",
+     "category",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-48993a9342@@",
+     "canal_acquisition",
+     "Canal d’acquisition",
+     null,
+     "category",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-48993a9342@@",
+     "date_naissance",
+     "Date de naissance",
+     null,
+     "birth_date",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_table SET label = coalesce($2, label), description = $3, entity = coalesce($4, entity), icon = coalesce($5, icon), color = coalesce($6, color) WHERE id = $1",
+    [
+     "@@table-df30d8cb1b@@",
+     null,
+     "Le catalogue : 96 produits, de la coque de téléphone au vélo électrique.",
+     "Produit",
+     "package",
+     "amber"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-df30d8cb1b@@",
+     "nom",
+     null,
+     null,
+     "entity_name",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-df30d8cb1b@@",
+     "categorie_id",
+     "Catégorie",
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-df30d8cb1b@@",
+     "prix",
+     null,
+     "Prix public TTC.",
+     "price",
+     "{\"number_style\":\"currency\",\"currency\":\"EUR\"}",
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-df30d8cb1b@@",
+     "cout",
+     "Coût",
+     "Coût d’achat unitaire hors taxes.",
+     "cost",
+     "{\"number_style\":\"currency\",\"currency\":\"EUR\"}",
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-df30d8cb1b@@",
+     "note_moyenne",
+     "Note moyenne",
+     null,
+     "rating",
+     "{\"number_style\":\"decimal\",\"decimals\":2,\"rating_max\":5}",
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-df30d8cb1b@@",
+     "actif",
+     null,
+     "Faux pour un produit retiré de la vente — les Kerys Air 2 depuis leur rappel.",
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-df30d8cb1b@@",
+     "image_url",
+     "Image",
+     null,
+     "image_url",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-df30d8cb1b@@",
+     "cree_le",
+     "Mis en vente le",
+     null,
+     "created_at",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_table SET label = coalesce($2, label), description = $3, entity = coalesce($4, entity), icon = coalesce($5, icon), color = coalesce($6, color) WHERE id = $1",
+    [
+     "@@table-78bd4d6c86@@",
+     "Lignes de commande",
+     "Les articles de chaque commande, au prix payé.",
+     "Ligne",
+     "list",
+     "green"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-78bd4d6c86@@",
+     "quantite",
+     "Quantité",
+     null,
+     "quantity",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-78bd4d6c86@@",
+     "prix_unitaire",
+     "Prix unitaire",
+     "Prix payé TTC, soldes comprises.",
+     "price",
+     "{\"number_style\":\"currency\",\"currency\":\"EUR\"}",
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-78bd4d6c86@@",
+     "cout_unitaire",
+     "Coût unitaire",
+     "Coût d’achat HT au moment de la vente.",
+     "cost",
+     "{\"number_style\":\"currency\",\"currency\":\"EUR\"}",
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_table SET label = coalesce($2, label), description = $3, entity = coalesce($4, entity), icon = coalesce($5, icon), color = coalesce($6, color) WHERE id = $1",
+    [
+     "@@table-3af7b02173@@",
+     "Catégories",
+     "Seize catégories en quatre rayons : High-tech, Maison, Sport, Culture.",
+     null,
+     "tags",
+     "amber"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_table SET label = coalesce($2, label), description = $3, entity = coalesce($4, entity), icon = coalesce($5, icon), color = coalesce($6, color) WHERE id = $1",
+    [
+     "@@table-1822326597@@",
+     null,
+     "Les avis laissés après livraison.",
+     "Avis",
+     "star",
+     "yellow"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-1822326597@@",
+     "note",
+     null,
+     null,
+     "rating",
+     "{\"number_style\":\"integer\",\"rating_max\":5}",
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-1822326597@@",
+     "commentaire",
+     null,
+     null,
+     "comment",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-1822326597@@",
+     "publie_le",
+     "Publié le",
+     null,
+     "created_at",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_table SET label = coalesce($2, label), description = $3, entity = coalesce($4, entity), icon = coalesce($5, icon), color = coalesce($6, color) WHERE id = $1",
+    [
+     "@@table-9468cf4291@@",
+     "Événements",
+     "Le calendrier de la boutique : temps forts commerciaux et incidents. Utile pour expliquer une courbe.",
+     null,
+     "calendar",
+     "rose"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-9468cf4291@@",
+     "debut",
+     "Début",
+     null,
+     "event_at",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-9468cf4291@@",
+     "categorie",
+     "Catégorie",
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_table SET label = coalesce($2, label), description = $3, entity = coalesce($4, entity), icon = coalesce($5, icon), color = coalesce($6, color) WHERE id = $1",
+    [
+     "@@table-85457f255c@@",
+     null,
+     "Les objectifs mensuels fixés par la direction.",
+     null,
+     "target",
+     "indigo"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-85457f255c@@",
+     "objectif_ca",
+     "Objectif de CA",
+     "Chiffre d’affaires net visé (TTC, remises déduites).",
+     "amount",
+     "{\"number_style\":\"currency\",\"currency\":\"EUR\"}",
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-85457f255c@@",
+     "objectif_commandes",
+     "Objectif de commandes",
+     null,
+     "quantity",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_table SET label = coalesce($2, label), description = $3, entity = coalesce($4, entity), icon = coalesce($5, icon), color = coalesce($6, color) WHERE id = $1",
+    [
+     "@@table-b8c099113c@@",
+     "Dépenses marketing",
+     "Ce que coûte chaque canal d’acquisition, mois par mois.",
+     null,
+     "megaphone",
+     "pink"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-b8c099113c@@",
+     "montant",
+     null,
+     null,
+     "amount",
+     "{\"number_style\":\"currency\",\"currency\":\"EUR\"}",
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-b8c099113c@@",
+     "impressions",
+     null,
+     null,
+     "quantity",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-b8c099113c@@",
+     "clics",
+     null,
+     null,
+     "quantity",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_table SET label = coalesce($2, label), description = $3, entity = coalesce($4, entity), icon = coalesce($5, icon), color = coalesce($6, color) WHERE id = $1",
+    [
+     "@@table-16b0791401@@",
+     "Entrepôts",
+     "D’où partent les colis.",
+     null,
+     "warehouse",
+     "sky"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-16b0791401@@",
+     "latitude",
+     null,
+     null,
+     "latitude",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-16b0791401@@",
+     "longitude",
+     null,
+     null,
+     "longitude",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-16b0791401@@",
+     "ouvert_le",
+     "Ouvert le",
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_table SET label = coalesce($2, label), description = $3, entity = coalesce($4, entity), icon = coalesce($5, icon), color = coalesce($6, color) WHERE id = $1",
+    [
+     "@@table-160e1f4c89@@",
+     null,
+     "Les demandes adressées au service client (MongoDB).",
+     "Ticket",
+     "life-buoy",
+     "violet"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-160e1f4c89@@",
+     "cree_le",
+     "Créé le",
+     null,
+     "created_at",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-160e1f4c89@@",
+     "resolu_le",
+     "Résolu le",
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-160e1f4c89@@",
+     "statut",
+     null,
+     null,
+     "status",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-160e1f4c89@@",
+     "satisfaction",
+     null,
+     "Note laissée après résolution, de 1 à 5.",
+     "rating",
+     "{\"number_style\":\"decimal\",\"decimals\":1,\"rating_max\":5}",
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-160e1f4c89@@",
+     "delai_resolution_h",
+     "Délai de résolution",
+     null,
+     "duration",
+     "{\"number_style\":\"duration\",\"duration_unit\":\"h\"}",
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-160e1f4c89@@",
+     "premier_contact_resolu",
+     "Résolu au premier contact",
+     null,
+     "business_boolean",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-160e1f4c89@@",
+     "priorite",
+     "Priorité",
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-160e1f4c89@@",
+     "client_id",
+     "Client",
+     "L’identifiant du client dans la base boutique (PostgreSQL).",
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_table SET label = coalesce($2, label), description = $3, entity = coalesce($4, entity), icon = coalesce($5, icon), color = coalesce($6, color) WHERE id = $1",
+    [
+     "@@table-596baa3ff7@@",
+     "Événements web",
+     "Le parcours des visiteurs du site et de l’application, page par page, sur les 90 derniers jours (MongoDB).",
+     "Visite",
+     "mouse-pointer-click",
+     "cyan"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-596baa3ff7@@",
+     "survenu_le",
+     "Survenu le",
+     null,
+     "event_at",
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-596baa3ff7@@",
+     "duree_s",
+     "Durée",
+     null,
+     "duration",
+     "{\"number_style\":\"duration\",\"duration_unit\":\"s\"}",
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-596baa3ff7@@",
+     "etape",
+     "Étape",
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-596baa3ff7@@",
+     "etape_ordre",
+     "Ordre de l’étape",
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-596baa3ff7@@",
+     "session_id",
+     "Session",
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE db_column SET\n           label = coalesce($3, label),\n           description = coalesce($4, description),\n           semantic_type = coalesce($5, semantic_type),\n           semantic_source = CASE WHEN $5::text IS NULL THEN semantic_source ELSE 'user' END,\n           format = CASE WHEN $6::jsonb IS NULL THEN format ELSE $6::jsonb END,\n           unit = coalesce($7, unit)\n         WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-596baa3ff7@@",
+     "client_id",
+     "Client",
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "op": "one",
+   "args": [
+    "SELECT id FROM db_column WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-465fd39bbb@@",
+     "statut"
+    ]
+   ],
+   "bind": "one-a39beb7f5c"
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-a39beb7f5c@@",
+     "livrée",
+     "Livrée",
+     "green",
+     "package-check"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-a39beb7f5c@@",
+     "expédiée",
+     "Expédiée",
+     "sky",
+     "truck"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-a39beb7f5c@@",
+     "payée",
+     "Payée",
+     "indigo",
+     "credit-card"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-a39beb7f5c@@",
+     "annulée",
+     "Annulée",
+     "red",
+     "circle-x"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-a39beb7f5c@@",
+     "remboursée",
+     "Remboursée",
+     "amber",
+     "undo-2"
+    ]
+   ]
+  },
+  {
+   "op": "one",
+   "args": [
+    "SELECT id FROM db_column WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-465fd39bbb@@",
+     "canal"
+    ]
+   ],
+   "bind": "one-a250c37e8d"
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-a250c37e8d@@",
+     "Web",
+     "Web",
+     "blue",
+     "globe"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-a250c37e8d@@",
+     "Mobile",
+     "Mobile",
+     "violet",
+     "smartphone"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-a250c37e8d@@",
+     "Marketplace",
+     "Marketplace",
+     "orange",
+     "store"
+    ]
+   ]
+  },
+  {
+   "op": "one",
+   "args": [
+    "SELECT id FROM db_column WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-48993a9342@@",
+     "segment"
+    ]
+   ],
+   "bind": "one-b337672392"
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-b337672392@@",
+     "Particulier",
+     "Particulier",
+     "gray",
+     "user"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-b337672392@@",
+     "Premium",
+     "Premium",
+     "amber",
+     "crown"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-b337672392@@",
+     "Professionnel",
+     "Professionnel",
+     "teal",
+     "briefcase"
+    ]
+   ]
+  },
+  {
+   "op": "one",
+   "args": [
+    "SELECT id FROM db_column WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-160e1f4c89@@",
+     "statut"
+    ]
+   ],
+   "bind": "one-d8a8946ba6"
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-d8a8946ba6@@",
+     "ouvert",
+     "Ouvert",
+     "red",
+     "circle-dot"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-d8a8946ba6@@",
+     "en cours",
+     "En cours",
+     "amber",
+     "loader"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-d8a8946ba6@@",
+     "résolu",
+     "Résolu",
+     "green",
+     "check"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-d8a8946ba6@@",
+     "fermé",
+     "Fermé",
+     "gray",
+     "archive"
+    ]
+   ]
+  },
+  {
+   "op": "one",
+   "args": [
+    "SELECT id FROM db_column WHERE table_id = $1 AND name = $2",
+    [
+     "@@table-160e1f4c89@@",
+     "priorite"
+    ]
+   ],
+   "bind": "one-551efb5017"
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-551efb5017@@",
+     "haute",
+     "Haute",
+     "red",
+     "flame"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-551efb5017@@",
+     "normale",
+     "Normale",
+     "gray",
+     "minus"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO column_value (column_id, value, label, color, icon) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (column_id, value) DO UPDATE SET label = EXCLUDED.label, color = EXCLUDED.color, icon = EXCLUDED.icon",
+    [
+     "@@one-551efb5017@@",
+     "basse",
+     "Basse",
+     "sky",
+     "arrow-down"
+    ]
+   ]
+  },
+  {
+   "op": "one",
+   "args": [
+    "SELECT id FROM db_column WHERE table_id = $1 AND name = 'id'",
+    [
+     "@@table-48993a9342@@"
+    ]
+   ],
+   "bind": "one-47d737f656"
+  },
+  {
+   "op": "one",
+   "args": [
+    "SELECT id FROM db_column WHERE table_id = $1 AND name = 'client_id'",
+    [
+     "@@table-160e1f4c89@@"
+    ]
+   ],
+   "bind": "one-36b0b4c445"
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO db_relation (from_column_id, to_column_id, origin) VALUES ($1, $2, 'manual') ON CONFLICT DO NOTHING",
+    [
+     "@@one-36b0b4c445@@",
+     "@@one-47d737f656@@"
+    ]
+   ]
+  },
+  {
+   "op": "one",
+   "args": [
+    "SELECT id FROM db_column WHERE table_id = $1 AND name = 'client_id'",
+    [
+     "@@table-596baa3ff7@@"
+    ]
+   ],
+   "bind": "one-789c350e88"
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO db_relation (from_column_id, to_column_id, origin) VALUES ($1, $2, 'manual') ON CONFLICT DO NOTHING",
+    [
+     "@@one-789c350e88@@",
+     "@@one-47d737f656@@"
+    ]
+   ]
+  },
+  {
+   "op": "createFolder",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Direction",
+     "description": "Le pilotage de Maison Arvor : chiffre d’affaires, objectifs, prévisions.",
+     "color": "indigo",
+     "icon": "landmark"
+    }
+   ],
+   "bind": "createFolder-546032ed54"
+  },
+  {
+   "op": "createFolder",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Ventes",
+     "description": "Le suivi commercial de la boutique.",
+     "color": "green",
+     "icon": "shopping-bag"
+    }
+   ],
+   "bind": "createFolder-3de99978ef"
+  },
+  {
+   "op": "createFolder",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Marketing",
+     "description": "Acquisition, fidélité, parcours sur le site.",
+     "color": "pink",
+     "icon": "megaphone"
+    }
+   ],
+   "bind": "createFolder-91529c3e68"
+  },
+  {
+   "op": "createFolder",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Catalogue",
+     "description": "Produits, marges et avis.",
+     "color": "amber",
+     "icon": "package"
+    }
+   ],
+   "bind": "createFolder-4112805d86"
+  },
+  {
+   "op": "createFolder",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Logistique",
+     "description": "Entrepôts, délais et annulations.",
+     "color": "sky",
+     "icon": "truck"
+    }
+   ],
+   "bind": "createFolder-6b522089b9"
+  },
+  {
+   "op": "createFolder",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@care@@"
+   },
+   "args": [
+    {
+     "name": "Service client",
+     "description": "Tickets, satisfaction et agents (MongoDB, joint aux clients PostgreSQL).",
+     "color": "violet",
+     "icon": "headset"
+    }
+   ],
+   "bind": "createFolder-b856f5ed0b"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Chiffre d'affaires",
+     "folder": "@@createFolder-3de99978ef@@",
+     "query": {
+      "kind": "builder",
+      "source": {
+       "kind": "table",
+       "id": "@@table-465fd39bbb@@"
+      },
+      "aggregations": [
+       {
+        "fn": "sum",
+        "column": {
+         "field": "montant_total"
+        }
+       }
+      ],
+      "filters": [
+       {
+        "column": {
+         "field": "statut"
+        },
+        "op": "is",
+        "values": [
+         "livrée",
+         "expédiée",
+         "payée"
+        ]
+       }
+      ]
+     },
+     "visualization": {
+      "type": "scalar"
+     },
+     "type": "metric",
+     "description": "Somme des montants TTC des commandes payées, expédiées ou livrées, avant remise."
+    }
+   ],
+   "bind": "createQuestion-573af9e6ca"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Commandes enrichies",
+     "folder": "@@createFolder-3de99978ef@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT o.id, o.passee_le, o.statut, o.canal, o.montant_total, o.remise, o.montant_total - o.remise AS montant_net,\n  o.mode_livraison, o.entrepot, c.segment, c.region, c.ville, c.canal_acquisition\nFROM boutique.public.commandes o\nJOIN boutique.public.clients c ON c.id = o.client_id"
+     },
+     "visualization": {
+      "type": "table"
+     },
+     "type": "model",
+     "description": "Chaque commande avec la région, la ville, le segment et le canal d’acquisition de son client."
+    }
+   ],
+   "bind": "createQuestion-1d843c2c78"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Chiffre d'affaires par mois",
+     "folder": "@@createFolder-3de99978ef@@",
+     "query": {
+      "kind": "builder",
+      "source": {
+       "kind": "table",
+       "id": "@@table-465fd39bbb@@"
+      },
+      "aggregations": [
+       {
+        "fn": "metric",
+        "metric": "@@createQuestion-573af9e6ca@@"
+       }
+      ],
+      "breakouts": [
+       {
+        "field": "passee_le",
+        "unit": "month"
+       }
+      ]
+     },
+     "visualization": {
+      "type": "area",
+      "settings": {
+       "metrics": [
+        "metric"
+       ],
+       "legend": false
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-5f8640abd4"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Commandes par canal",
+     "folder": "@@createFolder-3de99978ef@@",
+     "query": {
+      "kind": "builder",
+      "source": {
+       "kind": "table",
+       "id": "@@table-465fd39bbb@@"
+      },
+      "aggregations": [
+       {
+        "fn": "count"
+       }
+      ],
+      "breakouts": [
+       {
+        "field": "canal"
+       }
+      ],
+      "sort": [
+       {
+        "target": {
+         "kind": "aggregation",
+         "index": 0
+        },
+        "desc": true
+       }
+      ]
+     },
+     "visualization": {
+      "type": "pie",
+      "settings": {
+       "donut": true
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-e2d60ae829"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Chiffre d'affaires par région",
+     "folder": "@@createFolder-3de99978ef@@",
+     "query": {
+      "kind": "builder",
+      "source": {
+       "kind": "table",
+       "id": "@@table-465fd39bbb@@"
+      },
+      "joins": [
+       {
+        "alias": "client",
+        "source": {
+         "kind": "table",
+         "id": "@@table-48993a9342@@"
+        },
+        "kind": "inner",
+        "left": {
+         "field": "client_id"
+        },
+        "right": "id"
+       }
+      ],
+      "aggregations": [
+       {
+        "fn": "metric",
+        "metric": "@@createQuestion-573af9e6ca@@"
+       }
+      ],
+      "breakouts": [
+       {
+        "join": "client",
+        "field": "region"
+       }
+      ],
+      "sort": [
+       {
+        "target": {
+         "kind": "aggregation",
+         "index": 0
+        },
+        "desc": true
+       }
+      ]
+     },
+     "visualization": {
+      "type": "row"
+     }
+    }
+   ],
+   "bind": "createQuestion-cb6e030cd3"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Panier moyen",
+     "folder": "@@createFolder-3de99978ef@@",
+     "query": {
+      "kind": "builder",
+      "source": {
+       "kind": "table",
+       "id": "@@table-465fd39bbb@@"
+      },
+      "aggregations": [
+       {
+        "fn": "avg",
+        "column": {
+         "field": "montant_total"
+        }
+       }
+      ],
+      "filters": [
+       {
+        "column": {
+         "field": "statut"
+        },
+        "op": "is",
+        "values": [
+         "livrée",
+         "expédiée",
+         "payée"
+        ]
+       }
+      ]
+     },
+     "visualization": {
+      "type": "scalar"
+     }
+    }
+   ],
+   "bind": "createQuestion-5d33ae720c"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Nombre de commandes",
+     "folder": "@@createFolder-3de99978ef@@",
+     "query": {
+      "kind": "builder",
+      "source": {
+       "kind": "table",
+       "id": "@@table-465fd39bbb@@"
+      },
+      "aggregations": [
+       {
+        "fn": "count"
+       }
+      ]
+     },
+     "visualization": {
+      "type": "scalar"
+     }
+    }
+   ],
+   "bind": "createQuestion-67875e6b0c"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Commandes par semaine",
+     "folder": "@@createFolder-3de99978ef@@",
+     "query": {
+      "kind": "builder",
+      "source": {
+       "kind": "table",
+       "id": "@@table-465fd39bbb@@"
+      },
+      "aggregations": [
+       {
+        "fn": "count"
+       }
+      ],
+      "breakouts": [
+       {
+        "field": "passee_le",
+        "unit": "week"
+       }
+      ]
+     },
+     "visualization": {
+      "type": "trend"
+     }
+    }
+   ],
+   "bind": "createQuestion-4fd918ce5e"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Commandes par statut",
+     "folder": "@@createFolder-3de99978ef@@",
+     "query": {
+      "kind": "builder",
+      "source": {
+       "kind": "table",
+       "id": "@@table-465fd39bbb@@"
+      },
+      "aggregations": [
+       {
+        "fn": "count"
+       }
+      ],
+      "breakouts": [
+       {
+        "field": "statut"
+       }
+      ],
+      "sort": [
+       {
+        "target": {
+         "kind": "aggregation",
+         "index": 0
+        },
+        "desc": true
+       }
+      ]
+     },
+     "visualization": {
+      "type": "bar"
+     }
+    }
+   ],
+   "bind": "createQuestion-1ead93037b"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Produits les mieux notés",
+     "folder": "@@createFolder-3de99978ef@@",
+     "query": {
+      "kind": "builder",
+      "source": {
+       "kind": "table",
+       "id": "@@table-df30d8cb1b@@"
+      },
+      "fields": [
+       {
+        "field": "image_url"
+       },
+       {
+        "field": "nom"
+       },
+       {
+        "field": "marque"
+       },
+       {
+        "field": "prix"
+       },
+       {
+        "field": "note_moyenne"
+       }
+      ],
+      "filters": [
+       {
+        "column": {
+         "field": "actif"
+        },
+        "op": "true",
+        "values": []
+       }
+      ],
+      "sort": [
+       {
+        "target": {
+         "kind": "column",
+         "column": {
+          "field": "note_moyenne"
+         }
+        },
+        "desc": true
+       }
+      ],
+      "limit": 10
+     },
+     "visualization": {
+      "type": "table"
+     }
+    }
+   ],
+   "bind": "createQuestion-22f3768543"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Commandes par jour",
+     "folder": "@@createFolder-3de99978ef@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT CAST(passee_le AS date) AS jour, count(*) AS commandes\nFROM boutique.public.commandes\nWHERE CAST(passee_le AS date) >= date_add('day', -364, current_date)\nGROUP BY 1\nORDER BY 1"
+     },
+     "visualization": {
+      "type": "calendar",
+      "settings": {
+       "calendar_style": "heatmap"
+      }
+     },
+     "description": "Le Black Friday, Noël, les soldes et le creux d’août sautent aux yeux.",
+     "columns_meta": {
+      "jour": {
+       "label": "Jour"
+      },
+      "commandes": {
+       "label": "Commandes",
+       "format": {
+        "number_style": "integer"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-08eaf0e8cf"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Part des canaux de vente",
+     "folder": "@@createFolder-3de99978ef@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT CAST(date_trunc('month', passee_le) AS date) AS mois, canal, count(*) AS commandes\nFROM boutique.public.commandes\nWHERE CAST(passee_le AS date) < date_trunc('month', current_date)\nGROUP BY 1, 2\nORDER BY 1, 2"
+     },
+     "visualization": {
+      "type": "area",
+      "settings": {
+       "dimensions": [
+        "mois",
+        "canal"
+       ],
+       "metrics": [
+        "commandes"
+       ],
+       "stack": "percent",
+       "pieces": [
+        {
+         "from": "@@month:560@@",
+         "to": "@@month:468@@",
+         "label": "Lancement de l’appli"
+        }
+       ]
+      }
+     },
+     "description": "L’application mobile prend près de la moitié des commandes en six mois.",
+     "columns_meta": {
+      "mois": {
+       "label": "Mois"
+      },
+      "canal": {
+       "label": "Canal"
+      },
+      "commandes": {
+       "label": "Commandes",
+       "format": {
+        "number_style": "integer"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-71156dd748"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "La course des catégories",
+     "folder": "@@createFolder-3de99978ef@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT CAST(date_trunc('month', o.passee_le) AS date) AS mois, cat.nom AS categorie, sum(l.quantite * l.prix_unitaire) AS ca\nFROM boutique.public.lignes_commande l\nJOIN boutique.public.commandes o ON o.id = l.commande_id\nJOIN boutique.public.produits p ON p.id = l.produit_id\nJOIN boutique.public.categories cat ON cat.id = p.categorie_id\nWHERE o.statut NOT IN ('annulée', 'remboursée') AND CAST(o.passee_le AS date) >= date_add('month', -24, date_trunc('month', current_date))\nGROUP BY 1, 2\nORDER BY 1, 2"
+     },
+     "visualization": {
+      "type": "bar_race",
+      "settings": {
+       "dimensions": [
+        "mois",
+        "categorie"
+       ],
+       "metrics": [
+        "ca"
+       ],
+       "race_cumulative": true,
+       "race_speed": 700
+      }
+     },
+     "description": "Le chiffre d’affaires cumulé de chaque catégorie, mois après mois, sur deux ans.",
+     "columns_meta": {
+      "mois": {
+       "label": "Mois"
+      },
+      "categorie": {
+       "label": "Catégorie"
+      },
+      "ca": {
+       "label": "Chiffre d’affaires",
+       "semantic": "amount",
+       "format": {
+        "number_style": "currency",
+        "currency": "EUR",
+        "decimals": 0
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-0b1ffd9440"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Ventes par région et par rayon",
+     "folder": "@@createFolder-3de99978ef@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT c.region, cat.rayon, sum(l.quantite * l.prix_unitaire) AS ca\nFROM boutique.public.lignes_commande l\nJOIN boutique.public.commandes o ON o.id = l.commande_id\nJOIN boutique.public.clients c ON c.id = o.client_id\nJOIN boutique.public.produits p ON p.id = l.produit_id\nJOIN boutique.public.categories cat ON cat.id = p.categorie_id\nWHERE o.statut NOT IN ('annulée', 'remboursée') AND CAST(o.passee_le AS date) >= date_add('month', -12, current_date)\nGROUP BY 1, 2\nORDER BY 1, 2"
+     },
+     "visualization": {
+      "type": "pivot",
+      "settings": {
+       "pivot_rows": [
+        "region"
+       ],
+       "pivot_columns": [
+        "rayon"
+       ],
+       "pivot_values": [
+        "ca"
+       ],
+       "totals": true
+      }
+     },
+     "description": "Douze derniers mois.",
+     "columns_meta": {
+      "region": {
+       "label": "Région"
+      },
+      "rayon": {
+       "label": "Rayon"
+      },
+      "ca": {
+       "label": "Chiffre d’affaires",
+       "semantic": "amount",
+       "format": {
+        "number_style": "currency",
+        "currency": "EUR",
+        "decimals": 0
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-127ff80033"
+  },
+  {
+   "op": "createDashboard",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Ventes de la boutique",
+     "description": "Chiffre d'affaires, commandes et clients — filtrable par période et canal.",
+     "folder": "@@createFolder-3de99978ef@@",
+     "tabs": [
+      {
+       "id": "ventes",
+       "label": "Ventes"
+      },
+      {
+       "id": "tendances",
+       "label": "Tendances"
+      }
+     ],
+     "parameters": [
+      {
+       "id": "periode",
+       "label": "Période",
+       "type": "date",
+       "default": "last12months"
+      },
+      {
+       "id": "canal",
+       "label": "Canal",
+       "type": "category",
+       "multiple": true
+      },
+      {
+       "id": "granularite",
+       "label": "Granularité",
+       "type": "temporal_unit",
+       "default": "month",
+       "units": [
+        "week",
+        "month",
+        "quarter"
+       ]
+      }
+     ],
+     "auto_refresh": null,
+     "cards": [
+      {
+       "id": "titre",
+       "tab": "ventes",
+       "x": 0,
+       "y": 0,
+       "w": 24,
+       "h": 2,
+       "kind": "heading",
+       "text": "Vue d’ensemble"
+      },
+      {
+       "id": "ca",
+       "tab": "ventes",
+       "x": 0,
+       "y": 2,
+       "w": 6,
+       "h": 4,
+       "kind": "question",
+       "question": "@@createQuestion-573af9e6ca@@",
+       "mappings": [
+        {
+         "parameter": "periode",
+         "target": {
+          "column": {
+           "field": "passee_le"
+          }
+         }
+        },
+        {
+         "parameter": "canal",
+         "target": {
+          "column": {
+           "field": "canal"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "commandes",
+       "tab": "ventes",
+       "x": 6,
+       "y": 2,
+       "w": 6,
+       "h": 4,
+       "kind": "question",
+       "question": "@@createQuestion-67875e6b0c@@",
+       "mappings": [
+        {
+         "parameter": "periode",
+         "target": {
+          "column": {
+           "field": "passee_le"
+          }
+         }
+        },
+        {
+         "parameter": "canal",
+         "target": {
+          "column": {
+           "field": "canal"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "panier",
+       "tab": "ventes",
+       "x": 12,
+       "y": 2,
+       "w": 6,
+       "h": 4,
+       "kind": "question",
+       "question": "@@createQuestion-5d33ae720c@@",
+       "mappings": [
+        {
+         "parameter": "periode",
+         "target": {
+          "column": {
+           "field": "passee_le"
+          }
+         }
+        },
+        {
+         "parameter": "canal",
+         "target": {
+          "column": {
+           "field": "canal"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "tendance",
+       "tab": "ventes",
+       "x": 18,
+       "y": 2,
+       "w": 6,
+       "h": 4,
+       "kind": "question",
+       "question": "@@createQuestion-4fd918ce5e@@",
+       "mappings": [
+        {
+         "parameter": "periode",
+         "target": {
+          "column": {
+           "field": "passee_le"
+          }
+         }
+        },
+        {
+         "parameter": "canal",
+         "target": {
+          "column": {
+           "field": "canal"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "ca-mois",
+       "tab": "ventes",
+       "x": 0,
+       "y": 6,
+       "w": 16,
+       "h": 8,
+       "kind": "question",
+       "question": "@@createQuestion-5f8640abd4@@",
+       "mappings": [
+        {
+         "parameter": "periode",
+         "target": {
+          "column": {
+           "field": "passee_le"
+          }
+         }
+        },
+        {
+         "parameter": "canal",
+         "target": {
+          "column": {
+           "field": "canal"
+          }
+         }
+        },
+        {
+         "parameter": "granularite",
+         "target": {
+          "column": {
+           "field": "passee_le"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "canaux",
+       "tab": "ventes",
+       "x": 16,
+       "y": 6,
+       "w": 8,
+       "h": 8,
+       "kind": "question",
+       "question": "@@createQuestion-e2d60ae829@@",
+       "mappings": [
+        {
+         "parameter": "periode",
+         "target": {
+          "column": {
+           "field": "passee_le"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "regions",
+       "tab": "ventes",
+       "x": 0,
+       "y": 14,
+       "w": 12,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-cb6e030cd3@@",
+       "mappings": [
+        {
+         "parameter": "periode",
+         "target": {
+          "column": {
+           "field": "passee_le"
+          }
+         }
+        },
+        {
+         "parameter": "canal",
+         "target": {
+          "column": {
+           "field": "canal"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "statuts",
+       "tab": "ventes",
+       "x": 12,
+       "y": 14,
+       "w": 12,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-1ead93037b@@",
+       "mappings": [
+        {
+         "parameter": "periode",
+         "target": {
+          "column": {
+           "field": "passee_le"
+          }
+         }
+        },
+        {
+         "parameter": "canal",
+         "target": {
+          "column": {
+           "field": "canal"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "produits",
+       "tab": "ventes",
+       "x": 0,
+       "y": 23,
+       "w": 24,
+       "h": 8,
+       "kind": "question",
+       "question": "@@createQuestion-22f3768543@@",
+       "mappings": []
+      },
+      {
+       "id": "note",
+       "tab": "ventes",
+       "x": 0,
+       "y": 31,
+       "w": 24,
+       "h": 3,
+       "kind": "text",
+       "text": "Les montants incluent la TVA. Une commande compte dans le chiffre d’affaires dès qu’elle est **payée**."
+      },
+      {
+       "id": "calendrier",
+       "tab": "tendances",
+       "x": 0,
+       "y": 0,
+       "w": 24,
+       "h": 8,
+       "kind": "question",
+       "question": "@@createQuestion-08eaf0e8cf@@",
+       "mappings": []
+      },
+      {
+       "id": "mix",
+       "tab": "tendances",
+       "x": 0,
+       "y": 8,
+       "w": 14,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-71156dd748@@",
+       "mappings": []
+      },
+      {
+       "id": "course",
+       "tab": "tendances",
+       "x": 14,
+       "y": 8,
+       "w": 10,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-0b1ffd9440@@",
+       "mappings": []
+      },
+      {
+       "id": "pivot",
+       "tab": "tendances",
+       "x": 0,
+       "y": 17,
+       "w": 24,
+       "h": 10,
+       "kind": "question",
+       "question": "@@createQuestion-127ff80033@@",
+       "mappings": []
+      }
+     ]
+    }
+   ],
+   "bind": "createDashboard-fc864b9a91"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "CA net du dernier mois",
+     "folder": "@@createFolder-546032ed54@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT CAST(date_trunc('month', passee_le) AS date) AS mois, sum(montant_total - remise) AS ca_net\nFROM boutique.public.commandes\nWHERE statut NOT IN ('annulée', 'remboursée') AND CAST(passee_le AS date) < date_trunc('month', current_date)\nGROUP BY 1\nORDER BY 1"
+     },
+     "visualization": {
+      "type": "trend",
+      "settings": {
+       "comparison": "both",
+       "spark": "area"
+      }
+     },
+     "description": "Le dernier mois complet, comparé au précédent et au même mois l’an passé. Net : remises déduites.",
+     "columns_meta": {
+      "mois": {
+       "label": "Mois"
+      },
+      "ca_net": {
+       "label": "CA net",
+       "semantic": "amount",
+       "format": {
+        "number_style": "currency",
+        "currency": "EUR",
+        "decimals": 0
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-c716a3f1f8"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Commandes du dernier mois",
+     "folder": "@@createFolder-546032ed54@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT CAST(date_trunc('month', passee_le) AS date) AS mois, count(*) AS commandes\nFROM boutique.public.commandes\nWHERE statut <> 'annulée' AND CAST(passee_le AS date) < date_trunc('month', current_date)\nGROUP BY 1\nORDER BY 1"
+     },
+     "visualization": {
+      "type": "trend",
+      "settings": {
+       "comparison": "both",
+       "spark": "bars"
+      }
+     },
+     "columns_meta": {
+      "mois": {
+       "label": "Mois"
+      },
+      "commandes": {
+       "label": "Commandes",
+       "format": {
+        "number_style": "integer"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-7480535be9"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Panier moyen du dernier mois",
+     "folder": "@@createFolder-546032ed54@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT CAST(date_trunc('month', passee_le) AS date) AS mois, avg(montant_total - remise) AS panier_moyen\nFROM boutique.public.commandes\nWHERE statut NOT IN ('annulée', 'remboursée') AND CAST(passee_le AS date) < date_trunc('month', current_date)\nGROUP BY 1\nORDER BY 1"
+     },
+     "visualization": {
+      "type": "trend",
+      "settings": {
+       "comparison": "both",
+       "spark": "line"
+      }
+     },
+     "columns_meta": {
+      "mois": {
+       "label": "Mois"
+      },
+      "panier_moyen": {
+       "label": "Panier moyen",
+       "semantic": "amount",
+       "format": {
+        "number_style": "currency",
+        "currency": "EUR",
+        "decimals": 2
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-cb7849eae2"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Taux de marge du dernier mois",
+     "folder": "@@createFolder-546032ed54@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT CAST(date_trunc('month', o.passee_le) AS date) AS mois,\n  CAST(sum(l.quantite * (l.prix_unitaire / 1.2 - l.cout_unitaire)) AS double) / CAST(sum(l.quantite * l.prix_unitaire / 1.2) AS double) AS taux_marge\nFROM boutique.public.lignes_commande l\nJOIN boutique.public.commandes o ON o.id = l.commande_id\nWHERE o.statut NOT IN ('annulée', 'remboursée') AND CAST(o.passee_le AS date) < date_trunc('month', current_date)\nGROUP BY 1\nORDER BY 1"
+     },
+     "visualization": {
+      "type": "trend",
+      "settings": {
+       "comparison": "both",
+       "spark": "line"
+      }
+     },
+     "description": "Marge brute hors taxes rapportée au chiffre d’affaires hors taxes.",
+     "columns_meta": {
+      "mois": {
+       "label": "Mois"
+      },
+      "taux_marge": {
+       "label": "Taux de marge",
+       "semantic": "percentage",
+       "format": {
+        "number_style": "percent",
+        "percent_ratio": true,
+        "decimals": 1
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-5b4d8a3e7e"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Atteinte de l’objectif annuel",
+     "folder": "@@createFolder-546032ed54@@",
+     "query": {
+      "kind": "sql",
+      "sql": "WITH reel AS (\n  SELECT sum(montant_total - remise) AS ca\n  FROM boutique.public.commandes\n  WHERE statut NOT IN ('annulée', 'remboursée') AND year(passee_le) = year(current_date)\n), cible AS (\n  SELECT sum(CASE\n    WHEN mois < date_trunc('month', current_date) THEN CAST(objectif_ca AS double)\n    WHEN mois = date_trunc('month', current_date) THEN CAST(objectif_ca AS double) * day(current_date) / day(last_day_of_month(current_date))\n  END) AS objectif\n  FROM boutique.public.objectifs\n  WHERE year(mois) = year(current_date)\n)\nSELECT CAST(reel.ca AS double) / cible.objectif AS atteinte\nFROM reel, cible"
+     },
+     "visualization": {
+      "type": "gauge",
+      "settings": {
+       "min": 0,
+       "max": 1.2
+      }
+     },
+     "description": "Le chiffre d’affaires net depuis le 1er janvier, rapporté à l’objectif de la même période.",
+     "columns_meta": {
+      "atteinte": {
+       "label": "Atteinte de l’objectif",
+       "semantic": "percentage",
+       "format": {
+        "number_style": "percent",
+        "percent_ratio": true,
+        "decimals": 1
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-6577380f24"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "CA net et objectif par mois",
+     "folder": "@@createFolder-546032ed54@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT ob.mois, r.ca_net, ob.objectif_ca AS objectif\nFROM boutique.public.objectifs ob\nLEFT JOIN (\n  SELECT CAST(date_trunc('month', passee_le) AS date) AS mois, sum(montant_total - remise) AS ca_net\n  FROM boutique.public.commandes\n  WHERE statut NOT IN ('annulée', 'remboursée') AND CAST(passee_le AS date) < date_trunc('month', current_date)\n  GROUP BY 1\n) r ON r.mois = ob.mois\nWHERE ob.mois >= date_add('month', -14, date_trunc('month', current_date))\nORDER BY 1"
+     },
+     "visualization": {
+      "type": "combo",
+      "settings": {
+       "dimensions": [
+        "mois"
+       ],
+       "metrics": [
+        "ca_net",
+        "objectif"
+       ],
+       "series": {
+        "ca_net": {
+         "display": "bar"
+        },
+        "objectif": {
+         "display": "line"
+        }
+       }
+      }
+     },
+     "description": "Les objectifs visent 30 % de plus que l’an passé ; les trois prochains mois sont déjà fixés.",
+     "columns_meta": {
+      "mois": {
+       "label": "Mois"
+      },
+      "ca_net": {
+       "label": "CA net",
+       "semantic": "amount",
+       "format": {
+        "number_style": "currency",
+        "currency": "EUR",
+        "decimals": 0
+       }
+      },
+      "objectif": {
+       "label": "Objectif",
+       "semantic": "amount",
+       "format": {
+        "number_style": "currency",
+        "currency": "EUR",
+        "decimals": 0
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-c7bf1754f7"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Prévision du CA net",
+     "folder": "@@createFolder-546032ed54@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT CAST(date_trunc('month', passee_le) AS date) AS mois, sum(montant_total - remise) AS ca_net\nFROM boutique.public.commandes\nWHERE statut NOT IN ('annulée', 'remboursée')\n  AND CAST(passee_le AS date) >= date_add('month', -35, date_trunc('month', current_date))\n  AND CAST(passee_le AS date) < date_trunc('month', current_date)\nGROUP BY 1\nORDER BY 1"
+     },
+     "visualization": {
+      "type": "line",
+      "settings": {
+       "forecast": 6,
+       "forecast_method": "seasonal",
+       "forecast_band": true,
+       "legend": false
+      }
+     },
+     "description": "Trois ans d’historique, une tendance et sa saison : les six prochains mois, avec leur intervalle à 80 %.",
+     "columns_meta": {
+      "mois": {
+       "label": "Mois"
+      },
+      "ca_net": {
+       "label": "CA net",
+       "semantic": "amount",
+       "format": {
+        "number_style": "currency",
+        "currency": "EUR",
+        "decimals": 0
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-35b30b6fd1"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Croissance par région sur un an",
+     "folder": "@@createFolder-546032ed54@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT c.region,\n  CAST(sum(CASE WHEN CAST(o.passee_le AS date) >= date_add('day', -365, current_date) THEN o.montant_total - o.remise END) AS double)\n    / CAST(sum(CASE WHEN CAST(o.passee_le AS date) < date_add('day', -365, current_date) THEN o.montant_total - o.remise END) AS double) - 1 AS croissance\nFROM boutique.public.commandes o\nJOIN boutique.public.clients c ON c.id = o.client_id\nWHERE o.statut NOT IN ('annulée', 'remboursée') AND CAST(o.passee_le AS date) >= date_add('day', -730, current_date)\nGROUP BY 1\nORDER BY 2 DESC"
+     },
+     "visualization": {
+      "type": "row",
+      "settings": {
+       "highlight": "max"
+      }
+     },
+     "description": "Les douze derniers mois contre les douze précédents. L’Ouest s’envole depuis l’ouverture de l’entrepôt de Rennes.",
+     "columns_meta": {
+      "region": {
+       "label": "Région"
+      },
+      "croissance": {
+       "label": "Croissance",
+       "semantic": "percentage",
+       "format": {
+        "number_style": "percent",
+        "percent_ratio": true,
+        "decimals": 1
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-76217062fb"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "CA net par région (12 mois)",
+     "folder": "@@createFolder-546032ed54@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT c.region, sum(o.montant_total - o.remise) AS ca_net\nFROM boutique.public.commandes o\nJOIN boutique.public.clients c ON c.id = o.client_id\nWHERE o.statut NOT IN ('annulée', 'remboursée') AND CAST(o.passee_le AS date) >= date_add('day', -365, current_date)\nGROUP BY 1\nORDER BY 2 DESC"
+     },
+     "visualization": {
+      "type": "treemap"
+     },
+     "columns_meta": {
+      "region": {
+       "label": "Région"
+      },
+      "ca_net": {
+       "label": "CA net",
+       "semantic": "amount",
+       "format": {
+        "number_style": "currency",
+        "currency": "EUR",
+        "decimals": 0
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-a3e2ba0651"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Le calendrier de la boutique",
+     "folder": "@@createFolder-546032ed54@@",
+     "query": {
+      "kind": "builder",
+      "source": {
+       "kind": "table",
+       "id": "@@table-9468cf4291@@"
+      },
+      "fields": [
+       {
+        "field": "nom"
+       },
+       {
+        "field": "categorie"
+       },
+       {
+        "field": "debut"
+       },
+       {
+        "field": "fin"
+       },
+       {
+        "field": "description"
+       }
+      ],
+      "sort": [
+       {
+        "target": {
+         "kind": "column",
+         "column": {
+          "field": "debut"
+         }
+        },
+        "desc": true
+       }
+      ]
+     },
+     "visualization": {
+      "type": "table"
+     }
+    }
+   ],
+   "bind": "createQuestion-0ecab79b21"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Dépenses marketing par canal",
+     "folder": "@@createFolder-91529c3e68@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT mois, canal, sum(montant) AS depenses\nFROM boutique.public.depenses_marketing\nWHERE mois >= date_add('month', -24, date_trunc('month', current_date)) AND mois < date_trunc('month', current_date)\nGROUP BY 1, 2\nORDER BY 1, 2"
+     },
+     "visualization": {
+      "type": "bar",
+      "settings": {
+       "dimensions": [
+        "mois",
+        "canal"
+       ],
+       "metrics": [
+        "depenses"
+       ],
+       "stack": "stacked"
+      }
+     },
+     "description": "Le pic, c’est la campagne TV : regardez les inscriptions en accès direct la suivre, juste en dessous.",
+     "columns_meta": {
+      "mois": {
+       "label": "Mois"
+      },
+      "canal": {
+       "label": "Canal"
+      },
+      "depenses": {
+       "label": "Dépenses",
+       "semantic": "amount",
+       "format": {
+        "number_style": "currency",
+        "currency": "EUR",
+        "decimals": 0
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-500b70416c"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Coût d’acquisition et valeur à 12 mois",
+     "folder": "@@createFolder-91529c3e68@@",
+     "query": {
+      "kind": "sql",
+      "sql": "WITH c AS (\n  SELECT id, canal_acquisition AS canal, inscrit_le\n  FROM boutique.public.clients\n  WHERE CAST(inscrit_le AS date) BETWEEN date_add('day', -730, current_date) AND date_add('day', -366, current_date)\n), v AS (\n  SELECT c.canal, c.id, coalesce(sum(o.montant_total - o.remise), 0) AS valeur\n  FROM c\n  LEFT JOIN boutique.public.commandes o ON o.client_id = c.id AND o.statut NOT IN ('annulée', 'remboursée') AND o.passee_le < c.inscrit_le + INTERVAL '365' DAY\n  GROUP BY 1, 2\n), d AS (\n  SELECT canal, sum(montant) AS depenses\n  FROM boutique.public.depenses_marketing\n  WHERE mois BETWEEN date_trunc('month', date_add('day', -730, current_date)) AND date_add('day', -366, current_date)\n  GROUP BY 1\n)\nSELECT v.canal, CAST(max(d.depenses) AS double) / count(*) AS cout_acquisition, avg(v.valeur) AS valeur_12_mois, count(*) AS clients\nFROM v JOIN d ON d.canal = v.canal\nGROUP BY v.canal\nORDER BY 3 DESC"
+     },
+     "visualization": {
+      "type": "bubble",
+      "settings": {
+       "bubble_style": "axes",
+       "dimensions": [
+        "canal"
+       ],
+       "metrics": [
+        "cout_acquisition",
+        "valeur_12_mois",
+        "clients"
+       ]
+      }
+     },
+     "description": "Pour les clients inscrits il y a un à deux ans : ce qu’ils ont coûté, ce qu’ils ont rapporté la première année. Le parrainage rapporte le plus pour presque rien.",
+     "columns_meta": {
+      "canal": {
+       "label": "Canal"
+      },
+      "cout_acquisition": {
+       "label": "Coût d’acquisition",
+       "semantic": "amount",
+       "format": {
+        "number_style": "currency",
+        "currency": "EUR",
+        "decimals": 2
+       }
+      },
+      "valeur_12_mois": {
+       "label": "Valeur à 12 mois",
+       "semantic": "amount",
+       "format": {
+        "number_style": "currency",
+        "currency": "EUR",
+        "decimals": 0
+       }
+      },
+      "clients": {
+       "label": "Clients",
+       "format": {
+        "number_style": "integer"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-eb9d2ccc66"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Nouveaux clients par canal",
+     "folder": "@@createFolder-91529c3e68@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT CAST(date_trunc('month', inscrit_le) AS date) AS mois, canal_acquisition AS canal, count(*) AS nouveaux_clients\nFROM boutique.public.clients\nWHERE CAST(inscrit_le AS date) >= date_add('month', -24, date_trunc('month', current_date))\n  AND CAST(inscrit_le AS date) < date_trunc('month', current_date)\nGROUP BY 1, 2\nORDER BY 1, 2"
+     },
+     "visualization": {
+      "type": "area",
+      "settings": {
+       "dimensions": [
+        "mois",
+        "canal"
+       ],
+       "metrics": [
+        "nouveaux_clients"
+       ],
+       "stack": "stacked",
+       "pieces": [
+        {
+         "from": "@@month:520@@",
+         "to": "@@month:499@@",
+         "label": "Campagne TV"
+        }
+       ]
+      }
+     },
+     "columns_meta": {
+      "mois": {
+       "label": "Mois"
+      },
+      "canal": {
+       "label": "Canal"
+      },
+      "nouveaux_clients": {
+       "label": "Nouveaux clients",
+       "format": {
+        "number_style": "integer"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-39fd3084e9"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Rétention par cohorte",
+     "folder": "@@createFolder-91529c3e68@@",
+     "query": {
+      "kind": "sql",
+      "sql": "WITH premieres AS (\n  SELECT client_id, CAST(date_trunc('month', min(passee_le)) AS date) AS cohorte\n  FROM boutique.public.commandes\n  WHERE statut <> 'annulée'\n  GROUP BY 1\n), recentes AS (\n  SELECT * FROM premieres WHERE cohorte >= date_add('month', -12, date_trunc('month', current_date))\n), tailles AS (\n  SELECT cohorte, count(*) AS taille FROM recentes GROUP BY 1\n)\nSELECT r.cohorte,\n  format('M+%02d', date_diff('month', r.cohorte, CAST(date_trunc('month', o.passee_le) AS date))) AS mois_depuis,\n  CAST(count(DISTINCT o.client_id) AS double) / max(t.taille) AS retention\nFROM recentes r\nJOIN boutique.public.commandes o ON o.client_id = r.client_id AND o.statut <> 'annulée'\nJOIN tailles t ON t.cohorte = r.cohorte\nWHERE date_diff('month', r.cohorte, CAST(date_trunc('month', o.passee_le) AS date)) BETWEEN 1 AND 11\n  AND CAST(o.passee_le AS date) < date_trunc('month', current_date)\nGROUP BY 1, 2\nORDER BY 1, 2"
+     },
+     "visualization": {
+      "type": "pivot",
+      "settings": {
+       "pivot_rows": [
+        "cohorte"
+       ],
+       "pivot_columns": [
+        "mois_depuis"
+       ],
+       "pivot_values": [
+        "retention"
+       ],
+       "rules": [
+        {
+         "op": "gte",
+         "value": 0.2,
+         "color": "#16a34a"
+        },
+        {
+         "op": "between",
+         "value": 0.12,
+         "value2": 0.2,
+         "color": "#65a30d"
+        },
+        {
+         "op": "lt",
+         "value": 0.08,
+         "color": "#dc2626"
+        }
+       ]
+      }
+     },
+     "description": "La part des clients d’une cohorte (mois de leur première commande) qui commandent à nouveau, mois après mois.",
+     "columns_meta": {
+      "cohorte": {
+       "label": "Cohorte"
+      },
+      "mois_depuis": {
+       "label": "Mois après"
+      },
+      "retention": {
+       "label": "Rétention",
+       "semantic": "percentage",
+       "format": {
+        "number_style": "percent",
+        "percent_ratio": true,
+        "decimals": 1
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-a857aedcee"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Tunnel de conversion (30 jours)",
+     "folder": "@@createFolder-91529c3e68@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT etape, count(DISTINCT session_id) AS sessions\nFROM support.support.evenements_web\nWHERE etape_ordre BETWEEN 1 AND 5 AND survenu_le >= date_add('day', -30, current_date)\nGROUP BY etape, etape_ordre\nORDER BY etape_ordre"
+     },
+     "visualization": {
+      "type": "funnel",
+      "settings": {
+       "funnel_style": "bars"
+      }
+     },
+     "description": "Les sessions du site et de l’application, étape par étape (MongoDB).",
+     "columns_meta": {
+      "etape": {
+       "label": "Étape"
+      },
+      "sessions": {
+       "label": "Sessions",
+       "format": {
+        "number_style": "integer"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-339729bde2"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Conversion au paiement : mobile et ordinateur",
+     "folder": "@@createFolder-91529c3e68@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT CAST(survenu_le AS date) AS jour, appareil,\n  CAST(count(DISTINCT CASE WHEN etape = 'Confirmation' THEN session_id END) AS double)\n    / nullif(count(DISTINCT CASE WHEN etape = 'Paiement' THEN session_id END), 0) AS conversion\nFROM support.support.evenements_web\nWHERE appareil IN ('mobile', 'ordinateur') AND survenu_le >= date_add('day', -90, current_date)\nGROUP BY 1, 2\nORDER BY 1, 2"
+     },
+     "visualization": {
+      "type": "line",
+      "settings": {
+       "dimensions": [
+        "jour",
+        "appareil"
+       ],
+       "metrics": [
+        "conversion"
+       ],
+       "pieces": [
+        {
+         "from": "@@day:35@@",
+         "to": "@@day:31@@",
+         "label": "Bug de paiement",
+         "color": "#dc2626"
+        }
+       ]
+      }
+     },
+     "description": "La part des sessions arrivées au paiement qui vont jusqu’à la confirmation. Cinq jours noirs sur mobile.",
+     "columns_meta": {
+      "jour": {
+       "label": "Jour"
+      },
+      "appareil": {
+       "label": "Appareil"
+      },
+      "conversion": {
+       "label": "Conversion",
+       "semantic": "percentage",
+       "format": {
+        "number_style": "percent",
+        "percent_ratio": true,
+        "decimals": 1
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-0a706dbbf5"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Sessions par source (30 jours)",
+     "folder": "@@createFolder-91529c3e68@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT source, count(DISTINCT session_id) AS sessions\nFROM support.support.evenements_web\nWHERE survenu_le >= date_add('day', -30, current_date)\nGROUP BY 1\nORDER BY 2 DESC"
+     },
+     "visualization": {
+      "type": "pie",
+      "settings": {
+       "donut": true
+      }
+     },
+     "columns_meta": {
+      "source": {
+       "label": "Source"
+      },
+      "sessions": {
+       "label": "Sessions",
+       "format": {
+        "number_style": "integer"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-930b32ecf3"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Chiffre d’affaires par rayon et catégorie",
+     "folder": "@@createFolder-4112805d86@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT cat.rayon, cat.nom AS categorie, sum(l.quantite * l.prix_unitaire) AS ca\nFROM boutique.public.lignes_commande l\nJOIN boutique.public.commandes o ON o.id = l.commande_id\nJOIN boutique.public.produits p ON p.id = l.produit_id\nJOIN boutique.public.categories cat ON cat.id = p.categorie_id\nWHERE o.statut NOT IN ('annulée', 'remboursée') AND CAST(o.passee_le AS date) >= date_add('month', -12, current_date)\nGROUP BY 1, 2\nORDER BY 3 DESC"
+     },
+     "visualization": {
+      "type": "treemap",
+      "settings": {
+       "dimensions": [
+        "rayon",
+        "categorie"
+       ],
+       "metrics": [
+        "ca"
+       ]
+      }
+     },
+     "description": "Douze derniers mois.",
+     "columns_meta": {
+      "rayon": {
+       "label": "Rayon"
+      },
+      "categorie": {
+       "label": "Catégorie"
+      },
+      "ca": {
+       "label": "Chiffre d’affaires",
+       "semantic": "amount",
+       "format": {
+        "number_style": "currency",
+        "currency": "EUR",
+        "decimals": 0
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-113917e496"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Prix, note et ventes des produits",
+     "folder": "@@createFolder-4112805d86@@",
+     "query": {
+      "kind": "sql",
+      "sql": "WITH v AS (\n  SELECT p.nom AS produit, p.prix, p.note_moyenne, sum(l.quantite * l.prix_unitaire) AS ca\n  FROM boutique.public.produits p\n  JOIN boutique.public.lignes_commande l ON l.produit_id = p.id\n  JOIN boutique.public.commandes o ON o.id = l.commande_id\n  WHERE o.statut NOT IN ('annulée', 'remboursée') AND CAST(o.passee_le AS date) >= date_add('month', -12, current_date) AND p.note_moyenne IS NOT NULL\n  GROUP BY 1, 2, 3\n)\nSELECT produit, prix, note_moyenne, ca\nFROM (SELECT v.*, row_number() OVER (ORDER BY ca DESC) AS rang FROM v)\nWHERE rang <= 7 OR produit = 'Écouteurs Kerys Air 2'\nORDER BY ca DESC"
+     },
+     "visualization": {
+      "type": "bubble",
+      "settings": {
+       "bubble_style": "axes",
+       "dimensions": [
+        "produit"
+       ],
+       "metrics": [
+        "prix",
+        "note_moyenne",
+        "ca"
+       ],
+       "x_label": "Prix",
+       "y_label": "Note moyenne"
+      }
+     },
+     "description": "Les meilleures ventes de l’année : leur prix, leur note, leur chiffre d’affaires. La bulle tombée tout en bas, ce sont les Kerys Air 2.",
+     "columns_meta": {
+      "produit": {
+       "label": "Produit"
+      },
+      "prix": {
+       "label": "Prix",
+       "semantic": "amount",
+       "format": {
+        "number_style": "currency",
+        "currency": "EUR",
+        "decimals": 2
+       }
+      },
+      "note_moyenne": {
+       "label": "Note moyenne",
+       "format": {
+        "number_style": "decimal",
+        "decimals": 2
+       }
+      },
+      "ca": {
+       "label": "Chiffre d’affaires",
+       "semantic": "amount",
+       "format": {
+        "number_style": "currency",
+        "currency": "EUR",
+        "decimals": 0
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-11ba614e0c"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Taux de marge par catégorie",
+     "folder": "@@createFolder-4112805d86@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT cat.nom AS categorie,\n  CAST(sum(l.quantite * (l.prix_unitaire / 1.2 - l.cout_unitaire)) AS double) / CAST(sum(l.quantite * l.prix_unitaire / 1.2) AS double) AS taux_marge\nFROM boutique.public.lignes_commande l\nJOIN boutique.public.commandes o ON o.id = l.commande_id\nJOIN boutique.public.produits p ON p.id = l.produit_id\nJOIN boutique.public.categories cat ON cat.id = p.categorie_id\nWHERE o.statut NOT IN ('annulée', 'remboursée') AND CAST(o.passee_le AS date) >= date_add('month', -12, current_date)\nGROUP BY 1\nORDER BY 2 DESC"
+     },
+     "visualization": {
+      "type": "row",
+      "settings": {
+       "highlight": "min"
+      }
+     },
+     "description": "Hors taxes, soldes comprises. La high-tech vend beaucoup mais marge peu.",
+     "columns_meta": {
+      "categorie": {
+       "label": "Catégorie"
+      },
+      "taux_marge": {
+       "label": "Taux de marge",
+       "semantic": "percentage",
+       "format": {
+        "number_style": "percent",
+        "percent_ratio": true,
+        "decimals": 1
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-92e703e12b"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Kerys Air 2 : ventes par semaine",
+     "folder": "@@createFolder-4112805d86@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT CAST(date_trunc('week', o.passee_le) AS date) AS semaine, sum(l.quantite) AS ventes\nFROM boutique.public.lignes_commande l\nJOIN boutique.public.commandes o ON o.id = l.commande_id\nJOIN boutique.public.produits p ON p.id = l.produit_id\nWHERE p.nom = 'Écouteurs Kerys Air 2'\nGROUP BY 1\nORDER BY 1"
+     },
+     "visualization": {
+      "type": "area",
+      "settings": {
+       "pieces": [
+        {
+         "from": "@@week:170@@",
+         "to": "@@week:128@@",
+         "label": "Défaut de batterie",
+         "color": "#dc2626"
+        }
+       ]
+      }
+     },
+     "description": "Un lancement fracassant, un lot défectueux, le rappel.",
+     "columns_meta": {
+      "semaine": {
+       "label": "Semaine"
+      },
+      "ventes": {
+       "label": "Ventes",
+       "format": {
+        "number_style": "integer"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-cf537e21a0"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Kerys Air 2 : note moyenne par semaine",
+     "folder": "@@createFolder-4112805d86@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT CAST(date_trunc('week', a.publie_le) AS date) AS semaine, avg(a.note) AS note_moyenne\nFROM boutique.public.avis a\nJOIN boutique.public.produits p ON p.id = a.produit_id\nWHERE p.nom = 'Écouteurs Kerys Air 2'\nGROUP BY 1\nORDER BY 1"
+     },
+     "visualization": {
+      "type": "line",
+      "settings": {
+       "pieces": [
+        {
+         "from": "@@week:170@@",
+         "to": "@@week:128@@",
+         "label": "Défaut de batterie",
+         "color": "#dc2626"
+        }
+       ],
+       "y_min": 1,
+       "y_max": 5
+      }
+     },
+     "description": "Les avis arrivent après la livraison : la note plonge quelques semaines après le défaut.",
+     "columns_meta": {
+      "semaine": {
+       "label": "Semaine"
+      },
+      "note_moyenne": {
+       "label": "Note moyenne",
+       "format": {
+        "number_style": "decimal",
+        "decimals": 2
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-a0f107a67d"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Ce que disent les clients des Kerys Air 2",
+     "folder": "@@createFolder-4112805d86@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT a.publie_le, a.note, a.commentaire\nFROM boutique.public.avis a\nJOIN boutique.public.produits p ON p.id = a.produit_id\nWHERE p.nom = 'Écouteurs Kerys Air 2' AND a.commentaire IS NOT NULL\nORDER BY a.publie_le DESC\nLIMIT 60"
+     },
+     "visualization": {
+      "type": "table",
+      "settings": {
+       "rules": [
+        {
+         "column": "note",
+         "op": "lte",
+         "value": 2,
+         "color": "#dc2626",
+         "row": false
+        },
+        {
+         "column": "note",
+         "op": "gte",
+         "value": 4,
+         "color": "#16a34a"
+        }
+       ]
+      }
+     },
+     "columns_meta": {
+      "publie_le": {
+       "label": "Publié le"
+      },
+      "note": {
+       "label": "Note",
+       "format": {
+        "number_style": "integer"
+       }
+      },
+      "commentaire": {
+       "label": "Commentaire"
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-88c24296e9"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Les 15 meilleures ventes (12 mois)",
+     "folder": "@@createFolder-4112805d86@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT p.image_url, p.nom AS produit, cat.nom AS categorie, sum(l.quantite) AS ventes,\n  sum(l.quantite * l.prix_unitaire) AS ca, sum(l.quantite * (l.prix_unitaire / 1.2 - l.cout_unitaire)) AS marge, p.note_moyenne\nFROM boutique.public.lignes_commande l\nJOIN boutique.public.commandes o ON o.id = l.commande_id\nJOIN boutique.public.produits p ON p.id = l.produit_id\nJOIN boutique.public.categories cat ON cat.id = p.categorie_id\nWHERE o.statut NOT IN ('annulée', 'remboursée') AND CAST(o.passee_le AS date) >= date_add('month', -12, current_date)\nGROUP BY 1, 2, 3, 7\nORDER BY 5 DESC\nLIMIT 15"
+     },
+     "visualization": {
+      "type": "table",
+      "settings": {
+       "rules": [
+        {
+         "column": "note_moyenne",
+         "op": "lt",
+         "value": 3.5,
+         "color": "#dc2626"
+        }
+       ]
+      }
+     },
+     "columns_meta": {
+      "image_url": {
+       "label": "Photo",
+       "semantic": "image_url"
+      },
+      "produit": {
+       "label": "Produit"
+      },
+      "categorie": {
+       "label": "Catégorie"
+      },
+      "ventes": {
+       "label": "Ventes",
+       "format": {
+        "number_style": "integer"
+       }
+      },
+      "ca": {
+       "label": "Chiffre d’affaires",
+       "semantic": "amount",
+       "format": {
+        "number_style": "currency",
+        "currency": "EUR",
+        "decimals": 0
+       }
+      },
+      "marge": {
+       "label": "Marge HT",
+       "semantic": "amount",
+       "format": {
+        "number_style": "currency",
+        "currency": "EUR",
+        "decimals": 0
+       }
+      },
+      "note_moyenne": {
+       "label": "Note",
+       "format": {
+        "number_style": "decimal",
+        "decimals": 2
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-1dbf5feb86"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Délai de livraison : l’Ouest et le reste",
+     "folder": "@@createFolder-6b522089b9@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT CAST(date_trunc('week', o.passee_le) AS date) AS semaine,\n  CASE WHEN c.region IN ('Bretagne', 'Pays de la Loire', 'Normandie') THEN 'Ouest' ELSE 'Reste de la France' END AS zone,\n  avg(date_diff('hour', o.passee_le, o.livree_le)) / 24.0 AS delai_jours\nFROM boutique.public.commandes o\nJOIN boutique.public.clients c ON c.id = o.client_id\nWHERE o.livree_le IS NOT NULL\n  AND CAST(o.passee_le AS date) >= date_add('week', -80, current_date)\n  AND CAST(o.passee_le AS date) < date_trunc('week', current_date)\nGROUP BY 1, 2\nORDER BY 1, 2"
+     },
+     "visualization": {
+      "type": "line",
+      "settings": {
+       "dimensions": [
+        "semaine",
+        "zone"
+       ],
+       "metrics": [
+        "delai_jours"
+       ],
+       "pieces": [
+        {
+         "from": "@@week:380@@",
+         "to": "@@week:373@@",
+         "label": "Entrepôt de Rennes",
+         "color": "#16a34a"
+        },
+        {
+         "from": "@@week:68@@",
+         "to": "@@week:48@@",
+         "label": "Grève",
+         "color": "#dc2626"
+        }
+       ]
+      }
+     },
+     "description": "Le délai moyen entre la commande et la livraison, en jours.",
+     "columns_meta": {
+      "semaine": {
+       "label": "Semaine"
+      },
+      "zone": {
+       "label": "Zone"
+      },
+      "delai_jours": {
+       "label": "Délai",
+       "format": {
+        "number_style": "decimal",
+        "decimals": 1,
+        "suffix": " j"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-39c1b3221e"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Délai moyen par région (90 jours)",
+     "folder": "@@createFolder-6b522089b9@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT c.region, avg(date_diff('hour', o.passee_le, o.livree_le)) / 24.0 AS delai_jours\nFROM boutique.public.commandes o\nJOIN boutique.public.clients c ON c.id = o.client_id\nWHERE o.livree_le IS NOT NULL AND CAST(o.passee_le AS date) >= date_add('day', -90, current_date)\nGROUP BY 1\nORDER BY 2"
+     },
+     "visualization": {
+      "type": "row",
+      "settings": {
+       "highlight": "min"
+      }
+     },
+     "columns_meta": {
+      "region": {
+       "label": "Région"
+      },
+      "delai_jours": {
+       "label": "Délai",
+       "format": {
+        "number_style": "decimal",
+        "decimals": 1,
+        "suffix": " j"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-42bca0116b"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Où sont nos clients",
+     "folder": "@@createFolder-6b522089b9@@",
+     "query": {
+      "kind": "builder",
+      "source": {
+       "kind": "table",
+       "id": "@@table-48993a9342@@"
+      },
+      "aggregations": [
+       {
+        "fn": "count"
+       }
+      ],
+      "breakouts": [
+       {
+        "field": "ville"
+       }
+      ],
+      "sort": [
+       {
+        "target": {
+         "kind": "aggregation",
+         "index": 0
+        },
+        "desc": true
+       }
+      ],
+      "limit": 30
+     },
+     "visualization": {
+      "type": "bubble",
+      "settings": {
+       "bubble_style": "packed",
+       "bubble_labels": "name"
+      }
+     },
+     "description": "Une bulle par ville, aussi grosse que sa clientèle."
+    }
+   ],
+   "bind": "createQuestion-3f13165370"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Taux d’annulation par semaine",
+     "folder": "@@createFolder-6b522089b9@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT CAST(date_trunc('week', passee_le) AS date) AS semaine, avg(CASE WHEN statut = 'annulée' THEN 1e0 ELSE 0e0 END) AS taux_annulation\nFROM boutique.public.commandes\nWHERE CAST(passee_le AS date) >= date_add('week', -40, current_date) AND CAST(passee_le AS date) < date_trunc('week', current_date)\nGROUP BY 1\nORDER BY 1"
+     },
+     "visualization": {
+      "type": "area",
+      "settings": {
+       "pieces": [
+        {
+         "from": "@@week:68@@",
+         "to": "@@week:48@@",
+         "label": "Grève",
+         "color": "#dc2626"
+        }
+       ]
+      }
+     },
+     "columns_meta": {
+      "semaine": {
+       "label": "Semaine"
+      },
+      "taux_annulation": {
+       "label": "Annulations",
+       "semantic": "percentage",
+       "format": {
+        "number_style": "percent",
+        "percent_ratio": true,
+        "decimals": 1
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-b16086c4e8"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Commandes par entrepôt et mode de livraison",
+     "folder": "@@createFolder-6b522089b9@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT entrepot, mode_livraison, count(*) AS commandes\nFROM boutique.public.commandes\nWHERE CAST(passee_le AS date) >= date_add('month', -12, current_date)\nGROUP BY 1, 2\nORDER BY 1, 2"
+     },
+     "visualization": {
+      "type": "bar",
+      "settings": {
+       "dimensions": [
+        "entrepot",
+        "mode_livraison"
+       ],
+       "metrics": [
+        "commandes"
+       ],
+       "stack": "stacked"
+      }
+     },
+     "description": "Douze derniers mois.",
+     "columns_meta": {
+      "entrepot": {
+       "label": "Entrepôt"
+      },
+      "mode_livraison": {
+       "label": "Mode de livraison"
+      },
+      "commandes": {
+       "label": "Commandes",
+       "format": {
+        "number_style": "integer"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-f2b2f63f6a"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@care@@"
+   },
+   "args": [
+    {
+     "name": "Tickets par jour",
+     "folder": "@@createFolder-b856f5ed0b@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT CAST(cree_le AS date) AS jour, count(*) AS tickets\nFROM support.support.tickets\nWHERE cree_le >= date_add('day', -120, current_date)\nGROUP BY 1\nORDER BY 1"
+     },
+     "visualization": {
+      "type": "area",
+      "settings": {
+       "pieces": [
+        {
+         "from": "@@day:68@@",
+         "to": "@@day:48@@",
+         "label": "Grève du transporteur",
+         "color": "#dc2626"
+        },
+        {
+         "from": "@@day:35@@",
+         "to": "@@day:31@@",
+         "label": "Bug de paiement",
+         "color": "#d97706"
+        }
+       ]
+      }
+     },
+     "columns_meta": {
+      "jour": {
+       "label": "Jour"
+      },
+      "tickets": {
+       "label": "Tickets",
+       "format": {
+        "number_style": "integer"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-967630390f"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@care@@"
+   },
+   "args": [
+    {
+     "name": "Satisfaction (30 jours)",
+     "folder": "@@createFolder-b856f5ed0b@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT avg(satisfaction) AS satisfaction\nFROM support.support.tickets\nWHERE satisfaction IS NOT NULL AND cree_le >= date_add('day', -30, current_date)"
+     },
+     "visualization": {
+      "type": "gauge",
+      "settings": {
+       "min": 1,
+       "max": 5
+      }
+     },
+     "description": "Note moyenne laissée après résolution, sur 5.",
+     "columns_meta": {
+      "satisfaction": {
+       "label": "Satisfaction",
+       "format": {
+        "number_style": "decimal",
+        "decimals": 2,
+        "suffix": " / 5"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-5fafd68941"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@care@@"
+   },
+   "args": [
+    {
+     "name": "Tickets par motif",
+     "folder": "@@createFolder-b856f5ed0b@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT CAST(date_trunc('month', cree_le) AS date) AS mois, motif, count(*) AS tickets\nFROM support.support.tickets\nWHERE cree_le >= date_add('month', -12, date_trunc('month', current_date)) AND cree_le < date_trunc('month', current_date)\nGROUP BY 1, 2\nORDER BY 1, 2"
+     },
+     "visualization": {
+      "type": "bar",
+      "settings": {
+       "dimensions": [
+        "mois",
+        "motif"
+       ],
+       "metrics": [
+        "tickets"
+       ],
+       "stack": "stacked"
+      }
+     },
+     "columns_meta": {
+      "mois": {
+       "label": "Mois"
+      },
+      "motif": {
+       "label": "Motif"
+      },
+      "tickets": {
+       "label": "Tickets",
+       "format": {
+        "number_style": "integer"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-1dec0d6e6f"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@care@@"
+   },
+   "args": [
+    {
+     "name": "Tickets par canal (12 mois)",
+     "folder": "@@createFolder-b856f5ed0b@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT canal, count(*) AS tickets\nFROM support.support.tickets\nWHERE cree_le >= date_add('month', -12, current_date)\nGROUP BY 1\nORDER BY 2 DESC"
+     },
+     "visualization": {
+      "type": "pie",
+      "settings": {
+       "donut": true
+      }
+     },
+     "columns_meta": {
+      "canal": {
+       "label": "Canal"
+      },
+      "tickets": {
+       "label": "Tickets",
+       "format": {
+        "number_style": "integer"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-beac57109a"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@care@@"
+   },
+   "args": [
+    {
+     "name": "Classement des agents (90 jours)",
+     "folder": "@@createFolder-b856f5ed0b@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT agent, count(*) AS tickets,\n  approx_percentile(delai_resolution_h, 0.5) AS delai_median_h,\n  avg(satisfaction) AS satisfaction,\n  avg(CASE WHEN premier_contact_resolu THEN 1e0 ELSE 0e0 END) AS premier_contact\nFROM support.support.tickets\nWHERE cree_le >= date_add('day', -90, current_date)\nGROUP BY 1\nORDER BY 4 DESC"
+     },
+     "visualization": {
+      "type": "table",
+      "settings": {
+       "rules": [
+        {
+         "column": "satisfaction",
+         "op": "gte",
+         "value": 4.2,
+         "color": "#16a34a"
+        },
+        {
+         "column": "satisfaction",
+         "op": "lt",
+         "value": 3.8,
+         "color": "#dc2626"
+        }
+       ]
+      }
+     },
+     "columns_meta": {
+      "agent": {
+       "label": "Agent"
+      },
+      "tickets": {
+       "label": "Tickets",
+       "format": {
+        "number_style": "integer"
+       }
+      },
+      "delai_median_h": {
+       "label": "Délai médian",
+       "format": {
+        "number_style": "decimal",
+        "decimals": 1,
+        "suffix": " h"
+       }
+      },
+      "satisfaction": {
+       "label": "Satisfaction",
+       "format": {
+        "number_style": "decimal",
+        "decimals": 2
+       }
+      },
+      "premier_contact": {
+       "label": "Résolus au premier contact",
+       "semantic": "percentage",
+       "format": {
+        "number_style": "percent",
+        "percent_ratio": true,
+        "decimals": 1
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-4d3bffbc6d"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@care@@"
+   },
+   "args": [
+    {
+     "name": "Produits les plus signalés",
+     "folder": "@@createFolder-b856f5ed0b@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT produit, count(*) AS tickets\nFROM support.support.tickets\nWHERE produit IS NOT NULL AND motif IN ('Produit défectueux', 'Retour') AND cree_le >= date_add('month', -12, current_date)\nGROUP BY 1\nORDER BY 2 DESC\nLIMIT 8"
+     },
+     "visualization": {
+      "type": "row",
+      "settings": {
+       "highlight": "max"
+      }
+     },
+     "columns_meta": {
+      "produit": {
+       "label": "Produit"
+      },
+      "tickets": {
+       "label": "Tickets",
+       "format": {
+        "number_style": "integer"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-ece8e8e4f7"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@care@@"
+   },
+   "args": [
+    {
+     "name": "Satisfaction du support par segment client",
+     "folder": "@@createFolder-b856f5ed0b@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT c.segment, t.motif, avg(t.satisfaction) AS satisfaction_moyenne, count(*) AS tickets\nFROM support.support.tickets t\nJOIN boutique.public.clients c ON c.id = t.client_id\nWHERE t.satisfaction IS NOT NULL\nGROUP BY 1, 2\nORDER BY 1, 2"
+     },
+     "visualization": {
+      "type": "bar",
+      "settings": {
+       "dimensions": [
+        "motif",
+        "segment"
+       ],
+       "metrics": [
+        "satisfaction_moyenne"
+       ]
+      }
+     },
+     "description": "Requête inter-bases : les tickets MongoDB joints aux clients PostgreSQL, dans une seule requête Trino.",
+     "columns_meta": {
+      "segment": {
+       "label": "Segment"
+      },
+      "motif": {
+       "label": "Motif"
+      },
+      "satisfaction_moyenne": {
+       "label": "Satisfaction",
+       "format": {
+        "number_style": "decimal",
+        "decimals": 2
+       }
+      },
+      "tickets": {
+       "label": "Tickets",
+       "format": {
+        "number_style": "integer"
+       }
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-66e5dde0f0"
+  },
+  {
+   "op": "createQuestion",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@care@@"
+   },
+   "args": [
+    {
+     "name": "Tickets en attente, clients Premium d’abord",
+     "folder": "@@createFolder-b856f5ed0b@@",
+     "query": {
+      "kind": "sql",
+      "sql": "SELECT c.segment, t.cree_le, t.motif, t.priorite, t.agent, c.prenom, c.nom, c.email, c.ville\nFROM support.support.tickets t\nJOIN boutique.public.clients c ON c.id = t.client_id\nWHERE t.statut IN ('ouvert', 'en cours')\nORDER BY CASE c.segment WHEN 'Premium' THEN 0 WHEN 'Professionnel' THEN 1 ELSE 2 END, t.cree_le"
+     },
+     "visualization": {
+      "type": "table"
+     },
+     "description": "Inter-bases, et sous vos droits : l’analyste régionale n’y voit que sa région, et les e-mails masqués.",
+     "columns_meta": {
+      "segment": {
+       "label": "Segment"
+      },
+      "cree_le": {
+       "label": "Ouvert le"
+      },
+      "motif": {
+       "label": "Motif"
+      },
+      "priorite": {
+       "label": "Priorité"
+      },
+      "agent": {
+       "label": "Agent"
+      },
+      "prenom": {
+       "label": "Prénom"
+      },
+      "nom": {
+       "label": "Nom"
+      },
+      "email": {
+       "label": "E-mail",
+       "semantic": "email"
+      },
+      "ville": {
+       "label": "Ville"
+      }
+     }
+    }
+   ],
+   "bind": "createQuestion-bff6226ccb"
+  },
+  {
+   "op": "createDashboard",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Acquisition et fidélité",
+     "description": "D’où viennent les clients, combien ils coûtent, s’ils reviennent — et où ils décrochent sur le site.",
+     "folder": "@@createFolder-91529c3e68@@",
+     "tabs": [],
+     "parameters": [],
+     "auto_refresh": null,
+     "cards": [
+      {
+       "id": "depenses",
+       "tab": null,
+       "x": 0,
+       "y": 0,
+       "w": 14,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-500b70416c@@",
+       "mappings": []
+      },
+      {
+       "id": "cac",
+       "tab": null,
+       "x": 14,
+       "y": 0,
+       "w": 10,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-eb9d2ccc66@@",
+       "mappings": []
+      },
+      {
+       "id": "nouveaux",
+       "tab": null,
+       "x": 0,
+       "y": 9,
+       "w": 24,
+       "h": 8,
+       "kind": "question",
+       "question": "@@createQuestion-39fd3084e9@@",
+       "mappings": []
+      },
+      {
+       "id": "cohortes",
+       "tab": null,
+       "x": 0,
+       "y": 17,
+       "w": 15,
+       "h": 10,
+       "kind": "question",
+       "question": "@@createQuestion-a857aedcee@@",
+       "mappings": []
+      },
+      {
+       "id": "sources",
+       "tab": null,
+       "x": 15,
+       "y": 17,
+       "w": 9,
+       "h": 10,
+       "kind": "question",
+       "question": "@@createQuestion-930b32ecf3@@",
+       "mappings": []
+      },
+      {
+       "id": "tunnel",
+       "tab": null,
+       "x": 0,
+       "y": 27,
+       "w": 10,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-339729bde2@@",
+       "mappings": []
+      },
+      {
+       "id": "conversion",
+       "tab": null,
+       "x": 10,
+       "y": 27,
+       "w": 14,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-0a706dbbf5@@",
+       "mappings": []
+      }
+     ]
+    }
+   ],
+   "bind": "createDashboard-91fb99b8dd"
+  },
+  {
+   "op": "createDashboard",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Produits et marges",
+     "description": "Ce qui se vend, ce qui rapporte, ce que les clients en pensent.",
+     "folder": "@@createFolder-4112805d86@@",
+     "tabs": [],
+     "parameters": [],
+     "auto_refresh": null,
+     "cards": [
+      {
+       "id": "treemap",
+       "tab": null,
+       "x": 0,
+       "y": 0,
+       "w": 12,
+       "h": 10,
+       "kind": "question",
+       "question": "@@createQuestion-113917e496@@",
+       "mappings": []
+      },
+      {
+       "id": "bulles",
+       "tab": null,
+       "x": 12,
+       "y": 0,
+       "w": 12,
+       "h": 10,
+       "kind": "question",
+       "question": "@@createQuestion-11ba614e0c@@",
+       "mappings": []
+      },
+      {
+       "id": "kerys-titre",
+       "tab": null,
+       "x": 0,
+       "y": 10,
+       "w": 24,
+       "h": 2,
+       "kind": "heading",
+       "text": "L’affaire Kerys Air 2"
+      },
+      {
+       "id": "kerys",
+       "tab": null,
+       "x": 0,
+       "y": 12,
+       "w": 8,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-cf537e21a0@@",
+       "mappings": []
+      },
+      {
+       "id": "kerys-note",
+       "tab": null,
+       "x": 8,
+       "y": 12,
+       "w": 8,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-a0f107a67d@@",
+       "mappings": []
+      },
+      {
+       "id": "kerys-avis",
+       "tab": null,
+       "x": 16,
+       "y": 12,
+       "w": 8,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-88c24296e9@@",
+       "mappings": []
+      },
+      {
+       "id": "marge",
+       "tab": null,
+       "x": 0,
+       "y": 21,
+       "w": 9,
+       "h": 10,
+       "kind": "question",
+       "question": "@@createQuestion-92e703e12b@@",
+       "mappings": []
+      },
+      {
+       "id": "top",
+       "tab": null,
+       "x": 9,
+       "y": 21,
+       "w": 15,
+       "h": 10,
+       "kind": "question",
+       "question": "@@createQuestion-1dbf5feb86@@",
+       "mappings": []
+      }
+     ]
+    }
+   ],
+   "bind": "createDashboard-290a6ea343"
+  },
+  {
+   "op": "createDashboard",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Livraisons",
+     "description": "Trois entrepôts, trois modes de livraison — et une grève.",
+     "folder": "@@createFolder-6b522089b9@@",
+     "tabs": [],
+     "parameters": [],
+     "auto_refresh": null,
+     "cards": [
+      {
+       "id": "delai",
+       "tab": null,
+       "x": 0,
+       "y": 0,
+       "w": 24,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-39c1b3221e@@",
+       "mappings": []
+      },
+      {
+       "id": "carte",
+       "tab": null,
+       "x": 0,
+       "y": 9,
+       "w": 12,
+       "h": 11,
+       "kind": "question",
+       "question": "@@createQuestion-3f13165370@@",
+       "mappings": []
+      },
+      {
+       "id": "regions",
+       "tab": null,
+       "x": 12,
+       "y": 9,
+       "w": 12,
+       "h": 11,
+       "kind": "question",
+       "question": "@@createQuestion-42bca0116b@@",
+       "mappings": []
+      },
+      {
+       "id": "annulations",
+       "tab": null,
+       "x": 0,
+       "y": 20,
+       "w": 12,
+       "h": 8,
+       "kind": "question",
+       "question": "@@createQuestion-b16086c4e8@@",
+       "mappings": []
+      },
+      {
+       "id": "entrepots",
+       "tab": null,
+       "x": 12,
+       "y": 20,
+       "w": 12,
+       "h": 8,
+       "kind": "question",
+       "question": "@@createQuestion-f2b2f63f6a@@",
+       "mappings": []
+      }
+     ]
+    }
+   ],
+   "bind": "createDashboard-60400cbbc5"
+  },
+  {
+   "op": "createDashboard",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@care@@"
+   },
+   "args": [
+    {
+     "name": "Service client",
+     "description": "Les tickets MongoDB, joints aux clients PostgreSQL dans les mêmes requêtes.",
+     "folder": "@@createFolder-b856f5ed0b@@",
+     "tabs": [],
+     "parameters": [],
+     "auto_refresh": null,
+     "cards": [
+      {
+       "id": "jour",
+       "tab": null,
+       "x": 0,
+       "y": 0,
+       "w": 16,
+       "h": 8,
+       "kind": "question",
+       "question": "@@createQuestion-967630390f@@",
+       "mappings": []
+      },
+      {
+       "id": "satisfaction",
+       "tab": null,
+       "x": 16,
+       "y": 0,
+       "w": 8,
+       "h": 8,
+       "kind": "question",
+       "question": "@@createQuestion-5fafd68941@@",
+       "mappings": []
+      },
+      {
+       "id": "motifs",
+       "tab": null,
+       "x": 0,
+       "y": 8,
+       "w": 14,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-1dec0d6e6f@@",
+       "mappings": []
+      },
+      {
+       "id": "canaux",
+       "tab": null,
+       "x": 14,
+       "y": 8,
+       "w": 10,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-beac57109a@@",
+       "mappings": []
+      },
+      {
+       "id": "agents",
+       "tab": null,
+       "x": 0,
+       "y": 17,
+       "w": 14,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-4d3bffbc6d@@",
+       "mappings": []
+      },
+      {
+       "id": "signales",
+       "tab": null,
+       "x": 14,
+       "y": 17,
+       "w": 10,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-ece8e8e4f7@@",
+       "mappings": []
+      },
+      {
+       "id": "segments",
+       "tab": null,
+       "x": 0,
+       "y": 26,
+       "w": 12,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-66e5dde0f0@@",
+       "mappings": []
+      },
+      {
+       "id": "premium",
+       "tab": null,
+       "x": 12,
+       "y": 26,
+       "w": 12,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-bff6226ccb@@",
+       "mappings": []
+      }
+     ]
+    }
+   ],
+   "bind": "createDashboard-3625af240b"
+  },
+  {
+   "op": "createDashboard",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Pilotage de Maison Arvor",
+     "description": "Le dernier mois clos, l’objectif de l’année, la prévision — et ce qui se passe dans les régions.",
+     "folder": "@@createFolder-546032ed54@@",
+     "tabs": [],
+     "parameters": [],
+     "auto_refresh": null,
+     "cards": [
+      {
+       "id": "titre",
+       "tab": null,
+       "x": 0,
+       "y": 0,
+       "w": 24,
+       "h": 2,
+       "kind": "heading",
+       "text": "Le dernier mois en un coup d’œil"
+      },
+      {
+       "id": "ca",
+       "tab": null,
+       "x": 0,
+       "y": 2,
+       "w": 6,
+       "h": 5,
+       "kind": "question",
+       "question": "@@createQuestion-c716a3f1f8@@",
+       "mappings": []
+      },
+      {
+       "id": "commandes",
+       "tab": null,
+       "x": 6,
+       "y": 2,
+       "w": 6,
+       "h": 5,
+       "kind": "question",
+       "question": "@@createQuestion-7480535be9@@",
+       "mappings": []
+      },
+      {
+       "id": "panier",
+       "tab": null,
+       "x": 12,
+       "y": 2,
+       "w": 6,
+       "h": 5,
+       "kind": "question",
+       "question": "@@createQuestion-cb7849eae2@@",
+       "mappings": []
+      },
+      {
+       "id": "marge",
+       "tab": null,
+       "x": 18,
+       "y": 2,
+       "w": 6,
+       "h": 5,
+       "kind": "question",
+       "question": "@@createQuestion-5b4d8a3e7e@@",
+       "mappings": []
+      },
+      {
+       "id": "objectif-mois",
+       "tab": null,
+       "x": 0,
+       "y": 7,
+       "w": 16,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-c7bf1754f7@@",
+       "mappings": []
+      },
+      {
+       "id": "objectif",
+       "tab": null,
+       "x": 16,
+       "y": 7,
+       "w": 8,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-6577380f24@@",
+       "mappings": []
+      },
+      {
+       "id": "prevision",
+       "tab": null,
+       "x": 0,
+       "y": 16,
+       "w": 16,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-35b30b6fd1@@",
+       "mappings": []
+      },
+      {
+       "id": "histoires",
+       "tab": null,
+       "x": 16,
+       "y": 16,
+       "w": 8,
+       "h": 9,
+       "kind": "text",
+       "text": "### Trois histoires à explorer\n- **La grève du transporteur** : délais, annulations, tickets et satisfaction — [Livraisons](/dashboard/@@createDashboard-60400cbbc5@@), [Service client](/dashboard/@@createDashboard-3625af240b@@).\n- **L’affaire Kerys Air 2** : un succès, un défaut de batterie, le rappel — [Produits et marges](/dashboard/@@createDashboard-290a6ea343@@).\n- **Le bug de paiement mobile** : cinq jours noirs dans le tunnel — [Acquisition et fidélité](/dashboard/@@createDashboard-91fb99b8dd@@).\n\nOu demandez à l’assistant : *« Pourquoi les tickets ont-ils explosé cet été ? »*"
+      },
+      {
+       "id": "croissance",
+       "tab": null,
+       "x": 0,
+       "y": 25,
+       "w": 12,
+       "h": 10,
+       "kind": "question",
+       "question": "@@createQuestion-76217062fb@@",
+       "mappings": []
+      },
+      {
+       "id": "regions",
+       "tab": null,
+       "x": 12,
+       "y": 25,
+       "w": 12,
+       "h": 10,
+       "kind": "question",
+       "question": "@@createQuestion-a3e2ba0651@@",
+       "mappings": []
+      },
+      {
+       "id": "calendrier",
+       "tab": null,
+       "x": 0,
+       "y": 35,
+       "w": 24,
+       "h": 8,
+       "kind": "question",
+       "question": "@@createQuestion-0ecab79b21@@",
+       "mappings": []
+      }
+     ]
+    }
+   ],
+   "bind": "createDashboard-5c1b865397"
+  },
+  {
+   "op": "setBookmark",
+   "actor": {
+    "user": "@@admin@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    "dashboard",
+    "@@createDashboard-5c1b865397@@",
+    true
+   ]
+  },
+  {
+   "op": "setBookmark",
+   "actor": {
+    "user": "@@admin@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    "dashboard",
+    "@@createDashboard-fc864b9a91@@",
+    true
+   ]
+  },
+  {
+   "op": "one",
+   "args": [
+    "SELECT id FROM datasource WHERE catalog = 'boutique'",
+    []
+   ],
+   "bind": "one-f4aeafa439"
+  },
+  {
+   "op": "one",
+   "args": [
+    "SELECT id FROM user_group WHERE kind = 'all' AND workspace_id = $1",
+    [
+     "@@arvor@@"
+    ]
+   ],
+   "bind": "one-b930c91f04"
+  },
+  {
+   "op": "saveGroup",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Équipe régionale",
+     "description": "Voit les clients de sa région et les commandes de son canal ; e-mails masqués."
+    }
+   ],
+   "bind": "saveGroup-4c6ee0a315"
+  },
+  {
+   "op": "setMembers",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    "@@saveGroup-4c6ee0a315@@",
+    [
+     "@@analyst@@"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "UPDATE user_attribute SET value = 'Bretagne' WHERE user_id = $1 AND key = 'region'",
+    [
+     "@@analyst@@"
+    ]
+   ]
+  },
+  {
+   "op": "exec",
+   "args": [
+    "INSERT INTO user_attribute (user_id, key, value) VALUES ($1, 'canal', 'Web') ON CONFLICT DO NOTHING",
+    [
+     "@@analyst@@"
+    ]
+   ]
+  },
+  {
+   "op": "setDataPermission",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "group": "@@one-b930c91f04@@",
+     "datasource": "@@one-f4aeafa439@@",
+     "schema": null,
+     "table": null,
+     "access": "none"
+    }
+   ]
+  },
+  {
+   "op": "setDataPermission",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "group": "@@saveGroup-4c6ee0a315@@",
+     "datasource": "@@one-f4aeafa439@@",
+     "schema": null,
+     "table": null,
+     "access": "restricted"
+    }
+   ]
+  },
+  {
+   "op": "setQueryPermission",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "group": "@@saveGroup-4c6ee0a315@@",
+     "datasource": "@@one-f4aeafa439@@",
+     "level": "sql"
+    }
+   ]
+  },
+  {
+   "op": "saveRowPolicy",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "group": "@@saveGroup-4c6ee0a315@@",
+     "table": "@@table-48993a9342@@",
+     "match": "all",
+     "conditions": [
+      {
+       "column": "region",
+       "op": "eq",
+       "values": [
+        "{{user.region}}"
+       ]
+      }
+     ],
+     "description": "Clients de la région de la personne"
+    }
+   ]
+  },
+  {
+   "op": "saveRowPolicy",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "group": "@@saveGroup-4c6ee0a315@@",
+     "table": "@@table-465fd39bbb@@",
+     "match": "all",
+     "conditions": [
+      {
+       "column": "canal",
+       "op": "eq",
+       "values": [
+        "{{user.canal}}"
+       ]
+      }
+     ],
+     "description": "Commandes du canal de la personne"
+    }
+   ]
+  },
+  {
+   "op": "one",
+   "args": [
+    "SELECT id FROM db_column WHERE table_id = $1 AND name = 'email'",
+    [
+     "@@table-48993a9342@@"
+    ]
+   ],
+   "bind": "one-019534212d"
+  },
+  {
+   "op": "setColumnRule",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "group": "@@saveGroup-4c6ee0a315@@",
+     "column": "@@one-019534212d@@",
+     "access": "masked"
+    }
+   ]
+  },
+  {
+   "op": "saveGroup",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Direction",
+     "description": "Lecture complète de toutes les sources."
+    }
+   ],
+   "bind": "saveGroup-1dbf010836"
+  },
+  {
+   "op": "setDataPermission",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "group": "@@saveGroup-1dbf010836@@",
+     "datasource": "@@one-f4aeafa439@@",
+     "schema": null,
+     "table": null,
+     "access": "read"
+    }
+   ]
+  },
+  {
+   "op": "setQueryPermission",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "group": "@@saveGroup-1dbf010836@@",
+     "datasource": "@@one-f4aeafa439@@",
+     "level": "sql"
+    }
+   ]
+  },
+  {
+   "op": "createDashboard",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Acquisition et fidélité",
+     "description": "D’où viennent les clients, combien ils coûtent, s’ils reviennent — et où ils décrochent sur le site.",
+     "folder": "@@createFolder-91529c3e68@@",
+     "tabs": [],
+     "parameters": [],
+     "auto_refresh": null,
+     "cards": [
+      {
+       "id": "depenses",
+       "tab": null,
+       "x": 0,
+       "y": 0,
+       "w": 14,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-500b70416c@@",
+       "mappings": []
+      },
+      {
+       "id": "cac",
+       "tab": null,
+       "x": 14,
+       "y": 0,
+       "w": 10,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-eb9d2ccc66@@",
+       "mappings": []
+      },
+      {
+       "id": "nouveaux",
+       "tab": null,
+       "x": 0,
+       "y": 9,
+       "w": 24,
+       "h": 8,
+       "kind": "question",
+       "question": "@@createQuestion-39fd3084e9@@",
+       "mappings": []
+      },
+      {
+       "id": "cohortes",
+       "tab": null,
+       "x": 0,
+       "y": 17,
+       "w": 15,
+       "h": 10,
+       "kind": "question",
+       "question": "@@createQuestion-a857aedcee@@",
+       "mappings": []
+      }
+     ]
+    }
+   ],
+   "bind": "createDashboard-fcc1d81b31"
+  },
+  {
+   "op": "createDashboard",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Pilotage de Maison Arvor",
+     "description": "Le dernier mois clos, l’objectif de l’année, la prévision — et ce qui se passe dans les régions.",
+     "folder": "@@createFolder-546032ed54@@",
+     "tabs": [],
+     "parameters": [],
+     "auto_refresh": null,
+     "cards": [
+      {
+       "id": "titre",
+       "tab": null,
+       "x": 0,
+       "y": 0,
+       "w": 24,
+       "h": 2,
+       "kind": "heading",
+       "text": "Le dernier mois en un coup d’œil"
+      },
+      {
+       "id": "ca",
+       "tab": null,
+       "x": 0,
+       "y": 2,
+       "w": 6,
+       "h": 5,
+       "kind": "question",
+       "question": "@@createQuestion-c716a3f1f8@@",
+       "mappings": []
+      },
+      {
+       "id": "commandes",
+       "tab": null,
+       "x": 6,
+       "y": 2,
+       "w": 6,
+       "h": 5,
+       "kind": "question",
+       "question": "@@createQuestion-7480535be9@@",
+       "mappings": []
+      },
+      {
+       "id": "panier",
+       "tab": null,
+       "x": 12,
+       "y": 2,
+       "w": 6,
+       "h": 5,
+       "kind": "question",
+       "question": "@@createQuestion-cb7849eae2@@",
+       "mappings": []
+      },
+      {
+       "id": "marge",
+       "tab": null,
+       "x": 18,
+       "y": 2,
+       "w": 6,
+       "h": 5,
+       "kind": "question",
+       "question": "@@createQuestion-5b4d8a3e7e@@",
+       "mappings": []
+      },
+      {
+       "id": "objectif-mois",
+       "tab": null,
+       "x": 0,
+       "y": 7,
+       "w": 16,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-c7bf1754f7@@",
+       "mappings": []
+      },
+      {
+       "id": "objectif",
+       "tab": null,
+       "x": 16,
+       "y": 7,
+       "w": 8,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-6577380f24@@",
+       "mappings": []
+      },
+      {
+       "id": "prevision",
+       "tab": null,
+       "x": 0,
+       "y": 16,
+       "w": 16,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-35b30b6fd1@@",
+       "mappings": []
+      },
+      {
+       "id": "histoires",
+       "tab": null,
+       "x": 16,
+       "y": 16,
+       "w": 8,
+       "h": 9,
+       "kind": "text",
+       "text": "### Trois histoires à explorer\n- **La grève du transporteur** : délais, annulations, tickets et satisfaction — [Livraisons](/dashboard/@@createDashboard-60400cbbc5@@), [Service client](/dashboard/@@createDashboard-3625af240b@@).\n- **L’affaire Kerys Air 2** : un succès, un défaut de batterie, le rappel — [Produits et marges](/dashboard/@@createDashboard-290a6ea343@@).\n- **Le bug de paiement mobile** : cinq jours noirs dans le tunnel — [Acquisition et fidélité](/dashboard/@@createDashboard-fcc1d81b31@@).\n\nOu demandez à l’assistant : *« Pourquoi les tickets ont-ils explosé cet été ? »*"
+      },
+      {
+       "id": "croissance",
+       "tab": null,
+       "x": 0,
+       "y": 25,
+       "w": 12,
+       "h": 10,
+       "kind": "question",
+       "question": "@@createQuestion-76217062fb@@",
+       "mappings": []
+      },
+      {
+       "id": "regions",
+       "tab": null,
+       "x": 12,
+       "y": 25,
+       "w": 12,
+       "h": 10,
+       "kind": "question",
+       "question": "@@createQuestion-a3e2ba0651@@",
+       "mappings": []
+      },
+      {
+       "id": "calendrier",
+       "tab": null,
+       "x": 0,
+       "y": 35,
+       "w": 24,
+       "h": 8,
+       "kind": "question",
+       "question": "@@createQuestion-0ecab79b21@@",
+       "mappings": []
+      }
+     ]
+    }
+   ],
+   "bind": "createDashboard-6a0aae0128"
+  },
+  {
+   "op": "setBookmark",
+   "actor": {
+    "user": "@@admin@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    "dashboard",
+    "@@createDashboard-6a0aae0128@@",
+    true
+   ]
+  },
+  {
+   "op": "createDashboard",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Pilotage de Maison Arvor",
+     "description": "Le dernier mois clos, l’objectif de l’année, la prévision — et ce qui se passe dans les régions.",
+     "folder": "@@createFolder-546032ed54@@",
+     "tabs": [],
+     "parameters": [],
+     "auto_refresh": null,
+     "cards": [
+      {
+       "id": "titre",
+       "tab": null,
+       "x": 0,
+       "y": 0,
+       "w": 24,
+       "h": 2,
+       "kind": "heading",
+       "text": "Le dernier mois en un coup d’œil"
+      },
+      {
+       "id": "ca",
+       "tab": null,
+       "x": 0,
+       "y": 2,
+       "w": 6,
+       "h": 5,
+       "kind": "question",
+       "question": "@@createQuestion-c716a3f1f8@@",
+       "mappings": []
+      },
+      {
+       "id": "commandes",
+       "tab": null,
+       "x": 6,
+       "y": 2,
+       "w": 6,
+       "h": 5,
+       "kind": "question",
+       "question": "@@createQuestion-7480535be9@@",
+       "mappings": []
+      },
+      {
+       "id": "panier",
+       "tab": null,
+       "x": 12,
+       "y": 2,
+       "w": 6,
+       "h": 5,
+       "kind": "question",
+       "question": "@@createQuestion-cb7849eae2@@",
+       "mappings": []
+      },
+      {
+       "id": "marge",
+       "tab": null,
+       "x": 18,
+       "y": 2,
+       "w": 6,
+       "h": 5,
+       "kind": "question",
+       "question": "@@createQuestion-5b4d8a3e7e@@",
+       "mappings": []
+      },
+      {
+       "id": "objectif-mois",
+       "tab": null,
+       "x": 0,
+       "y": 7,
+       "w": 16,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-c7bf1754f7@@",
+       "mappings": []
+      },
+      {
+       "id": "objectif",
+       "tab": null,
+       "x": 16,
+       "y": 7,
+       "w": 8,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-6577380f24@@",
+       "mappings": []
+      },
+      {
+       "id": "prevision",
+       "tab": null,
+       "x": 0,
+       "y": 16,
+       "w": 16,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-35b30b6fd1@@",
+       "mappings": []
+      },
+      {
+       "id": "histoires",
+       "tab": null,
+       "x": 16,
+       "y": 16,
+       "w": 8,
+       "h": 9,
+       "kind": "text",
+       "text": "### Trois histoires à explorer\n- **La grève du transporteur** : délais, annulations, tickets et satisfaction — [Livraisons](/dashboard/@@createDashboard-60400cbbc5@@).\n- **L’affaire Kerys Air 2** : un succès, un défaut de batterie, le rappel — [Produits et marges](/dashboard/@@createDashboard-290a6ea343@@).\n- **Le bug de paiement mobile** : cinq jours noirs dans le tunnel — [Acquisition et fidélité](/dashboard/@@createDashboard-91fb99b8dd@@).\n\nOu demandez à l’assistant : *« Pourquoi les tickets ont-ils explosé cet été ? »*"
+      },
+      {
+       "id": "croissance",
+       "tab": null,
+       "x": 0,
+       "y": 25,
+       "w": 12,
+       "h": 10,
+       "kind": "question",
+       "question": "@@createQuestion-76217062fb@@",
+       "mappings": []
+      },
+      {
+       "id": "regions",
+       "tab": null,
+       "x": 12,
+       "y": 25,
+       "w": 12,
+       "h": 10,
+       "kind": "question",
+       "question": "@@createQuestion-a3e2ba0651@@",
+       "mappings": []
+      },
+      {
+       "id": "calendrier",
+       "tab": null,
+       "x": 0,
+       "y": 35,
+       "w": 24,
+       "h": 8,
+       "kind": "question",
+       "question": "@@createQuestion-0ecab79b21@@",
+       "mappings": []
+      }
+     ]
+    }
+   ],
+   "bind": "createDashboard-c05f271a39"
+  },
+  {
+   "op": "setBookmark",
+   "actor": {
+    "user": "@@admin@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    "dashboard",
+    "@@createDashboard-c05f271a39@@",
+    true
+   ]
+  },
+  {
+   "op": "createDashboard",
+   "actor": {
+    "user": "@@user@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    {
+     "name": "Pilotage de Maison Arvor",
+     "description": "Le dernier mois clos, l’objectif de l’année, la prévision — et ce qui se passe dans les régions.",
+     "folder": "@@createFolder-546032ed54@@",
+     "tabs": [],
+     "parameters": [],
+     "auto_refresh": null,
+     "cards": [
+      {
+       "id": "titre",
+       "tab": null,
+       "x": 0,
+       "y": 0,
+       "w": 24,
+       "h": 2,
+       "kind": "heading",
+       "text": "Le dernier mois en un coup d’œil"
+      },
+      {
+       "id": "ca",
+       "tab": null,
+       "x": 0,
+       "y": 2,
+       "w": 6,
+       "h": 5,
+       "kind": "question",
+       "question": "@@createQuestion-c716a3f1f8@@",
+       "mappings": []
+      },
+      {
+       "id": "commandes",
+       "tab": null,
+       "x": 6,
+       "y": 2,
+       "w": 6,
+       "h": 5,
+       "kind": "question",
+       "question": "@@createQuestion-7480535be9@@",
+       "mappings": []
+      },
+      {
+       "id": "panier",
+       "tab": null,
+       "x": 12,
+       "y": 2,
+       "w": 6,
+       "h": 5,
+       "kind": "question",
+       "question": "@@createQuestion-cb7849eae2@@",
+       "mappings": []
+      },
+      {
+       "id": "marge",
+       "tab": null,
+       "x": 18,
+       "y": 2,
+       "w": 6,
+       "h": 5,
+       "kind": "question",
+       "question": "@@createQuestion-5b4d8a3e7e@@",
+       "mappings": []
+      },
+      {
+       "id": "objectif-mois",
+       "tab": null,
+       "x": 0,
+       "y": 7,
+       "w": 16,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-c7bf1754f7@@",
+       "mappings": []
+      },
+      {
+       "id": "objectif",
+       "tab": null,
+       "x": 16,
+       "y": 7,
+       "w": 8,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-6577380f24@@",
+       "mappings": []
+      },
+      {
+       "id": "prevision",
+       "tab": null,
+       "x": 0,
+       "y": 16,
+       "w": 16,
+       "h": 9,
+       "kind": "question",
+       "question": "@@createQuestion-35b30b6fd1@@",
+       "mappings": []
+      },
+      {
+       "id": "histoires",
+       "tab": null,
+       "x": 16,
+       "y": 16,
+       "w": 8,
+       "h": 9,
+       "kind": "text",
+       "text": "### Trois histoires à explorer\n- **La grève du transporteur** : délais, annulations, tickets et satisfaction — [Livraisons](/dashboard/@@createDashboard-60400cbbc5@@).\n- **L’affaire Kerys Air 2** : un succès, un défaut de batterie, le rappel — [Produits et marges](/dashboard/@@createDashboard-290a6ea343@@).\n- **Le bug de paiement mobile** : cinq jours noirs dans le tunnel — [Acquisition et fidélité](/dashboard/@@createDashboard-fcc1d81b31@@).\n\nOu demandez à l’assistant : *« Pourquoi les tickets ont-ils explosé cet été ? »*"
+      },
+      {
+       "id": "croissance",
+       "tab": null,
+       "x": 0,
+       "y": 25,
+       "w": 12,
+       "h": 10,
+       "kind": "question",
+       "question": "@@createQuestion-76217062fb@@",
+       "mappings": []
+      },
+      {
+       "id": "regions",
+       "tab": null,
+       "x": 12,
+       "y": 25,
+       "w": 12,
+       "h": 10,
+       "kind": "question",
+       "question": "@@createQuestion-a3e2ba0651@@",
+       "mappings": []
+      },
+      {
+       "id": "calendrier",
+       "tab": null,
+       "x": 0,
+       "y": 35,
+       "w": 24,
+       "h": 8,
+       "kind": "question",
+       "question": "@@createQuestion-0ecab79b21@@",
+       "mappings": []
+      }
+     ]
+    }
+   ],
+   "bind": "createDashboard-fce7e35615"
+  },
+  {
+   "op": "setBookmark",
+   "actor": {
+    "user": "@@admin@@",
+    "space": "@@arvor@@"
+   },
+   "args": [
+    "dashboard",
+    "@@createDashboard-fce7e35615@@",
+    true
+   ]
+  }
+ ]
+}

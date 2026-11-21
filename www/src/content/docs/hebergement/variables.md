@@ -37,8 +37,12 @@ avec le catalogue.
 | `MAX_ROWS` | `2000` | lignes lues au plus par requête de l’interface |
 | `QUERY_TIMEOUT_MS` | `120000` | délai maximal d’une requête |
 | `CACHE_TTL` | `300` | durée du cache de résultats, en secondes, quand rien d’autre ne la fixe |
+| `CACHE_STALE_TTL` | `604800` | secondes pendant lesquelles un résultat expiré reste affiché à l’ouverture d’un tableau de bord, le temps qu’il soit recalculé (`0` : jamais) |
 | `DEMO` | `1` en développement, `0` en production | crée l’instance de démonstration au premier démarrage |
 | `INPROCESS_WORKER` | `1` en développement, `0` en production | fait tourner le worker dans l’API |
+| `WORKER_CONCURRENCY` | `3` | tâches qu’un worker mène en même temps (synchronisations, abonnements, alertes…) : une longue synchro ne bloque plus les autres |
+| `SYNC_CONCURRENCY` | `4` | requêtes qu’une synchronisation lance en même temps sur sa source (empreintes, valeurs, structure) |
+| `SYNC_QUERY_TIMEOUT_MS` | `120000` | délai d’une requête de synchronisation : au-delà, ce schéma, cette table ou cette colonne est sauté cette fois-ci et gardé tel quel, et le rapport le nomme |
 
 ## Catalogue
 
@@ -69,6 +73,11 @@ avec le catalogue.
 | `OIDC_SCOPES` | `openid email profile` | les portées demandées |
 | `OIDC_ATTRIBUTE_CLAIMS` | — | les claims copiés en attributs, séparés par des virgules : `region,departement` |
 | `OIDC_GROUPS_CLAIM` | — | le claim qui porte les groupes à refléter |
+| `HOST_SSO_SECRET` | — | le secret partagé avec une application hôte : ses utilisateurs se connectent par `/api/auth/host`, et elle pose sa source par `PUT /api/v1/host/source` |
+| `HOST_SSO_ISSUER` | `host` | l’émetteur des jetons de l’hôte, audience de ceux qu’insights lui envoie |
+| `HOST_ACCESS_URL` | — | où l’API demande les droits d’une personne sur la source de l’hôte : chacun y lit avec ses propres droits chez l’hôte |
+| `HOST_PUBLIC_URL` | — | l’adresse publique de l’hôte, seule autorisée à afficher l’interface dans un cadre ; lue aussi par le web à la construction |
+| `INSIGHTS_BASE_PATH` | — | le chemin sous lequel l’interface est servie (`/insights`) : lu par le web **à la construction** ; `PUBLIC_URL` et `RENDER_PAGE_URL` l’incluent alors, l’API répond toujours sous `/api` |
 
 Voir [Authentification unique](/insights/hebergement/sso/).
 

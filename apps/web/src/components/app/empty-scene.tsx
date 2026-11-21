@@ -1,7 +1,7 @@
 'use client'
 
-import { cn } from '@/lib/utils'
 import { useId } from 'react'
+import { cn } from '@/lib/utils'
 import styles from './empty-scene.module.css'
 
 type Tone = 'question' | 'dashboard' | 'model' | 'folder' | 'filter'
@@ -14,25 +14,60 @@ function Tile({ x, y, size = 12, tone }: { x: number; y: number; size?: number; 
     <g className={styles[tone]}>
       <rect x={x} y={y} width={size} height={size} rx={size * 0.3} className={styles.tileBack} />
       {tone === 'question' ? (
-        <path d={`M${c - 2.5} ${m + 2.5}v-2M${c} ${m + 2.5}v-5M${c + 2.5} ${m + 2.5}v-3.5`} className={styles.tileGlyph} />
+        <path
+          d={`M${c - 2.5} ${m + 2.5}v-2M${c} ${m + 2.5}v-5M${c + 2.5} ${m + 2.5}v-3.5`}
+          className={styles.tileGlyph}
+        />
       ) : tone === 'dashboard' ? (
-        <path d={`M${c - 2.75} ${m - 2.75}h2.25v2.25h-2.25ZM${c + 0.5} ${m - 2.75}h2.25v2.25h-2.25ZM${c - 2.75} ${m + 0.5}h2.25v2.25h-2.25ZM${c + 0.5} ${m + 0.5}h2.25v2.25h-2.25Z`} className={styles.tileGlyph} />
+        <path
+          d={`M${c - 2.75} ${m - 2.75}h2.25v2.25h-2.25ZM${c + 0.5} ${m - 2.75}h2.25v2.25h-2.25ZM${c - 2.75} ${m + 0.5}h2.25v2.25h-2.25ZM${c + 0.5} ${m + 0.5}h2.25v2.25h-2.25Z`}
+          className={styles.tileGlyph}
+        />
       ) : tone === 'model' ? (
-        <path d={`M${c - 3} ${m - 2}h6M${c - 3} ${m}h6M${c - 3} ${m + 2}h6`} className={styles.tileGlyph} />
+        <path
+          d={`M${c - 3} ${m - 2}h6M${c - 3} ${m}h6M${c - 3} ${m + 2}h6`}
+          className={styles.tileGlyph}
+        />
       ) : tone === 'filter' ? (
-        <path d={`M${c - 3.2} ${m - 2.6}h6.4l-2.4 2.9v2.7l-1.6.9v-3.6Z`} className={styles.tileGlyph} />
+        <path
+          d={`M${c - 3.2} ${m - 2.6}h6.4l-2.4 2.9v2.7l-1.6.9v-3.6Z`}
+          className={styles.tileGlyph}
+        />
       ) : (
-        <path d={`M${c - 3.5} ${m - 2}a.8.8 0 0 1 .8-.8h2l1 1h3.4a.8.8 0 0 1 .8.8v3.6a.8.8 0 0 1-.8.8h-6.4a.8.8 0 0 1-.8-.8Z`} className={styles.tileGlyph} />
+        <path
+          d={`M${c - 3.5} ${m - 2}a.8.8 0 0 1 .8-.8h2l1 1h3.4a.8.8 0 0 1 .8.8v3.6a.8.8 0 0 1-.8.8h-6.4a.8.8 0 0 1-.8-.8Z`}
+          className={styles.tileGlyph}
+        />
       )}
     </g>
   )
 }
 
 /** The window every scene is drawn in, as on the sign-in page: three dots and a bar. */
-function Window({ x, y, w, h, shadow }: { x: number; y: number; w: number; h: number; shadow: string }) {
+function Window({
+  x,
+  y,
+  w,
+  h,
+  shadow,
+}: {
+  x: number
+  y: number
+  w: number
+  h: number
+  shadow: string
+}) {
   return (
     <>
-      <rect x={x} y={y} width={w} height={h} rx="11" className={styles.window} filter={`url(#${shadow})`} />
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        rx="11"
+        className={styles.window}
+        filter={`url(#${shadow})`}
+      />
       <circle cx={x + 10} cy={y + 9} r="2" className={styles.dotRed} />
       <circle cx={x + 17} cy={y + 9} r="2" className={styles.dotYellow} />
       <circle cx={x + 24} cy={y + 9} r="2" className={styles.dotGreen} />
@@ -42,7 +77,9 @@ function Window({ x, y, w, h, shadow }: { x: number; y: number; w: number; h: nu
 }
 
 function Cursor({ x, y }: { x: number; y: number }) {
-  return <path d={`M${x} ${y}v15.5l4.2-3.9 3 6.6 2.8-1.2-3-6.5h5.8Z`} className={styles.cursorShape} />
+  return (
+    <path d={`M${x} ${y}v15.5l4.2-3.9 3 6.6 2.8-1.2-3-6.5h5.8Z`} className={styles.cursorShape} />
+  )
 }
 
 /** A dashed way from one place to another, and its arrowhead. */
@@ -55,7 +92,14 @@ function Path({ d, head }: { d: string; head: string }) {
   )
 }
 
-export type EmptySceneVariant = 'folder' | 'preview' | 'dashboard' | 'no-rows' | 'no-tables' | 'not-found' | 'error'
+export type EmptySceneVariant =
+  | 'folder'
+  | 'preview'
+  | 'dashboard'
+  | 'no-rows'
+  | 'no-tables'
+  | 'not-found'
+  | 'error'
 
 /**
  * The empty states and the error pages, in the look of the sign-in page — a small window of
@@ -64,13 +108,27 @@ export type EmptySceneVariant = 'folder' | 'preview' | 'dashboard' | 'no-rows' |
  * row, a home page without a table to explore, an address that leads nowhere, a screen that
  * broke.
  */
-export function EmptyScene({ variant, className }: { variant: EmptySceneVariant; className?: string }) {
+export function EmptyScene({
+  variant,
+  className,
+}: {
+  variant: EmptySceneVariant
+  className?: string
+}) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const shadow = `${id}-shadow`
   const bar = (n: 1 | 2 | 3) => `url(#${id}-bar${n})`
 
   return (
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 240 180" width="240" height="180" fill="none" className={cn(styles.scene, className)}>
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 240 180"
+      width="240"
+      height="180"
+      fill="none"
+      className={cn(styles.scene, className)}
+    >
       <defs>
         <radialGradient id={`${id}-glow`}>
           <stop className={variant === 'error' ? styles.glowWarm : styles.glowCenter} />
@@ -124,7 +182,15 @@ export function EmptyScene({ variant, className }: { variant: EmptySceneVariant;
 
           <g className={styles.float}>
             <g transform="rotate(-6 172 46)">
-              <rect x="134" y="18" width="78" height="58" rx="9" className={styles.window} filter={`url(#${shadow})`} />
+              <rect
+                x="134"
+                y="18"
+                width="78"
+                height="58"
+                rx="9"
+                className={styles.window}
+                filter={`url(#${shadow})`}
+              />
               <Tile x={141} y={25} tone="question" />
               <rect x="157" y="28.5" width="34" height="4" rx="2" className={styles.ink} />
               <path d="M141 67.5h64" className={styles.divider} />
@@ -144,7 +210,15 @@ export function EmptyScene({ variant, className }: { variant: EmptySceneVariant;
       ) : variant === 'preview' ? (
         <>
           {/* The list, its second item chosen… */}
-          <rect x="18" y="52" width="80" height="96" rx="10" className={styles.window} filter={`url(#${shadow})`} />
+          <rect
+            x="18"
+            y="52"
+            width="80"
+            height="96"
+            rx="10"
+            className={styles.window}
+            filter={`url(#${shadow})`}
+          />
           <rect x="22" y="77" width="72" height="20" rx="6" className={styles.selected} />
           {(
             [
@@ -156,7 +230,14 @@ export function EmptyScene({ variant, className }: { variant: EmptySceneVariant;
           ).map(([y, tone, w]) => (
             <g key={y}>
               <Tile x={28} y={y} size={11} tone={tone} />
-              <rect x="44" y={y + 3.5} width={w} height="4" rx="2" className={y === 81 ? styles.inkStrong : styles.ink} />
+              <rect
+                x="44"
+                y={y + 3.5}
+                width={w}
+                height="4"
+                rx="2"
+                className={y === 81 ? styles.inkStrong : styles.ink}
+              />
             </g>
           ))}
           <g className={styles.click}>
@@ -210,7 +291,15 @@ export function EmptyScene({ variant, className }: { variant: EmptySceneVariant;
           {/* …and the first one, on its way. */}
           <g className={styles.float}>
             <g transform="rotate(5 186 40)">
-              <rect x="148" y="12" width="80" height="56" rx="9" className={styles.window} filter={`url(#${shadow})`} />
+              <rect
+                x="148"
+                y="12"
+                width="80"
+                height="56"
+                rx="9"
+                className={styles.window}
+                filter={`url(#${shadow})`}
+              />
               <Tile x={155} y={19} tone="question" />
               <rect x="171" y="22.5" width="32" height="4" rx="2" className={styles.ink} />
               <path d="M155 56l10-6 9 3 10-10 9 4 10-9 10 2V60H155Z" className={styles.area} />
@@ -248,7 +337,15 @@ export function EmptyScene({ variant, className }: { variant: EmptySceneVariant;
           {/* The filter that may be too narrow. */}
           <g className={styles.floatSlow}>
             <g transform="rotate(6 186 30)">
-              <rect x="154" y="18" width="66" height="24" rx="8" className={styles.window} filter={`url(#${shadow})`} />
+              <rect
+                x="154"
+                y="18"
+                width="66"
+                height="24"
+                rx="8"
+                className={styles.window}
+                filter={`url(#${shadow})`}
+              />
               <Tile x={160} y={24} tone="filter" />
               <g className={styles.filter}>
                 <rect x="177" y="28" width="35" height="4" rx="2" className={styles.toneFill} />
@@ -264,10 +361,16 @@ export function EmptyScene({ variant, className }: { variant: EmptySceneVariant;
         <>
           {/* A base… */}
           <g filter={`url(#${shadow})`} className={styles.base}>
-            <path d="M42 62v54c0 4.7 13.4 8.5 30 8.5s30-3.8 30-8.5V62" className={styles.baseBody} />
+            <path
+              d="M42 62v54c0 4.7 13.4 8.5 30 8.5s30-3.8 30-8.5V62"
+              className={styles.baseBody}
+            />
             <ellipse cx="72" cy="62" rx="30" ry="8.5" className={styles.baseTop} />
           </g>
-          <path d="M42 80c0 4.7 13.4 8.5 30 8.5s30-3.8 30-8.5M42 98c0 4.7 13.4 8.5 30 8.5s30-3.8 30-8.5" className={styles.baseRing} />
+          <path
+            d="M42 80c0 4.7 13.4 8.5 30 8.5s30-3.8 30-8.5M42 98c0 4.7 13.4 8.5 30 8.5s30-3.8 30-8.5"
+            className={styles.baseRing}
+          />
           <circle cx="56" cy="91" r="1.6" className={styles.baseLight} />
           <circle cx="56" cy="109" r="1.6" className={styles.baseLight} />
 
@@ -281,7 +384,15 @@ export function EmptyScene({ variant, className }: { variant: EmptySceneVariant;
             </g>
           </g>
 
-          <rect x="138" y="46" width="86" height="92" rx="11" className={styles.window} filter={`url(#${shadow})`} />
+          <rect
+            x="138"
+            y="46"
+            width="86"
+            height="92"
+            rx="11"
+            className={styles.window}
+            filter={`url(#${shadow})`}
+          />
           <Tile x={147} y={55} tone="model" />
           <rect x="163" y="58.5" width="40" height="4" rx="2" className={styles.ink} />
           <path d="M138 75.5h86" className={styles.divider} />
@@ -299,7 +410,13 @@ export function EmptyScene({ variant, className }: { variant: EmptySceneVariant;
           <Window x={26} y={32} w={188} h={124} shadow={shadow} />
           <rect x="66" y="36.5" width="108" height="10" rx="5" className={styles.tileCard} />
           <rect x="74" y="40" width="54" height="3" rx="1.5" className={styles.soft} />
-          <text x="120" y="112" textAnchor="middle" className={styles.bigNumber} fill={`url(#${id}-ink)`}>
+          <text
+            x="120"
+            y="112"
+            textAnchor="middle"
+            className={styles.bigNumber}
+            fill={`url(#${id}-ink)`}
+          >
             404
           </text>
           <rect x="84" y="124" width="72" height="4" rx="2" className={styles.ink} />
@@ -332,7 +449,13 @@ export function EmptyScene({ variant, className }: { variant: EmptySceneVariant;
           <path d="M112 112l5-5M108 120l7-1" className={styles.jolt} />
 
           <g className={styles.float}>
-            <circle cx="196" cy="42" r="17" className={styles.warningBack} filter={`url(#${shadow})`} />
+            <circle
+              cx="196"
+              cy="42"
+              r="17"
+              className={styles.warningBack}
+              filter={`url(#${shadow})`}
+            />
             <path d="M196 32.5 205.5 50h-19Z" className={styles.warning} />
             <path d="M196 39v5" className={styles.warningMark} />
             <circle cx="196" cy="46.8" r="0.9" className={styles.warningDot} />

@@ -1,0 +1,355 @@
+[
+  {
+    "name": "search_schema",
+    "description": "Cherche des tables, modèles et métriques par mots-clés (nom, libellé, description, colonnes). Renvoie leurs identifiants et noms complets.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Mots-clés, en français ou tels que dans la base"
+        }
+      },
+      "required": [
+        "query"
+      ]
+    }
+  },
+  {
+    "name": "describe_table",
+    "description": "Décrit une table : colonnes, types Trino, types sémantiques, descriptions, valeurs connues, relations (clés étrangères).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "table_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "table_id"
+      ]
+    }
+  },
+  {
+    "name": "list_metrics",
+    "description": "Liste les métriques définies par l'équipe (agrégations nommées et réutilisables) et les modèles.",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "run_query",
+    "description": "Exécute une requête Trino SQL en lecture seule sous les droits de la personne et renvoie au plus 40 lignes.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "sql": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sql"
+      ]
+    }
+  },
+  {
+    "name": "propose_question",
+    "description": "Propose une question (requête SQL + visualisation) que la personne pourra ouvrir ou enregistrer.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "sql": {
+          "type": "string"
+        },
+        "visualization": {
+          "type": "string",
+          "enum": [
+            "table",
+            "scalar",
+            "trend",
+            "progress",
+            "gauge",
+            "bar",
+            "row",
+            "line",
+            "area",
+            "combo",
+            "pie",
+            "scatter",
+            "bubble",
+            "funnel",
+            "radar",
+            "polar",
+            "bar_race",
+            "line_race",
+            "treemap",
+            "sankey",
+            "candlestick",
+            "calendar",
+            "pivot",
+            "map"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "sql",
+        "visualization"
+      ]
+    }
+  },
+  {
+    "name": "show_chart",
+    "description": "Montre des données dans la conversation, en graphique ou en tableau : la requête s'exécute sous les droits de la personne et le résultat s'affiche, interactif, sous ta réponse. Préfère-le à un long tableau Markdown dès qu'il y a des chiffres à montrer. Forme du résultat : d'abord la dimension (le mois, la catégorie…), éventuellement une seconde pour découper en séries, puis la ou les mesures ; aucune colonne qui répète la même valeur sur toutes les lignes (l'année d'une requête par mois, par exemple).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Titre court du graphique"
+        },
+        "description": {
+          "type": "string",
+          "description": "Une phrase sous le titre (facultatif)"
+        },
+        "sql": {
+          "type": "string"
+        },
+        "visualization": {
+          "type": "string",
+          "enum": [
+            "table",
+            "scalar",
+            "trend",
+            "progress",
+            "gauge",
+            "bar",
+            "row",
+            "line",
+            "area",
+            "combo",
+            "pie",
+            "scatter",
+            "bubble",
+            "funnel",
+            "radar",
+            "polar",
+            "bar_race",
+            "line_race",
+            "treemap",
+            "sankey",
+            "candlestick",
+            "calendar",
+            "pivot",
+            "map"
+          ]
+        }
+      },
+      "required": [
+        "title",
+        "sql",
+        "visualization"
+      ]
+    }
+  },
+  {
+    "name": "propose_dashboard",
+    "description": "Propose un tableau de bord (nouveau, ou des cartes à ajouter au tableau ouvert) : une liste de cartes, chacune une requête SQL et sa visualisation, sur une grille de 24 colonnes.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "cards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "sql": {
+                "type": "string"
+              },
+              "visualization": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "scalar",
+                  "trend",
+                  "progress",
+                  "gauge",
+                  "bar",
+                  "row",
+                  "line",
+                  "area",
+                  "combo",
+                  "pie",
+                  "scatter",
+                  "bubble",
+                  "funnel",
+                  "radar",
+                  "polar",
+                  "bar_race",
+                  "line_race",
+                  "treemap",
+                  "sankey",
+                  "candlestick",
+                  "calendar",
+                  "pivot",
+                  "map"
+                ]
+              },
+              "width": {
+                "type": "integer",
+                "description": "Largeur sur 24 colonnes : 6 pour un chiffre, 12 pour un graphique, 24 pour une table large"
+              }
+            },
+            "required": [
+              "title",
+              "sql",
+              "visualization"
+            ]
+          }
+        }
+      },
+      "required": [
+        "name",
+        "cards"
+      ]
+    }
+  },
+  {
+    "name": "propose_metadata",
+    "description": "Propose des métadonnées pour une table : libellé et description de la table, et pour chaque colonne libellé, description et type sémantique.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "table_id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "semantic": {
+                "type": "string",
+                "enum": [
+                  "pk",
+                  "fk",
+                  "entity_name",
+                  "title",
+                  "category",
+                  "status",
+                  "business_boolean",
+                  "description",
+                  "comment",
+                  "email",
+                  "url",
+                  "image_url",
+                  "avatar_url",
+                  "phone",
+                  "json",
+                  "country",
+                  "region",
+                  "city",
+                  "zip",
+                  "address",
+                  "latitude",
+                  "longitude",
+                  "created_at",
+                  "updated_at",
+                  "event_at",
+                  "birth_date",
+                  "cancelled_at",
+                  "amount",
+                  "price",
+                  "cost",
+                  "discount",
+                  "percentage",
+                  "quantity",
+                  "score",
+                  "rating",
+                  "duration"
+                ]
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        }
+      },
+      "required": [
+        "table_id",
+        "columns"
+      ]
+    }
+  },
+  {
+    "name": "find_filter_values",
+    "description": "Cherche les valeurs réelles d'un filtre de liste du tableau de bord (ex. « bretagne » → « Bretagne »). À appeler avant set_filters pour toute valeur dont tu n'es pas sûr de l'écriture exacte.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "string",
+          "description": "id du filtre"
+        },
+        "search": {
+          "type": "string",
+          "description": "texte cherché, vide pour les plus fréquentes"
+        }
+      },
+      "required": [
+        "filter"
+      ]
+    }
+  },
+  {
+    "name": "set_filters",
+    "description": "Pose des filtres sur le tableau de bord que la personne regarde : ils s'appliquent aussitôt, sans rien enregistrer. Clé : l'id du filtre ; valeur : liste de valeurs exactes pour une liste, expression de période pour une date (lastquarter, past12months, 2026-Q1, 2026-01-01~2026-03-31…), [min, max] pour un nombre (null pour une borne ouverte), une unité (day, week, month, quarter, year) pour un pas de temps ; null retire le filtre. Ne touche pas aux filtres dont la demande ne parle pas.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "values": {
+          "type": "object",
+          "description": "id du filtre → valeur, ou null",
+          "additionalProperties": true
+        },
+        "summary": {
+          "type": "string",
+          "description": "ce que les filtres montrent, en quelques mots (« Bretagne, trimestre dernier »)"
+        }
+      },
+      "required": [
+        "values",
+        "summary"
+      ]
+    }
+  }
+]

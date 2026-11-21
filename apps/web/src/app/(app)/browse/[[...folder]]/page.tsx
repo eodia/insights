@@ -1,36 +1,6 @@
 'use client'
 
-import { ThemeScope } from '@/lib/theme'
 import type { Folder, ItemKind, ItemSummary, LookColor } from '@eodia/contracts'
-import { IconPicker } from '@/components/app/structure/pickers'
-import { FolderMenu } from '@/components/app/folder-menu'
-import { FavoriteBadge, FavoriteIcon } from '@/components/app/favorite-icon'
-import { Avatar, Chip, ItemTile, KIND_LABELS, LookIcon } from '@/components/app/look'
-import { itemHref } from '@/components/app/palette'
-import { DashboardView, type Runner } from '@/components/app/dashboard/view'
-import { EmptyScene } from '@/components/app/empty-scene'
-import {
-  ItemMenu,
-  SelectionBar,
-  TickBox,
-  outsideFields,
-  useDeleteItems,
-  useTicks,
-} from '@/components/app/item-selection'
-import { ShareDialog } from '@/components/app/share-dialog'
-import { SaveDialog } from '@/components/app/dialogs'
-import { Hint } from '@/components/ui/tooltip'
-import { ResultFooter, Visualization } from '@/components/app/visualization'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { type RunResult, api } from '@/lib/api'
-import { $t, $tp, intlLocale } from '@/lib/i18n'
-import { folderLabel } from '@/lib/folders'
-import { draggable, useDropFolder } from '@/lib/dnd'
-import { keys, useDashboard, useFolderItems, useFolders, useMe, useQuestion } from '@/lib/queries'
-import { useCrumbs } from '@/lib/store'
-import { VIZ_LABELS } from '@/lib/viz'
-import { cn } from '@/lib/utils'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowUpRight,
@@ -48,12 +18,44 @@ import {
   Share2,
   Sigma,
 } from 'lucide-react'
-import { toast } from 'sonner'
 import Link from 'next/link'
-import { useRouter } from '@/lib/router'
 import { use, useEffect, useMemo, useState } from 'react'
+import { toast } from 'sonner'
+import { DashboardView, type Runner } from '@/components/app/dashboard/view'
+import { SaveDialog } from '@/components/app/dialogs'
+import { EmptyScene } from '@/components/app/empty-scene'
+import { FavoriteBadge, FavoriteIcon } from '@/components/app/favorite-icon'
+import { FolderMenu } from '@/components/app/folder-menu'
+import {
+  ItemMenu,
+  outsideFields,
+  SelectionBar,
+  TickBox,
+  useDeleteItems,
+  useTicks,
+} from '@/components/app/item-selection'
+import { Avatar, Chip, ItemTile, KIND_LABELS, LookIcon } from '@/components/app/look'
+import { itemHref } from '@/components/app/palette'
+import { ShareDialog } from '@/components/app/share-dialog'
+import { IconPicker } from '@/components/app/structure/pickers'
+import { ResultFooter, Visualization } from '@/components/app/visualization'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Pane } from '@/components/ui/pane'
 import { TabRow } from '@/components/ui/tab-row'
+import { Hint } from '@/components/ui/tooltip'
+import { api, type RunResult } from '@/lib/api'
+import { withBase } from '@/lib/base-path'
+import { draggable, useDropFolder } from '@/lib/dnd'
+import { folderLabel } from '@/lib/folders'
+import { $t, $tp, intlLocale } from '@/lib/i18n'
+import { keys, useDashboard, useFolderItems, useFolders, useMe, useQuestion } from '@/lib/queries'
+import { useRouter } from '@/lib/router'
+import { idOf, useSlug } from '@/lib/slug'
+import { useCrumbs } from '@/lib/store'
+import { ThemeScope } from '@/lib/theme'
+import { cn } from '@/lib/utils'
+import { VIZ_LABELS } from '@/lib/viz'
 
 type Tab = 'all' | ItemKind
 
@@ -125,7 +127,7 @@ function Row({
       tabIndex={0}
       aria-selected={ticked}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') window.location.href = itemHref(item)
+        if (e.key === 'Enter') window.location.href = withBase(itemHref(item))
         else if (e.key === ' ') {
           e.preventDefault()
           onSelect()
@@ -142,7 +144,7 @@ function Row({
       }}
       // Shift ticks a range: no text selected on the way.
       onMouseDown={(e) => e.shiftKey && e.preventDefault()}
-      onDoubleClick={() => (window.location.href = itemHref(item))}
+      onDoubleClick={() => (window.location.href = withBase(itemHref(item)))}
       className={cn(
         'relative flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors',
         active ? 'bg-muted' : ticked ? 'bg-primary/5' : 'hover:bg-muted/60',
@@ -355,11 +357,15 @@ function QuestionPreview({
   id,
   details,
   onToggleDetails,
-}: { id: string; details: boolean; onToggleDetails: () => void }) {
+}: {
+  id: string
+  details: boolean
+  onToggleDetails: () => void
+}) {
   const { data: q } = useQuestion(id)
   const run = useQuery({
     queryKey: ['preview-run', id],
-    queryFn: () => api.post<RunResult>(`/v1/questions/${id}/run`, {}),
+    queryFn: ({ signal }) => api.post<RunResult>(`/v1/questions/${id}/run`, {}, { signal }),
     retry: false,
   })
   if (!q) return <Loader2 className="m-auto size-5 animate-spin text-muted-foreground" />
@@ -418,8 +424,12 @@ function DashboardPreview({ id }: { id: string }) {
   const { data: d, error } = useDashboard(id)
   if (error) return <p className="p-8 text-sm text-destructive">{(error as Error).message}</p>
   if (!d) return <Loader2 className="m-auto size-5 animate-spin text-muted-foreground" />
-  const runner: Runner = (card, values, { fresh }) =>
-    api.post<RunResult>(`/v1/dashboards/${d.id}/cards/${card.id}/run`, { values, fresh })
+  const runner: Runner = (card, values, { fresh, signal, stale }) =>
+    api.post<RunResult>(
+      `/v1/dashboards/${d.id}/cards/${card.id}/run`,
+      { values, fresh, ...(stale ? { stale } : {}) },
+      signal ? { signal } : undefined,
+    )
   // Dressed in its theme, as on its own page: its colours, fonts and cards.
   return (
     <ThemeScope theme={d.resolved_theme} className="theme-surface flex h-full flex-col bg-surface">
@@ -452,7 +462,12 @@ function Details({
   folder,
   onShare,
   onBookmark,
-}: { item: ItemSummary; folder?: Folder; onShare: () => void; onBookmark: () => void }) {
+}: {
+  item: ItemSummary
+  folder?: Folder
+  onShare: () => void
+  onBookmark: () => void
+}) {
   const { data: me } = useMe()
   const { data: q } = useQuestion(item.kind !== 'dashboard' ? item.id : null)
   return (
@@ -534,7 +549,7 @@ function Details({
 
 export default function BrowsePage({ params }: { params: Promise<{ folder?: string[] }> }) {
   const { folder: segments } = use(params)
-  const folderId = segments?.[0] ?? 'root'
+  const folderId = segments?.[0] ? idOf(segments[0]) : 'root'
   const router = useRouter()
   const [newDashboard, setNewDashboard] = useState(false)
   const { data: folders = [] } = useFolders()
@@ -555,6 +570,7 @@ export default function BrowsePage({ params }: { params: Promise<{ folder?: stri
     { label: $t('Dossiers'), href: '/browse' },
     ...path.map((f) => ({ label: folderLabel(f, me?.id), href: `/browse/${f.id}` })),
   ])
+  useSlug('/browse', folderId, folder ? folderLabel(folder, me?.id) : undefined)
 
   const items = data?.items ?? []
   const counts = useMemo(() => {
@@ -583,7 +599,10 @@ export default function BrowsePage({ params }: { params: Promise<{ folder?: stri
   const bookmark = async (item: ItemSummary) => {
     await api.post('/v1/bookmarks', { kind: item.kind, id: item.id, on: !item.bookmarked })
     // The folder's list, and the favourites shown elsewhere (side bar, home page).
-    await Promise.all([qc.invalidateQueries({ queryKey: ['folder-items'] }), qc.invalidateQueries({ queryKey: ['home'] })])
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ['folder-items'] }),
+      qc.invalidateQueries({ queryKey: ['home'] }),
+    ])
   }
   // Outside a field, a dialog or a menu: Escape unticks them all, Delete deletes them.
   useEffect(() => {
@@ -627,10 +646,7 @@ export default function BrowsePage({ params }: { params: Promise<{ folder?: stri
         className="flex flex-col border-r"
       >
         {folder && !folder.personal ? (
-          <FolderLook
-            folder={folder}
-            label={folderLabel(folder, me?.id)}
-          />
+          <FolderLook folder={folder} label={folderLabel(folder, me?.id)} />
         ) : null}
         <div className="flex items-center gap-2 p-3">
           <div className="relative flex-1">
@@ -665,30 +681,30 @@ export default function BrowsePage({ params }: { params: Promise<{ folder?: stri
               // A kind the folder holds none of stays out of the way — unless it is the one open.
               .filter(([t]) => t === 'all' || t === tab || (counts[t] ?? 0) > 0)
               .map(([t, label, Icon]) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setTab(t)}
-                aria-pressed={tab === t}
-                className={cn(
-                  'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 whitespace-nowrap transition-colors',
-                  tab === t
-                    ? 'bg-background font-semibold text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_0_0_1px_rgba(0,0,0,0.06)] dark:bg-accent'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                <Icon className="size-3.5" />
-                {label}
-                <span
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTab(t)}
+                  aria-pressed={tab === t}
                   className={cn(
-                    'min-w-5 rounded-full px-1.5 text-center text-[11px] tabular-nums',
-                    'bg-muted text-muted-foreground',
+                    'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 whitespace-nowrap transition-colors',
+                    tab === t
+                      ? 'bg-background font-semibold text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_0_0_1px_rgba(0,0,0,0.06)] dark:bg-accent'
+                      : 'text-muted-foreground hover:text-foreground',
                   )}
                 >
-                  {counts[t] ?? 0}
-                </span>
-              </button>
-            ))}
+                  <Icon className="size-3.5" />
+                  {label}
+                  <span
+                    className={cn(
+                      'min-w-5 rounded-full px-1.5 text-center text-[11px] tabular-nums',
+                      'bg-muted text-muted-foreground',
+                    )}
+                  >
+                    {counts[t] ?? 0}
+                  </span>
+                </button>
+              ))}
           </TabRow>
         )}
         <div
@@ -868,7 +884,11 @@ export default function BrowsePage({ params }: { params: Promise<{ folder?: stri
         initial={{ folder: folderId === 'root' ? null : folderId }}
         submitLabel={$t('Créer')}
         onSubmit={async (v) => {
-          const d = await api.post<{ id: string }>('/v1/dashboards', { name: v.name, description: v.description || null, folder: v.folder })
+          const d = await api.post<{ id: string }>('/v1/dashboards', {
+            name: v.name,
+            description: v.description || null,
+            folder: v.folder,
+          })
           await qc.invalidateQueries({ queryKey: ['folder-items'] })
           router.push(`/dashboard/${d.id}?edit=1`)
         }}

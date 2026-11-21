@@ -1,8 +1,12 @@
 'use client'
 
 import type { PerformanceReport, QueryAdvice, QueryPerformance } from '@eodia/contracts'
-import { Prose } from '@/components/app/assistant/parts'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { ChevronRight, Code2, Gauge, Loader2, RotateCw, Sparkles } from 'lucide-react'
+import Link from 'next/link'
+import { useState } from 'react'
 import { Empty, Spinner } from '@/components/app/admin/common'
+import { Prose } from '@/components/app/assistant/parts'
 import { ItemTile } from '@/components/app/look'
 import { Button } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
@@ -13,23 +17,35 @@ import { formatAgo, formatCount } from '@/lib/format'
 import { $t, $tp, intlLocale } from '@/lib/i18n'
 import { useMe } from '@/lib/queries'
 import { cn } from '@/lib/utils'
-import { useMutation, useQuery } from '@tanstack/react-query'
-import { ChevronRight, Code2, Gauge, Loader2, RotateCw, Sparkles } from 'lucide-react'
-import Link from 'next/link'
-import { useState } from 'react'
 
 /** A duration as people read it: 840 ms, 2,4 s, 3 min 10 s. */
 export function duration(ms: number): string {
   if (ms < 1000) return `${formatCount(Math.round(ms))} ms`
-  if (ms < 60_000) return `${new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 1 }).format(ms / 1000)} s`
+  if (ms < 60_000)
+    return `${new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 1 }).format(ms / 1000)} s`
   const m = Math.floor(ms / 60_000)
   return `${m} min ${Math.round((ms % 60_000) / 1000)} s`
 }
 
 /** How a time reads against the slowness threshold: calm, to watch, slow. */
-const tone = (ms: number, slow: number) => (ms >= slow ? 'text-red-600 dark:text-red-400' : ms >= slow / 4 ? 'text-amber-600 dark:text-amber-400' : '')
+const tone = (ms: number, slow: number) =>
+  ms >= slow
+    ? 'text-red-600 dark:text-red-400'
+    : ms >= slow / 4
+      ? 'text-amber-600 dark:text-amber-400'
+      : ''
 
-function Stat({ label, value, hint, className }: { label: string; value: string; hint?: string; className?: string }) {
+function Stat({
+  label,
+  value,
+  hint,
+  className,
+}: {
+  label: string
+  value: string
+  hint?: string
+  className?: string
+}) {
   return (
     <div className="rounded-xl border p-4">
       <div className="text-xs text-muted-foreground">{label}</div>
@@ -43,7 +59,9 @@ function Stat({ label, value, hint, className }: { label: string; value: string;
 const rewritten = (advice: string) => /```sql\s*\n([\s\S]*?)```/i.exec(advice)?.[1]?.trim() ?? null
 
 function Advice({ sql }: { sql: string }) {
-  const advise = useMutation({ mutationFn: () => api.post<QueryAdvice>('/v1/performance/advice', { sql }) })
+  const advise = useMutation({
+    mutationFn: () => api.post<QueryAdvice>('/v1/performance/advice', { sql }),
+  })
   const [plan, setPlan] = useState(false)
   if (!advise.data && !advise.isPending && !advise.error) {
     return (
@@ -62,7 +80,9 @@ function Advice({ sql }: { sql: string }) {
   if (advise.error) {
     return (
       <div className="flex items-center gap-2">
-        <p className="flex-1 rounded-lg bg-destructive/10 p-2.5 text-sm text-destructive">{(advise.error as Error).message}</p>
+        <p className="flex-1 rounded-lg bg-destructive/10 p-2.5 text-sm text-destructive">
+          {(advise.error as Error).message}
+        </p>
         <Button size="sm" variant="ghost" onClick={() => advise.mutate()}>
           <RotateCw /> {$t('Réessayer')}
         </Button>
@@ -89,24 +109,50 @@ function Advice({ sql }: { sql: string }) {
           </Button>
         ) : null}
         <Hint label={$t('Analyser à nouveau')}>
-          <Button size="icon-sm" variant="ghost" onClick={() => advise.mutate()} aria-label={$t('Analyser à nouveau')}>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            onClick={() => advise.mutate()}
+            aria-label={$t('Analyser à nouveau')}
+          >
             <RotateCw />
           </Button>
         </Hint>
       </div>
-      {plan && data.plan ? <pre className="max-h-80 overflow-auto rounded-lg bg-code p-3 font-mono text-[11px] text-code-foreground">{data.plan}</pre> : null}
+      {plan && data.plan ? (
+        <pre className="max-h-80 overflow-auto rounded-lg bg-code p-3 font-mono text-[11px] text-code-foreground">
+          {data.plan}
+        </pre>
+      ) : null}
       <Prose text={data.advice} />
     </div>
   )
 }
 
-function Row({ q, max, slow, ai }: { q: QueryPerformance; max: number; slow: number; ai: boolean }) {
+function Row({
+  q,
+  max,
+  slow,
+  ai,
+}: {
+  q: QueryPerformance
+  max: number
+  slow: number
+  ai: boolean
+}) {
   const [open, setOpen] = useState(false)
   const first = q.sql.replace(/\s+/g, ' ').trim()
   return (
     <div className={cn('border-t first:border-t-0', open && 'bg-muted/30')}>
-      <button type="button" onClick={() => setOpen(!open)} className="grid w-full grid-cols-[1.25rem_minmax(0,1fr)_4.5rem_5.5rem_5.5rem_8rem] items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-muted/40" aria-expanded={open}>
-        <ChevronRight className={cn('size-4 text-muted-foreground transition-transform', open && 'rotate-90')} />
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="grid w-full grid-cols-[1.25rem_minmax(0,1fr)_4.5rem_5.5rem_5.5rem_8rem] items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-muted/40"
+        aria-expanded={open}
+      >
+        <ChevronRight
+          className={cn('size-4 text-muted-foreground transition-transform', open && 'rotate-90')}
+        />
         <span className="min-w-0">
           {q.question ? (
             <span className="flex items-center gap-1.5 truncate font-medium">
@@ -119,15 +165,24 @@ function Row({ q, max, slow, ai }: { q: QueryPerformance; max: number; slow: num
           <span className="block truncate text-[11px] text-muted-foreground">
             {$t('dernière {when}', { when: formatAgo(q.last_at) })}
             {q.errors ? ` · ${$tp(q.errors, '{count} erreur', '{count} erreurs')}` : ''}
-            {q.cached ? ` · ${$tp(q.cached, '{count} servie par le cache', '{count} servies par le cache')}` : ''}
+            {q.cached
+              ? ` · ${$tp(q.cached, '{count} servie par le cache', '{count} servies par le cache')}`
+              : ''}
           </span>
         </span>
         <span className="text-right tabular-nums">{formatCount(q.runs)}</span>
-        <span className={cn('text-right tabular-nums', tone(q.avg_ms, slow))}>{duration(q.avg_ms)}</span>
-        <span className={cn('text-right tabular-nums', tone(q.p95_ms, slow))}>{duration(q.p95_ms)}</span>
+        <span className={cn('text-right tabular-nums', tone(q.avg_ms, slow))}>
+          {duration(q.avg_ms)}
+        </span>
+        <span className={cn('text-right tabular-nums', tone(q.p95_ms, slow))}>
+          {duration(q.p95_ms)}
+        </span>
         <span className="flex items-center gap-2">
           <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-            <span className="block h-full rounded-full bg-primary/70" style={{ width: `${max ? Math.max(2, (q.total_ms / max) * 100) : 0}%` }} />
+            <span
+              className="block h-full rounded-full bg-primary/70"
+              style={{ width: `${max ? Math.max(2, (q.total_ms / max) * 100) : 0}%` }}
+            />
           </span>
           <span className="w-14 text-right text-xs tabular-nums">{duration(q.total_ms)}</span>
         </span>
@@ -136,18 +191,24 @@ function Row({ q, max, slow, ai }: { q: QueryPerformance; max: number; slow: num
         <div className="space-y-3 px-4 pb-4 pl-12">
           <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
             <span>
-              {$t('Maximum')} <strong className="text-foreground tabular-nums">{duration(q.max_ms)}</strong>
+              {$t('Maximum')}{' '}
+              <strong className="text-foreground tabular-nums">{duration(q.max_ms)}</strong>
             </span>
             {q.question ? (
               <Link href={`/question/${q.question.id}`} className="text-primary hover:underline">
                 {$t('Ouvrir la question')}
               </Link>
             ) : null}
-            <Link href={`/sql?sql=${encodeURIComponent(q.sql)}`} className="text-primary hover:underline">
+            <Link
+              href={`/sql?sql=${encodeURIComponent(q.sql)}`}
+              className="text-primary hover:underline"
+            >
               {$t('Ouvrir dans l’éditeur SQL')}
             </Link>
           </div>
-          <pre className="max-h-64 overflow-auto rounded-lg bg-code p-3 font-mono text-xs whitespace-pre-wrap text-code-foreground">{q.sql}</pre>
+          <pre className="max-h-64 overflow-auto rounded-lg bg-code p-3 font-mono text-xs whitespace-pre-wrap text-code-foreground">
+            {q.sql}
+          </pre>
           {ai ? <Advice sql={q.sql} /> : null}
         </div>
       ) : null}
@@ -166,7 +227,10 @@ export function PerformancePanel() {
   const everyone = all && !!me?.is_admin
   const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ['performance', days, everyone],
-    queryFn: () => api.get<PerformanceReport>(`/v1/performance?${new URLSearchParams({ days, ...(everyone ? { all: '1' } : {}) })}`),
+    queryFn: () =>
+      api.get<PerformanceReport>(
+        `/v1/performance?${new URLSearchParams({ days, ...(everyone ? { all: '1' } : {}) })}`,
+      ),
   })
   const max = Math.max(0, ...(data?.queries ?? []).map((q) => q.total_ms))
   const cacheRate = data?.runs ? Math.round((data.cached / data.runs) * 100) : 0
@@ -186,27 +250,65 @@ export function PerformancePanel() {
         />
         {me?.is_admin ? (
           <label className="flex items-center gap-2 text-sm">
-            <Switch checked={all} onCheckedChange={setAll} aria-label={$t('Toutes les personnes')} />
+            <Switch
+              checked={all}
+              onCheckedChange={setAll}
+              aria-label={$t('Toutes les personnes')}
+            />
             {$t('Toutes les personnes')}
           </label>
         ) : null}
         <span className="flex-1" />
         <Hint label={$t('Actualiser')}>
-          <Button variant="outline" size="icon" onClick={() => void refetch()} aria-label={$t('Actualiser')}>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => void refetch()}
+            aria-label={$t('Actualiser')}
+          >
             <RotateCw className={cn(isFetching && 'animate-spin')} />
           </Button>
         </Hint>
       </div>
       {isLoading ? <Spinner className="my-8" /> : null}
-      {error ? <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{(error as Error).message}</p> : null}
+      {error ? (
+        <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+          {(error as Error).message}
+        </p>
+      ) : null}
       {data ? (
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-            <Stat label={$t('Requêtes')} value={formatCount(data.runs)} hint={data.errors ? $tp(data.errors, '{count} erreur', '{count} erreurs') : $t('aucune erreur')} />
-            <Stat label={$t('Temps moyen')} value={duration(data.avg_ms)} className={tone(data.avg_ms, data.slow_ms)} />
-            <Stat label={$t('95 % en moins de')} value={duration(data.p95_ms)} className={tone(data.p95_ms, data.slow_ms)} />
-            <Stat label={$t('Lentes')} value={formatCount(data.slow)} hint={$t('plus de {s}', { s: duration(data.slow_ms) })} className={data.slow ? 'text-red-600 dark:text-red-400' : ''} />
-            <Stat label={$t('Servies par le cache')} value={`${cacheRate} %`} hint={$t('sans passer par Trino')} />
+            <Stat
+              label={$t('Requêtes')}
+              value={formatCount(data.runs)}
+              hint={
+                data.errors
+                  ? $tp(data.errors, '{count} erreur', '{count} erreurs')
+                  : $t('aucune erreur')
+              }
+            />
+            <Stat
+              label={$t('Temps moyen')}
+              value={duration(data.avg_ms)}
+              className={tone(data.avg_ms, data.slow_ms)}
+            />
+            <Stat
+              label={$t('95 % en moins de')}
+              value={duration(data.p95_ms)}
+              className={tone(data.p95_ms, data.slow_ms)}
+            />
+            <Stat
+              label={$t('Lentes')}
+              value={formatCount(data.slow)}
+              hint={$t('plus de {s}', { s: duration(data.slow_ms) })}
+              className={data.slow ? 'text-red-600 dark:text-red-400' : ''}
+            />
+            <Stat
+              label={$t('Servies par le cache')}
+              value={`${cacheRate} %`}
+              hint={$t('sans passer par Trino')}
+            />
           </div>
           {data.queries.length ? (
             <div className="overflow-hidden rounded-xl border">
@@ -227,7 +329,11 @@ export function PerformancePanel() {
               {$t('Les requêtes apparaîtront ici dès leur exécution.')}
             </Empty>
           )}
-          <p className="text-xs text-muted-foreground">{$t('Classées par temps total passé dans Trino : une requête rapide mais lancée mille fois peut coûter plus qu’une lente lancée une fois. Les résultats servis par le cache ne comptent pas dans les temps.')}</p>
+          <p className="text-xs text-muted-foreground">
+            {$t(
+              'Classées par temps total passé dans Trino : une requête rapide mais lancée mille fois peut coûter plus qu’une lente lancée une fois. Les résultats servis par le cache ne comptent pas dans les temps.',
+            )}
+          </p>
         </>
       ) : null}
     </div>

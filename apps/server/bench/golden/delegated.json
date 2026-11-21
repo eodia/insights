@@ -1,0 +1,6772 @@
+{
+ "sources : liste admin": {
+  "status": 200,
+  "body": [
+   {
+    "id": "ed4369b6-70db-4ff5-a5c2-c9aae89aeea2",
+    "name": "basedb",
+    "engine": "postgresql",
+    "catalog": "basedb",
+    "description": "Les bases de basedb, lues avec les droits basedb de chacun.",
+    "config": {
+     "ssl": false,
+     "host": "localhost",
+     "port": 55432,
+     "user": "basedb_insights",
+     "database": "postgres"
+    },
+    "secrets": [
+     "password"
+    ],
+    "options": {
+     "schemas": [
+      "b_t4z56fq_demo_atelier_lumen"
+     ],
+     "delegated": true,
+     "native_sql": false,
+     "schema_labels": {
+      "b_t4z56fq_demo_atelier_lumen": "Démo — Atelier Lumen"
+     },
+     "trino_properties": {
+      "user-credential-name": "delegated_user",
+      "password-credential-name": "delegated_password"
+     }
+    },
+    "sync": {
+     "schedule": "hourly",
+     "status": "ok",
+     "error": null
+    },
+    "stats": {
+     "schemas": 1,
+     "tables": 5,
+     "columns": 67
+    },
+    "workspace": {
+     "id": "b7b96f0c-8371-4349-a9a5-ac44e746407c",
+     "name": "Maison Arvor"
+    },
+    "shared": false,
+    "shared_with": []
+   },
+   {
+    "id": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "name": "Boutique",
+    "engine": "postgresql",
+    "catalog": "boutique",
+    "description": "Base transactionnelle de la boutique en ligne : catalogue, clients, commandes, avis, objectifs et dépenses marketing.",
+    "config": {
+     "ssl": false,
+     "host": "localhost",
+     "port": 55434,
+     "user": "lecteur",
+     "database": "boutique"
+    },
+    "secrets": [
+     "password"
+    ],
+    "options": {
+     "native_sql": true
+    },
+    "sync": {
+     "schedule": "daily",
+     "status": "ok",
+     "error": null
+    },
+    "stats": {
+     "schemas": 1,
+     "tables": 10,
+     "columns": 71
+    },
+    "workspace": {
+     "id": "b7b96f0c-8371-4349-a9a5-ac44e746407c",
+     "name": "Maison Arvor"
+    },
+    "shared": false,
+    "shared_with": [
+     {
+      "id": "ea777b06-08d4-4285-a70a-8424fc00da20",
+      "name": "Service client"
+     }
+    ]
+   },
+   {
+    "id": "b94caee2-fe64-4627-a1ab-541806f4076e",
+    "name": "Support client",
+    "engine": "mongodb",
+    "catalog": "support",
+    "description": "Tickets du service client et parcours des visiteurs du site (MongoDB).",
+    "config": {},
+    "secrets": [
+     "connection_url"
+    ],
+    "options": {
+     "native_sql": true
+    },
+    "sync": {
+     "schedule": "daily",
+     "status": "ok",
+     "error": null
+    },
+    "stats": {
+     "schemas": 1,
+     "tables": 2,
+     "columns": 22
+    },
+    "workspace": {
+     "id": "ea777b06-08d4-4285-a70a-8424fc00da20",
+     "name": "Service client"
+    },
+    "shared": true,
+    "shared_with": []
+   }
+  ]
+ },
+ "sources : liste analyste": {
+  "status": 200,
+  "body": [
+   {
+    "id": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "name": "Boutique",
+    "engine": "postgresql",
+    "catalog": "boutique",
+    "description": "Base transactionnelle de la boutique en ligne : catalogue, clients, commandes, avis, objectifs et dépenses marketing.",
+    "config": {
+     "ssl": false,
+     "host": "localhost",
+     "port": 55434,
+     "user": "lecteur",
+     "database": "boutique"
+    },
+    "secrets": [
+     "password"
+    ],
+    "options": {
+     "native_sql": true
+    },
+    "sync": {
+     "schedule": "daily",
+     "status": "ok",
+     "error": null
+    },
+    "stats": {
+     "schemas": 1,
+     "tables": 10,
+     "columns": 71
+    },
+    "workspace": {
+     "id": "b7b96f0c-8371-4349-a9a5-ac44e746407c",
+     "name": "Maison Arvor"
+    },
+    "shared": false,
+    "shared_with": [
+     {
+      "id": "ea777b06-08d4-4285-a70a-8424fc00da20",
+      "name": "Service client"
+     }
+    ]
+   },
+   {
+    "id": "b94caee2-fe64-4627-a1ab-541806f4076e",
+    "name": "Support client",
+    "engine": "mongodb",
+    "catalog": "support",
+    "description": "Tickets du service client et parcours des visiteurs du site (MongoDB).",
+    "config": {},
+    "secrets": [
+     "connection_url"
+    ],
+    "options": {
+     "native_sql": true
+    },
+    "sync": {
+     "schedule": "daily",
+     "status": "ok",
+     "error": null
+    },
+    "stats": {
+     "schemas": 1,
+     "tables": 2,
+     "columns": 22
+    },
+    "workspace": {
+     "id": "ea777b06-08d4-4285-a70a-8424fc00da20",
+     "name": "Service client"
+    },
+    "shared": true,
+    "shared_with": []
+   }
+  ]
+ },
+ "sources : liste lecteur hôte": {
+  "status": 200,
+  "body": [
+   {
+    "id": "ed4369b6-70db-4ff5-a5c2-c9aae89aeea2",
+    "name": "basedb",
+    "engine": "postgresql",
+    "catalog": "basedb",
+    "description": "Les bases de basedb, lues avec les droits basedb de chacun.",
+    "config": {
+     "ssl": false,
+     "host": "localhost",
+     "port": 55432,
+     "user": "basedb_insights",
+     "database": "postgres"
+    },
+    "secrets": [
+     "password"
+    ],
+    "options": {
+     "schemas": [
+      "b_t4z56fq_demo_atelier_lumen"
+     ],
+     "delegated": true,
+     "native_sql": false,
+     "schema_labels": {
+      "b_t4z56fq_demo_atelier_lumen": "Démo — Atelier Lumen"
+     },
+     "trino_properties": {
+      "user-credential-name": "delegated_user",
+      "password-credential-name": "delegated_password"
+     }
+    },
+    "sync": {
+     "schedule": "hourly",
+     "status": "ok",
+     "error": null
+    },
+    "stats": {
+     "schemas": 1,
+     "tables": 5,
+     "columns": 67
+    },
+    "workspace": {
+     "id": "b7b96f0c-8371-4349-a9a5-ac44e746407c",
+     "name": "Maison Arvor"
+    },
+    "shared": false,
+    "shared_with": []
+   },
+   {
+    "id": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "name": "Boutique",
+    "engine": "postgresql",
+    "catalog": "boutique",
+    "description": "Base transactionnelle de la boutique en ligne : catalogue, clients, commandes, avis, objectifs et dépenses marketing.",
+    "config": {
+     "ssl": false,
+     "host": "localhost",
+     "port": 55434,
+     "user": "lecteur",
+     "database": "boutique"
+    },
+    "secrets": [
+     "password"
+    ],
+    "options": {
+     "native_sql": true
+    },
+    "sync": {
+     "schedule": "daily",
+     "status": "ok",
+     "error": null
+    },
+    "stats": {
+     "schemas": 1,
+     "tables": 10,
+     "columns": 71
+    },
+    "workspace": {
+     "id": "b7b96f0c-8371-4349-a9a5-ac44e746407c",
+     "name": "Maison Arvor"
+    },
+    "shared": false,
+    "shared_with": [
+     {
+      "id": "ea777b06-08d4-4285-a70a-8424fc00da20",
+      "name": "Service client"
+     }
+    ]
+   },
+   {
+    "id": "b94caee2-fe64-4627-a1ab-541806f4076e",
+    "name": "Support client",
+    "engine": "mongodb",
+    "catalog": "support",
+    "description": "Tickets du service client et parcours des visiteurs du site (MongoDB).",
+    "config": {},
+    "secrets": [
+     "connection_url"
+    ],
+    "options": {
+     "native_sql": true
+    },
+    "sync": {
+     "schedule": "daily",
+     "status": "ok",
+     "error": null
+    },
+    "stats": {
+     "schemas": 1,
+     "tables": 2,
+     "columns": 22
+    },
+    "workspace": {
+     "id": "ea777b06-08d4-4285-a70a-8424fc00da20",
+     "name": "Service client"
+    },
+    "shared": true,
+    "shared_with": []
+   }
+  ]
+ },
+ "sources : liste admin hôte": {
+  "status": 200,
+  "body": [
+   {
+    "id": "ed4369b6-70db-4ff5-a5c2-c9aae89aeea2",
+    "name": "basedb",
+    "engine": "postgresql",
+    "catalog": "basedb",
+    "description": "Les bases de basedb, lues avec les droits basedb de chacun.",
+    "config": {
+     "ssl": false,
+     "host": "localhost",
+     "port": 55432,
+     "user": "basedb_insights",
+     "database": "postgres"
+    },
+    "secrets": [
+     "password"
+    ],
+    "options": {
+     "schemas": [
+      "b_t4z56fq_demo_atelier_lumen"
+     ],
+     "delegated": true,
+     "native_sql": false,
+     "schema_labels": {
+      "b_t4z56fq_demo_atelier_lumen": "Démo — Atelier Lumen"
+     },
+     "trino_properties": {
+      "user-credential-name": "delegated_user",
+      "password-credential-name": "delegated_password"
+     }
+    },
+    "sync": {
+     "schedule": "hourly",
+     "status": "ok",
+     "error": null
+    },
+    "stats": {
+     "schemas": 1,
+     "tables": 5,
+     "columns": 67
+    },
+    "workspace": {
+     "id": "b7b96f0c-8371-4349-a9a5-ac44e746407c",
+     "name": "Maison Arvor"
+    },
+    "shared": false,
+    "shared_with": []
+   },
+   {
+    "id": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "name": "Boutique",
+    "engine": "postgresql",
+    "catalog": "boutique",
+    "description": "Base transactionnelle de la boutique en ligne : catalogue, clients, commandes, avis, objectifs et dépenses marketing.",
+    "config": {
+     "ssl": false,
+     "host": "localhost",
+     "port": 55434,
+     "user": "lecteur",
+     "database": "boutique"
+    },
+    "secrets": [
+     "password"
+    ],
+    "options": {
+     "native_sql": true
+    },
+    "sync": {
+     "schedule": "daily",
+     "status": "ok",
+     "error": null
+    },
+    "stats": {
+     "schemas": 1,
+     "tables": 10,
+     "columns": 71
+    },
+    "workspace": {
+     "id": "b7b96f0c-8371-4349-a9a5-ac44e746407c",
+     "name": "Maison Arvor"
+    },
+    "shared": false,
+    "shared_with": [
+     {
+      "id": "ea777b06-08d4-4285-a70a-8424fc00da20",
+      "name": "Service client"
+     }
+    ]
+   },
+   {
+    "id": "b94caee2-fe64-4627-a1ab-541806f4076e",
+    "name": "Support client",
+    "engine": "mongodb",
+    "catalog": "support",
+    "description": "Tickets du service client et parcours des visiteurs du site (MongoDB).",
+    "config": {},
+    "secrets": [
+     "connection_url"
+    ],
+    "options": {
+     "native_sql": true
+    },
+    "sync": {
+     "schedule": "daily",
+     "status": "ok",
+     "error": null
+    },
+    "stats": {
+     "schemas": 1,
+     "tables": 2,
+     "columns": 22
+    },
+    "workspace": {
+     "id": "ea777b06-08d4-4285-a70a-8424fc00da20",
+     "name": "Service client"
+    },
+    "shared": true,
+    "shared_with": []
+   }
+  ]
+ },
+ "schema-tree admin": {
+  "status": 200,
+  "body": {
+   "datasources": [
+    {
+     "id": "5cda1956-65b0-4bef-8766-685ab739da90",
+     "name": "Boutique",
+     "engine": "postgresql",
+     "catalog": "boutique",
+     "tables": [
+      {
+       "id": "5de803c2-a89f-4c98-bf42-2ca624e3c08c",
+       "schema": "public",
+       "name": "avis",
+       "label": "Avis",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "produit_id",
+         "type": "integer",
+         "label": "Produit id"
+        },
+        {
+         "name": "client_id",
+         "type": "integer",
+         "label": "Client id"
+        },
+        {
+         "name": "note",
+         "type": "integer",
+         "label": "Note"
+        },
+        {
+         "name": "commentaire",
+         "type": "varchar",
+         "label": "Commentaire"
+        },
+        {
+         "name": "publie_le",
+         "type": "timestamp(6) with time zone",
+         "label": "Publié le"
+        }
+       ]
+      },
+      {
+       "id": "e7f1134a-612b-4b6f-bb64-24ba65d402d0",
+       "schema": "public",
+       "name": "categories",
+       "label": "Catégories",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "nom",
+         "type": "varchar",
+         "label": "Nom"
+        },
+        {
+         "name": "rayon",
+         "type": "varchar",
+         "label": "Rayon"
+        }
+       ]
+      },
+      {
+       "id": "485bcb3d-320d-4b8b-9c68-0d12ded75c13",
+       "schema": "public",
+       "name": "clients",
+       "label": "Clients",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "prenom",
+         "type": "varchar",
+         "label": "Prénom"
+        },
+        {
+         "name": "nom",
+         "type": "varchar",
+         "label": "Nom"
+        },
+        {
+         "name": "email",
+         "type": "varchar",
+         "label": "E-mail"
+        },
+        {
+         "name": "ville",
+         "type": "varchar",
+         "label": "Ville"
+        },
+        {
+         "name": "region",
+         "type": "varchar",
+         "label": "Région"
+        },
+        {
+         "name": "pays",
+         "type": "varchar",
+         "label": "Pays"
+        },
+        {
+         "name": "latitude",
+         "type": "double",
+         "label": "Latitude"
+        },
+        {
+         "name": "longitude",
+         "type": "double",
+         "label": "Longitude"
+        },
+        {
+         "name": "segment",
+         "type": "varchar",
+         "label": "Segment"
+        },
+        {
+         "name": "canal_acquisition",
+         "type": "varchar",
+         "label": "Canal d’acquisition"
+        },
+        {
+         "name": "date_naissance",
+         "type": "date",
+         "label": "Date de naissance"
+        },
+        {
+         "name": "inscrit_le",
+         "type": "timestamp(6) with time zone",
+         "label": "Inscrit le"
+        }
+       ]
+      },
+      {
+       "id": "048701c6-5c59-4f1b-8fc3-df85f9526a77",
+       "schema": "public",
+       "name": "commandes",
+       "label": "Commandes",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "client_id",
+         "type": "integer",
+         "label": "Client id"
+        },
+        {
+         "name": "statut",
+         "type": "varchar",
+         "label": "Statut"
+        },
+        {
+         "name": "canal",
+         "type": "varchar",
+         "label": "Canal"
+        },
+        {
+         "name": "montant_total",
+         "type": "decimal(12,2)",
+         "label": "Montant total"
+        },
+        {
+         "name": "remise",
+         "type": "decimal(12,2)",
+         "label": "Remise"
+        },
+        {
+         "name": "code_promo",
+         "type": "varchar",
+         "label": "Code promo"
+        },
+        {
+         "name": "frais_port",
+         "type": "decimal(8,2)",
+         "label": "Frais de port"
+        },
+        {
+         "name": "mode_livraison",
+         "type": "varchar",
+         "label": "Mode de livraison"
+        },
+        {
+         "name": "entrepot",
+         "type": "varchar",
+         "label": "Entrepôt"
+        },
+        {
+         "name": "passee_le",
+         "type": "timestamp(6) with time zone",
+         "label": "Passée le"
+        },
+        {
+         "name": "livree_le",
+         "type": "timestamp(6) with time zone",
+         "label": "Livrée le"
+        }
+       ]
+      },
+      {
+       "id": "71839bb0-940c-4b61-b8be-601216be3224",
+       "schema": "public",
+       "name": "depenses_marketing",
+       "label": "Dépenses marketing",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "mois",
+         "type": "date",
+         "label": "Mois"
+        },
+        {
+         "name": "canal",
+         "type": "varchar",
+         "label": "Canal"
+        },
+        {
+         "name": "montant",
+         "type": "decimal(12,2)",
+         "label": "Montant"
+        },
+        {
+         "name": "impressions",
+         "type": "integer",
+         "label": "Impressions"
+        },
+        {
+         "name": "clics",
+         "type": "integer",
+         "label": "Clics"
+        }
+       ]
+      },
+      {
+       "id": "6d4de6d8-3d55-41c3-8202-dc64d616ccbb",
+       "schema": "public",
+       "name": "entrepots",
+       "label": "Entrepôts",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "nom",
+         "type": "varchar",
+         "label": "Nom"
+        },
+        {
+         "name": "ville",
+         "type": "varchar",
+         "label": "Ville"
+        },
+        {
+         "name": "latitude",
+         "type": "double",
+         "label": "Latitude"
+        },
+        {
+         "name": "longitude",
+         "type": "double",
+         "label": "Longitude"
+        },
+        {
+         "name": "ouvert_le",
+         "type": "date",
+         "label": "Ouvert le"
+        }
+       ]
+      },
+      {
+       "id": "f176c4a4-ccba-48ea-9cd9-cdc58e81d66e",
+       "schema": "public",
+       "name": "evenements",
+       "label": "Événements",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "nom",
+         "type": "varchar",
+         "label": "Nom"
+        },
+        {
+         "name": "categorie",
+         "type": "varchar",
+         "label": "Catégorie"
+        },
+        {
+         "name": "debut",
+         "type": "date",
+         "label": "Début"
+        },
+        {
+         "name": "fin",
+         "type": "date",
+         "label": "Fin"
+        },
+        {
+         "name": "description",
+         "type": "varchar",
+         "label": "Description"
+        }
+       ]
+      },
+      {
+       "id": "aa9877c5-ffe2-44be-aa9d-52593d4d8ddf",
+       "schema": "public",
+       "name": "lignes_commande",
+       "label": "Lignes de commande",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "commande_id",
+         "type": "integer",
+         "label": "Commande id"
+        },
+        {
+         "name": "produit_id",
+         "type": "integer",
+         "label": "Produit id"
+        },
+        {
+         "name": "quantite",
+         "type": "integer",
+         "label": "Quantité"
+        },
+        {
+         "name": "prix_unitaire",
+         "type": "decimal(10,2)",
+         "label": "Prix unitaire"
+        },
+        {
+         "name": "cout_unitaire",
+         "type": "decimal(10,2)",
+         "label": "Coût unitaire"
+        }
+       ]
+      },
+      {
+       "id": "b1a8fb20-83b4-4cbd-9af0-5d6c358c5963",
+       "schema": "public",
+       "name": "objectifs",
+       "label": "Objectifs",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "mois",
+         "type": "date",
+         "label": "Mois"
+        },
+        {
+         "name": "objectif_ca",
+         "type": "decimal(12,2)",
+         "label": "Objectif de CA"
+        },
+        {
+         "name": "objectif_commandes",
+         "type": "integer",
+         "label": "Objectif de commandes"
+        }
+       ]
+      },
+      {
+       "id": "fd158db1-ca42-46fb-8130-1140cdd3b6ca",
+       "schema": "public",
+       "name": "produits",
+       "label": "Produits",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "categorie_id",
+         "type": "integer",
+         "label": "Catégorie"
+        },
+        {
+         "name": "nom",
+         "type": "varchar",
+         "label": "Nom"
+        },
+        {
+         "name": "marque",
+         "type": "varchar",
+         "label": "Marque"
+        },
+        {
+         "name": "prix",
+         "type": "decimal(10,2)",
+         "label": "Prix"
+        },
+        {
+         "name": "cout",
+         "type": "decimal(10,2)",
+         "label": "Coût"
+        },
+        {
+         "name": "note_moyenne",
+         "type": "decimal(3,2)",
+         "label": "Note moyenne"
+        },
+        {
+         "name": "actif",
+         "type": "boolean",
+         "label": "Actif"
+        },
+        {
+         "name": "image_url",
+         "type": "varchar",
+         "label": "Image"
+        },
+        {
+         "name": "cree_le",
+         "type": "timestamp(6) with time zone",
+         "label": "Mis en vente le"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "b94caee2-fe64-4627-a1ab-541806f4076e",
+     "name": "Support client",
+     "engine": "mongodb",
+     "catalog": "support",
+     "tables": [
+      {
+       "id": "d41d8503-b388-45c7-adf9-e28aec5d1457",
+       "schema": "support",
+       "name": "evenements_web",
+       "label": "Événements web",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "session_id",
+         "type": "varchar",
+         "label": "Session"
+        },
+        {
+         "name": "client_id",
+         "type": "double",
+         "label": "Client"
+        },
+        {
+         "name": "page",
+         "type": "varchar",
+         "label": "Page"
+        },
+        {
+         "name": "etape",
+         "type": "varchar",
+         "label": "Étape"
+        },
+        {
+         "name": "etape_ordre",
+         "type": "double",
+         "label": "Ordre de l’étape"
+        },
+        {
+         "name": "appareil",
+         "type": "varchar",
+         "label": "Appareil"
+        },
+        {
+         "name": "source",
+         "type": "varchar",
+         "label": "Source"
+        },
+        {
+         "name": "duree_s",
+         "type": "double",
+         "label": "Durée"
+        },
+        {
+         "name": "survenu_le",
+         "type": "timestamp(3)",
+         "label": "Survenu le"
+        }
+       ]
+      },
+      {
+       "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82",
+       "schema": "support",
+       "name": "tickets",
+       "label": "Tickets",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "ticket_id",
+         "type": "double",
+         "label": "Ticket id"
+        },
+        {
+         "name": "client_id",
+         "type": "double",
+         "label": "Client"
+        },
+        {
+         "name": "motif",
+         "type": "varchar",
+         "label": "Motif"
+        },
+        {
+         "name": "statut",
+         "type": "varchar",
+         "label": "Statut"
+        },
+        {
+         "name": "canal",
+         "type": "varchar",
+         "label": "Canal"
+        },
+        {
+         "name": "priorite",
+         "type": "varchar",
+         "label": "Priorité"
+        },
+        {
+         "name": "agent",
+         "type": "varchar",
+         "label": "Agent"
+        },
+        {
+         "name": "produit",
+         "type": "varchar",
+         "label": "Produit"
+        },
+        {
+         "name": "satisfaction",
+         "type": "double",
+         "label": "Satisfaction"
+        },
+        {
+         "name": "premier_contact_resolu",
+         "type": "boolean",
+         "label": "Résolu au premier contact"
+        },
+        {
+         "name": "delai_resolution_h",
+         "type": "double",
+         "label": "Délai de résolution"
+        },
+        {
+         "name": "cree_le",
+         "type": "timestamp(3)",
+         "label": "Créé le"
+        },
+        {
+         "name": "resolu_le",
+         "type": "timestamp(3)",
+         "label": "Résolu le"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "schema-tree analyste": {
+  "status": 200,
+  "body": {
+   "datasources": [
+    {
+     "id": "5cda1956-65b0-4bef-8766-685ab739da90",
+     "name": "Boutique",
+     "engine": "postgresql",
+     "catalog": "boutique",
+     "tables": [
+      {
+       "id": "5de803c2-a89f-4c98-bf42-2ca624e3c08c",
+       "schema": "public",
+       "name": "avis",
+       "label": "Avis",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "produit_id",
+         "type": "integer",
+         "label": "Produit id"
+        },
+        {
+         "name": "client_id",
+         "type": "integer",
+         "label": "Client id"
+        },
+        {
+         "name": "note",
+         "type": "integer",
+         "label": "Note"
+        },
+        {
+         "name": "commentaire",
+         "type": "varchar",
+         "label": "Commentaire"
+        },
+        {
+         "name": "publie_le",
+         "type": "timestamp(6) with time zone",
+         "label": "Publié le"
+        }
+       ]
+      },
+      {
+       "id": "e7f1134a-612b-4b6f-bb64-24ba65d402d0",
+       "schema": "public",
+       "name": "categories",
+       "label": "Catégories",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "nom",
+         "type": "varchar",
+         "label": "Nom"
+        },
+        {
+         "name": "rayon",
+         "type": "varchar",
+         "label": "Rayon"
+        }
+       ]
+      },
+      {
+       "id": "485bcb3d-320d-4b8b-9c68-0d12ded75c13",
+       "schema": "public",
+       "name": "clients",
+       "label": "Clients",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "prenom",
+         "type": "varchar",
+         "label": "Prénom"
+        },
+        {
+         "name": "nom",
+         "type": "varchar",
+         "label": "Nom"
+        },
+        {
+         "name": "email",
+         "type": "varchar",
+         "label": "E-mail"
+        },
+        {
+         "name": "ville",
+         "type": "varchar",
+         "label": "Ville"
+        },
+        {
+         "name": "region",
+         "type": "varchar",
+         "label": "Région"
+        },
+        {
+         "name": "pays",
+         "type": "varchar",
+         "label": "Pays"
+        },
+        {
+         "name": "latitude",
+         "type": "double",
+         "label": "Latitude"
+        },
+        {
+         "name": "longitude",
+         "type": "double",
+         "label": "Longitude"
+        },
+        {
+         "name": "segment",
+         "type": "varchar",
+         "label": "Segment"
+        },
+        {
+         "name": "canal_acquisition",
+         "type": "varchar",
+         "label": "Canal d’acquisition"
+        },
+        {
+         "name": "date_naissance",
+         "type": "date",
+         "label": "Date de naissance"
+        },
+        {
+         "name": "inscrit_le",
+         "type": "timestamp(6) with time zone",
+         "label": "Inscrit le"
+        }
+       ]
+      },
+      {
+       "id": "048701c6-5c59-4f1b-8fc3-df85f9526a77",
+       "schema": "public",
+       "name": "commandes",
+       "label": "Commandes",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "client_id",
+         "type": "integer",
+         "label": "Client id"
+        },
+        {
+         "name": "statut",
+         "type": "varchar",
+         "label": "Statut"
+        },
+        {
+         "name": "canal",
+         "type": "varchar",
+         "label": "Canal"
+        },
+        {
+         "name": "montant_total",
+         "type": "decimal(12,2)",
+         "label": "Montant total"
+        },
+        {
+         "name": "remise",
+         "type": "decimal(12,2)",
+         "label": "Remise"
+        },
+        {
+         "name": "code_promo",
+         "type": "varchar",
+         "label": "Code promo"
+        },
+        {
+         "name": "frais_port",
+         "type": "decimal(8,2)",
+         "label": "Frais de port"
+        },
+        {
+         "name": "mode_livraison",
+         "type": "varchar",
+         "label": "Mode de livraison"
+        },
+        {
+         "name": "entrepot",
+         "type": "varchar",
+         "label": "Entrepôt"
+        },
+        {
+         "name": "passee_le",
+         "type": "timestamp(6) with time zone",
+         "label": "Passée le"
+        },
+        {
+         "name": "livree_le",
+         "type": "timestamp(6) with time zone",
+         "label": "Livrée le"
+        }
+       ]
+      },
+      {
+       "id": "71839bb0-940c-4b61-b8be-601216be3224",
+       "schema": "public",
+       "name": "depenses_marketing",
+       "label": "Dépenses marketing",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "mois",
+         "type": "date",
+         "label": "Mois"
+        },
+        {
+         "name": "canal",
+         "type": "varchar",
+         "label": "Canal"
+        },
+        {
+         "name": "montant",
+         "type": "decimal(12,2)",
+         "label": "Montant"
+        },
+        {
+         "name": "impressions",
+         "type": "integer",
+         "label": "Impressions"
+        },
+        {
+         "name": "clics",
+         "type": "integer",
+         "label": "Clics"
+        }
+       ]
+      },
+      {
+       "id": "6d4de6d8-3d55-41c3-8202-dc64d616ccbb",
+       "schema": "public",
+       "name": "entrepots",
+       "label": "Entrepôts",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "nom",
+         "type": "varchar",
+         "label": "Nom"
+        },
+        {
+         "name": "ville",
+         "type": "varchar",
+         "label": "Ville"
+        },
+        {
+         "name": "latitude",
+         "type": "double",
+         "label": "Latitude"
+        },
+        {
+         "name": "longitude",
+         "type": "double",
+         "label": "Longitude"
+        },
+        {
+         "name": "ouvert_le",
+         "type": "date",
+         "label": "Ouvert le"
+        }
+       ]
+      },
+      {
+       "id": "f176c4a4-ccba-48ea-9cd9-cdc58e81d66e",
+       "schema": "public",
+       "name": "evenements",
+       "label": "Événements",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "nom",
+         "type": "varchar",
+         "label": "Nom"
+        },
+        {
+         "name": "categorie",
+         "type": "varchar",
+         "label": "Catégorie"
+        },
+        {
+         "name": "debut",
+         "type": "date",
+         "label": "Début"
+        },
+        {
+         "name": "fin",
+         "type": "date",
+         "label": "Fin"
+        },
+        {
+         "name": "description",
+         "type": "varchar",
+         "label": "Description"
+        }
+       ]
+      },
+      {
+       "id": "aa9877c5-ffe2-44be-aa9d-52593d4d8ddf",
+       "schema": "public",
+       "name": "lignes_commande",
+       "label": "Lignes de commande",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "commande_id",
+         "type": "integer",
+         "label": "Commande id"
+        },
+        {
+         "name": "produit_id",
+         "type": "integer",
+         "label": "Produit id"
+        },
+        {
+         "name": "quantite",
+         "type": "integer",
+         "label": "Quantité"
+        },
+        {
+         "name": "prix_unitaire",
+         "type": "decimal(10,2)",
+         "label": "Prix unitaire"
+        },
+        {
+         "name": "cout_unitaire",
+         "type": "decimal(10,2)",
+         "label": "Coût unitaire"
+        }
+       ]
+      },
+      {
+       "id": "b1a8fb20-83b4-4cbd-9af0-5d6c358c5963",
+       "schema": "public",
+       "name": "objectifs",
+       "label": "Objectifs",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "mois",
+         "type": "date",
+         "label": "Mois"
+        },
+        {
+         "name": "objectif_ca",
+         "type": "decimal(12,2)",
+         "label": "Objectif de CA"
+        },
+        {
+         "name": "objectif_commandes",
+         "type": "integer",
+         "label": "Objectif de commandes"
+        }
+       ]
+      },
+      {
+       "id": "fd158db1-ca42-46fb-8130-1140cdd3b6ca",
+       "schema": "public",
+       "name": "produits",
+       "label": "Produits",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "id",
+         "type": "integer",
+         "label": "Id"
+        },
+        {
+         "name": "categorie_id",
+         "type": "integer",
+         "label": "Catégorie"
+        },
+        {
+         "name": "nom",
+         "type": "varchar",
+         "label": "Nom"
+        },
+        {
+         "name": "marque",
+         "type": "varchar",
+         "label": "Marque"
+        },
+        {
+         "name": "prix",
+         "type": "decimal(10,2)",
+         "label": "Prix"
+        },
+        {
+         "name": "cout",
+         "type": "decimal(10,2)",
+         "label": "Coût"
+        },
+        {
+         "name": "note_moyenne",
+         "type": "decimal(3,2)",
+         "label": "Note moyenne"
+        },
+        {
+         "name": "actif",
+         "type": "boolean",
+         "label": "Actif"
+        },
+        {
+         "name": "image_url",
+         "type": "varchar",
+         "label": "Image"
+        },
+        {
+         "name": "cree_le",
+         "type": "timestamp(6) with time zone",
+         "label": "Mis en vente le"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "b94caee2-fe64-4627-a1ab-541806f4076e",
+     "name": "Support client",
+     "engine": "mongodb",
+     "catalog": "support",
+     "tables": [
+      {
+       "id": "d41d8503-b388-45c7-adf9-e28aec5d1457",
+       "schema": "support",
+       "name": "evenements_web",
+       "label": "Événements web",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "session_id",
+         "type": "varchar",
+         "label": "Session"
+        },
+        {
+         "name": "client_id",
+         "type": "double",
+         "label": "Client"
+        },
+        {
+         "name": "page",
+         "type": "varchar",
+         "label": "Page"
+        },
+        {
+         "name": "etape",
+         "type": "varchar",
+         "label": "Étape"
+        },
+        {
+         "name": "etape_ordre",
+         "type": "double",
+         "label": "Ordre de l’étape"
+        },
+        {
+         "name": "appareil",
+         "type": "varchar",
+         "label": "Appareil"
+        },
+        {
+         "name": "source",
+         "type": "varchar",
+         "label": "Source"
+        },
+        {
+         "name": "duree_s",
+         "type": "double",
+         "label": "Durée"
+        },
+        {
+         "name": "survenu_le",
+         "type": "timestamp(3)",
+         "label": "Survenu le"
+        }
+       ]
+      },
+      {
+       "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82",
+       "schema": "support",
+       "name": "tickets",
+       "label": "Tickets",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "ticket_id",
+         "type": "double",
+         "label": "Ticket id"
+        },
+        {
+         "name": "client_id",
+         "type": "double",
+         "label": "Client"
+        },
+        {
+         "name": "motif",
+         "type": "varchar",
+         "label": "Motif"
+        },
+        {
+         "name": "statut",
+         "type": "varchar",
+         "label": "Statut"
+        },
+        {
+         "name": "canal",
+         "type": "varchar",
+         "label": "Canal"
+        },
+        {
+         "name": "priorite",
+         "type": "varchar",
+         "label": "Priorité"
+        },
+        {
+         "name": "agent",
+         "type": "varchar",
+         "label": "Agent"
+        },
+        {
+         "name": "produit",
+         "type": "varchar",
+         "label": "Produit"
+        },
+        {
+         "name": "satisfaction",
+         "type": "double",
+         "label": "Satisfaction"
+        },
+        {
+         "name": "premier_contact_resolu",
+         "type": "boolean",
+         "label": "Résolu au premier contact"
+        },
+        {
+         "name": "delai_resolution_h",
+         "type": "double",
+         "label": "Délai de résolution"
+        },
+        {
+         "name": "cree_le",
+         "type": "timestamp(3)",
+         "label": "Créé le"
+        },
+        {
+         "name": "resolu_le",
+         "type": "timestamp(3)",
+         "label": "Résolu le"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "schema-tree lecteur hôte": {
+  "status": 200,
+  "body": {
+   "datasources": [
+    {
+     "id": "ed4369b6-70db-4ff5-a5c2-c9aae89aeea2",
+     "name": "basedb",
+     "engine": "postgresql",
+     "catalog": "basedb",
+     "tables": [
+      {
+       "id": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+       "schema": "b_t4z56fq_demo_atelier_lumen",
+       "name": "clients",
+       "label": "Clients",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "_id",
+         "type": "uuid",
+         "label": "Id"
+        },
+        {
+         "name": "_created_at",
+         "type": "timestamp(6) with time zone",
+         "label": "Created at"
+        },
+        {
+         "name": "_updated_at",
+         "type": "timestamp(6) with time zone",
+         "label": "Updated at"
+        },
+        {
+         "name": "_created_by",
+         "type": "uuid",
+         "label": "Created by"
+        },
+        {
+         "name": "_updated_by",
+         "type": "uuid",
+         "label": "Updated by"
+        },
+        {
+         "name": "nom",
+         "type": "varchar",
+         "label": "Nom"
+        },
+        {
+         "name": "statut",
+         "type": "varchar",
+         "label": "Statut"
+        },
+        {
+         "name": "ville",
+         "type": "varchar",
+         "label": "Ville"
+        },
+        {
+         "name": "e_mail",
+         "type": "varchar",
+         "label": "E mail"
+        },
+        {
+         "name": "site_web",
+         "type": "varchar",
+         "label": "Site web"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "b94caee2-fe64-4627-a1ab-541806f4076e",
+     "name": "Support client",
+     "engine": "mongodb",
+     "catalog": "support",
+     "tables": [
+      {
+       "id": "d41d8503-b388-45c7-adf9-e28aec5d1457",
+       "schema": "support",
+       "name": "evenements_web",
+       "label": "Événements web",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "session_id",
+         "type": "varchar",
+         "label": "Session"
+        },
+        {
+         "name": "client_id",
+         "type": "double",
+         "label": "Client"
+        },
+        {
+         "name": "page",
+         "type": "varchar",
+         "label": "Page"
+        },
+        {
+         "name": "etape",
+         "type": "varchar",
+         "label": "Étape"
+        },
+        {
+         "name": "etape_ordre",
+         "type": "double",
+         "label": "Ordre de l’étape"
+        },
+        {
+         "name": "appareil",
+         "type": "varchar",
+         "label": "Appareil"
+        },
+        {
+         "name": "source",
+         "type": "varchar",
+         "label": "Source"
+        },
+        {
+         "name": "duree_s",
+         "type": "double",
+         "label": "Durée"
+        },
+        {
+         "name": "survenu_le",
+         "type": "timestamp(3)",
+         "label": "Survenu le"
+        }
+       ]
+      },
+      {
+       "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82",
+       "schema": "support",
+       "name": "tickets",
+       "label": "Tickets",
+       "kind": "table",
+       "columns": [
+        {
+         "name": "ticket_id",
+         "type": "double",
+         "label": "Ticket id"
+        },
+        {
+         "name": "client_id",
+         "type": "double",
+         "label": "Client"
+        },
+        {
+         "name": "motif",
+         "type": "varchar",
+         "label": "Motif"
+        },
+        {
+         "name": "statut",
+         "type": "varchar",
+         "label": "Statut"
+        },
+        {
+         "name": "canal",
+         "type": "varchar",
+         "label": "Canal"
+        },
+        {
+         "name": "priorite",
+         "type": "varchar",
+         "label": "Priorité"
+        },
+        {
+         "name": "agent",
+         "type": "varchar",
+         "label": "Agent"
+        },
+        {
+         "name": "produit",
+         "type": "varchar",
+         "label": "Produit"
+        },
+        {
+         "name": "satisfaction",
+         "type": "double",
+         "label": "Satisfaction"
+        },
+        {
+         "name": "premier_contact_resolu",
+         "type": "boolean",
+         "label": "Résolu au premier contact"
+        },
+        {
+         "name": "delai_resolution_h",
+         "type": "double",
+         "label": "Délai de résolution"
+        },
+        {
+         "name": "cree_le",
+         "type": "timestamp(3)",
+         "label": "Créé le"
+        },
+        {
+         "name": "resolu_le",
+         "type": "timestamp(3)",
+         "label": "Résolu le"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "tables admin": {
+  "status": 200,
+  "body": [
+   {
+    "id": "5de803c2-a89f-4c98-bf42-2ca624e3c08c",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "avis",
+    "qualified": "\"boutique\".\"public\".\"avis\"",
+    "label": "Avis",
+    "description": "Les avis laissés après livraison.",
+    "native_comment": "Avis laissés après livraison",
+    "visibility": "normal",
+    "entity": "Avis",
+    "color": "yellow",
+    "icon": "star",
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "e7f1134a-612b-4b6f-bb64-24ba65d402d0",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "categories",
+    "qualified": "\"boutique\".\"public\".\"categories\"",
+    "label": "Catégories",
+    "description": "Seize catégories en quatre rayons : High-tech, Maison, Sport, Culture.",
+    "native_comment": "Catégories du catalogue, regroupées en rayons",
+    "visibility": "normal",
+    "entity": null,
+    "color": "amber",
+    "icon": "tags",
+    "display_column": "nom",
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "485bcb3d-320d-4b8b-9c68-0d12ded75c13",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "clients",
+    "qualified": "\"boutique\".\"public\".\"clients\"",
+    "label": "Clients",
+    "description": "Personnes inscrites sur la boutique.",
+    "native_comment": "Clients inscrits sur la boutique",
+    "visibility": "normal",
+    "entity": "Client",
+    "color": "blue",
+    "icon": "users",
+    "display_column": "nom",
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "048701c6-5c59-4f1b-8fc3-df85f9526a77",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "commandes",
+    "qualified": "\"boutique\".\"public\".\"commandes\"",
+    "label": "Commandes",
+    "description": "Une ligne par commande passée sur le site, l’application ou une marketplace.",
+    "native_comment": "Commandes passées par les clients",
+    "visibility": "normal",
+    "entity": "Commande",
+    "color": "green",
+    "icon": "shopping-cart",
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "71839bb0-940c-4b61-b8be-601216be3224",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "depenses_marketing",
+    "qualified": "\"boutique\".\"public\".\"depenses_marketing\"",
+    "label": "Dépenses marketing",
+    "description": "Ce que coûte chaque canal d’acquisition, mois par mois.",
+    "native_comment": "Dépenses d'acquisition par mois et par canal",
+    "visibility": "normal",
+    "entity": null,
+    "color": "pink",
+    "icon": "megaphone",
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "6d4de6d8-3d55-41c3-8202-dc64d616ccbb",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "entrepots",
+    "qualified": "\"boutique\".\"public\".\"entrepots\"",
+    "label": "Entrepôts",
+    "description": "D’où partent les colis.",
+    "native_comment": "Entrepôts d'où partent les colis",
+    "visibility": "normal",
+    "entity": null,
+    "color": "sky",
+    "icon": "warehouse",
+    "display_column": "nom",
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "f176c4a4-ccba-48ea-9cd9-cdc58e81d66e",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "evenements",
+    "qualified": "\"boutique\".\"public\".\"evenements\"",
+    "label": "Événements",
+    "description": "Le calendrier de la boutique : temps forts commerciaux et incidents. Utile pour expliquer une courbe.",
+    "native_comment": "Le calendrier de la boutique : temps forts commerciaux et incidents",
+    "visibility": "normal",
+    "entity": null,
+    "color": "rose",
+    "icon": "calendar",
+    "display_column": "nom",
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "aa9877c5-ffe2-44be-aa9d-52593d4d8ddf",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "lignes_commande",
+    "qualified": "\"boutique\".\"public\".\"lignes_commande\"",
+    "label": "Lignes de commande",
+    "description": "Les articles de chaque commande, au prix payé.",
+    "native_comment": "Articles de chaque commande",
+    "visibility": "normal",
+    "entity": "Ligne",
+    "color": "green",
+    "icon": "list",
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "b1a8fb20-83b4-4cbd-9af0-5d6c358c5963",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "objectifs",
+    "qualified": "\"boutique\".\"public\".\"objectifs\"",
+    "label": "Objectifs",
+    "description": "Les objectifs mensuels fixés par la direction.",
+    "native_comment": "Objectifs mensuels fixés par la direction",
+    "visibility": "normal",
+    "entity": null,
+    "color": "indigo",
+    "icon": "target",
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "fd158db1-ca42-46fb-8130-1140cdd3b6ca",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "produits",
+    "qualified": "\"boutique\".\"public\".\"produits\"",
+    "label": "Produits",
+    "description": "Le catalogue : 96 produits, de la coque de téléphone au vélo électrique.",
+    "native_comment": "Produits vendus en ligne",
+    "visibility": "normal",
+    "entity": "Produit",
+    "color": "amber",
+    "icon": "package",
+    "display_column": "nom",
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "d41d8503-b388-45c7-adf9-e28aec5d1457",
+    "datasource": "b94caee2-fe64-4627-a1ab-541806f4076e",
+    "schema": "support",
+    "name": "evenements_web",
+    "qualified": "\"support\".\"support\".\"evenements_web\"",
+    "label": "Événements web",
+    "description": "Le parcours des visiteurs du site et de l’application, page par page, sur les 90 derniers jours (MongoDB).",
+    "native_comment": null,
+    "visibility": "normal",
+    "entity": "Visite",
+    "color": "cyan",
+    "icon": "mouse-pointer-click",
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82",
+    "datasource": "b94caee2-fe64-4627-a1ab-541806f4076e",
+    "schema": "support",
+    "name": "tickets",
+    "qualified": "\"support\".\"support\".\"tickets\"",
+    "label": "Tickets",
+    "description": "Les demandes adressées au service client (MongoDB).",
+    "native_comment": null,
+    "visibility": "normal",
+    "entity": "Ticket",
+    "color": "violet",
+    "icon": "life-buoy",
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   }
+  ]
+ },
+ "tables analyste": {
+  "status": 200,
+  "body": [
+   {
+    "id": "5de803c2-a89f-4c98-bf42-2ca624e3c08c",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "avis",
+    "qualified": "\"boutique\".\"public\".\"avis\"",
+    "label": "Avis",
+    "description": "Les avis laissés après livraison.",
+    "native_comment": "Avis laissés après livraison",
+    "visibility": "normal",
+    "entity": "Avis",
+    "color": "yellow",
+    "icon": "star",
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "e7f1134a-612b-4b6f-bb64-24ba65d402d0",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "categories",
+    "qualified": "\"boutique\".\"public\".\"categories\"",
+    "label": "Catégories",
+    "description": "Seize catégories en quatre rayons : High-tech, Maison, Sport, Culture.",
+    "native_comment": "Catégories du catalogue, regroupées en rayons",
+    "visibility": "normal",
+    "entity": null,
+    "color": "amber",
+    "icon": "tags",
+    "display_column": "nom",
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "485bcb3d-320d-4b8b-9c68-0d12ded75c13",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "clients",
+    "qualified": "\"boutique\".\"public\".\"clients\"",
+    "label": "Clients",
+    "description": "Personnes inscrites sur la boutique.",
+    "native_comment": "Clients inscrits sur la boutique",
+    "visibility": "normal",
+    "entity": "Client",
+    "color": "blue",
+    "icon": "users",
+    "display_column": "nom",
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "048701c6-5c59-4f1b-8fc3-df85f9526a77",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "commandes",
+    "qualified": "\"boutique\".\"public\".\"commandes\"",
+    "label": "Commandes",
+    "description": "Une ligne par commande passée sur le site, l’application ou une marketplace.",
+    "native_comment": "Commandes passées par les clients",
+    "visibility": "normal",
+    "entity": "Commande",
+    "color": "green",
+    "icon": "shopping-cart",
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "71839bb0-940c-4b61-b8be-601216be3224",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "depenses_marketing",
+    "qualified": "\"boutique\".\"public\".\"depenses_marketing\"",
+    "label": "Dépenses marketing",
+    "description": "Ce que coûte chaque canal d’acquisition, mois par mois.",
+    "native_comment": "Dépenses d'acquisition par mois et par canal",
+    "visibility": "normal",
+    "entity": null,
+    "color": "pink",
+    "icon": "megaphone",
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "6d4de6d8-3d55-41c3-8202-dc64d616ccbb",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "entrepots",
+    "qualified": "\"boutique\".\"public\".\"entrepots\"",
+    "label": "Entrepôts",
+    "description": "D’où partent les colis.",
+    "native_comment": "Entrepôts d'où partent les colis",
+    "visibility": "normal",
+    "entity": null,
+    "color": "sky",
+    "icon": "warehouse",
+    "display_column": "nom",
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "f176c4a4-ccba-48ea-9cd9-cdc58e81d66e",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "evenements",
+    "qualified": "\"boutique\".\"public\".\"evenements\"",
+    "label": "Événements",
+    "description": "Le calendrier de la boutique : temps forts commerciaux et incidents. Utile pour expliquer une courbe.",
+    "native_comment": "Le calendrier de la boutique : temps forts commerciaux et incidents",
+    "visibility": "normal",
+    "entity": null,
+    "color": "rose",
+    "icon": "calendar",
+    "display_column": "nom",
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "aa9877c5-ffe2-44be-aa9d-52593d4d8ddf",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "lignes_commande",
+    "qualified": "\"boutique\".\"public\".\"lignes_commande\"",
+    "label": "Lignes de commande",
+    "description": "Les articles de chaque commande, au prix payé.",
+    "native_comment": "Articles de chaque commande",
+    "visibility": "normal",
+    "entity": "Ligne",
+    "color": "green",
+    "icon": "list",
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "b1a8fb20-83b4-4cbd-9af0-5d6c358c5963",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "objectifs",
+    "qualified": "\"boutique\".\"public\".\"objectifs\"",
+    "label": "Objectifs",
+    "description": "Les objectifs mensuels fixés par la direction.",
+    "native_comment": "Objectifs mensuels fixés par la direction",
+    "visibility": "normal",
+    "entity": null,
+    "color": "indigo",
+    "icon": "target",
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "fd158db1-ca42-46fb-8130-1140cdd3b6ca",
+    "datasource": "5cda1956-65b0-4bef-8766-685ab739da90",
+    "schema": "public",
+    "name": "produits",
+    "qualified": "\"boutique\".\"public\".\"produits\"",
+    "label": "Produits",
+    "description": "Le catalogue : 96 produits, de la coque de téléphone au vélo électrique.",
+    "native_comment": "Produits vendus en ligne",
+    "visibility": "normal",
+    "entity": "Produit",
+    "color": "amber",
+    "icon": "package",
+    "display_column": "nom",
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "d41d8503-b388-45c7-adf9-e28aec5d1457",
+    "datasource": "b94caee2-fe64-4627-a1ab-541806f4076e",
+    "schema": "support",
+    "name": "evenements_web",
+    "qualified": "\"support\".\"support\".\"evenements_web\"",
+    "label": "Événements web",
+    "description": "Le parcours des visiteurs du site et de l’application, page par page, sur les 90 derniers jours (MongoDB).",
+    "native_comment": null,
+    "visibility": "normal",
+    "entity": "Visite",
+    "color": "cyan",
+    "icon": "mouse-pointer-click",
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82",
+    "datasource": "b94caee2-fe64-4627-a1ab-541806f4076e",
+    "schema": "support",
+    "name": "tickets",
+    "qualified": "\"support\".\"support\".\"tickets\"",
+    "label": "Tickets",
+    "description": "Les demandes adressées au service client (MongoDB).",
+    "native_comment": null,
+    "visibility": "normal",
+    "entity": "Ticket",
+    "color": "violet",
+    "icon": "life-buoy",
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   }
+  ]
+ },
+ "tables lecteur hôte": {
+  "status": 200,
+  "body": [
+   {
+    "id": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+    "datasource": "ed4369b6-70db-4ff5-a5c2-c9aae89aeea2",
+    "schema": "b_t4z56fq_demo_atelier_lumen",
+    "name": "clients",
+    "qualified": "\"basedb\".\"b_t4z56fq_demo_atelier_lumen\".\"clients\"",
+    "label": "Clients",
+    "description": null,
+    "native_comment": "Les organisations pour qui l'agence travaille, prospects compris. Une ligne par client.",
+    "visibility": "normal",
+    "entity": null,
+    "color": null,
+    "icon": null,
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "d41d8503-b388-45c7-adf9-e28aec5d1457",
+    "datasource": "b94caee2-fe64-4627-a1ab-541806f4076e",
+    "schema": "support",
+    "name": "evenements_web",
+    "qualified": "\"support\".\"support\".\"evenements_web\"",
+    "label": "Événements web",
+    "description": "Le parcours des visiteurs du site et de l’application, page par page, sur les 90 derniers jours (MongoDB).",
+    "native_comment": null,
+    "visibility": "normal",
+    "entity": "Visite",
+    "color": "cyan",
+    "icon": "mouse-pointer-click",
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   },
+   {
+    "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82",
+    "datasource": "b94caee2-fe64-4627-a1ab-541806f4076e",
+    "schema": "support",
+    "name": "tickets",
+    "qualified": "\"support\".\"support\".\"tickets\"",
+    "label": "Tickets",
+    "description": "Les demandes adressées au service client (MongoDB).",
+    "native_comment": null,
+    "visibility": "normal",
+    "entity": "Ticket",
+    "color": "violet",
+    "icon": "life-buoy",
+    "display_column": null,
+    "kind": "table",
+    "status": "active"
+   }
+  ]
+ },
+ "tables de la source déléguée, admin": {
+  "status": 200,
+  "body": []
+ },
+ "tables de la source déléguée, analyste": {
+  "status": 200,
+  "body": []
+ },
+ "tables de la source déléguée, lecteur hôte": {
+  "status": 200,
+  "body": [
+   {
+    "id": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+    "datasource": "ed4369b6-70db-4ff5-a5c2-c9aae89aeea2",
+    "schema": "b_t4z56fq_demo_atelier_lumen",
+    "name": "clients",
+    "qualified": "\"basedb\".\"b_t4z56fq_demo_atelier_lumen\".\"clients\"",
+    "label": "Clients",
+    "description": null,
+    "native_comment": "Les organisations pour qui l'agence travaille, prospects compris. Une ligne par client.",
+    "visibility": "normal",
+    "entity": null,
+    "color": null,
+    "icon": null,
+    "display_column": null,
+    "kind": "table",
+    "status": "active",
+    "columns": [
+     {
+      "id": "023c8f01-9ad3-4a2d-a855-279c3f258e63",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "_id",
+      "position": 1,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Id",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": true,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "e1a84363-1fd0-4a52-a3d1-a0f60f7e2511",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "_created_at",
+      "position": 2,
+      "type": "timestamp(6) with time zone",
+      "native_type": "timestamp with time zone",
+      "label": "Created at",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "870f7c36-ff03-469a-9595-f36ab39c5707",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "_updated_at",
+      "position": 3,
+      "type": "timestamp(6) with time zone",
+      "native_type": "timestamp with time zone",
+      "label": "Updated at",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "6cac3fa1-1a91-4087-b5d5-e46b00e9c082",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "_created_by",
+      "position": 4,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Created by",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "ffb0ced0-aeee-4563-a20e-19ebe4b147e1",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "_updated_by",
+      "position": 5,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Updated by",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "88398602-aaa8-4022-9464-9b7f275d3c9d",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "nom",
+      "position": 6,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Nom",
+      "description": null,
+      "native_comment": "Nom usuel du client, tel qu'il apparaît sur les devis.",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "b05f2d76-aeca-4a01-8886-972cf4762b19",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "statut",
+      "position": 8,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Statut",
+      "description": null,
+      "native_comment": "Statut",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "252fff35-7b87-4e54-a728-f6f57b22b4a0",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "ville",
+      "position": 9,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Ville",
+      "description": null,
+      "native_comment": "Ville",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "3b559e8a-bd5d-42ea-8432-f85fcdca0a79",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "e_mail",
+      "position": 10,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "E mail",
+      "description": null,
+      "native_comment": "Adresse du contact principal.",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "ed7b7378-75fd-49d7-896f-cdab76d8fd38",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "site_web",
+      "position": 11,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Site web",
+      "description": null,
+      "native_comment": "Site web",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     }
+    ]
+   }
+  ]
+ },
+ "tables de la source déléguée, admin hôte": {
+  "status": 200,
+  "body": [
+   {
+    "id": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+    "datasource": "ed4369b6-70db-4ff5-a5c2-c9aae89aeea2",
+    "schema": "b_t4z56fq_demo_atelier_lumen",
+    "name": "avis_clients",
+    "qualified": "\"basedb\".\"b_t4z56fq_demo_atelier_lumen\".\"avis_clients\"",
+    "label": "Avis clients",
+    "description": null,
+    "native_comment": "Ce que les clients disent du travail livré. L'IA lit chaque avis : sentiment, thème et proposition de réponse.",
+    "visibility": "normal",
+    "entity": null,
+    "color": null,
+    "icon": null,
+    "display_column": null,
+    "kind": "table",
+    "status": "active",
+    "columns": [
+     {
+      "id": "6b8fc66c-05ef-4f75-908b-10741d7372ff",
+      "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+      "name": "_id",
+      "position": 1,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Id",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": true,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "f0b27c33-15ce-4504-b6d7-3d8dbe9fff48",
+      "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+      "name": "_created_at",
+      "position": 2,
+      "type": "timestamp(6) with time zone",
+      "native_type": "timestamp with time zone",
+      "label": "Created at",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "c4ad09ae-ad30-4cc2-9f35-4e17d030278e",
+      "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+      "name": "_updated_at",
+      "position": 3,
+      "type": "timestamp(6) with time zone",
+      "native_type": "timestamp with time zone",
+      "label": "Updated at",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "90773b2d-8a96-4ffa-ad48-5c1625f6aa36",
+      "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+      "name": "_created_by",
+      "position": 4,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Created by",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "3829de81-477e-483f-96a7-e1838d781c7b",
+      "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+      "name": "_updated_by",
+      "position": 5,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Updated by",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "0bd61e15-c457-42ea-ad16-7a3477d3651e",
+      "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+      "name": "auteur",
+      "position": 6,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Auteur",
+      "description": null,
+      "native_comment": "Auteur",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "b8e6d4ef-8bd0-4a4c-bf26-2bfec43c77bc",
+      "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+      "name": "avis",
+      "position": 7,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Avis",
+      "description": null,
+      "native_comment": "Le texte laissé par le client.",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "1855adf5-c7f1-402d-ad01-3cb0ab133035",
+      "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+      "name": "note",
+      "position": 8,
+      "type": "decimal(38,10)",
+      "native_type": "numeric(38,10)",
+      "label": "Note",
+      "description": null,
+      "native_comment": "Note",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "60c23622-4b8b-4917-94e7-5af2d109e542",
+      "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+      "name": "recu_le",
+      "position": 9,
+      "type": "date",
+      "native_type": "date",
+      "label": "Recu le",
+      "description": null,
+      "native_comment": "Reçu le",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "eb506b11-94b3-4851-9602-53ae6ab0ed94",
+      "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+      "name": "sentiment",
+      "position": 10,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Sentiment",
+      "description": null,
+      "native_comment": "Calculé par l'IA à partir du texte et de la note.",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "ef1e5ead-89ba-476b-b3cf-a7d0a878026f",
+      "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+      "name": "theme",
+      "position": 11,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Theme",
+      "description": null,
+      "native_comment": "Le sujet principal de l'avis, selon l'IA.",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "4c0449fb-485d-4c38-b0e2-b4f33e0a25e7",
+      "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+      "name": "reponse_suggeree",
+      "position": 12,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Reponse suggeree",
+      "description": null,
+      "native_comment": "Un brouillon de réponse, à relire avant envoi.",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "1d8f97c8-7fcd-441d-b685-30698010d1fd",
+      "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+      "name": "clients_id",
+      "position": 13,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Clients id",
+      "description": null,
+      "native_comment": "Lien vers Clients",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": {
+       "column": "023c8f01-9ad3-4a2d-a855-279c3f258e63",
+       "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+       "name": "_id"
+      },
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     }
+    ]
+   },
+   {
+    "id": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+    "datasource": "ed4369b6-70db-4ff5-a5c2-c9aae89aeea2",
+    "schema": "b_t4z56fq_demo_atelier_lumen",
+    "name": "clients",
+    "qualified": "\"basedb\".\"b_t4z56fq_demo_atelier_lumen\".\"clients\"",
+    "label": "Clients",
+    "description": null,
+    "native_comment": "Les organisations pour qui l'agence travaille, prospects compris. Une ligne par client.",
+    "visibility": "normal",
+    "entity": null,
+    "color": null,
+    "icon": null,
+    "display_column": null,
+    "kind": "table",
+    "status": "active",
+    "columns": [
+     {
+      "id": "023c8f01-9ad3-4a2d-a855-279c3f258e63",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "_id",
+      "position": 1,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Id",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": true,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "e1a84363-1fd0-4a52-a3d1-a0f60f7e2511",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "_created_at",
+      "position": 2,
+      "type": "timestamp(6) with time zone",
+      "native_type": "timestamp with time zone",
+      "label": "Created at",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "870f7c36-ff03-469a-9595-f36ab39c5707",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "_updated_at",
+      "position": 3,
+      "type": "timestamp(6) with time zone",
+      "native_type": "timestamp with time zone",
+      "label": "Updated at",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "6cac3fa1-1a91-4087-b5d5-e46b00e9c082",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "_created_by",
+      "position": 4,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Created by",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "ffb0ced0-aeee-4563-a20e-19ebe4b147e1",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "_updated_by",
+      "position": 5,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Updated by",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "88398602-aaa8-4022-9464-9b7f275d3c9d",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "nom",
+      "position": 6,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Nom",
+      "description": null,
+      "native_comment": "Nom usuel du client, tel qu'il apparaît sur les devis.",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "e27e5e7d-9c0b-4b9c-9718-03efd427c785",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "secteur",
+      "position": 7,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Secteur",
+      "description": null,
+      "native_comment": "Secteur",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "b05f2d76-aeca-4a01-8886-972cf4762b19",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "statut",
+      "position": 8,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Statut",
+      "description": null,
+      "native_comment": "Statut",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "252fff35-7b87-4e54-a728-f6f57b22b4a0",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "ville",
+      "position": 9,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Ville",
+      "description": null,
+      "native_comment": "Ville",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "3b559e8a-bd5d-42ea-8432-f85fcdca0a79",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "e_mail",
+      "position": 10,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "E mail",
+      "description": null,
+      "native_comment": "Adresse du contact principal.",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "ed7b7378-75fd-49d7-896f-cdab76d8fd38",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "site_web",
+      "position": 11,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Site web",
+      "description": null,
+      "native_comment": "Site web",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     }
+    ]
+   },
+   {
+    "id": "4165d357-755f-4bf9-a73f-d15313442e4c",
+    "datasource": "ed4369b6-70db-4ff5-a5c2-c9aae89aeea2",
+    "schema": "b_t4z56fq_demo_atelier_lumen",
+    "name": "factures",
+    "qualified": "\"basedb\".\"b_t4z56fq_demo_atelier_lumen\".\"factures\"",
+    "label": "Factures",
+    "description": null,
+    "native_comment": "Les factures émises. Une facture vise un client, et souvent un projet.",
+    "visibility": "normal",
+    "entity": null,
+    "color": null,
+    "icon": null,
+    "display_column": null,
+    "kind": "table",
+    "status": "active",
+    "columns": [
+     {
+      "id": "0651d8f0-6319-4be3-b5dc-f60546fbf9f8",
+      "table": "4165d357-755f-4bf9-a73f-d15313442e4c",
+      "name": "_id",
+      "position": 1,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Id",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": true,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "b65f619b-a0d2-47c0-8681-feb12365d889",
+      "table": "4165d357-755f-4bf9-a73f-d15313442e4c",
+      "name": "_created_at",
+      "position": 2,
+      "type": "timestamp(6) with time zone",
+      "native_type": "timestamp with time zone",
+      "label": "Created at",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "7facc2cf-d8b4-41ec-9c59-41a105aa3df2",
+      "table": "4165d357-755f-4bf9-a73f-d15313442e4c",
+      "name": "_updated_at",
+      "position": 3,
+      "type": "timestamp(6) with time zone",
+      "native_type": "timestamp with time zone",
+      "label": "Updated at",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "254916d6-a103-4fdc-81c9-b05fca6f0892",
+      "table": "4165d357-755f-4bf9-a73f-d15313442e4c",
+      "name": "_created_by",
+      "position": 4,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Created by",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "cd2a48ac-3ded-4864-b03d-fe27a727ec89",
+      "table": "4165d357-755f-4bf9-a73f-d15313442e4c",
+      "name": "_updated_by",
+      "position": 5,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Updated by",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "3f91a851-083a-4bb7-aaf2-180a55bcc39d",
+      "table": "4165d357-755f-4bf9-a73f-d15313442e4c",
+      "name": "numero",
+      "position": 6,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Numero",
+      "description": null,
+      "native_comment": "Référence imprimée sur la facture, par exemple F-2026-012.",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "509d584a-c15e-4188-94eb-967dad86401b",
+      "table": "4165d357-755f-4bf9-a73f-d15313442e4c",
+      "name": "emise_le",
+      "position": 7,
+      "type": "date",
+      "native_type": "date",
+      "label": "Emise le",
+      "description": null,
+      "native_comment": "Émise le",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "b042a76c-bf15-4b46-91b3-cc780acd50fd",
+      "table": "4165d357-755f-4bf9-a73f-d15313442e4c",
+      "name": "montant_ht",
+      "position": 8,
+      "type": "decimal(38,10)",
+      "native_type": "numeric(38,10)",
+      "label": "Montant ht",
+      "description": null,
+      "native_comment": "Montant HT",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "8cac743c-3199-4ec0-90dd-0dfc339858be",
+      "table": "4165d357-755f-4bf9-a73f-d15313442e4c",
+      "name": "taux_de_tva",
+      "position": 9,
+      "type": "decimal(38,10)",
+      "native_type": "numeric(38,10)",
+      "label": "Taux de tva",
+      "description": null,
+      "native_comment": "0,2 pour 20 %.",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "f039acd1-cb82-4d98-842f-dac7eeca0dff",
+      "table": "4165d357-755f-4bf9-a73f-d15313442e4c",
+      "name": "echeance",
+      "position": 10,
+      "type": "date",
+      "native_type": "date",
+      "label": "Echeance",
+      "description": null,
+      "native_comment": "Échéance",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "5d4553d3-650c-48eb-9566-604e5c07ce56",
+      "table": "4165d357-755f-4bf9-a73f-d15313442e4c",
+      "name": "payee",
+      "position": 11,
+      "type": "boolean",
+      "native_type": "boolean",
+      "label": "Payee",
+      "description": null,
+      "native_comment": "Payée",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "41004c64-e970-4e3d-bf26-ba8b7de08523",
+      "table": "4165d357-755f-4bf9-a73f-d15313442e4c",
+      "name": "clients_id",
+      "position": 12,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Clients id",
+      "description": null,
+      "native_comment": "Lien vers Clients",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": {
+       "column": "023c8f01-9ad3-4a2d-a855-279c3f258e63",
+       "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+       "name": "_id"
+      },
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "3948a31c-861b-49a5-98fb-24a65d2dc5c2",
+      "table": "4165d357-755f-4bf9-a73f-d15313442e4c",
+      "name": "projets_id",
+      "position": 13,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Projets id",
+      "description": null,
+      "native_comment": "Lien vers Projets",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": {
+       "column": "133a435e-4f0c-41c5-b9ea-7a02028bd754",
+       "table": "e52e9fa5-3b01-4d82-ad4d-f590424fc1c3",
+       "name": "_id"
+      },
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "41164e50-bfcc-4e93-af4f-8cc49094d545",
+      "table": "4165d357-755f-4bf9-a73f-d15313442e4c",
+      "name": "montant_ttc",
+      "position": 14,
+      "type": "number",
+      "native_type": "numeric",
+      "label": "Montant ttc",
+      "description": null,
+      "native_comment": "Montant TTC",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     }
+    ]
+   },
+   {
+    "id": "e52e9fa5-3b01-4d82-ad4d-f590424fc1c3",
+    "datasource": "ed4369b6-70db-4ff5-a5c2-c9aae89aeea2",
+    "schema": "b_t4z56fq_demo_atelier_lumen",
+    "name": "projets",
+    "qualified": "\"basedb\".\"b_t4z56fq_demo_atelier_lumen\".\"projets\"",
+    "label": "Projets",
+    "description": null,
+    "native_comment": "Les missions de l'agence, de l'idée à la livraison. Un projet a un client et des tâches.",
+    "visibility": "normal",
+    "entity": null,
+    "color": null,
+    "icon": null,
+    "display_column": null,
+    "kind": "table",
+    "status": "active",
+    "columns": [
+     {
+      "id": "133a435e-4f0c-41c5-b9ea-7a02028bd754",
+      "table": "e52e9fa5-3b01-4d82-ad4d-f590424fc1c3",
+      "name": "_id",
+      "position": 1,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Id",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": true,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "103cc9df-f23d-4ad3-aa10-cc6e3a49fdb4",
+      "table": "e52e9fa5-3b01-4d82-ad4d-f590424fc1c3",
+      "name": "_created_at",
+      "position": 2,
+      "type": "timestamp(6) with time zone",
+      "native_type": "timestamp with time zone",
+      "label": "Created at",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "5a1fde6c-468a-4686-ae0e-4fc03aebfc86",
+      "table": "e52e9fa5-3b01-4d82-ad4d-f590424fc1c3",
+      "name": "_updated_at",
+      "position": 3,
+      "type": "timestamp(6) with time zone",
+      "native_type": "timestamp with time zone",
+      "label": "Updated at",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "4dd2a481-04da-4091-a932-989fc08092dc",
+      "table": "e52e9fa5-3b01-4d82-ad4d-f590424fc1c3",
+      "name": "_created_by",
+      "position": 4,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Created by",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "9bcd6514-79cd-4a95-a9c4-514fb1c7b94d",
+      "table": "e52e9fa5-3b01-4d82-ad4d-f590424fc1c3",
+      "name": "_updated_by",
+      "position": 5,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Updated by",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "3fbea3a5-1cc0-4bb5-9623-d6fdc41e65d1",
+      "table": "e52e9fa5-3b01-4d82-ad4d-f590424fc1c3",
+      "name": "nom",
+      "position": 6,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Nom",
+      "description": null,
+      "native_comment": "Nom",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "89f74121-c984-4f5a-abed-3e4682452483",
+      "table": "e52e9fa5-3b01-4d82-ad4d-f590424fc1c3",
+      "name": "statut",
+      "position": 7,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Statut",
+      "description": null,
+      "native_comment": "Statut",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "42d99895-b809-4348-ae4d-cf20e4782e73",
+      "table": "e52e9fa5-3b01-4d82-ad4d-f590424fc1c3",
+      "name": "debut",
+      "position": 8,
+      "type": "date",
+      "native_type": "date",
+      "label": "Debut",
+      "description": null,
+      "native_comment": "Début",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "4a5862d8-53a8-4194-a9a6-bce1ca3e6221",
+      "table": "e52e9fa5-3b01-4d82-ad4d-f590424fc1c3",
+      "name": "fin",
+      "position": 9,
+      "type": "date",
+      "native_type": "date",
+      "label": "Fin",
+      "description": null,
+      "native_comment": "Fin",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "3e801797-f95d-40b9-a531-96b0373b9c6b",
+      "table": "e52e9fa5-3b01-4d82-ad4d-f590424fc1c3",
+      "name": "budget",
+      "position": 10,
+      "type": "decimal(38,10)",
+      "native_type": "numeric(38,10)",
+      "label": "Budget",
+      "description": null,
+      "native_comment": "Budget",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "76bd6339-6095-49db-a4d0-1a62ce8f1b5f",
+      "table": "e52e9fa5-3b01-4d82-ad4d-f590424fc1c3",
+      "name": "brief",
+      "position": 11,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Brief",
+      "description": null,
+      "native_comment": "Le besoin du client, les livrables et ce qu'il faut savoir.",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "43272ca3-075f-4617-8a5a-9679055511c4",
+      "table": "e52e9fa5-3b01-4d82-ad4d-f590424fc1c3",
+      "name": "clients_id",
+      "position": 12,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Clients id",
+      "description": null,
+      "native_comment": "Le client pour qui le projet est mené.",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": {
+       "column": "023c8f01-9ad3-4a2d-a855-279c3f258e63",
+       "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+       "name": "_id"
+      },
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "ca512a93-d8b4-4600-94f5-4ee77b54e74a",
+      "table": "e52e9fa5-3b01-4d82-ad4d-f590424fc1c3",
+      "name": "duree_jours",
+      "position": 13,
+      "type": "number",
+      "native_type": "numeric",
+      "label": "Duree jours",
+      "description": null,
+      "native_comment": "Nombre de jours entre le début et la fin prévue.",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     }
+    ]
+   },
+   {
+    "id": "5b04aca4-b60b-406e-b723-55419a0527a0",
+    "datasource": "ed4369b6-70db-4ff5-a5c2-c9aae89aeea2",
+    "schema": "b_t4z56fq_demo_atelier_lumen",
+    "name": "taches",
+    "qualified": "\"basedb\".\"b_t4z56fq_demo_atelier_lumen\".\"taches\"",
+    "label": "Taches",
+    "description": null,
+    "native_comment": "Le travail à faire, projet par projet. Une tâche peut dépendre d'autres tâches.",
+    "visibility": "normal",
+    "entity": null,
+    "color": null,
+    "icon": null,
+    "display_column": null,
+    "kind": "table",
+    "status": "active",
+    "columns": [
+     {
+      "id": "049f6fba-881d-43d0-804b-766a4ad40a58",
+      "table": "5b04aca4-b60b-406e-b723-55419a0527a0",
+      "name": "_id",
+      "position": 1,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Id",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": true,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "99f1f20c-c9c5-4fdc-9e15-ba771e6cceb6",
+      "table": "5b04aca4-b60b-406e-b723-55419a0527a0",
+      "name": "_created_at",
+      "position": 2,
+      "type": "timestamp(6) with time zone",
+      "native_type": "timestamp with time zone",
+      "label": "Created at",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "06331fcc-e8c4-45b9-87f3-8834e3cb9581",
+      "table": "5b04aca4-b60b-406e-b723-55419a0527a0",
+      "name": "_updated_at",
+      "position": 3,
+      "type": "timestamp(6) with time zone",
+      "native_type": "timestamp with time zone",
+      "label": "Updated at",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "2809c1e7-4990-48fa-81e7-0369150ca242",
+      "table": "5b04aca4-b60b-406e-b723-55419a0527a0",
+      "name": "_created_by",
+      "position": 4,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Created by",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "c8520aa2-02e0-469e-8569-1737712b15cf",
+      "table": "5b04aca4-b60b-406e-b723-55419a0527a0",
+      "name": "_updated_by",
+      "position": 5,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Updated by",
+      "description": null,
+      "native_comment": null,
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "3165f883-b4e5-4050-8058-c1abb7c01d93",
+      "table": "5b04aca4-b60b-406e-b723-55419a0527a0",
+      "name": "titre",
+      "position": 6,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Titre",
+      "description": null,
+      "native_comment": "Titre",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": false,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "56410974-b121-4c3c-b459-98e3a4339840",
+      "table": "5b04aca4-b60b-406e-b723-55419a0527a0",
+      "name": "statut",
+      "position": 7,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Statut",
+      "description": null,
+      "native_comment": "Statut",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "542a82a6-3561-43fd-8f36-67c30c61e349",
+      "table": "5b04aca4-b60b-406e-b723-55419a0527a0",
+      "name": "priorite",
+      "position": 8,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Priorite",
+      "description": null,
+      "native_comment": "Priorité",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "bdbca735-fbd5-47a2-bb51-0d621d0e74ef",
+      "table": "5b04aca4-b60b-406e-b723-55419a0527a0",
+      "name": "debut",
+      "position": 9,
+      "type": "date",
+      "native_type": "date",
+      "label": "Debut",
+      "description": null,
+      "native_comment": "Début",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "b1d5fd69-e4f2-4357-b90b-5753c21b4c0d",
+      "table": "5b04aca4-b60b-406e-b723-55419a0527a0",
+      "name": "echeance",
+      "position": 10,
+      "type": "date",
+      "native_type": "date",
+      "label": "Echeance",
+      "description": null,
+      "native_comment": "Échéance",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "e7ad999a-264f-4f39-a2e6-1bc07aee4f5c",
+      "table": "5b04aca4-b60b-406e-b723-55419a0527a0",
+      "name": "assigne_a",
+      "position": 11,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Assigne a",
+      "description": null,
+      "native_comment": "Assigné à",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "4607d89b-bcca-42a5-8eb4-353453e1969e",
+      "table": "5b04aca4-b60b-406e-b723-55419a0527a0",
+      "name": "estimation_h",
+      "position": 12,
+      "type": "decimal(38,10)",
+      "native_type": "numeric(38,10)",
+      "label": "Estimation h",
+      "description": null,
+      "native_comment": "Estimation (h)",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "c3731ea8-5acb-4283-a709-c50d0d339799",
+      "table": "5b04aca4-b60b-406e-b723-55419a0527a0",
+      "name": "notes",
+      "position": 13,
+      "type": "varchar",
+      "native_type": "text",
+      "label": "Notes",
+      "description": null,
+      "native_comment": "Notes",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "3c49202a-93e0-45ab-9e37-b8c13bbccd44",
+      "table": "5b04aca4-b60b-406e-b723-55419a0527a0",
+      "name": "terminee_le",
+      "position": 14,
+      "type": "timestamp(6) with time zone",
+      "native_type": "timestamp with time zone",
+      "label": "Terminee le",
+      "description": null,
+      "native_comment": "Rempli par l'automatisation « Tâche terminée ».",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "837a20ce-3d88-40bb-b120-ecc0dba2679a",
+      "table": "5b04aca4-b60b-406e-b723-55419a0527a0",
+      "name": "projets_id",
+      "position": 15,
+      "type": "uuid",
+      "native_type": "uuid",
+      "label": "Projets id",
+      "description": null,
+      "native_comment": "Lien vers Projets",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": {
+       "column": "133a435e-4f0c-41c5-b9ea-7a02028bd754",
+       "table": "e52e9fa5-3b01-4d82-ad4d-f590424fc1c3",
+       "name": "_id"
+      },
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     },
+     {
+      "id": "b19490df-1d03-4145-9962-f144e4991060",
+      "table": "5b04aca4-b60b-406e-b723-55419a0527a0",
+      "name": "taches_ids",
+      "position": 16,
+      "type": "array(uuid)",
+      "native_type": "uuid[]",
+      "label": "Taches ids",
+      "description": null,
+      "native_comment": "Les tâches à terminer avant de commencer celle-ci.",
+      "visibility": "normal",
+      "semantic": null,
+      "format": {},
+      "unit": null,
+      "pk": false,
+      "nullable": true,
+      "fk": null,
+      "fingerprint": null,
+      "has_values": false,
+      "status": "active",
+      "type_changed_from": null
+     }
+    ]
+   }
+  ]
+ },
+ "une table déléguée, admin": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Table not found."
+   }
+  }
+ },
+ "une table déléguée, analyste": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Table not found."
+   }
+  }
+ },
+ "une table déléguée, lecteur hôte": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Table not found."
+   }
+  }
+ },
+ "une table déléguée, admin hôte": {
+  "status": 200,
+  "body": {
+   "id": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+   "datasource": "ed4369b6-70db-4ff5-a5c2-c9aae89aeea2",
+   "schema": "b_t4z56fq_demo_atelier_lumen",
+   "name": "avis_clients",
+   "qualified": "\"basedb\".\"b_t4z56fq_demo_atelier_lumen\".\"avis_clients\"",
+   "label": "Avis clients",
+   "description": null,
+   "native_comment": "Ce que les clients disent du travail livré. L'IA lit chaque avis : sentiment, thème et proposition de réponse.",
+   "visibility": "normal",
+   "entity": null,
+   "color": null,
+   "icon": null,
+   "display_column": null,
+   "kind": "table",
+   "status": "active",
+   "columns": [
+    {
+     "id": "6b8fc66c-05ef-4f75-908b-10741d7372ff",
+     "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+     "name": "_id",
+     "position": 1,
+     "type": "uuid",
+     "native_type": "uuid",
+     "label": "Id",
+     "description": null,
+     "native_comment": null,
+     "visibility": "normal",
+     "semantic": null,
+     "format": {},
+     "unit": null,
+     "pk": true,
+     "nullable": false,
+     "fk": null,
+     "fingerprint": null,
+     "has_values": false,
+     "status": "active",
+     "type_changed_from": null
+    },
+    {
+     "id": "f0b27c33-15ce-4504-b6d7-3d8dbe9fff48",
+     "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+     "name": "_created_at",
+     "position": 2,
+     "type": "timestamp(6) with time zone",
+     "native_type": "timestamp with time zone",
+     "label": "Created at",
+     "description": null,
+     "native_comment": null,
+     "visibility": "normal",
+     "semantic": null,
+     "format": {},
+     "unit": null,
+     "pk": false,
+     "nullable": false,
+     "fk": null,
+     "fingerprint": null,
+     "has_values": false,
+     "status": "active",
+     "type_changed_from": null
+    },
+    {
+     "id": "c4ad09ae-ad30-4cc2-9f35-4e17d030278e",
+     "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+     "name": "_updated_at",
+     "position": 3,
+     "type": "timestamp(6) with time zone",
+     "native_type": "timestamp with time zone",
+     "label": "Updated at",
+     "description": null,
+     "native_comment": null,
+     "visibility": "normal",
+     "semantic": null,
+     "format": {},
+     "unit": null,
+     "pk": false,
+     "nullable": false,
+     "fk": null,
+     "fingerprint": null,
+     "has_values": false,
+     "status": "active",
+     "type_changed_from": null
+    },
+    {
+     "id": "90773b2d-8a96-4ffa-ad48-5c1625f6aa36",
+     "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+     "name": "_created_by",
+     "position": 4,
+     "type": "uuid",
+     "native_type": "uuid",
+     "label": "Created by",
+     "description": null,
+     "native_comment": null,
+     "visibility": "normal",
+     "semantic": null,
+     "format": {},
+     "unit": null,
+     "pk": false,
+     "nullable": true,
+     "fk": null,
+     "fingerprint": null,
+     "has_values": false,
+     "status": "active",
+     "type_changed_from": null
+    },
+    {
+     "id": "3829de81-477e-483f-96a7-e1838d781c7b",
+     "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+     "name": "_updated_by",
+     "position": 5,
+     "type": "uuid",
+     "native_type": "uuid",
+     "label": "Updated by",
+     "description": null,
+     "native_comment": null,
+     "visibility": "normal",
+     "semantic": null,
+     "format": {},
+     "unit": null,
+     "pk": false,
+     "nullable": true,
+     "fk": null,
+     "fingerprint": null,
+     "has_values": false,
+     "status": "active",
+     "type_changed_from": null
+    },
+    {
+     "id": "0bd61e15-c457-42ea-ad16-7a3477d3651e",
+     "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+     "name": "auteur",
+     "position": 6,
+     "type": "varchar",
+     "native_type": "text",
+     "label": "Auteur",
+     "description": null,
+     "native_comment": "Auteur",
+     "visibility": "normal",
+     "semantic": null,
+     "format": {},
+     "unit": null,
+     "pk": false,
+     "nullable": false,
+     "fk": null,
+     "fingerprint": null,
+     "has_values": false,
+     "status": "active",
+     "type_changed_from": null
+    },
+    {
+     "id": "b8e6d4ef-8bd0-4a4c-bf26-2bfec43c77bc",
+     "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+     "name": "avis",
+     "position": 7,
+     "type": "varchar",
+     "native_type": "text",
+     "label": "Avis",
+     "description": null,
+     "native_comment": "Le texte laissé par le client.",
+     "visibility": "normal",
+     "semantic": null,
+     "format": {},
+     "unit": null,
+     "pk": false,
+     "nullable": true,
+     "fk": null,
+     "fingerprint": null,
+     "has_values": false,
+     "status": "active",
+     "type_changed_from": null
+    },
+    {
+     "id": "1855adf5-c7f1-402d-ad01-3cb0ab133035",
+     "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+     "name": "note",
+     "position": 8,
+     "type": "decimal(38,10)",
+     "native_type": "numeric(38,10)",
+     "label": "Note",
+     "description": null,
+     "native_comment": "Note",
+     "visibility": "normal",
+     "semantic": null,
+     "format": {},
+     "unit": null,
+     "pk": false,
+     "nullable": true,
+     "fk": null,
+     "fingerprint": null,
+     "has_values": false,
+     "status": "active",
+     "type_changed_from": null
+    },
+    {
+     "id": "60c23622-4b8b-4917-94e7-5af2d109e542",
+     "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+     "name": "recu_le",
+     "position": 9,
+     "type": "date",
+     "native_type": "date",
+     "label": "Recu le",
+     "description": null,
+     "native_comment": "Reçu le",
+     "visibility": "normal",
+     "semantic": null,
+     "format": {},
+     "unit": null,
+     "pk": false,
+     "nullable": true,
+     "fk": null,
+     "fingerprint": null,
+     "has_values": false,
+     "status": "active",
+     "type_changed_from": null
+    },
+    {
+     "id": "eb506b11-94b3-4851-9602-53ae6ab0ed94",
+     "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+     "name": "sentiment",
+     "position": 10,
+     "type": "varchar",
+     "native_type": "text",
+     "label": "Sentiment",
+     "description": null,
+     "native_comment": "Calculé par l'IA à partir du texte et de la note.",
+     "visibility": "normal",
+     "semantic": null,
+     "format": {},
+     "unit": null,
+     "pk": false,
+     "nullable": true,
+     "fk": null,
+     "fingerprint": null,
+     "has_values": false,
+     "status": "active",
+     "type_changed_from": null
+    },
+    {
+     "id": "ef1e5ead-89ba-476b-b3cf-a7d0a878026f",
+     "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+     "name": "theme",
+     "position": 11,
+     "type": "varchar",
+     "native_type": "text",
+     "label": "Theme",
+     "description": null,
+     "native_comment": "Le sujet principal de l'avis, selon l'IA.",
+     "visibility": "normal",
+     "semantic": null,
+     "format": {},
+     "unit": null,
+     "pk": false,
+     "nullable": true,
+     "fk": null,
+     "fingerprint": null,
+     "has_values": false,
+     "status": "active",
+     "type_changed_from": null
+    },
+    {
+     "id": "4c0449fb-485d-4c38-b0e2-b4f33e0a25e7",
+     "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+     "name": "reponse_suggeree",
+     "position": 12,
+     "type": "varchar",
+     "native_type": "text",
+     "label": "Reponse suggeree",
+     "description": null,
+     "native_comment": "Un brouillon de réponse, à relire avant envoi.",
+     "visibility": "normal",
+     "semantic": null,
+     "format": {},
+     "unit": null,
+     "pk": false,
+     "nullable": true,
+     "fk": null,
+     "fingerprint": null,
+     "has_values": false,
+     "status": "active",
+     "type_changed_from": null
+    },
+    {
+     "id": "1d8f97c8-7fcd-441d-b685-30698010d1fd",
+     "table": "f526ae21-398f-4b9a-83b8-92dfd797b149",
+     "name": "clients_id",
+     "position": 13,
+     "type": "uuid",
+     "native_type": "uuid",
+     "label": "Clients id",
+     "description": null,
+     "native_comment": "Lien vers Clients",
+     "visibility": "normal",
+     "semantic": null,
+     "format": {},
+     "unit": null,
+     "pk": false,
+     "nullable": true,
+     "fk": {
+      "column": "023c8f01-9ad3-4a2d-a855-279c3f258e63",
+      "table": "10f54fb8-0fd4-4c58-8f1b-d7746335fbe7",
+      "name": "_id"
+     },
+     "fingerprint": null,
+     "has_values": false,
+     "status": "active",
+     "type_changed_from": null
+    }
+   ]
+  }
+ },
+ "la source déléguée, lecteur hôte": {
+  "status": 200,
+  "body": {
+   "id": "ed4369b6-70db-4ff5-a5c2-c9aae89aeea2",
+   "name": "basedb",
+   "engine": "postgresql",
+   "catalog": "basedb",
+   "description": "Les bases de basedb, lues avec les droits basedb de chacun.",
+   "config": {
+    "ssl": false,
+    "host": "localhost",
+    "port": 55432,
+    "user": "basedb_insights",
+    "database": "postgres"
+   },
+   "secrets": [
+    "password"
+   ],
+   "options": {
+    "schemas": [
+     "b_t4z56fq_demo_atelier_lumen"
+    ],
+    "delegated": true,
+    "native_sql": false,
+    "schema_labels": {
+     "b_t4z56fq_demo_atelier_lumen": "Démo — Atelier Lumen"
+    },
+    "trino_properties": {
+     "user-credential-name": "delegated_user",
+     "password-credential-name": "delegated_password"
+    }
+   },
+   "sync": {
+    "schedule": "hourly",
+    "status": "ok",
+    "error": null
+   },
+   "stats": {
+    "schemas": 1,
+    "tables": 5,
+    "columns": 67
+   },
+   "workspace": {
+    "id": "b7b96f0c-8371-4349-a9a5-ac44e746407c",
+    "name": "Maison Arvor"
+   },
+   "shared": false,
+   "shared_with": []
+  }
+ },
+ "valeurs d'une colonne déléguée, lecteur hôte": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Column not found."
+   }
+  }
+ },
+ "valeurs d'une colonne déléguée, analyste": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Column not found."
+   }
+  }
+ },
+ "relations de la source déléguée": {
+  "status": 200,
+  "body": []
+ },
+ "view-owners Boutique, admin": {
+  "status": 200,
+  "body": {
+   "owners": [],
+   "refused": [
+    {
+     "user": "embed-0e17624456fa63a4dfa9a4f8d0709373@b7b96f0c-8371-4349-a9a5-ac44e746407c",
+     "at": "2026-11-20T23:55:56.219Z"
+    },
+    {
+     "user": "embed-115a30fe6a12549c2db237fdc380f041",
+     "at": "2026-11-20T23:54:41.917Z"
+    },
+    {
+     "user": "embed-ba6b615110dc62eb45cc8ef5c135f555",
+     "at": "2026-11-20T23:54:41.843Z"
+    },
+    {
+     "user": "inconnu@x",
+     "at": "2026-11-20T20:32:32.038Z"
+    }
+   ]
+  }
+ },
+ "view-owners Boutique, analyste": {
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "FORBIDDEN",
+    "message": "This action requires administrator rights."
+   }
+  }
+ },
+ "view-owners de la source déléguée": {
+  "status": 200,
+  "body": {
+   "owners": [],
+   "refused": [
+    {
+     "user": "embed-115a30fe6a12549c2db237fdc380f041",
+     "at": "2026-11-20T23:54:41.917Z"
+    },
+    {
+     "user": "embed-ba6b615110dc62eb45cc8ef5c135f555",
+     "at": "2026-11-20T23:54:41.843Z"
+    }
+   ]
+  }
+ },
+ "view-owners introuvable": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "Source not found."
+   }
+  }
+ },
+ "accueil admin": {
+  "status": 200,
+  "body": [
+   {
+    "id": "048701c6-5c59-4f1b-8fc3-df85f9526a77:sum:montant_total",
+    "table": {
+     "id": "048701c6-5c59-4f1b-8fc3-df85f9526a77",
+     "label": "Commandes",
+     "qualified": "\"boutique\".\"public\".\"commandes\""
+    },
+    "fn": "sum",
+    "column": {
+     "name": "montant_total",
+     "label": "Montant total"
+    },
+    "value": 4079981.22,
+    "delta": 0.07501550618058997,
+    "points": [
+     {
+      "period": "2025-11-01",
+      "value": 361321.04
+     },
+     {
+      "period": "2025-12-01",
+      "value": 360675.38
+     },
+     {
+      "period": "2026-01-01",
+      "value": 357053.66
+     },
+     {
+      "period": "2026-02-01",
+      "value": 252799.16
+     },
+     {
+      "period": "2026-03-01",
+      "value": 298263.3
+     },
+     {
+      "period": "2026-04-01",
+      "value": 361476.9
+     },
+     {
+      "period": "2026-05-01",
+      "value": 348247.9
+     },
+     {
+      "period": "2026-06-01",
+      "value": 396102.52
+     },
+     {
+      "period": "2026-07-01",
+      "value": 371214.81
+     },
+     {
+      "period": "2026-08-01",
+      "value": 285333.45
+     },
+     {
+      "period": "2026-09-01",
+      "value": 331319.5
+     },
+     {
+      "period": "2026-10-01",
+      "value": 356173.6
+     }
+    ],
+    "value_column": {
+     "name": "sum:montant_total",
+     "label": "Somme de Montant total",
+     "role": "metric",
+     "type": "number",
+     "semantic": "amount",
+     "format": {
+      "currency": "EUR",
+      "number_style": "currency"
+     }
+    },
+    "period_column": {
+     "name": "passee_le",
+     "label": "Passée le : mois",
+     "role": "dimension",
+     "type": "date",
+     "unit": "month",
+     "source": {
+      "table": "048701c6-5c59-4f1b-8fc3-df85f9526a77",
+      "field": "passee_le",
+      "column": "d7513ef3-d972-4d96-8e94-8dd9521cb5a0"
+     },
+     "semantic": "created_at",
+     "format": {}
+    },
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "048701c6-5c59-4f1b-8fc3-df85f9526a77"
+     },
+     "filters": [
+      {
+       "column": {
+        "field": "passee_le"
+       },
+       "op": "date",
+       "values": [
+        "before:thismonth"
+       ]
+      }
+     ],
+     "aggregations": [
+      {
+       "fn": "sum",
+       "column": {
+        "field": "montant_total"
+       }
+      }
+     ],
+     "breakouts": [
+      {
+       "field": "passee_le",
+       "unit": "month"
+      }
+     ],
+     "sort": [
+      {
+       "target": {
+        "kind": "breakout",
+        "index": 0
+       },
+       "desc": true
+      }
+     ],
+     "limit": 12
+    }
+   },
+   {
+    "id": "71839bb0-940c-4b61-b8be-601216be3224:sum:montant",
+    "table": {
+     "id": "71839bb0-940c-4b61-b8be-601216be3224",
+     "label": "Dépenses marketing",
+     "qualified": "\"boutique\".\"public\".\"depenses_marketing\""
+    },
+    "fn": "sum",
+    "column": {
+     "name": "montant",
+     "label": "Montant"
+    },
+    "value": 177635.95,
+    "delta": 0.16946871987956671,
+    "points": [
+     {
+      "period": "2025-11-01",
+      "value": 11876.17
+     },
+     {
+      "period": "2025-12-01",
+      "value": 13025.06
+     },
+     {
+      "period": "2026-01-01",
+      "value": 13517.03
+     },
+     {
+      "period": "2026-02-01",
+      "value": 12241.34
+     },
+     {
+      "period": "2026-03-01",
+      "value": 13865.13
+     },
+     {
+      "period": "2026-04-01",
+      "value": 14723.08
+     },
+     {
+      "period": "2026-05-01",
+      "value": 15050.45
+     },
+     {
+      "period": "2026-06-01",
+      "value": 14804.44
+     },
+     {
+      "period": "2026-07-01",
+      "value": 17781.68
+     },
+     {
+      "period": "2026-08-01",
+      "value": 17101.7
+     },
+     {
+      "period": "2026-09-01",
+      "value": 15510.65
+     },
+     {
+      "period": "2026-10-01",
+      "value": 18139.22
+     }
+    ],
+    "value_column": {
+     "name": "sum:montant",
+     "label": "Somme de Montant",
+     "role": "metric",
+     "type": "number",
+     "semantic": "amount",
+     "format": {
+      "currency": "EUR",
+      "number_style": "currency"
+     }
+    },
+    "period_column": {
+     "name": "mois",
+     "label": "Mois : mois",
+     "role": "dimension",
+     "type": "date",
+     "unit": "month",
+     "source": {
+      "table": "71839bb0-940c-4b61-b8be-601216be3224",
+      "field": "mois",
+      "column": "de0fa876-4d3e-4778-83d9-2af1eaa6afdb"
+     },
+     "semantic": "event_at",
+     "format": {}
+    },
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "71839bb0-940c-4b61-b8be-601216be3224"
+     },
+     "filters": [
+      {
+       "column": {
+        "field": "mois"
+       },
+       "op": "date",
+       "values": [
+        "before:thismonth"
+       ]
+      }
+     ],
+     "aggregations": [
+      {
+       "fn": "sum",
+       "column": {
+        "field": "montant"
+       }
+      }
+     ],
+     "breakouts": [
+      {
+       "field": "mois",
+       "unit": "month"
+      }
+     ],
+     "sort": [
+      {
+       "target": {
+        "kind": "breakout",
+        "index": 0
+       },
+       "desc": true
+      }
+     ],
+     "limit": 12
+    }
+   },
+   {
+    "id": "5de803c2-a89f-4c98-bf42-2ca624e3c08c:avg:note",
+    "table": {
+     "id": "5de803c2-a89f-4c98-bf42-2ca624e3c08c",
+     "label": "Avis",
+     "qualified": "\"boutique\".\"public\".\"avis\""
+    },
+    "fn": "avg",
+    "column": {
+     "name": "note",
+     "label": "Note"
+    },
+    "value": 4.0664456832906435,
+    "delta": -0.039064473903963545,
+    "points": [
+     {
+      "period": "2025-11-01",
+      "value": 4.25103734439834
+     },
+     {
+      "period": "2025-12-01",
+      "value": 4.183791606367583
+     },
+     {
+      "period": "2026-01-01",
+      "value": 4.244027303754266
+     },
+     {
+      "period": "2026-02-01",
+      "value": 4.196936542669584
+     },
+     {
+      "period": "2026-03-01",
+      "value": 4.248275862068965
+     },
+     {
+      "period": "2026-04-01",
+      "value": 4.186550976138829
+     },
+     {
+      "period": "2026-05-01",
+      "value": 4.030249110320285
+     },
+     {
+      "period": "2026-06-01",
+      "value": 3.9853747714808043
+     },
+     {
+      "period": "2026-07-01",
+      "value": 4.1609022556390975
+     },
+     {
+      "period": "2026-08-01",
+      "value": 4.199170124481328
+     },
+     {
+      "period": "2026-09-01",
+      "value": 3.740899357601713
+     },
+     {
+      "period": "2026-10-01",
+      "value": 3.5947630922693268
+     }
+    ],
+    "value_column": {
+     "name": "avg:note",
+     "label": "Moyenne de Note",
+     "role": "metric",
+     "type": "number",
+     "semantic": "rating",
+     "format": {
+      "rating_max": 5,
+      "number_style": "integer"
+     }
+    },
+    "period_column": {
+     "name": "publie_le",
+     "label": "Publié le : mois",
+     "role": "dimension",
+     "type": "date",
+     "unit": "month",
+     "source": {
+      "table": "5de803c2-a89f-4c98-bf42-2ca624e3c08c",
+      "field": "publie_le",
+      "column": "1c194d5d-0c03-4aad-ac35-5afda358e748"
+     },
+     "semantic": "created_at",
+     "format": {}
+    },
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "5de803c2-a89f-4c98-bf42-2ca624e3c08c"
+     },
+     "filters": [
+      {
+       "column": {
+        "field": "publie_le"
+       },
+       "op": "date",
+       "values": [
+        "before:thismonth"
+       ]
+      }
+     ],
+     "aggregations": [
+      {
+       "fn": "avg",
+       "column": {
+        "field": "note"
+       }
+      },
+      {
+       "fn": "count"
+      }
+     ],
+     "breakouts": [
+      {
+       "field": "publie_le",
+       "unit": "month"
+      }
+     ],
+     "sort": [
+      {
+       "target": {
+        "kind": "breakout",
+        "index": 0
+       },
+       "desc": true
+      }
+     ],
+     "limit": 12
+    }
+   },
+   {
+    "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82:avg:satisfaction",
+    "table": {
+     "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82",
+     "label": "Tickets",
+     "qualified": "\"support\".\"support\".\"tickets\""
+    },
+    "fn": "avg",
+    "column": {
+     "name": "satisfaction",
+     "label": "Satisfaction"
+    },
+    "value": 4.023783721194777,
+    "delta": 0.13489298637308497,
+    "points": [
+     {
+      "period": "2025-11-01",
+      "value": 4.228915662650603
+     },
+     {
+      "period": "2025-12-01",
+      "value": 4.091743119266055
+     },
+     {
+      "period": "2026-01-01",
+      "value": 4.448717948717949
+     },
+     {
+      "period": "2026-02-01",
+      "value": 4.172413793103448
+     },
+     {
+      "period": "2026-03-01",
+      "value": 4.176470588235294
+     },
+     {
+      "period": "2026-04-01",
+      "value": 4.25
+     },
+     {
+      "period": "2026-05-01",
+      "value": 4.2317073170731705
+     },
+     {
+      "period": "2026-06-01",
+      "value": 3.9603658536585367
+     },
+     {
+      "period": "2026-07-01",
+      "value": 4.104790419161676
+     },
+     {
+      "period": "2026-08-01",
+      "value": 4.092307692307692
+     },
+     {
+      "period": "2026-09-01",
+      "value": 3.5210084033613445
+     },
+     {
+      "period": "2026-10-01",
+      "value": 3.995967741935484
+     }
+    ],
+    "value_column": {
+     "name": "avg:satisfaction",
+     "label": "Moyenne de Satisfaction",
+     "role": "metric",
+     "type": "number",
+     "semantic": "rating",
+     "format": {
+      "decimals": 1,
+      "rating_max": 5,
+      "number_style": "decimal"
+     }
+    },
+    "period_column": {
+     "name": "cree_le",
+     "label": "Créé le : mois",
+     "role": "dimension",
+     "type": "date",
+     "unit": "month",
+     "source": {
+      "table": "16eb0396-fab2-4991-a62e-27b3d4ca7f82",
+      "field": "cree_le",
+      "column": "a44ff252-33d3-4e95-9981-d41dea8fb7eb"
+     },
+     "semantic": "created_at",
+     "format": {}
+    },
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82"
+     },
+     "filters": [
+      {
+       "column": {
+        "field": "cree_le"
+       },
+       "op": "date",
+       "values": [
+        "before:thismonth"
+       ]
+      }
+     ],
+     "aggregations": [
+      {
+       "fn": "avg",
+       "column": {
+        "field": "satisfaction"
+       }
+      },
+      {
+       "fn": "count"
+      }
+     ],
+     "breakouts": [
+      {
+       "field": "cree_le",
+       "unit": "month"
+      }
+     ],
+     "sort": [
+      {
+       "target": {
+        "kind": "breakout",
+        "index": 0
+       },
+       "desc": true
+      }
+     ],
+     "limit": 12
+    }
+   },
+   {
+    "id": "fd158db1-ca42-46fb-8130-1140cdd3b6ca:avg:note_moyenne",
+    "table": {
+     "id": "fd158db1-ca42-46fb-8130-1140cdd3b6ca",
+     "label": "Produits",
+     "qualified": "\"boutique\".\"public\".\"produits\""
+    },
+    "fn": "avg",
+    "column": {
+     "name": "note_moyenne",
+     "label": "Note moyenne"
+    },
+    "value": 4.1485714285714295,
+    "delta": -0.02293577981651388,
+    "points": [
+     {
+      "period": "2023-05-01",
+      "value": 4.21
+     },
+     {
+      "period": "2023-06-01",
+      "value": 4.1
+     },
+     {
+      "period": "2023-07-01",
+      "value": 4.26
+     },
+     {
+      "period": "2023-08-01",
+      "value": 4.08
+     },
+     {
+      "period": "2023-09-01",
+      "value": 4.2
+     },
+     {
+      "period": "2023-10-01",
+      "value": 4.28
+     },
+     {
+      "period": "2024-12-01",
+      "value": 4.5
+     },
+     {
+      "period": "2025-07-01",
+      "value": 4.13
+     },
+     {
+      "period": "2025-12-01",
+      "value": 4.47
+     },
+     {
+      "period": "2026-04-01",
+      "value": 2.43
+     },
+     {
+      "period": "2026-06-01",
+      "value": 4.36
+     },
+     {
+      "period": "2026-08-01",
+      "value": 4.26
+     }
+    ],
+    "value_column": {
+     "name": "avg:note_moyenne",
+     "label": "Moyenne de Note moyenne",
+     "role": "metric",
+     "type": "number",
+     "semantic": "rating",
+     "format": {
+      "decimals": 2,
+      "rating_max": 5,
+      "number_style": "decimal"
+     }
+    },
+    "period_column": {
+     "name": "cree_le",
+     "label": "Mis en vente le : mois",
+     "role": "dimension",
+     "type": "date",
+     "unit": "month",
+     "source": {
+      "table": "fd158db1-ca42-46fb-8130-1140cdd3b6ca",
+      "field": "cree_le",
+      "column": "4457c78f-df97-469c-982b-66aa84341946"
+     },
+     "semantic": "created_at",
+     "format": {}
+    },
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "fd158db1-ca42-46fb-8130-1140cdd3b6ca"
+     },
+     "filters": [
+      {
+       "column": {
+        "field": "cree_le"
+       },
+       "op": "date",
+       "values": [
+        "before:thismonth"
+       ]
+      }
+     ],
+     "aggregations": [
+      {
+       "fn": "avg",
+       "column": {
+        "field": "note_moyenne"
+       }
+      },
+      {
+       "fn": "count"
+      }
+     ],
+     "breakouts": [
+      {
+       "field": "cree_le",
+       "unit": "month"
+      }
+     ],
+     "sort": [
+      {
+       "target": {
+        "kind": "breakout",
+        "index": 0
+       },
+       "desc": true
+      }
+     ],
+     "limit": 12
+    }
+   },
+   {
+    "id": "d41d8503-b388-45c7-adf9-e28aec5d1457:count:",
+    "table": {
+     "id": "d41d8503-b388-45c7-adf9-e28aec5d1457",
+     "label": "Événements web",
+     "qualified": "\"support\".\"support\".\"evenements_web\""
+    },
+    "fn": "count",
+    "column": null,
+    "value": 111020,
+    "delta": 0.08560570275260874,
+    "points": [
+     {
+      "period": "2026-08-01",
+      "value": 13885
+     },
+     {
+      "period": "2026-09-01",
+      "value": 46574
+     },
+     {
+      "period": "2026-10-01",
+      "value": 50561
+     }
+    ],
+    "value_column": {
+     "name": "count",
+     "label": "Nombre de lignes",
+     "role": "metric",
+     "type": "number"
+    },
+    "period_column": {
+     "name": "survenu_le",
+     "label": "Survenu le : mois",
+     "role": "dimension",
+     "type": "date",
+     "unit": "month",
+     "source": {
+      "table": "d41d8503-b388-45c7-adf9-e28aec5d1457",
+      "field": "survenu_le",
+      "column": "5242e50b-71ac-450f-92e6-3a5c8f899516"
+     },
+     "semantic": "event_at",
+     "format": {}
+    },
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "d41d8503-b388-45c7-adf9-e28aec5d1457"
+     },
+     "filters": [
+      {
+       "column": {
+        "field": "survenu_le"
+       },
+       "op": "date",
+       "values": [
+        "before:thismonth"
+       ]
+      }
+     ],
+     "aggregations": [
+      {
+       "fn": "count"
+      }
+     ],
+     "breakouts": [
+      {
+       "field": "survenu_le",
+       "unit": "month"
+      }
+     ],
+     "sort": [
+      {
+       "target": {
+        "kind": "breakout",
+        "index": 0
+       },
+       "desc": true
+      }
+     ],
+     "limit": 12
+    }
+   }
+  ]
+ },
+ "accueil analyste": {
+  "status": 200,
+  "body": [
+   {
+    "id": "048701c6-5c59-4f1b-8fc3-df85f9526a77:sum:montant_total",
+    "table": {
+     "id": "048701c6-5c59-4f1b-8fc3-df85f9526a77",
+     "label": "Commandes",
+     "qualified": "\"boutique\".\"public\".\"commandes\""
+    },
+    "fn": "sum",
+    "column": {
+     "name": "montant_total",
+     "label": "Montant total"
+    },
+    "value": 1804069.7700000003,
+    "delta": 0.19932170503025637,
+    "points": [
+     {
+      "period": "2025-11-01",
+      "value": 160577.44
+     },
+     {
+      "period": "2025-12-01",
+      "value": 161462.94
+     },
+     {
+      "period": "2026-01-01",
+      "value": 157317.77
+     },
+     {
+      "period": "2026-02-01",
+      "value": 108861.57
+     },
+     {
+      "period": "2026-03-01",
+      "value": 127539.5
+     },
+     {
+      "period": "2026-04-01",
+      "value": 153902.9
+     },
+     {
+      "period": "2026-05-01",
+      "value": 148798.7
+     },
+     {
+      "period": "2026-06-01",
+      "value": 177473.88
+     },
+     {
+      "period": "2026-07-01",
+      "value": 155244.02
+     },
+     {
+      "period": "2026-08-01",
+      "value": 130075.05
+     },
+     {
+      "period": "2026-09-01",
+      "value": 146779.8
+     },
+     {
+      "period": "2026-10-01",
+      "value": 176036.2
+     }
+    ],
+    "value_column": {
+     "name": "sum:montant_total",
+     "label": "Somme de Montant total",
+     "role": "metric",
+     "type": "number",
+     "semantic": "amount",
+     "format": {
+      "currency": "EUR",
+      "number_style": "currency"
+     }
+    },
+    "period_column": {
+     "name": "passee_le",
+     "label": "Passée le : mois",
+     "role": "dimension",
+     "type": "date",
+     "unit": "month",
+     "source": {
+      "table": "048701c6-5c59-4f1b-8fc3-df85f9526a77",
+      "field": "passee_le",
+      "column": "d7513ef3-d972-4d96-8e94-8dd9521cb5a0"
+     },
+     "semantic": "created_at",
+     "format": {}
+    },
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "048701c6-5c59-4f1b-8fc3-df85f9526a77"
+     },
+     "filters": [
+      {
+       "column": {
+        "field": "passee_le"
+       },
+       "op": "date",
+       "values": [
+        "before:thismonth"
+       ]
+      }
+     ],
+     "aggregations": [
+      {
+       "fn": "sum",
+       "column": {
+        "field": "montant_total"
+       }
+      }
+     ],
+     "breakouts": [
+      {
+       "field": "passee_le",
+       "unit": "month"
+      }
+     ],
+     "sort": [
+      {
+       "target": {
+        "kind": "breakout",
+        "index": 0
+       },
+       "desc": true
+      }
+     ],
+     "limit": 12
+    }
+   },
+   {
+    "id": "71839bb0-940c-4b61-b8be-601216be3224:sum:montant",
+    "table": {
+     "id": "71839bb0-940c-4b61-b8be-601216be3224",
+     "label": "Dépenses marketing",
+     "qualified": "\"boutique\".\"public\".\"depenses_marketing\""
+    },
+    "fn": "sum",
+    "column": {
+     "name": "montant",
+     "label": "Montant"
+    },
+    "value": 177635.95,
+    "delta": 0.16946871987956671,
+    "points": [
+     {
+      "period": "2025-11-01",
+      "value": 11876.17
+     },
+     {
+      "period": "2025-12-01",
+      "value": 13025.06
+     },
+     {
+      "period": "2026-01-01",
+      "value": 13517.03
+     },
+     {
+      "period": "2026-02-01",
+      "value": 12241.34
+     },
+     {
+      "period": "2026-03-01",
+      "value": 13865.13
+     },
+     {
+      "period": "2026-04-01",
+      "value": 14723.08
+     },
+     {
+      "period": "2026-05-01",
+      "value": 15050.45
+     },
+     {
+      "period": "2026-06-01",
+      "value": 14804.44
+     },
+     {
+      "period": "2026-07-01",
+      "value": 17781.68
+     },
+     {
+      "period": "2026-08-01",
+      "value": 17101.7
+     },
+     {
+      "period": "2026-09-01",
+      "value": 15510.65
+     },
+     {
+      "period": "2026-10-01",
+      "value": 18139.22
+     }
+    ],
+    "value_column": {
+     "name": "sum:montant",
+     "label": "Somme de Montant",
+     "role": "metric",
+     "type": "number",
+     "semantic": "amount",
+     "format": {
+      "currency": "EUR",
+      "number_style": "currency"
+     }
+    },
+    "period_column": {
+     "name": "mois",
+     "label": "Mois : mois",
+     "role": "dimension",
+     "type": "date",
+     "unit": "month",
+     "source": {
+      "table": "71839bb0-940c-4b61-b8be-601216be3224",
+      "field": "mois",
+      "column": "de0fa876-4d3e-4778-83d9-2af1eaa6afdb"
+     },
+     "semantic": "event_at",
+     "format": {}
+    },
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "71839bb0-940c-4b61-b8be-601216be3224"
+     },
+     "filters": [
+      {
+       "column": {
+        "field": "mois"
+       },
+       "op": "date",
+       "values": [
+        "before:thismonth"
+       ]
+      }
+     ],
+     "aggregations": [
+      {
+       "fn": "sum",
+       "column": {
+        "field": "montant"
+       }
+      }
+     ],
+     "breakouts": [
+      {
+       "field": "mois",
+       "unit": "month"
+      }
+     ],
+     "sort": [
+      {
+       "target": {
+        "kind": "breakout",
+        "index": 0
+       },
+       "desc": true
+      }
+     ],
+     "limit": 12
+    }
+   },
+   {
+    "id": "5de803c2-a89f-4c98-bf42-2ca624e3c08c:avg:note",
+    "table": {
+     "id": "5de803c2-a89f-4c98-bf42-2ca624e3c08c",
+     "label": "Avis",
+     "qualified": "\"boutique\".\"public\".\"avis\""
+    },
+    "fn": "avg",
+    "column": {
+     "name": "note",
+     "label": "Note"
+    },
+    "value": 4.0664456832906435,
+    "delta": -0.039064473903963545,
+    "points": [
+     {
+      "period": "2025-11-01",
+      "value": 4.25103734439834
+     },
+     {
+      "period": "2025-12-01",
+      "value": 4.183791606367583
+     },
+     {
+      "period": "2026-01-01",
+      "value": 4.244027303754266
+     },
+     {
+      "period": "2026-02-01",
+      "value": 4.196936542669584
+     },
+     {
+      "period": "2026-03-01",
+      "value": 4.248275862068965
+     },
+     {
+      "period": "2026-04-01",
+      "value": 4.186550976138829
+     },
+     {
+      "period": "2026-05-01",
+      "value": 4.030249110320285
+     },
+     {
+      "period": "2026-06-01",
+      "value": 3.9853747714808043
+     },
+     {
+      "period": "2026-07-01",
+      "value": 4.1609022556390975
+     },
+     {
+      "period": "2026-08-01",
+      "value": 4.199170124481328
+     },
+     {
+      "period": "2026-09-01",
+      "value": 3.740899357601713
+     },
+     {
+      "period": "2026-10-01",
+      "value": 3.5947630922693268
+     }
+    ],
+    "value_column": {
+     "name": "avg:note",
+     "label": "Moyenne de Note",
+     "role": "metric",
+     "type": "number",
+     "semantic": "rating",
+     "format": {
+      "rating_max": 5,
+      "number_style": "integer"
+     }
+    },
+    "period_column": {
+     "name": "publie_le",
+     "label": "Publié le : mois",
+     "role": "dimension",
+     "type": "date",
+     "unit": "month",
+     "source": {
+      "table": "5de803c2-a89f-4c98-bf42-2ca624e3c08c",
+      "field": "publie_le",
+      "column": "1c194d5d-0c03-4aad-ac35-5afda358e748"
+     },
+     "semantic": "created_at",
+     "format": {}
+    },
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "5de803c2-a89f-4c98-bf42-2ca624e3c08c"
+     },
+     "filters": [
+      {
+       "column": {
+        "field": "publie_le"
+       },
+       "op": "date",
+       "values": [
+        "before:thismonth"
+       ]
+      }
+     ],
+     "aggregations": [
+      {
+       "fn": "avg",
+       "column": {
+        "field": "note"
+       }
+      },
+      {
+       "fn": "count"
+      }
+     ],
+     "breakouts": [
+      {
+       "field": "publie_le",
+       "unit": "month"
+      }
+     ],
+     "sort": [
+      {
+       "target": {
+        "kind": "breakout",
+        "index": 0
+       },
+       "desc": true
+      }
+     ],
+     "limit": 12
+    }
+   },
+   {
+    "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82:avg:satisfaction",
+    "table": {
+     "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82",
+     "label": "Tickets",
+     "qualified": "\"support\".\"support\".\"tickets\""
+    },
+    "fn": "avg",
+    "column": {
+     "name": "satisfaction",
+     "label": "Satisfaction"
+    },
+    "value": 4.023783721194777,
+    "delta": 0.13489298637308497,
+    "points": [
+     {
+      "period": "2025-11-01",
+      "value": 4.228915662650603
+     },
+     {
+      "period": "2025-12-01",
+      "value": 4.091743119266055
+     },
+     {
+      "period": "2026-01-01",
+      "value": 4.448717948717949
+     },
+     {
+      "period": "2026-02-01",
+      "value": 4.172413793103448
+     },
+     {
+      "period": "2026-03-01",
+      "value": 4.176470588235294
+     },
+     {
+      "period": "2026-04-01",
+      "value": 4.25
+     },
+     {
+      "period": "2026-05-01",
+      "value": 4.2317073170731705
+     },
+     {
+      "period": "2026-06-01",
+      "value": 3.9603658536585367
+     },
+     {
+      "period": "2026-07-01",
+      "value": 4.104790419161676
+     },
+     {
+      "period": "2026-08-01",
+      "value": 4.092307692307692
+     },
+     {
+      "period": "2026-09-01",
+      "value": 3.5210084033613445
+     },
+     {
+      "period": "2026-10-01",
+      "value": 3.995967741935484
+     }
+    ],
+    "value_column": {
+     "name": "avg:satisfaction",
+     "label": "Moyenne de Satisfaction",
+     "role": "metric",
+     "type": "number",
+     "semantic": "rating",
+     "format": {
+      "decimals": 1,
+      "rating_max": 5,
+      "number_style": "decimal"
+     }
+    },
+    "period_column": {
+     "name": "cree_le",
+     "label": "Créé le : mois",
+     "role": "dimension",
+     "type": "date",
+     "unit": "month",
+     "source": {
+      "table": "16eb0396-fab2-4991-a62e-27b3d4ca7f82",
+      "field": "cree_le",
+      "column": "a44ff252-33d3-4e95-9981-d41dea8fb7eb"
+     },
+     "semantic": "created_at",
+     "format": {}
+    },
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82"
+     },
+     "filters": [
+      {
+       "column": {
+        "field": "cree_le"
+       },
+       "op": "date",
+       "values": [
+        "before:thismonth"
+       ]
+      }
+     ],
+     "aggregations": [
+      {
+       "fn": "avg",
+       "column": {
+        "field": "satisfaction"
+       }
+      },
+      {
+       "fn": "count"
+      }
+     ],
+     "breakouts": [
+      {
+       "field": "cree_le",
+       "unit": "month"
+      }
+     ],
+     "sort": [
+      {
+       "target": {
+        "kind": "breakout",
+        "index": 0
+       },
+       "desc": true
+      }
+     ],
+     "limit": 12
+    }
+   },
+   {
+    "id": "fd158db1-ca42-46fb-8130-1140cdd3b6ca:avg:note_moyenne",
+    "table": {
+     "id": "fd158db1-ca42-46fb-8130-1140cdd3b6ca",
+     "label": "Produits",
+     "qualified": "\"boutique\".\"public\".\"produits\""
+    },
+    "fn": "avg",
+    "column": {
+     "name": "note_moyenne",
+     "label": "Note moyenne"
+    },
+    "value": 4.1485714285714295,
+    "delta": -0.02293577981651388,
+    "points": [
+     {
+      "period": "2023-05-01",
+      "value": 4.21
+     },
+     {
+      "period": "2023-06-01",
+      "value": 4.1
+     },
+     {
+      "period": "2023-07-01",
+      "value": 4.26
+     },
+     {
+      "period": "2023-08-01",
+      "value": 4.08
+     },
+     {
+      "period": "2023-09-01",
+      "value": 4.2
+     },
+     {
+      "period": "2023-10-01",
+      "value": 4.28
+     },
+     {
+      "period": "2024-12-01",
+      "value": 4.5
+     },
+     {
+      "period": "2025-07-01",
+      "value": 4.13
+     },
+     {
+      "period": "2025-12-01",
+      "value": 4.47
+     },
+     {
+      "period": "2026-04-01",
+      "value": 2.43
+     },
+     {
+      "period": "2026-06-01",
+      "value": 4.36
+     },
+     {
+      "period": "2026-08-01",
+      "value": 4.26
+     }
+    ],
+    "value_column": {
+     "name": "avg:note_moyenne",
+     "label": "Moyenne de Note moyenne",
+     "role": "metric",
+     "type": "number",
+     "semantic": "rating",
+     "format": {
+      "decimals": 2,
+      "rating_max": 5,
+      "number_style": "decimal"
+     }
+    },
+    "period_column": {
+     "name": "cree_le",
+     "label": "Mis en vente le : mois",
+     "role": "dimension",
+     "type": "date",
+     "unit": "month",
+     "source": {
+      "table": "fd158db1-ca42-46fb-8130-1140cdd3b6ca",
+      "field": "cree_le",
+      "column": "4457c78f-df97-469c-982b-66aa84341946"
+     },
+     "semantic": "created_at",
+     "format": {}
+    },
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "fd158db1-ca42-46fb-8130-1140cdd3b6ca"
+     },
+     "filters": [
+      {
+       "column": {
+        "field": "cree_le"
+       },
+       "op": "date",
+       "values": [
+        "before:thismonth"
+       ]
+      }
+     ],
+     "aggregations": [
+      {
+       "fn": "avg",
+       "column": {
+        "field": "note_moyenne"
+       }
+      },
+      {
+       "fn": "count"
+      }
+     ],
+     "breakouts": [
+      {
+       "field": "cree_le",
+       "unit": "month"
+      }
+     ],
+     "sort": [
+      {
+       "target": {
+        "kind": "breakout",
+        "index": 0
+       },
+       "desc": true
+      }
+     ],
+     "limit": 12
+    }
+   },
+   {
+    "id": "d41d8503-b388-45c7-adf9-e28aec5d1457:count:",
+    "table": {
+     "id": "d41d8503-b388-45c7-adf9-e28aec5d1457",
+     "label": "Événements web",
+     "qualified": "\"support\".\"support\".\"evenements_web\""
+    },
+    "fn": "count",
+    "column": null,
+    "value": 111020,
+    "delta": 0.08560570275260874,
+    "points": [
+     {
+      "period": "2026-08-01",
+      "value": 13885
+     },
+     {
+      "period": "2026-09-01",
+      "value": 46574
+     },
+     {
+      "period": "2026-10-01",
+      "value": 50561
+     }
+    ],
+    "value_column": {
+     "name": "count",
+     "label": "Nombre de lignes",
+     "role": "metric",
+     "type": "number"
+    },
+    "period_column": {
+     "name": "survenu_le",
+     "label": "Survenu le : mois",
+     "role": "dimension",
+     "type": "date",
+     "unit": "month",
+     "source": {
+      "table": "d41d8503-b388-45c7-adf9-e28aec5d1457",
+      "field": "survenu_le",
+      "column": "5242e50b-71ac-450f-92e6-3a5c8f899516"
+     },
+     "semantic": "event_at",
+     "format": {}
+    },
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "d41d8503-b388-45c7-adf9-e28aec5d1457"
+     },
+     "filters": [
+      {
+       "column": {
+        "field": "survenu_le"
+       },
+       "op": "date",
+       "values": [
+        "before:thismonth"
+       ]
+      }
+     ],
+     "aggregations": [
+      {
+       "fn": "count"
+      }
+     ],
+     "breakouts": [
+      {
+       "field": "survenu_le",
+       "unit": "month"
+      }
+     ],
+     "sort": [
+      {
+       "target": {
+        "kind": "breakout",
+        "index": 0
+       },
+       "desc": true
+      }
+     ],
+     "limit": 12
+    }
+   }
+  ]
+ },
+ "accueil lecteur hôte": {
+  "status": 200,
+  "body": [
+   {
+    "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82:avg:satisfaction",
+    "table": {
+     "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82",
+     "label": "Tickets",
+     "qualified": "\"support\".\"support\".\"tickets\""
+    },
+    "fn": "avg",
+    "column": {
+     "name": "satisfaction",
+     "label": "Satisfaction"
+    },
+    "value": 4.023783721194777,
+    "delta": 0.13489298637308497,
+    "points": [
+     {
+      "period": "2025-11-01",
+      "value": 4.228915662650603
+     },
+     {
+      "period": "2025-12-01",
+      "value": 4.091743119266055
+     },
+     {
+      "period": "2026-01-01",
+      "value": 4.448717948717949
+     },
+     {
+      "period": "2026-02-01",
+      "value": 4.172413793103448
+     },
+     {
+      "period": "2026-03-01",
+      "value": 4.176470588235294
+     },
+     {
+      "period": "2026-04-01",
+      "value": 4.25
+     },
+     {
+      "period": "2026-05-01",
+      "value": 4.2317073170731705
+     },
+     {
+      "period": "2026-06-01",
+      "value": 3.9603658536585367
+     },
+     {
+      "period": "2026-07-01",
+      "value": 4.104790419161676
+     },
+     {
+      "period": "2026-08-01",
+      "value": 4.092307692307692
+     },
+     {
+      "period": "2026-09-01",
+      "value": 3.5210084033613445
+     },
+     {
+      "period": "2026-10-01",
+      "value": 3.995967741935484
+     }
+    ],
+    "value_column": {
+     "name": "avg:satisfaction",
+     "label": "Moyenne de Satisfaction",
+     "role": "metric",
+     "type": "number",
+     "semantic": "rating",
+     "format": {
+      "decimals": 1,
+      "rating_max": 5,
+      "number_style": "decimal"
+     }
+    },
+    "period_column": {
+     "name": "cree_le",
+     "label": "Créé le : mois",
+     "role": "dimension",
+     "type": "date",
+     "unit": "month",
+     "source": {
+      "table": "16eb0396-fab2-4991-a62e-27b3d4ca7f82",
+      "field": "cree_le",
+      "column": "a44ff252-33d3-4e95-9981-d41dea8fb7eb"
+     },
+     "semantic": "created_at",
+     "format": {}
+    },
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82"
+     },
+     "filters": [
+      {
+       "column": {
+        "field": "cree_le"
+       },
+       "op": "date",
+       "values": [
+        "before:thismonth"
+       ]
+      }
+     ],
+     "aggregations": [
+      {
+       "fn": "avg",
+       "column": {
+        "field": "satisfaction"
+       }
+      },
+      {
+       "fn": "count"
+      }
+     ],
+     "breakouts": [
+      {
+       "field": "cree_le",
+       "unit": "month"
+      }
+     ],
+     "sort": [
+      {
+       "target": {
+        "kind": "breakout",
+        "index": 0
+       },
+       "desc": true
+      }
+     ],
+     "limit": 12
+    }
+   },
+   {
+    "id": "d41d8503-b388-45c7-adf9-e28aec5d1457:count:",
+    "table": {
+     "id": "d41d8503-b388-45c7-adf9-e28aec5d1457",
+     "label": "Événements web",
+     "qualified": "\"support\".\"support\".\"evenements_web\""
+    },
+    "fn": "count",
+    "column": null,
+    "value": 111020,
+    "delta": 0.08560570275260874,
+    "points": [
+     {
+      "period": "2026-08-01",
+      "value": 13885
+     },
+     {
+      "period": "2026-09-01",
+      "value": 46574
+     },
+     {
+      "period": "2026-10-01",
+      "value": 50561
+     }
+    ],
+    "value_column": {
+     "name": "count",
+     "label": "Nombre de lignes",
+     "role": "metric",
+     "type": "number"
+    },
+    "period_column": {
+     "name": "survenu_le",
+     "label": "Survenu le : mois",
+     "role": "dimension",
+     "type": "date",
+     "unit": "month",
+     "source": {
+      "table": "d41d8503-b388-45c7-adf9-e28aec5d1457",
+      "field": "survenu_le",
+      "column": "5242e50b-71ac-450f-92e6-3a5c8f899516"
+     },
+     "semantic": "event_at",
+     "format": {}
+    },
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "d41d8503-b388-45c7-adf9-e28aec5d1457"
+     },
+     "filters": [
+      {
+       "column": {
+        "field": "survenu_le"
+       },
+       "op": "date",
+       "values": [
+        "before:thismonth"
+       ]
+      }
+     ],
+     "aggregations": [
+      {
+       "fn": "count"
+      }
+     ],
+     "breakouts": [
+      {
+       "field": "survenu_le",
+       "unit": "month"
+      }
+     ],
+     "sort": [
+      {
+       "target": {
+        "kind": "breakout",
+        "index": 0
+       },
+       "desc": true
+      }
+     ],
+     "limit": 12
+    }
+   },
+   {
+    "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82:count:",
+    "table": {
+     "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82",
+     "label": "Tickets",
+     "qualified": "\"support\".\"support\".\"tickets\""
+    },
+    "fn": "count",
+    "column": null,
+    "value": 2675,
+    "delta": 0.10601719197707736,
+    "points": [
+     {
+      "period": "2025-11-01",
+      "value": 123
+     },
+     {
+      "period": "2025-12-01",
+      "value": 155
+     },
+     {
+      "period": "2026-01-01",
+      "value": 124
+     },
+     {
+      "period": "2026-02-01",
+      "value": 92
+     },
+     {
+      "period": "2026-03-01",
+      "value": 90
+     },
+     {
+      "period": "2026-04-01",
+      "value": 114
+     },
+     {
+      "period": "2026-05-01",
+      "value": 142
+     },
+     {
+      "period": "2026-06-01",
+      "value": 504
+     },
+     {
+      "period": "2026-07-01",
+      "value": 492
+     },
+     {
+      "period": "2026-08-01",
+      "value": 104
+     },
+     {
+      "period": "2026-09-01",
+      "value": 349
+     },
+     {
+      "period": "2026-10-01",
+      "value": 386
+     }
+    ],
+    "value_column": {
+     "name": "count",
+     "label": "Nombre de lignes",
+     "role": "metric",
+     "type": "number"
+    },
+    "period_column": {
+     "name": "cree_le",
+     "label": "Créé le : mois",
+     "role": "dimension",
+     "type": "date",
+     "unit": "month",
+     "source": {
+      "table": "16eb0396-fab2-4991-a62e-27b3d4ca7f82",
+      "field": "cree_le",
+      "column": "a44ff252-33d3-4e95-9981-d41dea8fb7eb"
+     },
+     "semantic": "created_at",
+     "format": {}
+    },
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "16eb0396-fab2-4991-a62e-27b3d4ca7f82"
+     },
+     "filters": [
+      {
+       "column": {
+        "field": "cree_le"
+       },
+       "op": "date",
+       "values": [
+        "before:thismonth"
+       ]
+      }
+     ],
+     "aggregations": [
+      {
+       "fn": "count"
+      }
+     ],
+     "breakouts": [
+      {
+       "field": "cree_le",
+       "unit": "month"
+      }
+     ],
+     "sort": [
+      {
+       "target": {
+        "kind": "breakout",
+        "index": 0
+       },
+       "desc": true
+      }
+     ],
+     "limit": 12
+    }
+   },
+   {
+    "id": "d41d8503-b388-45c7-adf9-e28aec5d1457:avg:duree_s",
+    "table": {
+     "id": "d41d8503-b388-45c7-adf9-e28aec5d1457",
+     "label": "Événements web",
+     "qualified": "\"support\".\"support\".\"evenements_web\""
+    },
+    "fn": "avg",
+    "column": {
+     "name": "duree_s",
+     "label": "Durée"
+    },
+    "value": 41.44509097459917,
+    "delta": -0.004655299333782824,
+    "points": [
+     {
+      "period": "2026-08-01",
+      "value": 41.452646741087506
+     },
+     {
+      "period": "2026-09-01",
+      "value": 41.54468158199854
+     },
+     {
+      "period": "2026-10-01",
+      "value": 41.35127865350764
+     }
+    ],
+    "value_column": {
+     "name": "avg:duree_s",
+     "label": "Moyenne de Durée",
+     "role": "metric",
+     "type": "number",
+     "semantic": "duration",
+     "format": {
+      "number_style": "duration",
+      "duration_unit": "s"
+     }
+    },
+    "period_column": {
+     "name": "survenu_le",
+     "label": "Survenu le : mois",
+     "role": "dimension",
+     "type": "date",
+     "unit": "month",
+     "source": {
+      "table": "d41d8503-b388-45c7-adf9-e28aec5d1457",
+      "field": "survenu_le",
+      "column": "5242e50b-71ac-450f-92e6-3a5c8f899516"
+     },
+     "semantic": "event_at",
+     "format": {}
+    },
+    "query": {
+     "kind": "builder",
+     "source": {
+      "kind": "table",
+      "id": "d41d8503-b388-45c7-adf9-e28aec5d1457"
+     },
+     "filters": [
+      {
+       "column": {
+        "field": "survenu_le"
+       },
+       "op": "date",
+       "values": [
+        "before:thismonth"
+       ]
+      }
+     ],
+     "aggregations": [
+      {
+       "fn": "avg",
+       "column": {
+        "field": "duree_s"
+       }
+      },
+      {
+       "fn": "count"
+      }
+     ],
+     "breakouts": [
+      {
+       "field": "survenu_le",
+       "unit": "month"
+      }
+     ],
+     "sort": [
+      {
+       "target": {
+        "kind": "breakout",
+        "index": 0
+       },
+       "desc": true
+      }
+     ],
+     "limit": 12
+    }
+   }
+  ]
+ },
+ "accueil sans identité": {
+  "status": 401,
+  "body": {
+   "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "Sign in to continue."
+   }
+  }
+ },
+ "requête builder sur une table déléguée, lecteur hôte": {
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "DATA_ACCESS_DENIED",
+    "message": "Data access denied: table not found or not allowed."
+   }
+  }
+ },
+ "requête builder sur une table déléguée, analyste": {
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "DATA_ACCESS_DENIED",
+    "message": "Data access denied: table not found or not allowed."
+   }
+  }
+ },
+ "requête builder sur une table déléguée, admin": {
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "DATA_ACCESS_DENIED",
+    "message": "Data access denied: table not found or not allowed."
+   }
+  }
+ },
+ "SQL sur le catalogue délégué, lecteur hôte": {
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "DATA_ACCESS_DENIED",
+    "message": "Data access denied: Cannot select from columns [] in table or view basedb.b_t4z56fq_demo_atelier_lumen.factures"
+   }
+  }
+ },
+ "SQL sur le catalogue délégué, admin hôte": {
+  "status": 200,
+  "body": {
+   "columns": [
+    {
+     "name": "n",
+     "label": "N",
+     "role": "field",
+     "type": "number"
+    }
+   ],
+   "rows": [
+    [
+     7
+    ]
+   ],
+   "truncated": false,
+   "sql": "SELECT count(*) AS n FROM basedb.b_t4z56fq_demo_atelier_lumen.factures"
+  }
+ },
+ "SQL sur le catalogue délégué, analyste": {
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "DATA_ACCESS_DENIED",
+    "message": "Data access denied: Cannot access catalog basedb"
+   }
+  }
+ },
+ "SQL sur le catalogue délégué, admin": {
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "DATA_ACCESS_DENIED",
+    "message": "Data access denied: Cannot access catalog basedb"
+   }
+  }
+ },
+ "builder groupé sur une table déléguée, admin hôte": {
+  "status": 200,
+  "body": {
+   "columns": [
+    {
+     "name": "count",
+     "label": "Nombre de lignes",
+     "role": "metric",
+     "type": "number"
+    }
+   ],
+   "rows": [
+    [
+     5
+    ]
+   ],
+   "truncated": false,
+   "sql": "SELECT count(*) AS \"count\"\nFROM \"basedb\".\"b_t4z56fq_demo_atelier_lumen\".\"avis_clients\" AS \"s\""
+  }
+ },
+ "SQL natif sur la source déléguée, admin": {
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "DATA_ACCESS_DENIED",
+    "message": "Native SQL is reserved for people without row or column restrictions on this source."
+   }
+  }
+ },
+ "source de l'hôte : sans jeton": {
+  "status": 401,
+  "body": {
+   "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "Jeton de l'application hôte invalide."
+   }
+  }
+ },
+ "source de l'hôte : jeton de personne": {
+  "status": 401,
+  "body": {
+   "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "Jeton de l'application hôte invalide."
+   }
+  }
+ },
+ "source de l'hôte : description incomplète": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "« host » manquant."
+   }
+  }
+ },
+ "source de l'hôte : catalogue invalide": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Nom de catalogue invalide : « Pas-Un-Nom »."
+   }
+  }
+ },
+ "source de l'hôte : corps illisible": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "« catalog » manquant."
+   }
+  }
+ },
+ "source de l'hôte : catalogue créé à la main": {
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "CONFLICT",
+    "message": "Le catalogue « boutique » existe déjà, créé à la main."
+   }
+  }
+ }
+}

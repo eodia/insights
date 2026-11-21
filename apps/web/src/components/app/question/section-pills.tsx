@@ -1,15 +1,21 @@
 'use client'
 
+import { type RefObject, useEffect, useRef, useState } from 'react'
 import { TabRow } from '@/components/ui/tab-row'
 import { cn } from '@/lib/utils'
-import { type RefObject, useEffect, useRef, useState } from 'react'
 
 /**
  * A pill for each section of a long panel — those marked `data-anchor` in `content` —, to go
  * straight to it; the one being read is lit as the panel scrolls. Meant for a header pinned at
  * the top of the panel, which the sections then stop under.
  */
-export function SectionPills({ content, className }: { content: RefObject<HTMLElement | null>; className?: string }) {
+export function SectionPills({
+  content,
+  className,
+}: {
+  content: RefObject<HTMLElement | null>
+  className?: string
+}) {
   const [titles, setTitles] = useState<string[]>([])
   const [active, setActive] = useState<string | null>(null)
   const self = useRef<HTMLDivElement>(null)
@@ -22,7 +28,8 @@ export function SectionPills({ content, className }: { content: RefObject<HTMLEl
     if (!root || !scroller) return
     const anchors = () => [...root.querySelectorAll<HTMLElement>('[data-anchor]')]
     // Where a section stops: under the pinned header.
-    const offset = () => (self.current?.closest<HTMLElement>('[data-pinned]')?.offsetHeight ?? 0) + 12
+    const offset = () =>
+      (self.current?.closest<HTMLElement>('[data-pinned]')?.offsetHeight ?? 0) + 12
     const read = () => {
       const list = [...new Set(anchors().map((a) => a.dataset.anchor ?? ''))].filter(Boolean)
       setTitles((t) => (t.join('\n') === list.join('\n') ? t : list))
@@ -57,9 +64,11 @@ export function SectionPills({ content, className }: { content: RefObject<HTMLEl
     const pill = self.current?.querySelector<HTMLElement>('[aria-current="true"]')
     const row = pill?.parentElement
     if (!pill || !row) return
-    const left = pill.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft
+    const left =
+      pill.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft
     if (left < row.scrollLeft + 16) row.scrollTo({ left: left - 16, behavior: 'smooth' })
-    else if (left + pill.offsetWidth > row.scrollLeft + row.clientWidth - 16) row.scrollTo({ left: left + pill.offsetWidth - row.clientWidth + 16, behavior: 'smooth' })
+    else if (left + pill.offsetWidth > row.scrollLeft + row.clientWidth - 16)
+      row.scrollTo({ left: left + pill.offsetWidth - row.clientWidth + 16, behavior: 'smooth' })
   }, [active])
 
   const go = (title: string) => {
@@ -67,8 +76,15 @@ export function SectionPills({ content, className }: { content: RefObject<HTMLEl
     const scroller = root?.parentElement
     const target = root?.querySelector<HTMLElement>(`[data-anchor="${CSS.escape(title)}"]`)
     if (!scroller || !target) return
+    // A folded section opens first: what it holds is what is sought.
+    target.dispatchEvent(new Event('section:open'))
     const pinned = self.current?.closest<HTMLElement>('[data-pinned]')?.offsetHeight ?? 0
-    const top = scroller.scrollTop + target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - pinned - 12
+    const top =
+      scroller.scrollTop +
+      target.getBoundingClientRect().top -
+      scroller.getBoundingClientRect().top -
+      pinned -
+      12
     chosen.current = title
     setActive(title)
     scroller.scrollTo({ top, behavior: 'smooth' })
@@ -86,7 +102,9 @@ export function SectionPills({ content, className }: { content: RefObject<HTMLEl
             aria-current={active === title}
             className={cn(
               'inline-flex h-7 shrink-0 items-center rounded-full px-2.5 text-[12.5px] whitespace-nowrap transition-colors',
-              active === title ? 'bg-primary/10 font-semibold text-primary' : 'bg-muted/70 text-muted-foreground hover:text-foreground',
+              active === title
+                ? 'bg-primary/10 font-semibold text-primary'
+                : 'bg-muted/70 text-muted-foreground hover:text-foreground',
             )}
           >
             {title}

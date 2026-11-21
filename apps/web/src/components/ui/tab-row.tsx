@@ -1,7 +1,7 @@
 'use client'
 
-import { cn } from '@/lib/utils'
 import { useEffect, useRef, useState } from 'react'
+import { cn } from '@/lib/utils'
 
 /**
  * A row of tabs that never overflows its pane: it scrolls sideways (no visible scrollbar),
@@ -43,11 +43,14 @@ export function TabRow({ className, children }: { className?: string; children: 
   // The active tab back in view when the tabs change; no state set here.
   useEffect(() => {
     const el = ref.current
-    const active = el?.querySelector<HTMLElement>('[aria-selected="true"],[data-state="active"],[data-active="true"]')
+    const active = el?.querySelector<HTMLElement>(
+      '[aria-selected="true"],[data-state="active"],[data-active="true"]',
+    )
     if (!el || !active) return
     const a = active.getBoundingClientRect()
     const r = el.getBoundingClientRect()
-    if (a.left < r.left || a.right > r.right) el.scrollLeft += a.left < r.left ? a.left - r.left - 16 : a.right - r.right + 16
+    if (a.left < r.left || a.right > r.right)
+      el.scrollLeft += a.left < r.left ? a.left - r.left - 16 : a.right - r.right + 16
   })
 
   return (

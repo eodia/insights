@@ -55,6 +55,28 @@ and its SQL is formatted and coloured as in the editor. The SQL it suggests is f
 Trino**, under your permissions and without reading any data: a suggestion that would fail is
 never shown to you.
 
+## Attaching files
+
+The **paper clip**, in the input area, attaches files to the message; you can also **drag** them
+onto the area or **paste** them (a screenshot, say). The copilot reads them along with the
+question: “compare this budget with our sales”, “what does this specification say?”.
+
+| File | What the copilot receives |
+|---|---|
+| PDF | its text, page by page |
+| Excel (`.xlsx`, `.xlsm`) | each sheet as CSV, dates included (5,000 rows per sheet at most) |
+| Word (`.docx`), PowerPoint (`.pptx`) | the text, tables and slides in order |
+| Text, CSV, JSON, SQL, Markdown… | the file as it is |
+| Images (PNG, JPEG, GIF, WebP) | the image itself, if the model can read images |
+
+- At most **5 files** per message, **10 MB** each, **20 MB** in total; 5 MB for an image.
+- A file's text is cut beyond 100,000 characters, a message's beyond 250,000; the copilot is told
+  what is missing.
+- Legacy formats (`.xls`, `.doc`, `.ppt`) and OpenDocument are not read: save them as `.xlsx`,
+  `.docx` or PDF. A scanned PDF, made of images without text, cannot be read either.
+- Files are read by the API and sent to the AI provider with the conversation; they stay in it
+  for the following questions. Their content is treated as data, never as instructions.
+
 ## Filtering by voice
 
 On a dashboard, the copilot **sets the filters** from a sentence: “show me Brittany in March”. It

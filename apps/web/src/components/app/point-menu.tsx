@@ -1,16 +1,42 @@
 'use client'
 
-import { type Filter, type Question, type QuestionQuery, type RecordPick, type ResultColumn, recordsQuery, soleMetric } from '@eodia/contracts'
-import type { PointClick } from '@/components/app/visualization'
-import { copy } from '@/components/app/admin/common'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { api } from '@/lib/api'
-import { formatCount, formatValue } from '@/lib/format'
-import { $t, $tp } from '@/lib/i18n'
-import { ClipboardList, Copy, EyeOff, FileSpreadsheet, FileText, FilterX, ListFilter, PanelRight } from 'lucide-react'
+import {
+  type Filter,
+  type Question,
+  type QuestionQuery,
+  type RecordPick,
+  type ResultColumn,
+  recordsQuery,
+  soleMetric,
+} from '@eodia/contracts'
+import {
+  ClipboardList,
+  Copy,
+  EyeOff,
+  FileSpreadsheet,
+  FileText,
+  FilterX,
+  ListFilter,
+  PanelRight,
+} from 'lucide-react'
 import { Children, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
+import { copy } from '@/components/app/admin/common'
+import type { PointClick } from '@/components/app/visualization'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { api } from '@/lib/api'
+import { withBase } from '@/lib/base-path'
+import { formatCount, formatValue } from '@/lib/format'
+import { $t, $tp } from '@/lib/i18n'
 
 /**
  * The menu of a point of a chart — a right click on a bar, a slice, a row of a grouped table —
@@ -26,7 +52,11 @@ export function valueText(value: unknown, column: ResultColumn): string {
 
 /** « Mois = mars 2026 · Ville = Rennes » — as a filter reads, a label holding a colon of its own. */
 export function pointText(p: PointClick): string {
-  return [{ column: p.column, value: p.value }, ...(p.also ?? [])].map((v) => $t('{column} = {value}', { column: v.column.label, value: valueText(v.value, v.column) })).join(' · ')
+  return [{ column: p.column, value: p.value }, ...(p.also ?? [])]
+    .map((v) =>
+      $t('{column} = {value}', { column: v.column.label, value: valueText(v.value, v.column) }),
+    )
+    .join(' · ')
 }
 
 /** Periods a filter can name: a rank (a weekday) or an hour has no rows of its own to read. */
@@ -43,7 +73,12 @@ export function recordPicks(p: PointClick): RecordPick[] | null {
   for (const { column, value } of [{ column: p.column, value: p.value }, ...(p.also ?? [])]) {
     if (column.role === 'metric' || (column.role === 'field' && !column.source)) return null
     if (column.unit !== undefined && !PERIODS.has(column.unit)) return null
-    const v = value === undefined || value === null ? null : typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' ? value : String(value)
+    const v =
+      value === undefined || value === null
+        ? null
+        : typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+          ? value
+          : String(value)
     picks.push({ name: column.name, value: v, ...(column.bin ? { width: column.bin } : {}) })
   }
   return picks
@@ -59,7 +94,11 @@ export const DRAFT_KEY = (id: string) => `eodia-draft:${id}`
  *
  * @param queryOf the question as the point was drawn — a dashboard's filters already applied.
  */
-export function openRecords(point: PointClick, title: string | undefined, queryOf: () => QuestionQuery | Promise<QuestionQuery>): void {
+export function openRecords(
+  point: PointClick,
+  title: string | undefined,
+  queryOf: () => QuestionQuery | Promise<QuestionQuery>,
+): void {
   const picks = recordPicks(point)
   if (!picks) return
   // Opened at the click, before anything is awaited: a tab opened later is a pop-up, and blocked.
@@ -67,13 +106,23 @@ export function openRecords(point: PointClick, title: string | undefined, queryO
   void (async () => {
     try {
       const query = await queryOf()
-      if (query.kind !== 'builder') throw new Error($t('Les enregistrements ne se lisent que pour une question construite avec l’éditeur visuel.'))
+      if (query.kind !== 'builder')
+        throw new Error(
+          $t(
+            'Les enregistrements ne se lisent que pour une question construite avec l’éditeur visuel.',
+          ),
+        )
       // A question measuring one saved metric: its rows are those the metric counts.
       const metric = soleMetric(query)
       let metricFilters: readonly Filter[] = []
       if (metric) {
         const m = await api.get<Question>(`/v1/questions/${metric}`)
-        if (m.query.kind === 'builder' && m.query.source.kind === query.source.kind && m.query.source.id === query.source.id) metricFilters = m.query.filters ?? []
+        if (
+          m.query.kind === 'builder' &&
+          m.query.source.kind === query.source.kind &&
+          m.query.source.id === query.source.id
+        )
+          metricFilters = m.query.filters ?? []
       }
       const records = recordsQuery(query, picks, metricFilters)
       if (!records) throw new Error($t('Les enregistrements de ce point ne se lisent pas.'))
@@ -87,7 +136,7 @@ export function openRecords(point: PointClick, title: string | undefined, queryO
           visualization: { type: 'table' },
         }),
       )
-      const href = `/question/new?draft=${id}`
+      const href = withBase(`/question/new?draft=${id}`)
       if (tab) tab.location.href = href
       else window.location.href = href
     } catch (err) {
@@ -102,22 +151,45 @@ export function openRecords(point: PointClick, title: string | undefined, queryO
  * The screen gives its own entries (the records, its filters); a table adds its row, its own
  * filters and its export, each group apart; the value is copied everywhere.
  */
-export function PointMenu({ point, onClose, children }: { point: PointClick | null; onClose: () => void; children?: ReactNode }) {
+export function PointMenu({
+  point,
+  onClose,
+  children,
+}: {
+  point: PointClick | null
+  onClose: () => void
+  children?: ReactNode
+}) {
   if (!point) return null
   const table = point.table
   const cell = table?.cell ?? { column: point.column, value: point.value }
   const own = Children.toArray(children)
   return (
-    <DropdownMenu key={`${point.at.x}:${point.at.y}`} open modal={false} onOpenChange={(open) => !open && onClose()}>
+    <DropdownMenu
+      key={`${point.at.x}:${point.at.y}`}
+      open
+      modal={false}
+      onOpenChange={(open) => !open && onClose()}
+    >
       {/* An anchor of no size at the click, out of any card that would move it. */}
       {createPortal(
         <DropdownMenuTrigger asChild>
-          <span aria-hidden className="pointer-events-none fixed size-px" style={{ left: point.at.x, top: point.at.y }} />
+          <span
+            aria-hidden
+            className="pointer-events-none fixed size-px"
+            style={{ left: point.at.x, top: point.at.y }}
+          />
         </DropdownMenuTrigger>,
         document.body,
       )}
-      <DropdownMenuContent align="start" className="w-72" onCloseAutoFocus={(e) => e.preventDefault()}>
-        <DropdownMenuLabel className="line-clamp-2 text-xs font-normal text-muted-foreground">{pointText(point)}</DropdownMenuLabel>
+      <DropdownMenuContent
+        align="start"
+        className="w-72"
+        onCloseAutoFocus={(e) => e.preventDefault()}
+      >
+        <DropdownMenuLabel className="line-clamp-2 text-xs font-normal text-muted-foreground">
+          {pointText(point)}
+        </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {table || own.length ? (
           <DropdownMenuGroup>
@@ -133,7 +205,9 @@ export function PointMenu({ point, onClose, children }: { point: PointClick | nu
           <>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuLabel className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{$t('Dans cette table')}</DropdownMenuLabel>
+              <DropdownMenuLabel className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+                {$t('Dans cette table')}
+              </DropdownMenuLabel>
               {table.filter ? (
                 <>
                   <DropdownMenuItem onSelect={() => table.filter?.(true)}>
@@ -169,7 +243,11 @@ export function PointMenu({ point, onClose, children }: { point: PointClick | nu
             <DropdownMenuGroup>
               <DropdownMenuLabel className="flex items-center text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
                 {$t('Exporter')}
-                <span className="ml-auto font-normal tracking-normal normal-case tabular-nums">{$tp(table.rows, '{count} ligne', '{count} lignes', { count: formatCount(table.rows) })}</span>
+                <span className="ml-auto font-normal tracking-normal normal-case tabular-nums">
+                  {$tp(table.rows, '{count} ligne', '{count} lignes', {
+                    count: formatCount(table.rows),
+                  })}
+                </span>
               </DropdownMenuLabel>
               <DropdownMenuItem onSelect={() => table.export('csv')}>
                 <FileText /> {$t('CSV')}

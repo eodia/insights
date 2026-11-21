@@ -33,7 +33,12 @@ function write(userId: string, id: string, size: number | null): void {
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max)
 
 /** `[size, setSize, reset]` of a pane, clamped to its bounds and saved as it changes. */
-export function usePaneSize(id: string, defaultSize: number, min: number, max: number): [number, (s: number) => void, () => void] {
+export function usePaneSize(
+  id: string,
+  defaultSize: number,
+  min: number,
+  max: number,
+): [number, (s: number) => void, () => void] {
   const { data: me } = useMe()
   const userId = me?.id ?? 'anonyme'
   const [size, setSizeState] = useState(defaultSize)

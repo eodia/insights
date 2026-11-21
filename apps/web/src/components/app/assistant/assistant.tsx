@@ -1,15 +1,5 @@
 'use client'
 
-import { VoiceButton } from '@/components/app/voice-button'
-import { speakReply } from '@/lib/voice'
-import { EngineBadge } from '@/components/app/data/source-look'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Hint } from '@/components/ui/tooltip'
-import { api, postStream } from '@/lib/api'
-import { $t, $tp } from '@/lib/i18n'
-import { useDatasources, useMe, useTables } from '@/lib/queries'
-import { useCrumbs } from '@/lib/store'
-import { cn } from '@/lib/utils'
 import type { Datasource } from '@eodia/contracts'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -29,9 +19,26 @@ import {
   X,
 } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
-import { useRouter } from '@/lib/router'
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { EngineBadge } from '@/components/app/data/source-look'
+import { VoiceButton } from '@/components/app/voice-button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Hint } from '@/components/ui/tooltip'
+import { api, postStream } from '@/lib/api'
+import { $t, $tp } from '@/lib/i18n'
+import { useDatasources, useMe, useTables } from '@/lib/queries'
+import { useRouter } from '@/lib/router'
+import { useCrumbs } from '@/lib/store'
+import { cn } from '@/lib/utils'
+import { speakReply } from '@/lib/voice'
+import {
+  AttachButton,
+  AttachmentChips,
+  type AttachmentShown,
+  type Attachments,
+  useAttachments,
+} from './attachments'
 import { CONVERSATIONS_KEY, type ConversationSummary, History } from './history'
 import { Morph, Orb } from './orb'
 import { AnswerParts, type Part } from './parts'
@@ -43,7 +50,7 @@ import { AnswerParts, type Part } from './parts'
  */
 
 type Turn =
-  | { role: 'user'; text: string }
+  | { role: 'user'; text: string; attachments?: AttachmentShown[] }
   | { role: 'assistant'; parts: Part[]; done: boolean; error?: string }
 
 const SOURCES_KEY = 'eodia-assistant-sources'
@@ -63,7 +70,11 @@ function SourcesPicker({
   sources,
   value,
   onChange,
-}: { sources: readonly Datasource[]; value: readonly string[]; onChange: (v: string[]) => void }) {
+}: {
+  sources: readonly Datasource[]
+  value: readonly string[]
+  onChange: (v: string[]) => void
+}) {
   const [q, setQ] = useState('')
   const chosen = sources.filter((s) => value.includes(s.id))
   const shown = sources.filter((s) =>
@@ -154,6 +165,7 @@ function Composer({
   sources,
   chosen,
   onSources,
+  attachments,
   autoFocus,
 }: {
   value: string
@@ -167,6 +179,7 @@ function Composer({
   sources: readonly Datasource[]
   chosen: readonly string[]
   onSources: (v: string[]) => void
+  attachments: Attachments
   autoFocus?: boolean
 }) {
   const ref = useRef<HTMLTextAreaElement>(null)
@@ -177,9 +190,21 @@ function Composer({
     el.style.height = 'auto'
     el.style.height = `${Math.min(el.scrollHeight, 224)}px`
   }, [value])
+  const canSend = !!value.trim() || attachments.files.length > 0
   return (
-    <div className="group/composer relative rounded-[28px] bg-gradient-to-r from-primary/40 via-cyan-400/40 to-violet-500/40 p-px shadow-[0_8px_32px_-12px_rgba(0,0,0,.18)] transition-shadow focus-within:from-primary focus-within:via-cyan-400 focus-within:to-violet-500 focus-within:shadow-[0_12px_40px_-12px_color-mix(in_oklch,var(--primary)_45%,transparent)]">
+    <div
+      {...(disabled ? {} : attachments.dropZone)}
+      className={cn(
+        'group/composer relative rounded-[28px] bg-gradient-to-r from-primary/40 via-cyan-400/40 to-violet-500/40 p-px shadow-[0_8px_32px_-12px_rgba(0,0,0,.18)] transition-shadow focus-within:from-primary focus-within:via-cyan-400 focus-within:to-violet-500 focus-within:shadow-[0_12px_40px_-12px_color-mix(in_oklch,var(--primary)_45%,transparent)]',
+        attachments.dragging && 'from-primary via-cyan-400 to-violet-500',
+      )}
+    >
       <div className="rounded-[27px] bg-background">
+        <AttachmentChips
+          files={attachments.files}
+          onRemove={attachments.remove}
+          className="px-4 pt-4"
+        />
         <textarea
           ref={ref}
           // biome-ignore lint/a11y/noAutofocus: the assistant's screen exists to type in it
@@ -188,6 +213,7 @@ function Composer({
           value={value}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
+          onPaste={attachments.onPaste}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault()
@@ -197,11 +223,14 @@ function Composer({
           placeholder={
             disabled
               ? $t('L’assistant n’est pas configuré sur cette instance.')
-              : $t('Demandez n’importe quoi sur vos données…')
+              : attachments.dragging
+                ? $t('Déposez vos fichiers ici')
+                : $t('Demandez n’importe quoi sur vos données…')
           }
           className="block max-h-56 w-full resize-none bg-transparent px-5 pt-4 pb-2 text-[15px] leading-6 outline-none placeholder:text-muted-foreground/70"
         />
         <div className="flex items-center gap-2 px-3 pb-3">
+          <AttachButton attachments={attachments} disabled={disabled || busy} className="size-8" />
           <SourcesPicker sources={sources} value={chosen} onChange={onSources} />
           {chosen.length > 1
             ? sources
@@ -243,7 +272,7 @@ function Composer({
             <button
               type="button"
               onClick={onSend}
-              disabled={disabled || !value.trim()}
+              disabled={disabled || !canSend}
               className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm transition-all hover:scale-105 disabled:scale-100 disabled:bg-muted disabled:text-muted-foreground"
               aria-label={$t('Envoyer')}
             >
@@ -260,7 +289,11 @@ function Welcome({
   name,
   onPick,
   composer,
-}: { name: string; onPick: (s: string) => void; composer: React.ReactNode }) {
+}: {
+  name: string
+  onPick: (s: string) => void
+  composer: React.ReactNode
+}) {
   const { data: tables = [] } = useTables(undefined, true)
   const hour = new Date().getHours()
   const hello =
@@ -315,24 +348,33 @@ function Welcome({
 }
 
 /** Memoized, as the answers: typing in the composer redraws neither. */
-const UserBubble = memo(function UserBubble({ text }: { text: string }) {
+const UserBubble = memo(function UserBubble({
+  text,
+  attachments,
+}: {
+  text: string
+  attachments?: AttachmentShown[]
+}) {
   return (
-    <div className="ai-rise group flex justify-end">
-      <div className="relative max-w-[85%] rounded-3xl rounded-br-lg bg-muted px-4 py-2.5 text-[15px] leading-6 whitespace-pre-wrap">
-        {text}
-        <button
-          type="button"
-          onClick={() =>
-            void navigator.clipboard
-              .writeText(text)
-              .then(() => toast.success($t('Copié dans le presse-papiers')))
-          }
-          className="absolute top-1/2 -left-9 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-accent"
-          aria-label={$t('Copier')}
-        >
-          <Copy className="size-3.5" />
-        </button>
-      </div>
+    <div className="ai-rise group flex flex-col items-end gap-1.5">
+      <AttachmentChips files={attachments ?? []} className="max-w-[85%] justify-end" />
+      {text ? (
+        <div className="relative max-w-[85%] rounded-3xl rounded-br-lg bg-muted px-4 py-2.5 text-[15px] leading-6 whitespace-pre-wrap">
+          {text}
+          <button
+            type="button"
+            onClick={() =>
+              void navigator.clipboard
+                .writeText(text)
+                .then(() => toast.success($t('Copié dans le presse-papiers')))
+            }
+            className="absolute top-1/2 -left-9 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-accent"
+            aria-label={$t('Copier')}
+          >
+            <Copy className="size-3.5" />
+          </button>
+        </div>
+      ) : null}
     </div>
   )
 })
@@ -381,7 +423,10 @@ const Answer = memo(function Answer({ turn }: { turn: Extract<Turn, { role: 'ass
 interface ReadConversation {
   readonly id: string
   readonly title: string
-  readonly turns: ({ role: 'user'; text: string } | { role: 'assistant'; parts: Part[] })[]
+  readonly turns: (
+    | { role: 'user'; text: string; attachments?: AttachmentShown[] }
+    | { role: 'assistant'; parts: Part[] }
+  )[]
 }
 
 export function Assistant() {
@@ -404,6 +449,7 @@ export function Assistant() {
   const [turns, setTurns] = useState<Turn[]>([])
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
+  const attachments = useAttachments()
   const [chosen, setChosen] = useState<string[]>(() => readStored<string[]>(SOURCES_KEY, []))
   const [showHistory, setShowHistory] = useState<boolean>(() =>
     readStored<boolean>(HISTORY_KEY, true),
@@ -452,7 +498,14 @@ export function Assistant() {
 
   const send = async (message: string) => {
     const m = message.trim()
-    if (!m || busy) return
+    if ((!m && attachments.files.length === 0) || busy) return
+    const files = attachments.payload()
+    const shown = attachments.files.map((f) => ({
+      name: f.name,
+      size: f.size,
+      ...(f.src ? { src: f.src } : {}),
+    }))
+    attachments.clear()
     setText('')
     setBusy(true)
     setAtBottom(true)
@@ -461,7 +514,7 @@ export function Assistant() {
     streaming.current = current
     setTurns((t) => [
       ...t,
-      { role: 'user', text: m },
+      { role: 'user', text: m, ...(shown.length ? { attachments: shown } : {}) },
       { role: 'assistant', parts: [], done: false },
     ])
     const update = (
@@ -481,6 +534,7 @@ export function Assistant() {
         message: m,
         allow_run: true,
         context: { kind: 'assistant', sources: chosen },
+        ...(files.length ? { attachments: files } : {}),
       }
       for await (const { event, data } of postStream('/v1/copilot', body, controller.signal)) {
         const d = data as Record<string, unknown>
@@ -570,6 +624,7 @@ export function Assistant() {
       sources={sources}
       chosen={chosen}
       onSources={setChosen}
+      attachments={attachments}
       autoFocus
     />
   )
@@ -637,7 +692,7 @@ export function Assistant() {
                 {turns.map((t, i) =>
                   t.role === 'user' ? (
                     // biome-ignore lint/suspicious/noArrayIndexKey: a conversation only grows
-                    <UserBubble key={i} text={t.text} />
+                    <UserBubble key={i} text={t.text} attachments={t.attachments} />
                   ) : (
                     // biome-ignore lint/suspicious/noArrayIndexKey: a conversation only grows
                     <Answer key={i} turn={t} />

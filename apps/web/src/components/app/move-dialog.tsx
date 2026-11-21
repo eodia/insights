@@ -1,6 +1,9 @@
 'use client'
 
 import type { Dashboard, ItemSummary } from '@eodia/contracts'
+import { useQuery } from '@tanstack/react-query'
+import { Check, FolderClosed, LayoutDashboard, Loader2, Search } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { FolderPicker } from '@/components/app/dialogs'
 import { Button } from '@/components/ui/button'
 import { Choice } from '@/components/ui/choice'
@@ -18,9 +21,6 @@ import { api } from '@/lib/api'
 import { $t } from '@/lib/i18n'
 import { useDashboard, useMe } from '@/lib/queries'
 import { cn } from '@/lib/utils'
-import { useQuery } from '@tanstack/react-query'
-import { Check, FolderClosed, LayoutDashboard, Loader2, Search } from 'lucide-react'
-import { useEffect, useState } from 'react'
 
 export type MoveTarget =
   | { readonly kind: 'folder'; readonly folder: string }

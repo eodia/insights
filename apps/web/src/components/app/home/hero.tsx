@@ -1,10 +1,10 @@
 'use client'
 
-import { Orb } from '@/components/app/assistant/orb'
-import { $t } from '@/lib/i18n'
 import { ArrowUp, Database } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { Orb } from '@/components/app/assistant/orb'
+import { $t } from '@/lib/i18n'
 import { Exploration, insightPrompt, insightTitle, useInsights } from './exploration'
 
 /**
@@ -20,10 +20,16 @@ export function HomeHero({ firstName, ai }: { firstName: string; ai: boolean }) 
     const m = q.trim()
     if (m) router.push(`/assistant?q=${encodeURIComponent(m)}`)
   }
-  const hello = new Date().getHours() < 18 ? $t('Bonjour {name}.', { name: firstName }) : $t('Bonsoir {name}.', { name: firstName })
+  const hello =
+    new Date().getHours() < 18
+      ? $t('Bonjour {name}.', { name: firstName })
+      : $t('Bonsoir {name}.', { name: firstName })
   const suggestions = [
     { label: $t('Que puis-je analyser ?'), prompt: $t('Que puis-je analyser dans mes données ?') },
-    ...insights.slice(0, 3).map((i) => ({ label: $t('Évolution de « {title} »', { title: insightTitle(i) }), prompt: insightPrompt(i) })),
+    ...insights.slice(0, 3).map((i) => ({
+      label: $t('Évolution de « {title} »', { title: insightTitle(i) }),
+      prompt: insightPrompt(i),
+    })),
   ]
 
   return (
@@ -36,17 +42,25 @@ export function HomeHero({ firstName, ai }: { firstName: string; ai: boolean }) 
         <div className="flex flex-col gap-5 text-white">
           <div className="flex items-center gap-2.5 self-start rounded-full border border-white/10 bg-white/[0.06] py-1.5 pr-3 pl-2 text-[13px] text-white/80">
             <Orb size={16} />
-            {ai ? $t('Assistant IA · interrogez vos données en français') : $t('Vos données, explorées pour vous')}
+            {ai
+              ? $t('Assistant IA · interrogez vos données en français')
+              : $t('Vos données, explorées pour vous')}
           </div>
           <h1 className="text-[clamp(40px,5vw,64px)] leading-none font-semibold tracking-[-0.035em]">
             {hello}
             <br />
-            <span className="bg-gradient-to-r from-[#6EE7A0] to-[#A78BFA] bg-clip-text text-transparent">{$t('Que voulez-vous savoir ?')}</span>
+            <span className="bg-gradient-to-r from-[#6EE7A0] to-[#A78BFA] bg-clip-text text-transparent">
+              {$t('Que voulez-vous savoir ?')}
+            </span>
           </h1>
           <p className="max-w-[480px] text-[17px] leading-normal text-pretty text-white/65">
             {ai
-              ? $t('Posez votre question. L’assistant trouve les bonnes tables, écrit le SQL et vous répond en chiffres et en graphiques.')
-              : $t('Vos chiffres clés sont calculés à chaque visite, sous vos droits, dans les tables que vous pouvez lire.')}
+              ? $t(
+                  'Posez votre question. L’assistant trouve les bonnes tables, écrit le SQL et vous répond en chiffres et en graphiques.',
+                )
+              : $t(
+                  'Vos chiffres clés sont calculés à chaque visite, sous vos droits, dans les tables que vous pouvez lire.',
+                )}
           </p>
           {ai ? (
             <>
@@ -69,7 +83,9 @@ export function HomeHero({ firstName, ai }: { firstName: string; ai: boolean }) 
                     <span className="inline-flex h-7.5 items-center gap-1.5 rounded-full border border-white/12 px-3 text-[13px] text-white/75">
                       <Database className="size-3.5" /> {$t('Toutes les sources')}
                     </span>
-                    <span className="flex-1 text-right text-xs text-white/45">{$t('Entrée pour envoyer')}</span>
+                    <span className="flex-1 text-right text-xs text-white/45">
+                      {$t('Entrée pour envoyer')}
+                    </span>
                     <button
                       type="submit"
                       aria-label={$t('Envoyer')}

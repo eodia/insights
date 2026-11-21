@@ -1,11 +1,11 @@
 'use client'
 
 import type { Workspace } from '@eodia/contracts'
+import { dynamicIconImports } from 'lucide-react/dynamic'
+import { useEffect } from 'react'
 import { LOOK_HEX } from '@/lib/format'
 import { ownIdentity, projectName } from '@/lib/project'
 import { useUi } from '@/lib/store'
-import { dynamicIconImports } from 'lucide-react/dynamic'
-import { useEffect } from 'react'
 
 const SIZE = 64
 
@@ -28,18 +28,33 @@ function load(src: string, cors: boolean): Promise<HTMLImageElement> {
 
 /** A lucide pictogram, white, as an SVG to draw: its shapes come from the icon's module. */
 async function lucideSvg(name: string): Promise<string | null> {
-  const importer = (dynamicIconImports as Record<string, (() => Promise<unknown>) | undefined>)[name]
+  const importer = (dynamicIconImports as Record<string, (() => Promise<unknown>) | undefined>)[
+    name
+  ]
   if (!importer) return null
   const mod = (await importer()) as { __iconData?: { node: [string, Record<string, string>][] } }
   const node = mod.__iconData?.node
   if (!node) return null
   const shapes = node
-    .map(([tag, attrs]) => `<${tag} ${Object.entries(attrs).filter(([k]) => k !== 'key').map(([k, v]) => `${k}="${String(v).replace(/"/g, '&quot;')}"`).join(' ')}/>`)
+    .map(
+      ([tag, attrs]) =>
+        `<${tag} ${Object.entries(attrs)
+          .filter(([k]) => k !== 'key')
+          .map(([k, v]) => `${k}="${String(v).replace(/"/g, '&quot;')}"`)
+          .join(' ')}/>`,
+    )
     .join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${shapes}</svg>`
 }
 
-function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+function roundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
   ctx.beginPath()
   ctx.roundRect(x, y, w, h, r)
 }
@@ -114,7 +129,11 @@ function setFavicon(href: string | null) {
  * The browser tab of the application: titled after the breadcrumb and the project, and, when the
  * space has a face of its own, wearing it as favicon.
  */
-export function DocumentIdentity({ workspace }: { workspace: Pick<Workspace, 'name' | 'icon' | 'color'> | null | undefined }) {
+export function DocumentIdentity({
+  workspace,
+}: {
+  workspace: Pick<Workspace, 'name' | 'icon' | 'color'> | null | undefined
+}) {
   const crumbs = useUi((s) => s.crumbs)
   const project = projectName(workspace)
   const title = titleOf(

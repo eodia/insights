@@ -1,7 +1,7 @@
 'use client'
 
-import { cn } from '@/lib/utils'
 import { useEffect, useId, useRef, useState } from 'react'
+import { cn } from '@/lib/utils'
 
 const TONES = {
   green: ['#bef264', '#2da31e', '#0d9488', '45 163 30'],
@@ -13,7 +13,17 @@ const TONES = {
  * d'eodia insights (du citron au sarcelle) ou du violet du copilote. Elles scintillent quand
  * l'IA travaille.
  */
-export function Orb({ size, busy = false, tone = 'green', className }: { size: number; busy?: boolean; tone?: keyof typeof TONES; className?: string }) {
+export function Orb({
+  size,
+  busy = false,
+  tone = 'green',
+  className,
+}: {
+  size: number
+  busy?: boolean
+  tone?: keyof typeof TONES
+  className?: string
+}) {
   const id = useId()
   const [from, mid, to, shadow] = TONES[tone]
   return (
@@ -32,19 +42,27 @@ export function Orb({ size, busy = false, tone = 'green', className }: { size: n
           <stop offset="1" stopColor={to} />
         </linearGradient>
       </defs>
-      <path fill={`url(#${id})`} d="M12 1.5c.7 5.6 4.9 9.8 10.5 10.5-5.6.7-9.8 4.9-10.5 10.5-.7-5.6-4.9-9.8-10.5-10.5C7.1 11.3 11.3 7.1 12 1.5z" />
-      <path fill={`url(#${id})`} d="M19.5 2c.25 1.6 1.4 2.75 3 3-1.6.25-2.75 1.4-3 3-.25-1.6-1.4-2.75-3-3 1.6-.25 2.75-1.4 3-3z" />
+      <path
+        fill={`url(#${id})`}
+        d="M12 1.5c.7 5.6 4.9 9.8 10.5 10.5-5.6.7-9.8 4.9-10.5 10.5-.7-5.6-4.9-9.8-10.5-10.5C7.1 11.3 11.3 7.1 12 1.5z"
+      />
+      <path
+        fill={`url(#${id})`}
+        d="M19.5 2c.25 1.6 1.4 2.75 3 3-1.6.25-2.75 1.4-3 3-.25-1.6-1.4-2.75-3-3 1.6-.25 2.75-1.4 3-3z"
+      />
     </svg>
   )
 }
 
 // The same four anchors (top, right, bottom, left) drawn inward — the star — or outward — a drop
 // changing shape —: point by point, one melts into the other.
-const STAR = 'M12 1.5C12.7 7.1 16.9 11.3 22.5 12C16.9 12.7 12.7 16.9 12 22.5C11.3 16.9 7.1 12.7 1.5 12C7.1 11.3 11.3 7.1 12 1.5Z'
+const STAR =
+  'M12 1.5C12.7 7.1 16.9 11.3 22.5 12C16.9 12.7 12.7 16.9 12 22.5C11.3 16.9 7.1 12.7 1.5 12C7.1 11.3 11.3 7.1 12 1.5Z'
 const points = (d: string) => (d.match(/\d*\.?\d+/g) ?? []).map(Number)
 const STAR_POINTS = points(STAR)
 const smooth = (t: number) => t * t * (3 - 2 * t)
-const mix = (a: readonly number[], b: readonly number[], t: number) => a.map((v, i) => v + ((b[i] ?? v) - v) * t)
+const mix = (a: readonly number[], b: readonly number[], t: number) =>
+  a.map((v, i) => v + ((b[i] ?? v) - v) * t)
 const draw = (n: readonly number[]) => {
   const f = n.map((v) => v.toFixed(2))
   return `M${f[0]} ${f[1]}${[0, 1, 2, 3].map((c) => `C${f.slice(2 + c * 6, 8 + c * 6).join(' ')}`).join('')}Z`
@@ -65,7 +83,12 @@ const drop = (time: number) => {
     const a = ((i - 1) * Math.PI) / 2 + 0.16 * Math.sin(time * f * 0.8 + phase * 1.3)
     // How round the curve leaves this point: fuller, or nearly a corner.
     const h = r * 0.5523 * (1 + 0.28 * Math.sin(time * f * 1.2 + phase * 0.7))
-    return { x: 12 + r * Math.cos(a), y: 12 + r * Math.sin(a), tx: -Math.sin(a) * h, ty: Math.cos(a) * h }
+    return {
+      x: 12 + r * Math.cos(a),
+      y: 12 + r * Math.sin(a),
+      tx: -Math.sin(a) * h,
+      ty: Math.cos(a) * h,
+    }
   })
   const n: number[] = [around[0]!.x, around[0]!.y]
   around.forEach((p, i) => {
@@ -76,7 +99,16 @@ const drop = (time: number) => {
 }
 // At rest, a cycle of 12 s: the star, a little; the drop, long; the star again.
 const CYCLE = 12
-const restingDrop = (t: number) => (t < 1.5 ? 0 : t < 2.7 ? smooth((t - 1.5) / 1.2) : t < 10.3 ? 1 : t < 11.5 ? 1 - smooth((t - 10.3) / 1.2) : 0)
+const restingDrop = (t: number) =>
+  t < 1.5
+    ? 0
+    : t < 2.7
+      ? smooth((t - 1.5) / 1.2)
+      : t < 10.3
+        ? 1
+        : t < 11.5
+          ? 1 - smooth((t - 10.3) / 1.2)
+          : 0
 
 /**
  * L'IA qui se fond en goutte : l'étoile devient une orbe du vert d'eodia insights, qui change de
@@ -84,7 +116,17 @@ const restingDrop = (t: number) => (t < 1.5 ? 0 : t < 2.7 ? smooth((t - 1.5) / 1
  * travaille, elle devient orbe et le reste jusqu'à la fin, puis redevient étoile. L'étoile seule
  * quand la personne a demandé moins de mouvement.
  */
-export function Morph({ size, busy = false, cycling = false, className }: { size: number; busy?: boolean; cycling?: boolean; className?: string }) {
+export function Morph({
+  size,
+  busy = false,
+  cycling = false,
+  className,
+}: {
+  size: number
+  busy?: boolean
+  cycling?: boolean
+  className?: string
+}) {
   const id = useId()
   const shape = useRef<SVGPathElement>(null)
   const light = useRef<SVGPathElement>(null)
@@ -143,7 +185,11 @@ export function Morph({ size, busy = false, cycling = false, className }: { size
       height={size}
       className={cn('shrink-0 overflow-visible', className)}
       // A shadow for the large one only: on a small one it blurs it.
-      style={size >= 40 ? { filter: `drop-shadow(0 ${size * 0.04}px ${size * 0.12}px rgb(45 163 30 / 0.35))` } : undefined}
+      style={
+        size >= 40
+          ? { filter: `drop-shadow(0 ${size * 0.04}px ${size * 0.12}px rgb(45 163 30 / 0.35))` }
+          : undefined
+      }
     >
       <defs>
         <linearGradient id={`${id}f`} x1="4" y1="1" x2="20" y2="23" gradientUnits="userSpaceOnUse">
@@ -162,7 +208,11 @@ export function Morph({ size, busy = false, cycling = false, className }: { size
       </defs>
       <path ref={shape} fill={`url(#${id}f)`} d={STAR} />
       <path ref={light} fill={`url(#${id}l)`} d={STAR} opacity="0" />
-      <path ref={sister} fill={`url(#${id}f)`} d="M19.5 2c.25 1.6 1.4 2.75 3 3-1.6.25-2.75 1.4-3 3-.25-1.6-1.4-2.75-3-3 1.6-.25 2.75-1.4 3-3z" />
+      <path
+        ref={sister}
+        fill={`url(#${id}f)`}
+        d="M19.5 2c.25 1.6 1.4 2.75 3 3-1.6.25-2.75 1.4-3 3-.25-1.6-1.4-2.75-3-3 1.6-.25 2.75-1.4 3-3z"
+      />
     </svg>
   )
 }

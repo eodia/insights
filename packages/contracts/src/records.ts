@@ -6,12 +6,12 @@
 import {
   type BuilderQuery,
   type ColumnRef,
+  columnName,
   type Filter,
   type FilterValue,
-  type TemporalUnit,
-  columnName,
   periodExpression,
   resultNames,
+  type TemporalUnit,
 } from './analytics'
 
 /** A value of a point: a grouping of the question, by its name in the result, and its value there. */
@@ -23,7 +23,12 @@ export interface RecordPick {
 }
 
 /** The condition a value of a grouping stands for — its period, its bin, or itself —; `null`: none. */
-function pickFilters(column: ColumnRef, unit: TemporalUnit | undefined, bin: number | 'auto' | undefined, pick: RecordPick): Filter[] | null {
+function pickFilters(
+  column: ColumnRef,
+  unit: TemporalUnit | undefined,
+  bin: number | 'auto' | undefined,
+  pick: RecordPick,
+): Filter[] | null {
   const v = pick.value
   if (v === null) return [{ column, op: 'empty', values: [] }]
   if (unit !== undefined) {
@@ -56,7 +61,11 @@ function refOf(name: string): ColumnRef {
  * @param metricFilters the filters of the one saved metric the question measures, if it does:
  *   its rows are those the metric counts, not every row of their groups.
  */
-export function recordsQuery(query: BuilderQuery, picks: readonly RecordPick[], metricFilters: readonly Filter[] = []): BuilderQuery | null {
+export function recordsQuery(
+  query: BuilderQuery,
+  picks: readonly RecordPick[],
+  metricFilters: readonly Filter[] = [],
+): BuilderQuery | null {
   const breakouts = query.breakouts ?? []
   const grouped = breakouts.length > 0 || (query.aggregations?.length ?? 0) > 0
   const names = resultNames(query).breakouts
@@ -66,10 +75,17 @@ export function recordsQuery(query: BuilderQuery, picks: readonly RecordPick[], 
     if (grouped) {
       const b = breakouts[names.indexOf(pick.name)]
       if (b === undefined) return null
-      found = pickFilters(b.join === undefined ? { field: b.field } : { join: b.join, field: b.field }, b.unit, b.bin, pick)
+      found = pickFilters(
+        b.join === undefined ? { field: b.field } : { join: b.join, field: b.field },
+        b.unit,
+        b.bin,
+        pick,
+      )
     } else {
       const fields = query.fields ?? []
-      const field = fields.length ? fields.find((f) => columnName(f) === pick.name) : refOf(pick.name)
+      const field = fields.length
+        ? fields.find((f) => columnName(f) === pick.name)
+        : refOf(pick.name)
       found = field === undefined ? null : pickFilters(field, undefined, undefined, pick)
     }
     if (found === null) return null

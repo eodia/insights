@@ -67,7 +67,19 @@ export interface ColumnRule {
   readonly mask?: string | null
 }
 
-export const ROW_OPS = ['eq', 'ne', 'in', 'not_in', 'gt', 'gte', 'lt', 'lte', 'contains', 'empty', 'not_empty'] as const
+export const ROW_OPS = [
+  'eq',
+  'ne',
+  'in',
+  'not_in',
+  'gt',
+  'gte',
+  'lt',
+  'lte',
+  'contains',
+  'empty',
+  'not_empty',
+] as const
 export type RowOp = (typeof ROW_OPS)[number]
 
 /**

@@ -53,7 +53,7 @@ docker compose -f docker-compose.demo.yml up -d
 ```
 
 Le premier démarrage prend deux à trois minutes : les bases d'exemple se remplissent (~30 s),
-Trino démarre, puis le worker synchronise les sources et crée la démo. Caddy obtient le
+Trino démarre, puis la file de jobs du serveur synchronise les sources et crée la démo. Caddy obtient le
 certificat HTTPS tout seul.
 
 L'image vient de Docker Hub (`eodia/insights:latest`) ; pour construire celle du dépôt :
@@ -106,7 +106,7 @@ c'est aussi le plafond de la facture.
 ## Ce qui est verrouillé
 
 `DEMO_PUBLIC=1` (posé par `docker-compose.demo.yml`) ferme ce qui touche à l'instance
-elle-même (`apps/api/src/demo-guard.ts`) :
+elle-même (`apps/server/crates/base/src/demo_guard.rs`) :
 
 - les connexions aux bases (création, test, modification, suppression) et leurs partages ;
 - les espaces et leurs membres (on passe librement de l'un à l'autre) ;

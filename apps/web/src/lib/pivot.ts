@@ -24,7 +24,10 @@ export const pivotKey = (v: unknown): string => String(v)
 export function axesOf(settings: VisualizationSettings): PivotAxes {
   return {
     rows: { sort: settings.pivot_row_sort ?? 'result', values: settings.pivot_row_values ?? null },
-    columns: { sort: settings.pivot_column_sort ?? 'result', values: settings.pivot_column_values ?? null },
+    columns: {
+      sort: settings.pivot_column_sort ?? 'result',
+      values: settings.pivot_column_values ?? null,
+    },
   }
 }
 
@@ -79,7 +82,11 @@ export interface PivotModel {
  * A result as a pivot: one dimension down, one across, a measure summed in the cells — each side
  * ordered and filtered as its axis says. Null when the result lacks two dimensions and a measure.
  */
-export function pivotModel(result: Result, settings: VisualizationSettings, axes: PivotAxes = axesOf(settings)): PivotModel | null {
+export function pivotModel(
+  result: Result,
+  settings: VisualizationSettings,
+  axes: PivotAxes = axesOf(settings),
+): PivotModel | null {
   const { dims, metrics } = roles(result, settings)
   const rowDim = result.columns.find((c) => c.name === settings.pivot_rows?.[0]) ?? dims[0]
   const colDim = result.columns.find((c) => c.name === settings.pivot_columns?.[0]) ?? dims[1]
@@ -124,7 +131,8 @@ export function pivotModel(result: Result, settings: VisualizationSettings, axes
   const columns = keptColumns.slice(0, PIVOT_MAX_COLUMNS)
   const shown = new Set(columns.map(pivotKey))
   let max = 1
-  for (const [key, v] of cells) if (shown.has(key.slice(key.indexOf('\u0000') + 1)) && v > max) max = v
+  for (const [key, v] of cells)
+    if (shown.has(key.slice(key.indexOf('\u0000') + 1)) && v > max) max = v
 
   return {
     rowDim,

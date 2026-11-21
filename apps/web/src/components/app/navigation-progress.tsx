@@ -1,15 +1,21 @@
 'use client'
 
-import { $t } from '@/lib/i18n'
-import { NAVIGATING } from '@/lib/router'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
+import { appPath } from '@/lib/base-path'
+import { $t } from '@/lib/i18n'
+import { NAVIGATING } from '@/lib/router'
+import { barePath } from '@/lib/slug'
 
 /** Whether `href` leads elsewhere than the page shown: a link to itself starts no wait. */
 function elsewhere(href: string): boolean {
   try {
     const url = new URL(href, window.location.href)
-    return url.origin === window.location.origin && (url.pathname !== window.location.pathname || url.search !== window.location.search)
+    return (
+      url.origin === window.location.origin &&
+      (barePath(appPath(url.pathname)) !== barePath(appPath(window.location.pathname)) ||
+        url.search !== window.location.search)
+    )
   } catch {
     return false
   }
@@ -52,7 +58,9 @@ function Progress() {
     return () => clearTimeout(stop)
   }, [busy])
 
-  return busy ? <div className="nav-progress" role="progressbar" aria-label={$t('Chargement de la page…')} /> : null
+  return busy ? (
+    <div className="nav-progress" role="progressbar" aria-label={$t('Chargement de la page…')} />
+  ) : null
 }
 
 /**

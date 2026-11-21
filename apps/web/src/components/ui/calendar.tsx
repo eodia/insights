@@ -1,14 +1,14 @@
 'use client'
 
-import { Button, buttonVariants } from '@/components/ui/button'
-import { type Locale, intlLocale, locale as pageLocale } from '@/lib/i18n'
-import { weekStart } from '@/lib/preferences'
-import { cn } from '@/lib/utils'
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import type * as React from 'react'
 import { useEffect, useRef } from 'react'
 import { type DayButton, DayPicker, getDefaultClassNames } from 'react-day-picker'
 import { type DayPickerLocale, enUS, es, fr } from 'react-day-picker/locale'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { intlLocale, type Locale, locale as pageLocale } from '@/lib/i18n'
+import { weekStart } from '@/lib/preferences'
+import { cn } from '@/lib/utils'
 
 /** Each language's calendar: its months, its weekdays, what a screen reader hears. */
 const DAY_PICKER_LOCALES: Readonly<Record<Locale, DayPickerLocale>> = { fr, en: enUS, es }

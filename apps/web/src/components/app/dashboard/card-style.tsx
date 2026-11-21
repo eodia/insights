@@ -1,14 +1,21 @@
 'use client'
 
+import type { DashboardCard } from '@eodia/contracts'
+import { Check } from 'lucide-react'
+import { type CSSProperties, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { LOOK_HEX } from '@/lib/format'
 import { $t, intlLocale, msg } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import type { DashboardCard } from '@eodia/contracts'
-import { Check } from 'lucide-react'
-import { type CSSProperties, useState } from 'react'
 
 type Style = Pick<DashboardCard, 'look' | 'background'>
 
@@ -37,7 +44,11 @@ const LIGHT_INK = {
  * How a card shows: its classes, its inline style, and whether it is dark (its contents drawn for
  * a dark surface — `true`), light whatever the page (`false`), or as the page is (`null`).
  */
-export function cardSurface(card: Style): { className: string | false; style: CSSProperties | undefined; dark: boolean | null } {
+export function cardSurface(card: Style): {
+  className: string | false
+  style: CSSProperties | undefined
+  dark: boolean | null
+} {
   if (card.background === 'transparent') {
     return { className: 'card-clear', style: undefined, dark: null }
   }
@@ -46,7 +57,11 @@ export function cardSurface(card: Style): { className: string | false; style: CS
     const c = card.background
     // The chosen colour, with a breath of light from the top left: subtle, never flat.
     const background = `radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, ${c} 82%, white), transparent 70%), linear-gradient(160deg, ${c}, color-mix(in oklab, ${c} 90%, ${dark ? 'black' : 'oklch(0.5 0 0)'}))`
-    return { className: dark ? 'card-colored dark' : 'card-colored', style: { background, ...(dark ? {} : LIGHT_INK) }, dark }
+    return {
+      className: dark ? 'card-colored dark' : 'card-colored',
+      style: { background, ...(dark ? {} : LIGHT_INK) },
+      dark,
+    }
   }
   if (card.look === 'accent') return { className: 'card-accent', style: undefined, dark: null }
   if (card.look === 'dark') return { className: 'card-dark dark', style: undefined, dark: true }
@@ -54,16 +69,50 @@ export function cardSurface(card: Style): { className: string | false; style: CS
 }
 
 const PRESETS = [
-  { look: undefined, label: msg('Normale'), hint: msg('Une carte blanche, sobre'), swatch: 'bg-card ring-1 ring-border' },
-  { look: 'accent', label: msg('Mise en valeur'), hint: msg('Un dégradé discret de la couleur du thème'), swatch: 'card-accent' },
-  { look: 'dark', label: msg('Sombre'), hint: msg('Une carte noire, pour un chiffre clé'), swatch: 'card-dark' },
+  {
+    look: undefined,
+    label: msg('Normale'),
+    hint: msg('Une carte blanche, sobre'),
+    swatch: 'bg-card ring-1 ring-border',
+  },
+  {
+    look: 'accent',
+    label: msg('Mise en valeur'),
+    hint: msg('Un dégradé discret de la couleur du thème'),
+    swatch: 'card-accent',
+  },
+  {
+    look: 'dark',
+    label: msg('Sombre'),
+    hint: msg('Une carte noire, pour un chiffre clé'),
+    swatch: 'card-dark',
+  },
 ] as const
 
 /** The colours offered before the free picker: soft tints, then deep ones. */
-const SWATCHES = ['#f4f4f5', '#ecfccb', '#e0f2fe', '#ede9fe', '#ffedd5', '#fee2e2', LOOK_HEX.green, LOOK_HEX.blue, LOOK_HEX.violet, '#1e293b'] as const
+const SWATCHES = [
+  '#f4f4f5',
+  '#ecfccb',
+  '#e0f2fe',
+  '#ede9fe',
+  '#ffedd5',
+  '#fee2e2',
+  LOOK_HEX.green,
+  LOOK_HEX.blue,
+  LOOK_HEX.violet,
+  '#1e293b',
+] as const
 
 /** A card's style, in a dialog: a look to choose, or a colour of one's own — transparent too. */
-export function CardStyleDialog({ card, onSave, onClose }: { card: Style; onSave: (style: Style) => void; onClose: () => void }) {
+export function CardStyleDialog({
+  card,
+  onSave,
+  onClose,
+}: {
+  card: Style
+  onSave: (style: Style) => void
+  onClose: () => void
+}) {
   const [look, setLook] = useState<DashboardCard['look']>(card.background ? undefined : card.look)
   const [background, setBackground] = useState<string | undefined>(card.background)
   const pickLook = (l: DashboardCard['look']) => {
@@ -75,13 +124,18 @@ export function CardStyleDialog({ card, onSave, onClose }: { card: Style; onSave
     setLook(undefined)
   }
   const preview = cardSurface({ look, background })
-  const custom = background && background !== 'transparent' && !(SWATCHES as readonly string[]).includes(background)
+  const custom =
+    background &&
+    background !== 'transparent' &&
+    !(SWATCHES as readonly string[]).includes(background)
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{$t('Style de la carte')}</DialogTitle>
-          <DialogDescription>{$t('Un style prêt à l’emploi, ou une couleur de votre choix.')}</DialogDescription>
+          <DialogDescription>
+            {$t('Un style prêt à l’emploi, ou une couleur de votre choix.')}
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-5">
           <div className="grid grid-cols-3 gap-2.5">
@@ -92,15 +146,30 @@ export function CardStyleDialog({ card, onSave, onClose }: { card: Style; onSave
                   key={p.label}
                   type="button"
                   onClick={() => pickLook(p.look)}
-                  className={cn('group flex flex-col gap-2 rounded-xl p-1.5 text-left transition-colors', active ? 'bg-primary/10 ring-2 ring-primary' : 'ring-1 ring-border hover:bg-muted/60')}
+                  className={cn(
+                    'group flex flex-col gap-2 rounded-xl p-1.5 text-left transition-colors',
+                    active
+                      ? 'bg-primary/10 ring-2 ring-primary'
+                      : 'ring-1 ring-border hover:bg-muted/60',
+                  )}
                 >
-                  <span className={cn('relative flex h-16 flex-col justify-end gap-1 overflow-hidden rounded-lg border border-transparent p-2', p.swatch, p.look === 'dark' && 'dark text-white')}>
+                  <span
+                    className={cn(
+                      'relative flex h-16 flex-col justify-end gap-1 overflow-hidden rounded-lg border border-transparent p-2',
+                      p.swatch,
+                      p.look === 'dark' && 'dark text-white',
+                    )}
+                  >
                     <span className="h-1.5 w-8 rounded-full bg-current opacity-25" />
                     <span className="h-2.5 w-12 rounded-full bg-current opacity-70" />
-                    {active ? <Check className="absolute top-1.5 right-1.5 size-3.5 text-primary" /> : null}
+                    {active ? (
+                      <Check className="absolute top-1.5 right-1.5 size-3.5 text-primary" />
+                    ) : null}
                   </span>
                   <span className="px-1 text-[13px] leading-tight font-medium">{$t(p.label)}</span>
-                  <span className="px-1 pb-1 text-[11.5px] leading-snug text-muted-foreground">{$t(p.hint)}</span>
+                  <span className="px-1 pb-1 text-[11.5px] leading-snug text-muted-foreground">
+                    {$t(p.hint)}
+                  </span>
                 </button>
               )
             })}
@@ -124,12 +193,20 @@ export function CardStyleDialog({ card, onSave, onClose }: { card: Style; onSave
                   type="button"
                   onClick={() => pickColor(c)}
                   aria-label={c}
-                  className={cn('size-7 rounded-full border-2', background === c ? 'border-primary' : 'border-border')}
+                  className={cn(
+                    'size-7 rounded-full border-2',
+                    background === c ? 'border-primary' : 'border-border',
+                  )}
                   style={{ background: c }}
                 />
               ))}
               <span
-                className={cn('relative size-7 overflow-hidden rounded-full border-2', custom ? 'border-primary' : 'border-dashed border-border bg-[conic-gradient(red,yellow,lime,cyan,blue,magenta,red)]')}
+                className={cn(
+                  'relative size-7 overflow-hidden rounded-full border-2',
+                  custom
+                    ? 'border-primary'
+                    : 'border-dashed border-border bg-[conic-gradient(red,yellow,lime,cyan,blue,magenta,red)]',
+                )}
                 style={custom ? { background } : undefined}
               >
                 <input
@@ -146,11 +223,18 @@ export function CardStyleDialog({ card, onSave, onClose }: { card: Style; onSave
             <Label className="text-xs text-muted-foreground">{$t('Aperçu')}</Label>
             <div className="rounded-2xl bg-surface p-4">
               <div
-                className={cn('theme-card flex h-24 flex-col justify-between rounded-[18px] border border-transparent bg-card p-4 shadow-[0_1px_2px_rgba(16,24,40,0.03),0_10px_30px_-20px_rgba(16,24,40,0.18)]', preview.className)}
+                className={cn(
+                  'theme-card flex h-24 flex-col justify-between rounded-[18px] border border-transparent bg-card p-4 shadow-[0_1px_2px_rgba(16,24,40,0.03),0_10px_30px_-20px_rgba(16,24,40,0.18)]',
+                  preview.className,
+                )}
                 style={preview.style}
               >
-                <span className="text-[13px] font-medium text-muted-foreground">{$t('Chiffre d’affaires')}</span>
-                <span className="text-[26px] leading-none font-bold tracking-[-0.03em] text-foreground tabular-nums">{new Intl.NumberFormat(intlLocale()).format(1284500)}</span>
+                <span className="text-[13px] font-medium text-muted-foreground">
+                  {$t('Chiffre d’affaires')}
+                </span>
+                <span className="text-[26px] leading-none font-bold tracking-[-0.03em] text-foreground tabular-nums">
+                  {new Intl.NumberFormat(intlLocale()).format(1284500)}
+                </span>
               </div>
             </div>
           </div>

@@ -1,34 +1,103 @@
 'use client'
 
-import type { ResultColumn, TableSearch, Visualization as Viz, VisualizationSettings } from '@eodia/contracts'
-import { RULE_ICON_NAMES, type RuleOperand, type ScalePalette, ruleColor, ruleFor, scaleColor } from '@eodia/contracts'
-import { EChart } from '@/components/app/echart'
-import type { ECElementEvent } from 'echarts'
-import { EmptyScene } from '@/components/app/empty-scene'
-import { LookIcon } from '@/components/app/look'
-import type { RunResult } from '@/lib/api'
-import { LOOK_CLASSES, formatCount, formatValue } from '@/lib/format'
-import { $t, $tp, intlLocale } from '@/lib/i18n'
-import { type ChartAnnotation, type ChartModel, OTHER_CATEGORY, type Result, VIZ_LABELS, chartOption, roles, withAnnotations, withTemporalUnits } from '@/lib/viz'
-import { type PivotAxes, axesOf, pivotModel } from '@/lib/pivot'
-import { PivotAxisHeader } from '@/components/app/pivot-axis'
-import { fontReady, useChartTheme } from '@/lib/theme'
-import { useColumnDescriptions } from '@/lib/queries'
-import { cn } from '@/lib/utils'
-import type { LookColor } from '@eodia/contracts'
+import type {
+  LookColor,
+  ResultColumn,
+  TableSearch,
+  VisualizationSettings,
+  Visualization as Viz,
+} from '@eodia/contracts'
+import {
+  RULE_ICON_NAMES,
+  type RuleOperand,
+  ruleColor,
+  ruleFor,
+  type ScalePalette,
+  scaleColor,
+} from '@eodia/contracts'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, Download, FilterX, Loader2, Minus, RotateCcw, Search } from 'lucide-react'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { createContext, type MouseEvent, useContext, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
+import type { ECElementEvent } from 'echarts'
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  ChevronDown,
+  Copy,
+  Download,
+  FilterX,
+  Loader2,
+  Minus,
+  RotateCcw,
+  Search,
+} from 'lucide-react'
+import {
+  createContext,
+  type MouseEvent,
+  useContext,
+  useDeferredValue,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 import { copy } from '@/components/app/admin/common'
+import { EChart } from '@/components/app/echart'
+import { EmptyScene } from '@/components/app/empty-scene'
+import { LookIcon } from '@/components/app/look'
+import { PivotAxisHeader } from '@/components/app/pivot-axis'
 import { PointMenu } from '@/components/app/point-menu'
-import { type ColumnFilter, HeaderCell, Pager, exportTable, fold, keepsRow, useTableLayout, valueKey } from '@/components/app/table-parts'
+import {
+  type ColumnFilter,
+  exportTable,
+  fold,
+  HeaderCell,
+  keepsRow,
+  Pager,
+  useTableLayout,
+  valueKey,
+} from '@/components/app/table-parts'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Hint } from '@/components/ui/tooltip'
+import type { RunResult } from '@/lib/api'
+import { appPath } from '@/lib/base-path'
+import { figureFormat, formatCount, formatValue, LOOK_CLASSES } from '@/lib/format'
+import { $t, $tp, intlLocale } from '@/lib/i18n'
+import { axesOf, type PivotAxes, pivotModel } from '@/lib/pivot'
+import { useColumnDescriptions } from '@/lib/queries'
+import { fontReady, useChartTheme } from '@/lib/theme'
+import { cn } from '@/lib/utils'
+import {
+  type ChartAnnotation,
+  type ChartModel,
+  chartOption,
+  OTHER_CATEGORY,
+  type Result,
+  roles,
+  tooltipLayer,
+  VIZ_LABELS,
+  withAnnotations,
+  withTemporalUnits,
+} from '@/lib/viz'
 
 export interface PointClick {
   readonly column: ResultColumn
@@ -64,19 +133,34 @@ const FADED = 0.28
 /** The chart with the categories not chosen faded: bars and slices, not lines. */
 function withSelection(model: ChartModel, chosen: ReadonlySet<string>): ChartModel {
   const on = (v: unknown) => chosen.has(v === null || v === undefined ? '∅' : String(v))
-  const series = (Array.isArray(model.option.series) ? model.option.series : model.option.series ? [model.option.series] : []) as Record<string, unknown>[]
+  const series = (
+    Array.isArray(model.option.series)
+      ? model.option.series
+      : model.option.series
+        ? [model.option.series]
+        : []
+  ) as Record<string, unknown>[]
   const faded = series.map((s) => {
     const data = s.data as unknown[] | undefined
     if (!Array.isArray(data)) return s
     if (s.type === 'pie' || s.type === 'funnel') {
-      return { ...s, data: data.map((d) => { const item = d as { raw?: unknown; itemStyle?: object }; return on(item.raw) ? item : { ...item, itemStyle: { ...item.itemStyle, opacity: FADED } } }) }
+      return {
+        ...s,
+        data: data.map((d) => {
+          const item = d as { raw?: unknown; itemStyle?: object }
+          return on(item.raw) ? item : { ...item, itemStyle: { ...item.itemStyle, opacity: FADED } }
+        }),
+      }
     }
     if (s.type !== 'bar' || !model.categories) return s
     return {
       ...s,
       data: data.map((d, j) => {
         if (on(model.categories?.[j])) return d
-        const item = d !== null && typeof d === 'object' && 'value' in (d as object) ? (d as { value: unknown; itemStyle?: object }) : { value: d }
+        const item =
+          d !== null && typeof d === 'object' && 'value' in (d as object)
+            ? (d as { value: unknown; itemStyle?: object })
+            : { value: d }
         return { ...item, itemStyle: { ...item.itemStyle, opacity: FADED } }
       }),
     }
@@ -112,8 +196,15 @@ export interface TableRemoteApi {
 export const TableRemote = createContext<TableRemoteApi | null>(null)
 
 /** What a rule compares to in a row: another of its cells, or a variable's value. */
-function operandIn(columns: readonly ResultColumn[], row: readonly unknown[] | undefined, variables: Readonly<Record<string, unknown>>): RuleOperand {
-  return (ref) => ('variable' in ref ? variables[ref.variable] : row?.[columns.findIndex((c) => c.name === ref.column)])
+function operandIn(
+  columns: readonly ResultColumn[],
+  row: readonly unknown[] | undefined,
+  variables: Readonly<Record<string, unknown>>,
+): RuleOperand {
+  return (ref) =>
+    'variable' in ref
+      ? variables[ref.variable]
+      : row?.[columns.findIndex((c) => c.name === ref.column)]
 }
 
 function useDark(): boolean {
@@ -131,6 +222,21 @@ function useDark(): boolean {
 }
 
 const NO_SETTINGS: VisualizationSettings = {}
+
+/** The formats chosen in the visualization's settings, over the result columns' own. */
+function withColumnFormats<R extends RunResult | Result>(
+  result: R,
+  formats: VisualizationSettings['column_formats'],
+): R {
+  if (!formats || !Object.keys(formats).length || !result.columns.some((c) => formats[c.name]))
+    return result
+  return {
+    ...result,
+    columns: result.columns.map((c) =>
+      formats[c.name] ? { ...c, format: { ...(c.format ?? {}), ...formats[c.name] } } : c,
+    ),
+  }
+}
 
 export function Visualization({
   result: given,
@@ -167,12 +273,23 @@ export function Visualization({
   const dark = useDark()
   const chartTheme = useChartTheme()
   // Dates a SQL query left without their grain read at it — months as months, not « 00:00 ».
-  const result = useMemo(() => withTemporalUnits(given), [given])
+  const columnFormats = (viz.settings as VisualizationSettings | undefined)?.column_formats
+  const result = useMemo(
+    () => withColumnFormats(withTemporalUnits(given), columnFormats),
+    [given, columnFormats],
+  )
   // A card that chose no palette takes its theme's.
   // The same empty settings from one render to the next: a new `{}` would rebuild — and replay — the chart.
   const own = (viz.settings ?? NO_SETTINGS) as VisualizationSettings
   const settings = useMemo(
-    () => (!own.scheme && chartTheme.scheme ? { ...own, scheme: chartTheme.scheme, ...(chartTheme.colors ? { colors: chartTheme.colors } : {}) } : own),
+    () =>
+      !own.scheme && chartTheme.scheme
+        ? {
+            ...own,
+            scheme: chartTheme.scheme,
+            ...(chartTheme.colors ? { colors: chartTheme.colors } : {}),
+          }
+        : own,
     [own, chartTheme.scheme, chartTheme.colors],
   )
   // A font of the chart's own is fetched first: the canvas measures its labels once.
@@ -192,17 +309,41 @@ export function Visualization({
   const model = useMemo(() => {
     void fontsLoaded
     if (['table', 'scalar', 'trend', 'progress', 'pivot', 'map'].includes(viz.type)) return null
-    const m = chartOption(viz.type, result, settings, { dark, ...(chartTheme.font ? { font: chartTheme.font } : {}), ...(chartTheme.still ? { animation: false } : {}), ...(stillMotion ? { entrance: false } : {}), ...(chartTheme.barFill ? { barFill: chartTheme.barFill } : {}), ...(chartTheme.barRadius !== undefined ? { barRadius: chartTheme.barRadius } : {}) })
+    const m = chartOption(viz.type, result, settings, {
+      dark,
+      ...(chartTheme.font ? { font: chartTheme.font } : {}),
+      ...(chartTheme.still ? { animation: false } : {}),
+      ...(stillMotion ? { entrance: false } : {}),
+      ...(chartTheme.barFill ? { barFill: chartTheme.barFill } : {}),
+      ...(chartTheme.barRadius !== undefined ? { barRadius: chartTheme.barRadius } : {}),
+    })
     const chosen = m && selected?.length && m.clickColumn ? withSelection(m, new Set(selected)) : m
     return chosen && annotations?.length ? withAnnotations(chosen, annotations, dark) : chosen
-  }, [viz.type, result, settings, dark, selectedKey, chartTheme.font, chartTheme.still, chartTheme.barFill, chartTheme.barRadius, fontsLoaded, annotations, stillMotion])
+  }, [
+    viz.type,
+    result,
+    settings,
+    dark,
+    selectedKey,
+    chartTheme.font,
+    chartTheme.still,
+    chartTheme.barFill,
+    chartTheme.barRadius,
+    fontsLoaded,
+    annotations,
+    stillMotion,
+  ])
 
   if (result.rows.length === 0) {
     return (
       <div className="flex h-full min-h-0 flex-col items-center justify-center gap-1.5 p-3 text-center">
         <EmptyScene variant="no-rows" className="h-auto max-h-[62%] min-h-0 w-40" />
         <p className="text-sm font-medium text-foreground">{$t('Aucun résultat')}</p>
-        {compact ? null : <p className="max-w-xs text-xs text-muted-foreground">{$t('La requête n’a trouvé aucune ligne : un filtre est peut-être trop étroit.')}</p>}
+        {compact ? null : (
+          <p className="max-w-xs text-xs text-muted-foreground">
+            {$t('La requête n’a trouvé aucune ligne : un filtre est peut-être trop étroit.')}
+          </p>
+        )}
       </div>
     )
   }
@@ -232,9 +373,16 @@ export function Visualization({
       return <MapPoints result={result} dark={dark} />
   }
   if (!model) {
-    return <div className="flex h-full items-center justify-center p-4 text-center text-sm text-muted-foreground">{$t('Ce résultat ne se prête pas à cette visualisation : il faut au moins une dimension et une mesure.')}</div>
+    return (
+      <div className="flex h-full items-center justify-center p-4 text-center text-sm text-muted-foreground">
+        {$t(
+          'Ce résultat ne se prête pas à cette visualisation : il faut au moins une dimension et une mesure.',
+        )}
+      </div>
+    )
   }
-  if (viz.type === 'line_race') return <Replay option={model.option} label={$t(VIZ_LABELS.line_race)} />
+  if (viz.type === 'line_race')
+    return <Replay option={model.option} label={$t(VIZ_LABELS.line_race)} />
   // The values a mark stands for; none for « Autres » or a forecast period, which have no rows.
   const pointOf = (e: ECElementEvent): PointClick | null => {
     const col = model.clickColumn
@@ -243,12 +391,15 @@ export function Visualization({
     const raw = model.categories ? model.categories[index] : (e.data as { raw?: unknown })?.raw
     if (raw === OTHER_CATEGORY || (e.data as { key?: string })?.key === '__other__') return null
     if (model.forecastFrom !== undefined && index >= model.forecastFrom) return null
-    const series = model.split && e.seriesIndex !== undefined ? model.split.values[e.seriesIndex] : undefined
+    const series =
+      model.split && e.seriesIndex !== undefined ? model.split.values[e.seriesIndex] : undefined
     const native = e.event?.event as unknown as MouseEvent | undefined
     return {
       column: col,
       value: raw,
-      ...(model.split && series !== undefined && series !== OTHER_CATEGORY ? { also: [{ column: model.split.column, value: series }] } : {}),
+      ...(model.split && series !== undefined && series !== OTHER_CATEGORY
+        ? { also: [{ column: model.split.column, value: series }] }
+        : {}),
       at: { x: native?.clientX ?? 0, y: native?.clientY ?? 0 },
       additive: !!(native?.shiftKey || native?.ctrlKey || native?.metaKey),
     }
@@ -267,7 +418,12 @@ export function Visualization({
     onPointMenu && model.clickColumn && model.categories
       ? (index: number, at: { x: number; y: number }) => {
           const value = model.categories?.[index]
-          if (value === undefined || value === OTHER_CATEGORY || (model.forecastFrom !== undefined && index >= model.forecastFrom)) return
+          if (
+            value === undefined ||
+            value === OTHER_CATEGORY ||
+            (model.forecastFrom !== undefined && index >= model.forecastFrom)
+          )
+            return
           onPointMenu({ column: model.clickColumn as ResultColumn, value, at, additive: false })
         }
       : undefined
@@ -311,76 +467,158 @@ function firstMetric(result: Result, settings: VisualizationSettings) {
  * How far a figure is from its goal: a thin bar filling up, the share reached — green once it is
  * reached (above it, or below it when lower is better), amber until then.
  */
-function GoalMeter({ value, settings, col, className }: { value: number; settings: VisualizationSettings; col: ResultColumn; className?: string }) {
+function GoalMeter({
+  value,
+  settings,
+  col,
+  className,
+}: {
+  value: number
+  settings: VisualizationSettings
+  col: ResultColumn
+  className?: string
+}) {
   const goal = settings.goal
   if (goal === undefined || goal === null || goal === 0 || !Number.isFinite(value)) return null
   const lowerBetter = !!settings.invert
   const reached = lowerBetter ? value <= goal : value >= goal
-  const fill = Math.max(0, Math.min(1, lowerBetter ? (value <= 0 ? 1 : goal / value) : value / goal))
-  const share = new Intl.NumberFormat(intlLocale(), { style: 'percent', maximumFractionDigits: 0 }).format(value / goal)
+  const fill = Math.max(
+    0,
+    Math.min(1, lowerBetter ? (value <= 0 ? 1 : goal / value) : value / goal),
+  )
+  const share = new Intl.NumberFormat(intlLocale(), {
+    style: 'percent',
+    maximumFractionDigits: 0,
+  }).format(value / goal)
   return (
     <div className={cn('flex min-w-0 flex-col gap-1', className)}>
       <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-        <div className={cn('viz-grow-x h-full rounded-full transition-[width] duration-500', reached ? 'bg-green-500' : 'bg-amber-500')} style={{ width: `${fill * 100}%` }} />
+        <div
+          className={cn(
+            'viz-grow-x h-full rounded-full transition-[width] duration-500',
+            reached ? 'bg-green-500' : 'bg-amber-500',
+          )}
+          style={{ width: `${fill * 100}%` }}
+        />
       </div>
       <div className="flex min-w-0 items-baseline justify-between gap-2 text-[11px] text-muted-foreground">
-        <span className={cn('shrink-0 font-medium tabular-nums', reached ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400')}>
-          {reached ? $t('Objectif atteint · {share}', { share }) : $t('{share} de l’objectif', { share })}
+        <span
+          className={cn(
+            'shrink-0 font-medium tabular-nums',
+            reached ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400',
+          )}
+        >
+          {reached
+            ? $t('Objectif atteint · {share}', { share })
+            : $t('{share} de l’objectif', { share })}
         </span>
         <span className="truncate">
-          {settings.goal_label || $t('Objectif')} {formatValue(goal, col, { compact: Math.abs(goal) >= 1e4 })}
+          {settings.goal_label || $t('Objectif')}{' '}
+          {formatValue(goal, col, { compact: Math.abs(goal) >= 1e4 })}
         </span>
       </div>
     </div>
   )
 }
 
-function Scalar({ result, settings, compact }: { result: Result; settings: VisualizationSettings; compact: boolean }) {
+function Scalar({
+  result,
+  settings,
+  compact,
+}: {
+  result: Result
+  settings: VisualizationSettings
+  compact: boolean
+}) {
   const m = firstMetric(result, settings)
   const value = m ? result.rows[0]?.[m.index] : undefined
   const counted = useCountUp(value, compact)
   const variables = useContext(RuleVariables)
   if (!m) return null
-  const color = ruleColor(settings.rules, undefined, value, operandIn(result.columns, result.rows[0], variables)) ?? settings.color
-  const shown = formatValue(counted, m.col, { compact: settings.compact ?? (typeof value === 'number' && Math.abs(value) >= 1e7), decimals: settings.decimals ?? null, prefix: settings.prefix, suffix: settings.suffix })
+  const color =
+    ruleColor(
+      settings.rules,
+      undefined,
+      value,
+      operandIn(result.columns, result.rows[0], variables),
+    ) ?? settings.color
+  const figure = figureFormat(m.col, settings, typeof value === 'number' && Math.abs(value) >= 1e7)
+  const shown = formatValue(counted, figure.col, figure.opts)
   if (compact) {
     // On a dashboard: the figure on the left, heavy; beneath it, how it compares, as a pill.
     const pastIndex = result.columns.findIndex((c) => c.compared?.of === m.col.name)
     const past = pastIndex >= 0 ? Number(result.rows[0]?.[pastIndex]) : Number.NaN
     const now = Number(value)
-    const change = Number.isFinite(past) && past !== 0 && Number.isFinite(now) ? (now - past) / Math.abs(past) : null
+    const change =
+      Number.isFinite(past) && past !== 0 && Number.isFinite(now)
+        ? (now - past) / Math.abs(past)
+        : null
     const good = change === null ? null : settings.invert ? change < 0 : change > 0
     return (
       <div className="@container flex h-full flex-col justify-center gap-1.5 px-1">
-        <div className="truncate text-[min(34px,13cqw)] leading-none font-bold tracking-[-0.035em] tabular-nums" style={color ? { color } : undefined} title={formatValue(value, m.col)}>
+        <div
+          className="truncate text-[min(34px,13cqw)] leading-none font-bold tracking-[-0.035em] tabular-nums"
+          style={color ? { color } : undefined}
+          title={formatValue(value, figure.col)}
+        >
           {shown}
         </div>
         {change !== null ? (
           <div className="flex min-w-0 items-center gap-1.5 text-xs">
-            <span className={cn('inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold', change === 0 ? 'bg-muted text-muted-foreground' : good ? 'bg-green-500/12 text-green-700 dark:text-green-400' : 'bg-red-500/12 text-red-700 dark:text-red-400')}>
-              {change > 0 ? <ArrowUp className="size-3" /> : change < 0 ? <ArrowDown className="size-3" /> : <Minus className="size-3" />}
-              {new Intl.NumberFormat(intlLocale(), { style: 'percent', maximumFractionDigits: 1 }).format(Math.abs(change))}
+            <span
+              className={cn(
+                'inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold',
+                change === 0
+                  ? 'bg-muted text-muted-foreground'
+                  : good
+                    ? 'bg-green-500/12 text-green-700 dark:text-green-400'
+                    : 'bg-red-500/12 text-red-700 dark:text-red-400',
+              )}
+            >
+              {change > 0 ? (
+                <ArrowUp className="size-3" />
+              ) : change < 0 ? (
+                <ArrowDown className="size-3" />
+              ) : (
+                <Minus className="size-3" />
+              )}
+              {new Intl.NumberFormat(intlLocale(), {
+                style: 'percent',
+                maximumFractionDigits: 1,
+              }).format(Math.abs(change))}
             </span>
-            <span className="truncate text-muted-foreground">{result.columns[pastIndex]?.label ?? ''}</span>
+            <span className="truncate text-muted-foreground">
+              {result.columns[pastIndex]?.label ?? ''}
+            </span>
           </div>
         ) : settings.caption ? (
           <div className="truncate text-xs text-muted-foreground">{settings.caption}</div>
         ) : null}
-        <GoalMeter value={now} settings={settings} col={m.col} className="mt-1" />
+        <GoalMeter value={now} settings={settings} col={figure.col} className="mt-1" />
       </div>
     )
   }
   return (
     <div className="flex h-full flex-col items-center justify-center gap-1 px-3 text-center">
       <div
-        className={cn('font-semibold tracking-tight tabular-nums', compact ? 'text-3xl' : 'text-5xl')}
+        className={cn(
+          'font-semibold tracking-tight tabular-nums',
+          compact ? 'text-3xl' : 'text-5xl',
+        )}
         style={color ? { color } : undefined}
-        title={formatValue(value, m.col)}
+        title={formatValue(value, figure.col)}
       >
-        {formatValue(value, m.col, { compact: settings.compact ?? (typeof value === 'number' && Math.abs(value) >= 1e7), decimals: settings.decimals ?? null, prefix: settings.prefix, suffix: settings.suffix })}
+        {formatValue(value, figure.col, figure.opts)}
       </div>
-      {settings.caption ? <div className="text-sm text-muted-foreground">{settings.caption}</div> : null}
-      <GoalMeter value={Number(value)} settings={settings} col={m.col} className="mt-2 w-full max-w-72" />
+      {settings.caption ? (
+        <div className="text-sm text-muted-foreground">{settings.caption}</div>
+      ) : null}
+      <GoalMeter
+        value={Number(value)}
+        settings={settings}
+        col={figure.col}
+        className="mt-2 w-full max-w-72"
+      />
     </div>
   )
 }
@@ -391,7 +629,9 @@ function Scalar({ result, settings, compact }: { result: Result; settings: Visua
  */
 function useCountUp(target: unknown, enabled: boolean): unknown {
   const played = useContext(StillMotion)
-  const [shown, setShown] = useState<unknown>(() => (enabled && !played && typeof target === 'number' && Number.isFinite(target) ? 0 : target))
+  const [shown, setShown] = useState<unknown>(() =>
+    enabled && !played && typeof target === 'number' && Number.isFinite(target) ? 0 : target,
+  )
   const from = useRef<number | null>(null)
   useEffect(() => {
     const before = from.current
@@ -406,7 +646,9 @@ function useCountUp(target: unknown, enabled: boolean): unknown {
       setShown(target)
       return
     }
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.location.pathname.startsWith('/print/')
+    const still =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      appPath(window.location.pathname).startsWith('/print/')
     if (still) {
       setShown(target)
       return
@@ -427,7 +669,15 @@ function useCountUp(target: unknown, enabled: boolean): unknown {
 }
 
 /** A small curve of the whole series, its last point marked: where the number comes from. */
-function Spark({ values, kind, className }: { values: readonly number[]; kind: 'area' | 'line' | 'bars'; className?: string }) {
+function Spark({
+  values,
+  kind,
+  className,
+}: {
+  values: readonly number[]
+  kind: 'area' | 'line' | 'bars'
+  className?: string
+}) {
   const id = useId()
   const w = 120
   const h = 40
@@ -442,10 +692,26 @@ function Spark({ values, kind, className }: { values: readonly number[]; kind: '
   if (kind === 'bars') {
     const bw = Math.max(1.5, ((w - 2 * pad) / values.length) * 0.6)
     return (
-      <svg viewBox={`0 0 ${w} ${h}`} className={className} preserveAspectRatio="none" aria-hidden="true">
+      <svg
+        viewBox={`0 0 ${w} ${h}`}
+        className={className}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
         {values.map((v, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: one bar per period, in order
-          <rect key={i} className="viz-grow-y" style={{ animationDelay: `${i * 22}ms` }} x={x(i) - bw / 2} y={y(v)} width={bw} height={Math.max(1, h - pad - y(v))} rx={1} fill="currentColor" opacity={i === values.length - 1 ? 1 : 0.45} />
+          <rect
+            key={i}
+            className="viz-grow-y"
+            style={{ animationDelay: `${i * 22}ms` }}
+            x={x(i) - bw / 2}
+            y={y(v)}
+            width={bw}
+            height={Math.max(1, h - pad - y(v))}
+            rx={1}
+            fill="currentColor"
+            opacity={i === values.length - 1 ? 1 : 0.45}
+          />
         ))}
       </svg>
     )
@@ -472,10 +738,22 @@ function Spark({ values, kind, className }: { values: readonly number[]; kind: '
               <stop offset="1" stopColor="currentColor" stopOpacity="0" />
             </linearGradient>
           </defs>
-          <path className="viz-fade" d={`${d} L${last[0]},${h} L${pts[0]?.[0]},${h} Z`} fill={`url(#${id})`} />
+          <path
+            className="viz-fade"
+            d={`${d} L${last[0]},${h} L${pts[0]?.[0]},${h} Z`}
+            fill={`url(#${id})`}
+          />
         </>
       ) : null}
-      <path d={d} fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <path
+        d={d}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
       <circle className="viz-fade" cx={last[0]} cy={last[1]} r={2.5} fill="currentColor" />
     </svg>
   )
@@ -493,25 +771,52 @@ function Trend({ result, settings }: { result: Result; settings: VisualizationSe
   const good = change === null ? null : settings.invert ? change < 0 : change > 0
   const d = dims[0]
   const period = d ? formatValue(rows[rows.length - 1]?.[result.columns.indexOf(d)], d) : ''
-  const prevPeriod = d && rows.length > 1 ? formatValue(rows[rows.length - 2]?.[result.columns.indexOf(d)], d) : ''
+  const prevPeriod =
+    d && rows.length > 1 ? formatValue(rows[rows.length - 2]?.[result.columns.indexOf(d)], d) : ''
   const kind = settings.spark ?? 'area'
   const series = rows.slice(-36).map((r) => Number(r[m.index]))
-  const tone = change === null || change === 0 ? 'text-primary' : good ? 'text-green-600 dark:text-green-500' : 'text-red-600 dark:text-red-500'
+  const tone =
+    change === null || change === 0
+      ? 'text-primary'
+      : good
+        ? 'text-green-600 dark:text-green-500'
+        : 'text-red-600 dark:text-red-500'
   const spark = kind !== 'none' && series.length >= 2
   const delta =
     change !== null ? (
       <div className="flex flex-wrap items-center gap-x-1 text-sm">
-        <span className={cn('flex items-center gap-0.5 font-medium', change === 0 ? 'text-muted-foreground' : tone)}>
-          {change > 0 ? <ArrowUp className="size-3.5" /> : change < 0 ? <ArrowDown className="size-3.5" /> : <Minus className="size-3.5" />}
-          {new Intl.NumberFormat(intlLocale(), { style: 'percent', maximumFractionDigits: 1 }).format(Math.abs(change))}
+        <span
+          className={cn(
+            'flex items-center gap-0.5 font-medium',
+            change === 0 ? 'text-muted-foreground' : tone,
+          )}
+        >
+          {change > 0 ? (
+            <ArrowUp className="size-3.5" />
+          ) : change < 0 ? (
+            <ArrowDown className="size-3.5" />
+          ) : (
+            <Minus className="size-3.5" />
+          )}
+          {new Intl.NumberFormat(intlLocale(), {
+            style: 'percent',
+            maximumFractionDigits: 1,
+          }).format(Math.abs(change))}
         </span>
-        <span className="text-muted-foreground">{$t('vs {period} · {value}', { period: prevPeriod, value: formatValue(prev, m.col, { compact: true }) })}</span>
+        <span className="text-muted-foreground">
+          {$t('vs {period} · {value}', {
+            period: prevPeriod,
+            value: formatValue(prev, m.col, { compact: true }),
+          })}
+        </span>
       </div>
     ) : null
   if (!spark) {
     return (
       <div className="@container flex h-full flex-col justify-center gap-1.5 px-1">
-        <div className="truncate text-[min(34px,13cqw)] leading-none font-bold tracking-[-0.035em] tabular-nums">{formatValue(lastShown, m.col, { compact: Math.abs(last) >= 1e6 })}</div>
+        <div className="truncate text-[min(34px,13cqw)] leading-none font-bold tracking-[-0.035em] tabular-nums">
+          {formatValue(lastShown, m.col, { compact: Math.abs(last) >= 1e6 })}
+        </div>
         {delta}
         {period ? <div className="text-xs text-muted-foreground">{period}</div> : null}
         <GoalMeter value={last} settings={settings} col={m.col} className="mt-1" />
@@ -522,16 +827,38 @@ function Trend({ result, settings }: { result: Result; settings: VisualizationSe
   return (
     <div className="@container flex h-full flex-col justify-center gap-1 px-1">
       <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0 truncate text-2xl font-bold tracking-[-0.03em] tabular-nums @[16rem]:text-[32px]">{formatValue(lastShown, m.col, { compact: Math.abs(last) >= 1e4 })}</div>
+        <div className="min-w-0 truncate text-2xl font-bold tracking-[-0.03em] tabular-nums @[16rem]:text-[32px]">
+          {formatValue(lastShown, m.col, { compact: Math.abs(last) >= 1e4 })}
+        </div>
         <Spark values={series} kind={kind} className={cn('h-10 w-2/5 max-w-40 shrink-0', tone)} />
       </div>
       {change !== null ? (
         <div className="flex min-w-0 items-center gap-1 text-xs">
-          <span className={cn('inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold', change === 0 ? 'bg-muted text-muted-foreground' : good ? 'bg-green-500/12 text-green-700 dark:text-green-400' : 'bg-red-500/12 text-red-700 dark:text-red-400')}>
-            {change > 0 ? <ArrowUp className="size-3" /> : change < 0 ? <ArrowDown className="size-3" /> : <Minus className="size-3" />}
-            {new Intl.NumberFormat(intlLocale(), { style: 'percent', maximumFractionDigits: 1 }).format(Math.abs(change))}
+          <span
+            className={cn(
+              'inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold',
+              change === 0
+                ? 'bg-muted text-muted-foreground'
+                : good
+                  ? 'bg-green-500/12 text-green-700 dark:text-green-400'
+                  : 'bg-red-500/12 text-red-700 dark:text-red-400',
+            )}
+          >
+            {change > 0 ? (
+              <ArrowUp className="size-3" />
+            ) : change < 0 ? (
+              <ArrowDown className="size-3" />
+            ) : (
+              <Minus className="size-3" />
+            )}
+            {new Intl.NumberFormat(intlLocale(), {
+              style: 'percent',
+              maximumFractionDigits: 1,
+            }).format(Math.abs(change))}
           </span>
-          <span className="truncate text-muted-foreground">{$t('vs {period}', { period: prevPeriod })}</span>
+          <span className="truncate text-muted-foreground">
+            {$t('vs {period}', { period: prevPeriod })}
+          </span>
         </div>
       ) : period ? (
         <div className="text-xs text-muted-foreground">{period}</div>
@@ -547,18 +874,31 @@ function Progress({ result, settings }: { result: Result; settings: Visualizatio
   const value = Number(result.rows[0]?.[m.index]) || 0
   const goal = settings.goal ?? settings.max ?? 100
   const ratio = goal > 0 ? value / goal : 0
+  const figure = figureFormat(m.col, settings, true)
   return (
     <div className="flex h-full flex-col justify-center gap-2 px-5">
       <div className="flex items-baseline justify-between">
-        <span className="text-3xl font-semibold tabular-nums">{formatValue(value, m.col, { compact: true })}</span>
+        <span className="text-3xl font-semibold tabular-nums">
+          {formatValue(value, figure.col, figure.opts)}
+        </span>
         <span className="text-sm text-muted-foreground">
-          {$t('objectif {goal}', { goal: formatValue(goal, m.col, { compact: true }) })}
+          {$t('objectif {goal}', { goal: formatValue(goal, figure.col, figure.opts) })}
         </span>
       </div>
       <div className="h-3 overflow-hidden rounded-full bg-muted">
-        <div className="viz-grow-x h-full rounded-full transition-all" style={{ width: `${Math.min(ratio, 1) * 100}%`, background: settings.color ?? (ratio >= 1 ? '#0ca30c' : 'var(--primary)') }} />
+        <div
+          className="viz-grow-x h-full rounded-full transition-all"
+          style={{
+            width: `${Math.min(ratio, 1) * 100}%`,
+            background: settings.color ?? (ratio >= 1 ? '#0ca30c' : 'var(--primary)'),
+          }}
+        />
       </div>
-      <div className="text-xs text-muted-foreground">{new Intl.NumberFormat(intlLocale(), { style: 'percent', maximumFractionDigits: 0 }).format(ratio)}</div>
+      <div className="text-xs text-muted-foreground">
+        {new Intl.NumberFormat(intlLocale(), { style: 'percent', maximumFractionDigits: 0 }).format(
+          ratio,
+        )}
+      </div>
     </div>
   )
 }
@@ -569,10 +909,27 @@ function MapPoints({ result, dark }: { result: Result; dark: boolean }) {
   const option = useMemo(
     () => ({
       grid: { left: 8, right: 8, top: 8, bottom: 8, containLabel: true },
-      tooltip: { trigger: 'item' as const },
-      xAxis: { type: 'value' as const, scale: true, axisLabel: { show: false }, splitLine: { lineStyle: { color: dark ? '#27272a' : '#f1f1f3' } } },
-      yAxis: { type: 'value' as const, scale: true, axisLabel: { show: false }, splitLine: { lineStyle: { color: dark ? '#27272a' : '#f1f1f3' } } },
-      series: [{ type: 'scatter' as const, symbolSize: 6, itemStyle: { color: dark ? '#3987e5' : '#2a78d6', opacity: 0.6 }, data: result.rows.map((r) => [Number(r[lon]), Number(r[lat])]) }],
+      tooltip: { trigger: 'item' as const, appendTo: tooltipLayer },
+      xAxis: {
+        type: 'value' as const,
+        scale: true,
+        axisLabel: { show: false },
+        splitLine: { lineStyle: { color: dark ? '#27272a' : '#f1f1f3' } },
+      },
+      yAxis: {
+        type: 'value' as const,
+        scale: true,
+        axisLabel: { show: false },
+        splitLine: { lineStyle: { color: dark ? '#27272a' : '#f1f1f3' } },
+      },
+      series: [
+        {
+          type: 'scatter' as const,
+          symbolSize: 6,
+          itemStyle: { color: dark ? '#3987e5' : '#2a78d6', opacity: 0.6 },
+          data: result.rows.map((r) => [Number(r[lon]), Number(r[lat])]),
+        },
+      ],
     }),
     [result, lat, lon, dark],
   )
@@ -583,12 +940,28 @@ function MapPoints({ result, dark }: { result: Result; dark: boolean }) {
 
 type Looks = RunResult['looks']
 
-export function ValueCell({ value, col, looks }: { value: unknown; col: ResultColumn; looks?: Looks }) {
-  if (value === null || value === undefined) return <span className="text-muted-foreground/50">—</span>
-  const look = col.source?.column ? looks?.[col.source.column]?.find((l) => l.value === String(value)) : undefined
+export function ValueCell({
+  value,
+  col,
+  looks,
+}: {
+  value: unknown
+  col: ResultColumn
+  looks?: Looks
+}) {
+  if (value === null || value === undefined)
+    return <span className="text-muted-foreground/50">—</span>
+  const look = col.source?.column
+    ? looks?.[col.source.column]?.find((l) => l.value === String(value))
+    : undefined
   if (look && (look.color || look.icon || look.label)) {
     return (
-      <span className={cn('inline-flex h-6 items-center gap-1 rounded-md px-2 text-xs font-medium', LOOK_CLASSES[(look.color as LookColor) ?? 'gray'])}>
+      <span
+        className={cn(
+          'inline-flex h-6 items-center gap-1 rounded-md px-2 text-xs font-medium',
+          LOOK_CLASSES[(look.color as LookColor) ?? 'gray'],
+        )}
+      >
         {look.icon ? <LookIcon name={look.icon} className="size-3" /> : null}
         {look.label || String(value)}
       </span>
@@ -596,11 +969,26 @@ export function ValueCell({ value, col, looks }: { value: unknown; col: ResultCo
   }
   if (col.semantic === 'image_url' || col.semantic === 'avatar_url') {
     // biome-ignore lint/performance/noImgElement: arbitrary remote images from the data
-    return <img src={String(value)} alt="" className={cn('size-7 object-cover', col.semantic === 'avatar_url' ? 'rounded-full' : 'rounded')} loading="lazy" />
+    return (
+      <img
+        src={String(value)}
+        alt=""
+        className={cn(
+          'size-7 object-cover',
+          col.semantic === 'avatar_url' ? 'rounded-full' : 'rounded',
+        )}
+        loading="lazy"
+      />
+    )
   }
   if (col.semantic === 'url') {
     return (
-      <a href={String(value)} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+      <a
+        href={String(value)}
+        target="_blank"
+        rel="noreferrer"
+        className="text-primary hover:underline"
+      >
         {String(value)}
       </a>
     )
@@ -610,6 +998,8 @@ export function ValueCell({ value, col, looks }: { value: unknown; col: ResultCo
   }
   return <>{formatValue(value, col)}</>
 }
+
+const ALIGN_CLASS = { left: 'text-left', center: 'text-center', right: 'text-right' } as const
 
 /** A rule's pictogram, before the value of a cell, in the rule's colour. */
 function RuleGlyph({ icon, color }: { icon: string; color: string }) {
@@ -664,21 +1054,36 @@ export function DataTable({
   const { layout, setWidth, setOrder, reset, custom } = useTableLayout(persistKey)
   const toolbar = settings.table_toolbar !== false
   const label = (c: ResultColumn) => settings.column_labels?.[c.name] || c.label
+  const alignOf = (c: ResultColumn) =>
+    settings.column_align?.[c.name] ?? (c.type === 'number' && !c.unit ? 'right' : 'left')
 
   const columns = useMemo(() => {
     const visible = result.columns.map((c, i) => ({ c, i })).filter(({ c }) => !c.hidden)
-    const chosen = settings.columns?.length ? settings.columns.map((n) => visible.find((v) => v.c.name === n)).filter((v): v is { c: ResultColumn; i: number } => !!v) : visible
+    const chosen = settings.columns?.length
+      ? settings.columns
+          .map((n) => visible.find((v) => v.c.name === n))
+          .filter((v): v is { c: ResultColumn; i: number } => !!v)
+      : visible
     // The order this browser gave, where the question's own cannot be changed from here.
     if (onSettingsChange || !layout.order) return chosen
     const at = new Map(layout.order.map((n, k) => [n, k]))
-    return [...chosen].sort((a, b) => (at.get(a.c.name) ?? Number.MAX_SAFE_INTEGER) - (at.get(b.c.name) ?? Number.MAX_SAFE_INTEGER))
+    return [...chosen].sort(
+      (a, b) =>
+        (at.get(a.c.name) ?? Number.MAX_SAFE_INTEGER) -
+        (at.get(b.c.name) ?? Number.MAX_SAFE_INTEGER),
+    )
   }, [result.columns, settings.columns, layout.order, onSettingsChange])
 
   // Searched by the server when the table holds only the first rows: every row, not those loaded.
   const truncated = (result as Partial<RunResult>).truncated === true
   const needle = deferredSearch.trim()
-  const searchable = columns.filter(({ c }) => c.type !== 'json' && !c.compared && (!pinned || c.name === pinned))
-  const wide: TableSearch | null = remote && truncated && needle && searchable.length ? { text: needle, columns: searchable.map(({ c }) => c.name) } : null
+  const searchable = columns.filter(
+    ({ c }) => c.type !== 'json' && !c.compared && (!pinned || c.name === pinned),
+  )
+  const wide: TableSearch | null =
+    remote && truncated && needle && searchable.length
+      ? { text: needle, columns: searchable.map(({ c }) => c.name) }
+      : null
   const wideKey = wide ? JSON.stringify(wide) : ''
   const [found, setFound] = useState<{ key: string; result: Result } | null>(null)
   const [seeking, setSeeking] = useState(false)
@@ -696,7 +1101,10 @@ export function DataTable({
       remote
         .search(wide)
         .then((r) => live && setFound({ key: wideKey, result: r }))
-        .catch((err) => live && (toast.error(err instanceof Error ? err.message : String(err)), setFound(null)))
+        .catch(
+          (err) =>
+            live && (toast.error(err instanceof Error ? err.message : String(err)), setFound(null)),
+        )
         .finally(() => live && setSeeking(false))
     }, 350)
     return () => {
@@ -708,7 +1116,10 @@ export function DataTable({
   useEffect(() => {
     if (pinned && !columns.some(({ c }) => c.name === pinned)) setPinned(null)
   }, [columns, pinned])
-  const searchedAll = found !== null && found.key === wideKey && found.result.columns.length === result.columns.length ? found.result : null
+  const searchedAll =
+    found !== null && found.key === wideKey && found.result.columns.length === result.columns.length
+      ? found.result
+      : null
 
   const moveColumn = (dragged: string, before: string) => {
     const names = columns.map(({ c }) => c.name).filter((n) => n !== dragged)
@@ -721,13 +1132,18 @@ export function DataTable({
     let list: readonly (readonly unknown[])[] = searchedAll?.rows ?? result.rows
     const active = Object.entries(filters)
     if (active.length) {
-      const at = active.map(([name, f]) => ({ f, i: result.columns.findIndex((c) => c.name === name) })).filter((x) => x.i >= 0)
-      list = list.filter((r) => at.every(({ f, i }) => keepsRow(f, r[i], result.columns[i] as ResultColumn)))
+      const at = active
+        .map(([name, f]) => ({ f, i: result.columns.findIndex((c) => c.name === name) }))
+        .filter((x) => x.i >= 0)
+      list = list.filter((r) =>
+        at.every(({ f, i }) => keepsRow(f, r[i], result.columns[i] as ResultColumn)),
+      )
     }
     // The server's rows hold the text already; the loaded ones are searched here, as they show.
     const q = searchedAll ? '' : fold(deferredSearch.trim())
     const within = pinned ? columns.filter(({ c }) => c.name === pinned) : columns
-    if (q) list = list.filter((r) => within.some(({ c, i }) => fold(formatValue(r[i], c)).includes(q)))
+    if (q)
+      list = list.filter((r) => within.some(({ c, i }) => fold(formatValue(r[i], c)).includes(q)))
     if (sort) {
       list = [...list].sort((a, b) => {
         const x = a[sort.index]
@@ -735,7 +1151,10 @@ export function DataTable({
         if (x === y) return 0
         if (x === null || x === undefined) return 1
         if (y === null || y === undefined) return -1
-        const cmp = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), intlLocale(), { numeric: true })
+        const cmp =
+          typeof x === 'number' && typeof y === 'number'
+            ? x - y
+            : String(x).localeCompare(String(y), intlLocale(), { numeric: true })
         return sort.desc ? -cmp : cmp
       })
     }
@@ -760,7 +1179,8 @@ export function DataTable({
       const i = result.columns.findIndex((c) => c.name === sc.column)
       if (i < 0) continue
       const nums = result.rows.map((r) => Number(r[i])).filter((n) => Number.isFinite(n))
-      if (nums.length) out.set(i, { palette: sc.palette, min: Math.min(...nums), max: Math.max(...nums) })
+      if (nums.length)
+        out.set(i, { palette: sc.palette, min: Math.min(...nums), max: Math.max(...nums) })
     }
     return out
   }, [settings.cell_scales, result])
@@ -774,13 +1194,23 @@ export function DataTable({
   }, [result, settings.cell_bars])
   const totals = useMemo(() => {
     if (!settings.totals_row) return null
-    return columns.map(({ c, i }) => (c.type === 'number' && !c.unit ? rows.reduce((s, r) => s + (Number(r[i]) || 0), 0) : null))
+    return columns.map(({ c, i }) =>
+      c.type === 'number' && !c.unit ? rows.reduce((s, r) => s + (Number(r[i]) || 0), 0) : null,
+    )
   }, [settings.totals_row, columns, rows])
-  const groupings = useMemo(() => result.columns.map((c, i) => ({ c, i })).filter(({ c }) => c.role === 'dimension'), [result.columns])
+  const groupings = useMemo(
+    () => result.columns.map((c, i) => ({ c, i })).filter(({ c }) => c.role === 'dimension'),
+    [result.columns],
+  )
   const density = settings.density ?? 'normal'
   const rowHeight = density === 'compact' ? 30 : density === 'comfortable' ? 44 : 36
   const wrap = settings.wrap_text === true
-  const virtualizer = useVirtualizer({ count: shown.length, getScrollElement: () => parent.current, estimateSize: () => rowHeight, overscan: 12 })
+  const virtualizer = useVirtualizer({
+    count: shown.length,
+    getScrollElement: () => parent.current,
+    estimateSize: () => rowHeight,
+    overscan: 12,
+  })
   const filtered = Object.keys(filters).length > 0 || deferredSearch.trim() !== ''
   const exported = columns.map(({ c, i }) => ({ col: c, label: label(c), index: i }))
   const freeze = settings.freeze_first === true
@@ -788,8 +1218,13 @@ export function DataTable({
   const [detail, setDetail] = useState<readonly unknown[] | null>(null)
   // Every row of the result when the table holds only the first ones: the server writes it.
   const exportRows = (format: 'csv' | 'xlsx') =>
-    void (remote?.export && truncated ? remote.export(format, wide ?? undefined) : exportTable(format, exportName ?? '', exported, rows)).catch(exportFailed)
-  const rowText = (row: readonly unknown[]) => `${columns.map(({ c }) => label(c)).join('\t')}\n${columns.map(({ c, i }) => formatValue(row[i], c)).join('\t')}`
+    void (
+      remote?.export && truncated
+        ? remote.export(format, wide ?? undefined)
+        : exportTable(format, exportName ?? '', exported, rows)
+    ).catch(exportFailed)
+  const rowText = (row: readonly unknown[]) =>
+    `${columns.map(({ c }) => label(c)).join('\t')}\n${columns.map(({ c, i }) => formatValue(row[i], c)).join('\t')}`
 
   const openMenu = (e: MouseEvent, row: readonly unknown[], c: ResultColumn, i: number) => {
     e.preventDefault()
@@ -797,7 +1232,13 @@ export function DataTable({
     const key = valueKey(row[i])
     const point: PointClick = {
       ...(first
-        ? { column: first.c, value: row[first.i], also: groupings.filter((g) => g !== first).map((g) => ({ column: g.c, value: row[g.i] })) }
+        ? {
+            column: first.c,
+            value: row[first.i],
+            also: groupings
+              .filter((g) => g !== first)
+              .map((g) => ({ column: g.c, value: row[g.i] })),
+          }
         : { column: c, value: row[i] }),
       at: { x: e.clientX, y: e.clientY },
       additive: false,
@@ -812,7 +1253,9 @@ export function DataTable({
                 setFilters((x) => {
                   const prev = x[c.name]?.values
                   const all = [...new Set(result.rows.map((r) => valueKey(r[i])))]
-                  const values = only ? [key] : all.filter((k) => k !== key && (!prev || prev.includes(k)))
+                  const values = only
+                    ? [key]
+                    : all.filter((k) => k !== key && (!prev || prev.includes(k)))
                   return { ...x, [c.name]: { values } }
                 }),
             }
@@ -833,10 +1276,19 @@ export function DataTable({
     else setMenu(point)
   }
 
-  const pinnedLabel = pinned ? (columns.find(({ c }) => c.name === pinned) ? label((columns.find(({ c }) => c.name === pinned) as { c: ResultColumn }).c) : null) : null
+  const pinnedLabel = pinned
+    ? columns.find(({ c }) => c.name === pinned)
+      ? label((columns.find(({ c }) => c.name === pinned) as { c: ResultColumn }).c)
+      : null
+    : null
   const tools = toolbar ? (
     <>
-      <div className={cn('table-search relative flex items-center', toolbarSlot ? 'w-52 min-w-28 shrink' : 'w-72 min-w-48 max-w-full')}>
+      <div
+        className={cn(
+          'table-search relative flex items-center',
+          toolbarSlot ? 'w-52 min-w-28 shrink' : 'w-72 min-w-48 max-w-full',
+        )}
+      >
         {seeking ? (
           <Loader2 className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 animate-spin text-primary" />
         ) : (
@@ -845,7 +1297,11 @@ export function DataTable({
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder={pinnedLabel ? $t('Rechercher dans « {column} »', { column: pinnedLabel }) : $t('Rechercher…')}
+          placeholder={
+            pinnedLabel
+              ? $t('Rechercher dans « {column} »', { column: pinnedLabel })
+              : $t('Rechercher…')
+          }
           className="h-7 pr-24 pl-7 text-xs"
           aria-label={$t('Rechercher dans la table')}
         />
@@ -853,7 +1309,10 @@ export function DataTable({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className={cn('absolute top-1/2 right-1 inline-flex h-5 max-w-[5.5rem] -translate-y-1/2 items-center gap-0.5 rounded px-1.5 text-[11px] hover:bg-accent', pinned ? 'bg-primary/10 font-medium text-primary' : 'text-muted-foreground')}
+              className={cn(
+                'absolute top-1/2 right-1 inline-flex h-5 max-w-[5.5rem] -translate-y-1/2 items-center gap-0.5 rounded px-1.5 text-[11px] hover:bg-accent',
+                pinned ? 'bg-primary/10 font-medium text-primary' : 'text-muted-foreground',
+              )}
               aria-label={$t('Colonne où chercher')}
             >
               <span className="truncate">{pinnedLabel ?? $t('Partout')}</span>
@@ -883,9 +1342,14 @@ export function DataTable({
           <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
             {searchedAll
               ? (searchedAll as Partial<RunResult>).truncated
-                ? $t('{count} premières trouvées dans tout le résultat', { count: formatCount(rows.length) })
+                ? $t('{count} premières trouvées dans tout le résultat', {
+                    count: formatCount(rows.length),
+                  })
                 : $t('{count} trouvées dans tout le résultat', { count: formatCount(rows.length) })
-              : $t('{kept} sur {all}', { kept: formatCount(rows.length), all: formatCount(result.rows.length) })}
+              : $t('{kept} sur {all}', {
+                  kept: formatCount(rows.length),
+                  all: formatCount(result.rows.length),
+                })}
           </span>
           {toolbarSlot ? (
             <Hint label={$t('Effacer les filtres')}>
@@ -918,9 +1382,19 @@ export function DataTable({
       {toolbarSlot ? null : <span className="flex-1" />}
       {/* The rows as a file: all of them, read again by the server, when the table holds only the first. */}
       <DropdownMenu>
-        <Hint label={truncated && remote?.export ? $t('Exporter tout le résultat') : $t('Exporter le tableau')}>
+        <Hint
+          label={
+            truncated && remote?.export
+              ? $t('Exporter tout le résultat')
+              : $t('Exporter le tableau')
+          }
+        >
           <DropdownMenuTrigger asChild>
-            <button type="button" className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label={$t('Exporter')}>
+            <button
+              type="button"
+              className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+              aria-label={$t('Exporter')}
+            >
               <Download className="size-3.5" />
             </button>
           </DropdownMenuTrigger>
@@ -934,12 +1408,19 @@ export function DataTable({
               : $t('Les lignes du tableau, filtres et tri compris')}
           </DropdownMenuLabel>
           <DropdownMenuItem onSelect={() => exportRows('csv')}>{$t('CSV')}</DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => exportRows('xlsx')}>{$t('Excel (XLSX)')}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => exportRows('xlsx')}>
+            {$t('Excel (XLSX)')}
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       {custom && !onSettingsChange ? (
         <Hint label={$t('Largeurs et ordre des colonnes d’origine')}>
-          <button type="button" onClick={reset} className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label={$t('Réinitialiser la mise en page')}>
+          <button
+            type="button"
+            onClick={reset}
+            className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+            aria-label={$t('Réinitialiser la mise en page')}
+          >
             <RotateCcw className="size-3.5" />
           </button>
         </Hint>
@@ -950,20 +1431,39 @@ export function DataTable({
   return (
     <div className={cn('flex h-full min-h-0 flex-col text-sm', className)}>
       {/* Narrow, it goes on two lines rather than running under what is beside it. */}
-      {tools && toolbarSlot ? createPortal(tools, toolbarSlot) : tools ? <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 px-1 pb-1.5">{tools}</div> : null}
+      {tools && toolbarSlot ? (
+        createPortal(tools, toolbarSlot)
+      ) : tools ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 px-1 pb-1.5">
+          {tools}
+        </div>
+      ) : null}
       <div ref={parent} className="relative min-h-0 flex-1 overflow-auto">
         <table className="w-max min-w-full border-separate border-spacing-0">
           <thead className="sticky top-0 z-10 bg-background">
             <tr>
-              {settings.row_numbers ? <th className="w-10 border-b px-3 py-2 text-right text-xs font-medium text-muted-foreground">#</th> : null}
+              {settings.row_numbers ? (
+                <th className="w-10 border-b px-3 py-2 text-right text-xs font-medium text-muted-foreground">
+                  #
+                </th>
+              ) : null}
               {columns.map(({ c, i }, k) => (
                 <HeaderCell
                   key={c.name}
                   col={c}
                   label={label(c)}
                   numeric={c.type === 'number' && !c.unit}
+                  align={alignOf(c)}
                   sort={sort?.index === i ? (sort.desc ? 'desc' : 'asc') : null}
-                  onSort={() => setSort((s) => (s?.index === i ? (s.desc ? null : { index: i, desc: true }) : { index: i, desc: false }))}
+                  onSort={() =>
+                    setSort((s) =>
+                      s?.index === i
+                        ? s.desc
+                          ? null
+                          : { index: i, desc: true }
+                        : { index: i, desc: false },
+                    )
+                  }
                   width={layout.widths[c.name]}
                   onWidth={(w) => setWidth(c.name, w)}
                   onDrop={(dragged) => moveColumn(dragged, c.name)}
@@ -985,27 +1485,55 @@ export function DataTable({
             </tr>
           </thead>
           <tbody>
-            {virtualizer.getVirtualItems().length > 0 ? <tr style={{ height: virtualizer.getVirtualItems()[0]?.start ?? 0 }} /> : null}
+            {virtualizer.getVirtualItems().length > 0 ? (
+              <tr style={{ height: virtualizer.getVirtualItems()[0]?.start ?? 0 }} />
+            ) : null}
             {virtualizer.getVirtualItems().map((v) => {
               const row = shown[v.index] as readonly unknown[]
               const operand = operandIn(result.columns, row, variables)
-              const rowColor = (settings.rules ?? []).filter((r) => r.row).map((r) => ruleColor([r], r.column, row[result.columns.findIndex((c) => c.name === r.column)], operand)).find(Boolean)
+              const rowColor = (settings.rules ?? [])
+                .filter((r) => r.row)
+                .map((r) =>
+                  ruleColor(
+                    [r],
+                    r.column,
+                    row[result.columns.findIndex((c) => c.name === r.column)],
+                    operand,
+                  ),
+                )
+                .find(Boolean)
               const stripe = settings.zebra && (offset + v.index) % 2 === 1
               return (
                 <tr
                   key={v.key}
                   data-index={v.index}
                   ref={wrap ? virtualizer.measureElement : undefined}
-                  style={{ ...(wrap ? { minHeight: rowHeight } : { height: rowHeight }), ...(rowColor ? { background: `${rowColor}1f` } : {}) }}
+                  style={{
+                    ...(wrap ? { minHeight: rowHeight } : { height: rowHeight }),
+                    ...(rowColor ? { background: `${rowColor}1f` } : {}),
+                  }}
                   className={cn('hover:bg-muted/50', stripe && 'bg-muted/30')}
                 >
-                  {settings.row_numbers ? <td className="border-b px-3 text-right text-xs text-muted-foreground tabular-nums">{offset + v.index + 1}</td> : null}
+                  {settings.row_numbers ? (
+                    <td className="border-b px-3 text-right text-xs text-muted-foreground tabular-nums">
+                      {offset + v.index + 1}
+                    </td>
+                  ) : null}
                   {columns.map(({ c, i }, k) => {
                     const value = row[i]
                     const numeric = c.type === 'number' && !c.unit
+                    const align = alignOf(c)
                     const rule = ruleFor(settings.rules, c.name, value, operand)
                     const scale = scales.get(i)
-                    const scaled = scale && typeof value === 'number' ? scaleColor(scale.palette, scale.max === scale.min ? 0.5 : (value - scale.min) / (scale.max - scale.min)) : null
+                    const scaled =
+                      scale && typeof value === 'number'
+                        ? scaleColor(
+                            scale.palette,
+                            scale.max === scale.min
+                              ? 0.5
+                              : (value - scale.min) / (scale.max - scale.min),
+                          )
+                        : null
                     const fill = rule?.style === 'fill' ? rule.color : scaled
                     const color = rule && rule.style !== 'fill' ? rule.color : null
                     const max = maxes.get(i)
@@ -1013,22 +1541,45 @@ export function DataTable({
                     return (
                       <td
                         key={c.name}
-                        onClick={onCellClick ? (e) => onCellClick(c, value, { x: e.clientX, y: e.clientY }) : undefined}
+                        onClick={
+                          onCellClick
+                            ? (e) => onCellClick(c, value, { x: e.clientX, y: e.clientY })
+                            : undefined
+                        }
                         onContextMenu={(e) => openMenu(e, row, c, i)}
                         className={cn(
                           'border-b px-3',
-                          wrap ? 'py-1.5 break-words whitespace-normal' : 'truncate whitespace-nowrap',
+                          wrap
+                            ? 'py-1.5 break-words whitespace-normal'
+                            : 'truncate whitespace-nowrap',
                           !width && 'max-w-[420px]',
-                          numeric && 'text-right tabular-nums',
+                          numeric && 'tabular-nums',
+                          ALIGN_CLASS[align],
                           onCellClick && 'cursor-pointer',
                           freeze && k === 0 && 'sticky left-0 z-[1] bg-background',
                         )}
-                        style={{ ...(width ? { width, minWidth: width, maxWidth: width } : {}), ...(color ? { color, fontWeight: 600 } : {}), ...(fill ? { background: `${fill}33`, fontWeight: 500 } : {}) }}
+                        style={{
+                          ...(width ? { width, minWidth: width, maxWidth: width } : {}),
+                          ...(color ? { color, fontWeight: 600 } : {}),
+                          ...(fill ? { background: `${fill}33`, fontWeight: 500 } : {}),
+                        }}
                       >
                         {rule?.icon ? <RuleGlyph icon={rule.icon} color={rule.color} /> : null}
                         {max !== undefined && typeof value === 'number' ? (
-                          <span className="relative inline-flex w-full min-w-[120px] items-center justify-end">
-                            <span className="viz-grow-x absolute inset-y-1 left-0 rounded-sm bg-primary/15" style={{ width: `${(Math.abs(value) / max) * 100}%` }} />
+                          <span
+                            className={cn(
+                              'relative inline-flex w-full min-w-[120px] items-center',
+                              align === 'left'
+                                ? 'justify-start'
+                                : align === 'center'
+                                  ? 'justify-center'
+                                  : 'justify-end',
+                            )}
+                          >
+                            <span
+                              className="viz-grow-x absolute inset-y-1 left-0 rounded-sm bg-primary/15"
+                              style={{ width: `${(Math.abs(value) / max) * 100}%` }}
+                            />
                             <span className="relative">{formatValue(value, c)}</span>
                           </span>
                         ) : (
@@ -1040,10 +1591,20 @@ export function DataTable({
                 </tr>
               )
             })}
-            {virtualizer.getVirtualItems().length > 0 ? <tr style={{ height: virtualizer.getTotalSize() - (virtualizer.getVirtualItems().at(-1)?.end ?? 0) }} /> : null}
+            {virtualizer.getVirtualItems().length > 0 ? (
+              <tr
+                style={{
+                  height:
+                    virtualizer.getTotalSize() - (virtualizer.getVirtualItems().at(-1)?.end ?? 0),
+                }}
+              />
+            ) : null}
             {shown.length === 0 && result.rows.length > 0 ? (
               <tr>
-                <td colSpan={columns.length + (settings.row_numbers ? 1 : 0)} className="px-3 py-6 text-center text-xs text-muted-foreground">
+                <td
+                  colSpan={columns.length + (settings.row_numbers ? 1 : 0)}
+                  className="px-3 py-6 text-center text-xs text-muted-foreground"
+                >
                   {$t('Aucune ligne ne correspond à la recherche ou aux filtres.')}
                 </td>
               </tr>
@@ -1054,7 +1615,17 @@ export function DataTable({
               <tr>
                 {settings.row_numbers ? <td className="border-t" /> : null}
                 {columns.map(({ c }, k) => (
-                  <td key={c.name} className={cn('border-t px-3 py-1.5 font-semibold whitespace-nowrap', totals[k] !== null && 'text-right tabular-nums', freeze && k === 0 && 'sticky left-0 bg-background')}>
+                  <td
+                    key={c.name}
+                    className={cn(
+                      'border-t px-3 py-1.5 font-semibold whitespace-nowrap',
+                      totals[k] !== null && 'tabular-nums',
+                      ALIGN_CLASS[
+                        totals[k] !== null || settings.column_align?.[c.name] ? alignOf(c) : 'left'
+                      ],
+                      freeze && k === 0 && 'sticky left-0 bg-background',
+                    )}
+                  >
                     {totals[k] !== null ? formatValue(totals[k], c) : k === 0 ? $t('Total') : ''}
                   </td>
                 ))}
@@ -1063,18 +1634,32 @@ export function DataTable({
           ) : null}
         </table>
       </div>
-      {paged && rows.length > pageSize ? <Pager page={current} pages={pages} from={offset + 1} to={offset + shown.length} total={rows.length} onPage={setPage} /> : null}
+      {paged && rows.length > pageSize ? (
+        <Pager
+          page={current}
+          pages={pages}
+          from={offset + 1}
+          to={offset + shown.length}
+          total={rows.length}
+          onPage={setPage}
+        />
+      ) : null}
       <PointMenu point={menu} onClose={() => setMenu(null)} />
       <Dialog open={detail !== null} onOpenChange={(o) => !o && setDetail(null)}>
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>{exportName || $t('La ligne')}</DialogTitle>
-            <DialogDescription>{$tp(columns.length, '{count} colonne', '{count} colonnes')}</DialogDescription>
+            <DialogDescription>
+              {$tp(columns.length, '{count} colonne', '{count} colonnes')}
+            </DialogDescription>
           </DialogHeader>
           {detail ? (
             <dl className="divide-y rounded-lg border text-sm">
               {columns.map(({ c, i }) => (
-                <div key={c.name} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 px-3 py-2">
+                <div
+                  key={c.name}
+                  className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 px-3 py-2"
+                >
                   <dt className="truncate text-muted-foreground">{label(c)}</dt>
                   <dd className="break-words select-text">
                     <ValueCell value={detail[i]} col={c} looks={looks} />
@@ -1105,13 +1690,22 @@ export function ResultFooter({ result }: { result: RunResult }) {
     : $tp(result.rows.length, '{count} ligne', '{count} lignes')
   const parts = [rows, $t('{duration} ms', { duration: formatCount(result.duration_ms) })]
   if (result.cached_at) {
-    const when = new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'short', timeStyle: 'short' }).format(new Date(result.cached_at))
+    const when = new Intl.DateTimeFormat(intlLocale(), {
+      dateStyle: 'short',
+      timeStyle: 'short',
+    }).format(new Date(result.cached_at))
     parts.push($t('résultat du {when}', { when }))
   }
-  const text = <span className="text-xs text-muted-foreground tabular-nums">{parts.join(' · ')}</span>
+  const text = (
+    <span className="text-xs text-muted-foreground tabular-nums">{parts.join(' · ')}</span>
+  )
   // Cut: where the limit is set, and that the table's search and export read every row anyway.
   return result.truncated ? (
-    <Hint label={$t('Le résultat compte plus de lignes. « Limite de lignes », dans les réglages du tableau, en lit jusqu’à 100 000 ; la recherche et l’export du tableau portent déjà sur toutes.')}>
+    <Hint
+      label={$t(
+        'Le résultat compte plus de lignes. « Limite de lignes », dans les réglages du tableau, en lit jusqu’à 100 000 ; la recherche et l’export du tableau portent déjà sur toutes.',
+      )}
+    >
       <span className="cursor-help underline decoration-dotted underline-offset-2">{text}</span>
     </Hint>
   ) : (
@@ -1127,46 +1721,82 @@ function Pivot({ result, settings }: { result: Result; settings: VisualizationSe
   const [axes, setAxes] = useState<PivotAxes>(saved)
   useEffect(() => setAxes(saved), [saved])
   const model = useMemo(() => pivotModel(result, settings, axes), [result, settings, axes])
-  if (!model) return <div className="p-4 text-sm text-muted-foreground">{$t('Il faut deux dimensions et une mesure.')}</div>
+  if (!model)
+    return (
+      <div className="p-4 text-sm text-muted-foreground">
+        {$t('Il faut deux dimensions et une mesure.')}
+      </div>
+    )
   const { rowDim, colDim, metric, rows, columns, max } = model
   const totals = settings.totals !== false
-  const heat = (v: number | undefined) => (settings.heatmap !== false && v !== undefined ? { background: `color-mix(in oklch, #2a78d6 ${Math.round((v / max) * 38)}%, transparent)` } : undefined)
+  const heat = (v: number | undefined) =>
+    settings.heatmap !== false && v !== undefined
+      ? { background: `color-mix(in oklch, #2a78d6 ${Math.round((v / max) * 38)}%, transparent)` }
+      : undefined
   return (
     <div className="h-full overflow-auto text-sm">
       <table className="w-max min-w-full border-separate border-spacing-0">
         <thead className="sticky top-0 z-10 bg-background">
           <tr>
             <th className="sticky left-0 z-10 border-b bg-background px-3 py-2 text-left text-xs font-medium whitespace-nowrap text-muted-foreground">
-              <PivotAxisHeader column={rowDim} values={model.allRows} axis={axes.rows} onChange={(a) => setAxes((x) => ({ ...x, rows: a }))} />
+              <PivotAxisHeader
+                column={rowDim}
+                values={model.allRows}
+                axis={axes.rows}
+                onChange={(a) => setAxes((x) => ({ ...x, rows: a }))}
+              />
               <span className="mx-1.5 opacity-60">\</span>
-              <PivotAxisHeader column={colDim} values={model.allColumns} axis={axes.columns} onChange={(a) => setAxes((x) => ({ ...x, columns: a }))} />
+              <PivotAxisHeader
+                column={colDim}
+                values={model.allColumns}
+                axis={axes.columns}
+                onChange={(a) => setAxes((x) => ({ ...x, columns: a }))}
+              />
             </th>
             {columns.map((k) => (
-              <th key={String(k)} className="border-b px-3 py-2 text-right text-xs font-medium whitespace-nowrap text-muted-foreground">
+              <th
+                key={String(k)}
+                className="border-b px-3 py-2 text-right text-xs font-medium whitespace-nowrap text-muted-foreground"
+              >
                 {formatValue(k, colDim) || '∅'}
               </th>
             ))}
-            {totals ? <th className="border-b px-3 py-2 text-right text-xs font-semibold">{$t('Total')}</th> : null}
+            {totals ? (
+              <th className="border-b px-3 py-2 text-right text-xs font-semibold">{$t('Total')}</th>
+            ) : null}
           </tr>
         </thead>
         <tbody>
           {rows.map((rk) => (
             <tr key={String(rk)}>
-              <td className="sticky left-0 border-b bg-background px-3 py-1.5 font-medium whitespace-nowrap">{formatValue(rk, rowDim) || '∅'}</td>
+              <td className="sticky left-0 border-b bg-background px-3 py-1.5 font-medium whitespace-nowrap">
+                {formatValue(rk, rowDim) || '∅'}
+              </td>
               {columns.map((ck) => {
                 const v = model.cell(rk, ck)
                 return (
-                  <td key={String(ck)} className="border-b px-3 py-1.5 text-right tabular-nums" style={heat(v)}>
+                  <td
+                    key={String(ck)}
+                    className="border-b px-3 py-1.5 text-right tabular-nums"
+                    style={heat(v)}
+                  >
                     {v === undefined ? '' : formatValue(v, metric, { compact: true })}
                   </td>
                 )
               })}
-              {totals ? <td className="border-b px-3 py-1.5 text-right font-semibold tabular-nums">{formatValue(model.rowTotal(rk), metric, { compact: true })}</td> : null}
+              {totals ? (
+                <td className="border-b px-3 py-1.5 text-right font-semibold tabular-nums">
+                  {formatValue(model.rowTotal(rk), metric, { compact: true })}
+                </td>
+              ) : null}
             </tr>
           ))}
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length + 2} className="px-3 py-6 text-center text-xs text-muted-foreground">
+              <td
+                colSpan={columns.length + 2}
+                className="px-3 py-6 text-center text-xs text-muted-foreground"
+              >
                 {$t('Aucune valeur retenue : le filtre écarte tout.')}
               </td>
             </tr>
@@ -1175,20 +1805,31 @@ function Pivot({ result, settings }: { result: Result; settings: VisualizationSe
         {totals && rows.length > 0 ? (
           <tfoot className="sticky bottom-0 bg-background">
             <tr>
-              <td className="sticky left-0 border-t bg-background px-3 py-1.5 font-semibold">{$t('Total')}</td>
+              <td className="sticky left-0 border-t bg-background px-3 py-1.5 font-semibold">
+                {$t('Total')}
+              </td>
               {columns.map((ck) => (
-                <td key={String(ck)} className="border-t px-3 py-1.5 text-right font-semibold tabular-nums">
+                <td
+                  key={String(ck)}
+                  className="border-t px-3 py-1.5 text-right font-semibold tabular-nums"
+                >
                   {formatValue(model.columnTotal(ck), metric, { compact: true })}
                 </td>
               ))}
-              <td className="border-t px-3 py-1.5 text-right font-semibold tabular-nums">{formatValue(model.total, metric, { compact: true })}</td>
+              <td className="border-t px-3 py-1.5 text-right font-semibold tabular-nums">
+                {formatValue(model.total, metric, { compact: true })}
+              </td>
             </tr>
           </tfoot>
         ) : null}
       </table>
       {model.hiddenColumns > 0 ? (
         <p className="px-3 py-2 text-xs text-muted-foreground">
-          {$tp(model.hiddenColumns, '{count} colonne de plus n’est pas affichée : filtrez-les pour les voir.', '{count} colonnes de plus ne sont pas affichées : filtrez-les pour les voir.')}
+          {$tp(
+            model.hiddenColumns,
+            '{count} colonne de plus n’est pas affichée : filtrez-les pour les voir.',
+            '{count} colonnes de plus ne sont pas affichées : filtrez-les pour les voir.',
+          )}
         </p>
       ) : null}
     </div>

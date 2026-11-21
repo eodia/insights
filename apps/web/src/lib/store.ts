@@ -79,7 +79,12 @@ export const useUi = create<UiState>((set, get) => ({
   toggleSidebar: () => set((s) => ({ sidebar: !s.sidebar })),
   setCrumbs: (crumbs) => set({ crumbs }),
   setPalette: (palette) => set({ palette }),
-  openCopilot: (context, prompt) => set((s) => ({ copilot: true, copilotContext: context ?? s.copilotContext, copilotPrompt: prompt ?? null })),
+  openCopilot: (context, prompt) =>
+    set((s) => ({
+      copilot: true,
+      copilotContext: context ?? s.copilotContext,
+      copilotPrompt: prompt ?? null,
+    })),
   closeCopilot: () => set({ copilot: false }),
   setCopilotContext: (copilotContext) => set({ copilotContext }),
   takeCopilotPrompt: () => {

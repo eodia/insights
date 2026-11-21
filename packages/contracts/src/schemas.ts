@@ -9,10 +9,10 @@ import {
   CONDITION_LIMITS,
   FILTER_OPS,
   FILTER_TESTS,
-  ROWS_TESTS,
   JOIN_KINDS,
   PARAMETER_TYPES,
   QUERY_LIMITS,
+  ROWS_TESTS,
   SQL_FILTER_KINDS,
   SQL_VARIABLE_TYPES,
   TEMPORAL_EXTRACTIONS,
@@ -30,12 +30,20 @@ import { COLUMN_ACCESS, DATA_ACCESS, FOLDER_ACCESS, QUERY_LEVELS, ROW_OPS } from
 export const IconSchema = z
   .string()
   .max(20_000)
-  .refine((v) => !v.startsWith('img:') || /^img:(https?:\/\/|data:image\/(png|jpeg|webp|gif|svg\+xml);base64,)/.test(v), 'Image : une adresse https ou une image envoyée.')
+  .refine(
+    (v) =>
+      !v.startsWith('img:') ||
+      /^img:(https?:\/\/|data:image\/(png|jpeg|webp|gif|svg\+xml);base64,)/.test(v),
+    'Image : une adresse https ou une image envoyée.',
+  )
 
 const id = z.string().min(1).max(64)
 const name = z.string().trim().min(1).max(200)
 
-export const ColumnRefSchema = z.object({ join: z.string().max(64).optional(), field: z.string().min(1).max(256) })
+export const ColumnRefSchema = z.object({
+  join: z.string().max(64).optional(),
+  field: z.string().min(1).max(256),
+})
 
 export const SourceRefSchema = z.union([
   z.object({ kind: z.literal('table'), id }),
@@ -52,6 +60,25 @@ export const FilterSchema = z.union([
   }),
   z.object({ sql: z.string().min(1).max(4000) }),
 ])
+
+export const ColumnFormatSchema = z
+  .object({
+    number_style: z.enum(NUMBER_STYLES),
+    decimals: z.number().int().min(0).max(10).nullable(),
+    currency: z.string().length(3),
+    prefix: z.string().max(20),
+    suffix: z.string().max(20),
+    separators: z.boolean(),
+    percent_ratio: z.boolean(),
+    duration_unit: z.enum(['ms', 's', 'min', 'h', 'd']),
+    rating_max: z.number().int().min(1).max(10),
+    date_style: z.enum(DATE_STYLES),
+    date_pattern: z.string().max(60),
+    time: z.enum(['none', 'minutes', 'seconds']),
+    default_unit: z.enum(['day', 'week', 'month', 'quarter', 'year']),
+    timezone: z.string().max(60),
+  })
+  .partial()
 
 export const BuilderQuerySchema = z.object({
   kind: z.literal('builder'),
@@ -80,7 +107,9 @@ export const BuilderQuerySchema = z.object({
         fn: z.enum(AGGREGATION_FNS),
         column: ColumnRefSchema.optional(),
         metric: id.optional(),
+        expression: z.string().min(1).max(4000).optional(),
         label: z.string().max(200).optional(),
+        format: ColumnFormatSchema.optional(),
       }),
     )
     .max(QUERY_LIMITS.aggregations)
@@ -130,7 +159,12 @@ export const SqlVariableSchema = z.object({
 /** A dashboard filter tied to a column of a card's question, or to a SQL variable. */
 const CardMappingSchema = z.object({
   parameter: z.string().min(1).max(64),
-  target: z.union([z.object({ column: z.object({ field: z.string().min(1).max(256), join: z.string().max(64).optional() }) }), z.object({ variable: z.string().min(1).max(64) })]),
+  target: z.union([
+    z.object({
+      column: z.object({ field: z.string().min(1).max(256), join: z.string().max(64).optional() }),
+    }),
+    z.object({ variable: z.string().min(1).max(64) }),
+  ]),
 })
 
 /** When a card or a tab shows: rules on the filters, a query's yes or no, the card's rows. */
@@ -139,14 +173,23 @@ export const DisplayConditionSchema = z.object({
   rules: z
     .array(
       z.discriminatedUnion('kind', [
-        z.object({ kind: z.literal('filter'), parameter: z.string().min(1).max(64), test: z.enum(FILTER_TESTS), value: z.string().max(500).optional() }),
+        z.object({
+          kind: z.literal('filter'),
+          parameter: z.string().min(1).max(64),
+          test: z.enum(FILTER_TESTS),
+          value: z.string().max(500).optional(),
+        }),
         z.object({
           kind: z.literal('query'),
           sql: z.string().min(1).max(CONDITION_LIMITS.sql),
           variables: z.array(SqlVariableSchema).max(QUERY_LIMITS.variables).optional(),
           mappings: z.array(CardMappingSchema).max(16).optional(),
         }),
-        z.object({ kind: z.literal('rows'), test: z.enum(ROWS_TESTS), value: z.number().int().min(0).max(1_000_000).optional() }),
+        z.object({
+          kind: z.literal('rows'),
+          test: z.enum(ROWS_TESTS),
+          value: z.number().int().min(0).max(1_000_000).optional(),
+        }),
       ]),
     )
     .max(CONDITION_LIMITS.rules),
@@ -211,25 +254,6 @@ export const RunQuerySchema = z.object({
   search: TableSearchSchema.optional(),
 })
 
-export const ColumnFormatSchema = z
-  .object({
-    number_style: z.enum(NUMBER_STYLES),
-    decimals: z.number().int().min(0).max(10).nullable(),
-    currency: z.string().length(3),
-    prefix: z.string().max(20),
-    suffix: z.string().max(20),
-    separators: z.boolean(),
-    percent_ratio: z.boolean(),
-    duration_unit: z.enum(['ms', 's', 'min', 'h', 'd']),
-    rating_max: z.number().int().min(1).max(10),
-    date_style: z.enum(DATE_STYLES),
-    date_pattern: z.string().max(60),
-    time: z.enum(['none', 'minutes', 'seconds']),
-    default_unit: z.enum(['day', 'week', 'month', 'quarter', 'year']),
-    timezone: z.string().max(60),
-  })
-  .partial()
-
 const color = z.enum(LOOK_COLORS).nullable()
 
 export const TablePatchSchema = z
@@ -292,7 +316,10 @@ export const DependenciesInputSchema = z.object({ ids: z.array(id).max(20) })
 /** A source made the technical catalog of another one. */
 export const MakeDependencySchema = z.object({ main: id })
 
-export const CardCommentInputSchema = z.object({ card: z.string().min(1).max(64), body: z.string().trim().min(1).max(4000) })
+export const CardCommentInputSchema = z.object({
+  card: z.string().min(1).max(64),
+  body: z.string().trim().min(1).max(4000),
+})
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 export const AnnotationInputSchema = z.object({
@@ -302,7 +329,11 @@ export const AnnotationInputSchema = z.object({
   at: day,
   end: day.nullable().optional(),
   label: z.string().trim().min(1).max(200),
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().optional(),
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .nullable()
+    .optional(),
 })
 export type AnnotationInput = z.infer<typeof AnnotationInputSchema>
 
@@ -319,7 +350,12 @@ export type SavedViewInput = z.infer<typeof SavedViewInputSchema>
 /** A Trino view saved from the SQL editor: where it goes, what it selects. */
 export const SourceViewInputSchema = z.object({
   schema: z.string().min(1).max(128),
-  name: z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,127}$/, 'Lettres, chiffres et « _ », sans commencer par un chiffre.'),
+  name: z
+    .string()
+    .regex(
+      /^[A-Za-z_][A-Za-z0-9_]{0,127}$/,
+      'Lettres, chiffres et « _ », sans commencer par un chiffre.',
+    ),
   sql: z.string().min(1).max(100_000),
   /** Replaces the view of that name; without it, a view already there is an error. */
   replace: z.boolean().optional(),
@@ -329,11 +365,15 @@ export const SourceViewInputSchema = z.object({
   refresh_hours: z.number().int().min(1).max(168).nullable().optional(),
 })
 
-export const ViewRefreshScheduleSchema = z.object({ hours: z.number().int().min(1).max(168).nullable() })
+export const ViewRefreshScheduleSchema = z.object({
+  hours: z.number().int().min(1).max(168).nullable(),
+})
 export type SourceViewInput = z.infer<typeof SourceViewInputSchema>
 
 /** The owners of views allowed to read a source's catalog. */
-export const ViewOwnersInputSchema = z.object({ owners: z.array(z.string().min(1).max(200)).max(50) })
+export const ViewOwnersInputSchema = z.object({
+  owners: z.array(z.string().min(1).max(200)).max(50),
+})
 
 /** The schemas a source shows, and their names: an empty list shows them all. */
 export const SourceSchemasInputSchema = z.object({
@@ -355,7 +395,10 @@ export const DashboardImportSchema = z.object({
   cache_ttl: z.number().int().min(0).max(31_536_000).nullable().optional(),
   width: z.enum(['full', 'a4']).optional(),
 })
-export const DashboardPasteSchema = z.object({ folder: id.nullable().optional(), dashboard: z.unknown() })
+export const DashboardPasteSchema = z.object({
+  folder: id.nullable().optional(),
+  dashboard: z.unknown(),
+})
 
 export const FolderInputSchema = z.object({
   name,
@@ -470,7 +513,11 @@ export const HomeLayoutSchema = z.object({
 export const ExplainInputSchema = z.object({
   query: BuilderQuerySchema,
   constraints: z.array(z.record(z.string(), z.unknown())).max(32).optional(),
-  time: z.object({ field: z.string().min(1).max(256), join: z.string().max(128).optional(), unit: z.enum(['minute', 'hour', 'day', 'week', 'month', 'quarter', 'year']) }),
+  time: z.object({
+    field: z.string().min(1).max(256),
+    join: z.string().max(128).optional(),
+    unit: z.enum(['minute', 'hour', 'day', 'week', 'month', 'quarter', 'year']),
+  }),
   previous: z.string().min(1).max(64),
   current: z.string().min(1).max(64),
   labels: z.object({ previous: z.string().max(80), current: z.string().max(80) }),

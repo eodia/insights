@@ -1,10 +1,10 @@
 'use client'
 
-import { fitHeight } from '@/lib/fit'
-import { cn } from '@/lib/utils'
 import * as ContextMenuPrimitive from '@radix-ui/react-context-menu'
 import { ChevronRightIcon } from 'lucide-react'
 import type * as React from 'react'
+import { fitHeight } from '@/lib/fit'
+import { cn } from '@/lib/utils'
 
 /**
  * The right-click menu.
@@ -31,7 +31,10 @@ function ContextMenuContent({
         data-slot="context-menu-content"
         collisionPadding={collisionPadding}
         // Never taller than the room left on screen: a long menu scrolls instead of running off it.
-        style={{ maxHeight: fitHeight('--radix-context-menu-content-available-height', className), ...style }}
+        style={{
+          maxHeight: fitHeight('--radix-context-menu-content-available-height', className),
+          ...style,
+        }}
         className={cn(
           'z-50 min-w-[12rem] overflow-x-hidden overflow-y-auto rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-lg',
           'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
@@ -55,7 +58,9 @@ function ContextMenuItem({
     <ContextMenuPrimitive.Item
       data-slot="context-menu-item"
       // An item already said destructive by its colour is one: its pictogram turns red with it.
-      data-variant={variant === 'default' && className?.includes('text-destructive') ? 'destructive' : variant}
+      data-variant={
+        variant === 'default' && className?.includes('text-destructive') ? 'destructive' : variant
+      }
       className={cn(
         "relative flex cursor-default select-none items-center gap-2.5 rounded-md px-2 py-1.5 text-sm outline-none transition-colors [&_svg]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
         'focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
@@ -99,7 +104,10 @@ function ContextMenuSubContent({
       <ContextMenuPrimitive.SubContent
         data-slot="context-menu-sub-content"
         collisionPadding={collisionPadding}
-        style={{ maxHeight: fitHeight('--radix-context-menu-content-available-height', className), ...style }}
+        style={{
+          maxHeight: fitHeight('--radix-context-menu-content-available-height', className),
+          ...style,
+        }}
         className={cn(
           'z-50 min-w-[10rem] overflow-x-hidden overflow-y-auto rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-lg',
           className,
@@ -148,13 +156,13 @@ function ContextMenuShortcut({ className, ...props }: React.ComponentProps<'span
 
 export {
   ContextMenu,
-  ContextMenuTrigger,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuLabel,
   ContextMenuSeparator,
   ContextMenuShortcut,
   ContextMenuSub,
-  ContextMenuSubTrigger,
   ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
 }

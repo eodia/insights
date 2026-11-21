@@ -1,6 +1,6 @@
 # Caddy devant eodia insights : HTTPS automatique (Let's Encrypt) pour DOMAIN, puis
-#   /api/*  → API (REST, auth, copilot en SSE)
-#   /mcp    → serveur MCP (Streamable HTTP)
+#   /api/*  → serveur (REST, auth, copilot en SSE)
+#   /mcp    → serveur, point MCP (Streamable HTTP)
 #   le reste → interface web
 #
 # L'endpoint OPA interne (/internal/opa/…) n'est volontairement PAS exposé : seul Trino
@@ -26,13 +26,13 @@
 
 	handle /api/* {
 		# Le copilot et la progression des synchros parlent en SSE : rien ne doit tamponner.
-		reverse_proxy api:4100 {
+		reverse_proxy server:4200 {
 			flush_interval -1
 		}
 	}
 
 	handle /mcp* {
-		reverse_proxy mcp:4200 {
+		reverse_proxy server:4200 {
 			flush_interval -1
 		}
 	}

@@ -14,7 +14,7 @@ import type {
   TableMeta,
   TemporalUnit,
 } from '@eodia/contracts'
-import { SEMANTIC_LABELS, columnName, kindOfTrinoType } from '@eodia/contracts'
+import { columnName, kindOfTrinoType, SEMANTIC_LABELS } from '@eodia/contracts'
 import { $t, msg } from './i18n'
 import { periodLabel } from './periods'
 
@@ -34,7 +34,8 @@ export interface ColumnOption {
   readonly join?: Join
 }
 
-const aliasOf = (fkColumn: string, table: TableMeta) => (fkColumn.replace(/_id$|Id$|_fk$/, '') || table.name).toLowerCase()
+const aliasOf = (fkColumn: string, table: TableMeta) =>
+  (fkColumn.replace(/_id$|Id$|_fk$/, '') || table.name).toLowerCase()
 
 /** A model's result columns, as its question reads them: what a join on it offers. */
 export interface ModelColumns {
@@ -66,20 +67,35 @@ export function columnOptions(
     ...(join ? { join } : {}),
   })
   if (source) {
-    for (const c of source.columns ?? []) if (c.visibility !== 'hidden' && c.status === 'active') out.push(own(c, source.label))
+    for (const c of source.columns ?? [])
+      if (c.visibility !== 'hidden' && c.status === 'active') out.push(own(c, source.label))
     // Through each key, the table it points to: an implicit join.
     for (const c of source.columns ?? []) {
       if (!c.fk) continue
       const target = tables.get(c.fk.table)
       if (!target) continue
-      const join: Join = { alias: aliasOf(c.name, target), source: { kind: 'table', id: target.id }, kind: 'left', left: { field: c.name }, right: c.fk.name }
+      const join: Join = {
+        alias: aliasOf(c.name, target),
+        source: { kind: 'table', id: target.id },
+        kind: 'left',
+        left: { field: c.name },
+        right: c.fk.name,
+      }
       for (const tc of target.columns ?? []) {
         if (tc.visibility === 'hidden' || tc.status !== 'active') continue
         out.push(own(tc, `${target.label} (${c.label})`, join))
       }
     }
   } else if (sourceColumns) {
-    for (const c of sourceColumns) out.push({ ref: { field: c.name }, label: c.label, group: $t('Modèle'), kind: kindOfTrinoType(c.type), type: c.type, ...(c.id ? { columnId: c.id } : {}) })
+    for (const c of sourceColumns)
+      out.push({
+        ref: { field: c.name },
+        label: c.label,
+        group: $t('Modèle'),
+        kind: kindOfTrinoType(c.type),
+        type: c.type,
+        ...(c.id ? { columnId: c.id } : {}),
+      })
   }
   // Explicit joins already in the query whose table is not reached through a key — or a model.
   for (const j of query?.joins ?? []) {
@@ -87,20 +103,39 @@ export function columnOptions(
     if (j.source.kind === 'question') {
       const m = models?.get(j.source.id)
       for (const c of m?.columns ?? []) {
-        out.push({ ref: { join: j.alias, field: c.name }, label: c.label, group: `${m?.name} (${j.alias})`, kind: kindOfTrinoType(c.type), type: c.type, join: j, ...(c.id ? { columnId: c.id } : {}) })
+        out.push({
+          ref: { join: j.alias, field: c.name },
+          label: c.label,
+          group: `${m?.name} (${j.alias})`,
+          kind: kindOfTrinoType(c.type),
+          type: c.type,
+          join: j,
+          ...(c.id ? { columnId: c.id } : {}),
+        })
       }
       continue
     }
     const t = tables.get(j.source.id)
     for (const c of t?.columns ?? []) out.push(own(c, `${t?.label} (${j.alias})`, j))
   }
-  for (const e of query?.expressions ?? []) out.push({ ref: { field: e.name }, label: e.name, group: $t('Colonnes personnalisées'), kind: 'number', type: 'double' })
+  for (const e of query?.expressions ?? [])
+    out.push({
+      ref: { field: e.name },
+      label: e.name,
+      group: $t('Colonnes personnalisées'),
+      kind: 'number',
+      type: 'double',
+    })
   return out
 }
 
-export const sameRef = (a: ColumnRef, b: ColumnRef) => a.field === b.field && (a.join ?? '') === (b.join ?? '')
+export const sameRef = (a: ColumnRef, b: ColumnRef) =>
+  a.field === b.field && (a.join ?? '') === (b.join ?? '')
 
-export function findOption(options: readonly ColumnOption[], ref: ColumnRef): ColumnOption | undefined {
+export function findOption(
+  options: readonly ColumnOption[],
+  ref: ColumnRef,
+): ColumnOption | undefined {
   return options.find((o) => sameRef(o.ref, ref))
 }
 
@@ -109,6 +144,22 @@ export function withJoinFor(query: BuilderQuery, option: ColumnOption | undefine
   if (!option?.join) return query
   if ((query.joins ?? []).some((j) => j.alias === option.join?.alias)) return query
   return { ...query, joins: [...(query.joins ?? []), option.join] }
+}
+
+/** Whether a custom measure cites a column of the join `alias` (`alias.colonne`). */
+export function citesJoin(a: Aggregation, alias: string): boolean {
+  if (a.fn !== 'custom' || !a.expression) return false
+  const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(^|[^\\p{L}\\p{N}_."])"?${escaped}"?\\s*\\.`, 'iu').test(a.expression)
+}
+
+/** Whether a custom measure cites the column `name` of the source. */
+export function citesColumn(a: Aggregation, name: string): boolean {
+  if (a.fn !== 'custom' || !a.expression) return false
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(^|[^\\p{L}\\p{N}_."])"?${escaped}"?($|[^\\p{L}\\p{N}_"(])`, 'iu').test(
+    a.expression,
+  )
 }
 
 /** Joins no step cites any more go away. */
@@ -120,6 +171,12 @@ export function pruneJoins(query: BuilderQuery): BuilderQuery {
   for (const b of query.breakouts ?? []) cite(b)
   for (const f of query.fields ?? []) cite(f)
   for (const s of query.sort ?? []) if (s.target.kind === 'column') cite(s.target.column)
+  // A join a custom measure reads from (`alias.colonne`) stays too.
+  for (const j of query.joins ?? [])
+    if ((query.aggregations ?? []).some((a) => citesJoin(a, j.alias))) {
+      used.add(j.alias)
+      cite(j.left)
+    }
   // A join the person added stays, with the joins its condition goes through.
   for (const j of query.joins ?? []) {
     if (!j.explicit) continue
@@ -130,7 +187,12 @@ export function pruneJoins(query: BuilderQuery): BuilderQuery {
   return { ...query, joins }
 }
 
-export const AGG_FNS: { fn: Aggregation['fn']; label: string; needsColumn: boolean; numeric?: boolean }[] = [
+export const AGG_FNS: {
+  fn: Aggregation['fn']
+  label: string
+  needsColumn: boolean
+  numeric?: boolean
+}[] = [
   { fn: 'count', label: msg('Nombre de lignes'), needsColumn: false },
   { fn: 'distinct', label: msg('Valeurs distinctes'), needsColumn: true },
   { fn: 'sum', label: msg('Somme'), needsColumn: true, numeric: true },
@@ -183,7 +245,16 @@ export const OP_LABELS: Record<string, string> = {
 }
 
 export const OPS_BY_KIND: Record<string, string[]> = {
-  text: ['is', 'is_not', 'contains', 'not_contains', 'starts_with', 'ends_with', 'empty', 'not_empty'],
+  text: [
+    'is',
+    'is_not',
+    'contains',
+    'not_contains',
+    'starts_with',
+    'ends_with',
+    'empty',
+    'not_empty',
+  ],
   number: ['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'between', 'empty', 'not_empty'],
   date: ['date', 'between', 'before', 'after', 'empty', 'not_empty'],
   datetime: ['date', 'between', 'before', 'after', 'empty', 'not_empty'],
@@ -194,23 +265,45 @@ export function filterLabel(f: Filter, options: readonly ColumnOption[]): string
   if ('sql' in f) return f.sql
   const col = findOption(options, f.column)?.label ?? columnName(f.column)
   const op = $t(OP_LABELS[f.op] ?? f.op)
-  if (['empty', 'not_empty', 'true', 'false'].includes(f.op)) return $t('{column} {operator}', { column: col, operator: op })
-  if (f.op === 'date') return $t('{column} : {period}', { column: col, period: periodLabel(String(f.values[0] ?? '')) })
-  if (f.op === 'between') return $t('{column} entre {from} et {to}', { column: col, from: String(f.values[0] ?? '…'), to: String(f.values[1] ?? '…') })
+  if (['empty', 'not_empty', 'true', 'false'].includes(f.op))
+    return $t('{column} {operator}', { column: col, operator: op })
+  if (f.op === 'date')
+    return $t('{column} : {period}', {
+      column: col,
+      period: periodLabel(String(f.values[0] ?? '')),
+    })
+  if (f.op === 'between')
+    return $t('{column} entre {from} et {to}', {
+      column: col,
+      from: String(f.values[0] ?? '…'),
+      to: String(f.values[1] ?? '…'),
+    })
   const values = f.values.map(String)
   return $t('{column} {operator} {values}', {
     column: col,
     operator: op,
-    values: values.length > 2 ? $t('{first} +{more}', { first: values.slice(0, 2).join(', '), more: values.length - 2 }) : values.join(', '),
+    values:
+      values.length > 2
+        ? $t('{first} +{more}', { first: values.slice(0, 2).join(', '), more: values.length - 2 })
+        : values.join(', '),
   })
 }
 
-export function aggregationLabel(a: Aggregation, options: readonly ColumnOption[], metrics: ReadonlyMap<string, string>): string {
+export function aggregationLabel(
+  a: Aggregation,
+  options: readonly ColumnOption[],
+  metrics: ReadonlyMap<string, string>,
+): string {
+  if (a.label?.trim()) return a.label.trim()
   if (a.fn === 'metric') return metrics.get(a.metric ?? '') ?? $t('Métrique')
+  if (a.fn === 'custom') return $t('Mesure personnalisée')
   const def = AGG_FNS.find((x) => x.fn === a.fn)
   const base = $t(def?.label ?? a.fn)
   if (!a.column) return base
-  return $t('{aggregation} de {column}', { aggregation: base, column: findOption(options, a.column)?.label ?? columnName(a.column) })
+  return $t('{aggregation} de {column}', {
+    aggregation: base,
+    column: findOption(options, a.column)?.label ?? columnName(a.column),
+  })
 }
 
 export const semanticLabel = (s?: string | null) => {
@@ -219,9 +312,23 @@ export const semanticLabel = (s?: string | null) => {
 }
 
 /** An alias for a new join on `table`, free in the query and among the implicit ones. */
-export function joinAlias(query: BuilderQuery, table: { readonly name: string }, options: readonly ColumnOption[]): string {
-  const taken = new Set([...(query.joins ?? []).map((j) => j.alias), ...options.flatMap((o) => (o.join ? [o.join.alias] : []))])
-  const base = table.name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'jointure'
+export function joinAlias(
+  query: BuilderQuery,
+  table: { readonly name: string },
+  options: readonly ColumnOption[],
+): string {
+  const taken = new Set([
+    ...(query.joins ?? []).map((j) => j.alias),
+    ...options.flatMap((o) => (o.join ? [o.join.alias] : [])),
+  ])
+  const base =
+    table.name
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 40) || 'jointure'
   let alias = base
   for (let i = 2; taken.has(alias); i++) alias = `${base}_${i}`
   return alias
@@ -231,7 +338,10 @@ export function joinAlias(query: BuilderQuery, table: { readonly name: string },
  * The condition a join on `target` most likely takes: a key of the source that points to it,
  * or a key of it that points to the source; otherwise, a column of the same name.
  */
-export function suggestedCondition(source: TableMeta | null, target: TableMeta): { left: ColumnRef; right: string } | null {
+export function suggestedCondition(
+  source: TableMeta | null,
+  target: TableMeta,
+): { left: ColumnRef; right: string } | null {
   if (!source) return null
   const own = source.columns ?? []
   const theirs = target.columns ?? []
@@ -239,7 +349,9 @@ export function suggestedCondition(source: TableMeta | null, target: TableMeta):
   if (forward?.fk) return { left: { field: forward.name }, right: forward.fk.name }
   const backward = theirs.find((c) => c.fk?.table === source.id)
   if (backward?.fk) return { left: { field: backward.fk.name }, right: backward.name }
-  const same = theirs.find((c) => own.some((o) => o.name === c.name) && /(^id$|_id$|^code)/i.test(c.name))
+  const same = theirs.find(
+    (c) => own.some((o) => o.name === c.name) && /(^id$|_id$|^code)/i.test(c.name),
+  )
   if (same) return { left: { field: same.name }, right: same.name }
   return null
 }

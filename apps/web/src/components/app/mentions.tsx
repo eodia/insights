@@ -1,11 +1,11 @@
 'use client'
 
+import { Fragment, type KeyboardEvent, useRef, useState } from 'react'
 import { Avatar } from '@/components/app/look'
 import { $t } from '@/lib/i18n'
 import { MENTION } from '@/lib/mentions'
 import { useDirectory } from '@/lib/queries'
 import { cn } from '@/lib/utils'
-import { Fragment, type KeyboardEvent, useRef, useState } from 'react'
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
@@ -20,7 +20,14 @@ export function useMentions(value: string, setValue: (v: string) => void) {
   const [query, setQuery] = useState<string | null>(null)
   const [active, setActive] = useState(0)
   const chosen = useRef(new Map<string, string>())
-  const people = query === null ? [] : (data?.users ?? []).filter((u) => fold(u.name).includes(fold(query)) || fold(u.email).startsWith(fold(query))).slice(0, 6)
+  const people =
+    query === null
+      ? []
+      : (data?.users ?? [])
+          .filter(
+            (u) => fold(u.name).includes(fold(query)) || fold(u.email).startsWith(fold(query)),
+          )
+          .slice(0, 6)
 
   const detect = (el: HTMLTextAreaElement | HTMLInputElement) => {
     const before = el.value.slice(0, el.selectionStart ?? el.value.length)
@@ -80,7 +87,11 @@ export function useMentions(value: string, setValue: (v: string) => void) {
     },
     menu:
       query !== null && people.length ? (
-        <div role="listbox" aria-label={$t('Mentionner')} className="absolute inset-x-0 bottom-full z-50 mb-1 overflow-hidden rounded-xl border bg-popover p-1 shadow-lg">
+        <div
+          role="listbox"
+          aria-label={$t('Mentionner')}
+          className="absolute inset-x-0 bottom-full z-50 mb-1 overflow-hidden rounded-xl border bg-popover p-1 shadow-lg"
+        >
           {people.map((u, i) => (
             <button
               key={u.id}
@@ -92,7 +103,10 @@ export function useMentions(value: string, setValue: (v: string) => void) {
                 pick(u)
               }}
               onMouseMove={() => setActive(i)}
-              className={cn('flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm', i === active && 'bg-accent')}
+              className={cn(
+                'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm',
+                i === active && 'bg-accent',
+              )}
             >
               <Avatar name={u.name} color={u.color} size="sm" />
               <span className="min-w-0 flex-1 truncate font-medium">{u.name}</span>

@@ -1,6 +1,10 @@
 'use client'
 
 import type { ItemSummary } from '@eodia/contracts'
+import { useQueryClient } from '@tanstack/react-query'
+import { ArrowUpRight, CheckSquare, Share2, Square, Trash2, X } from 'lucide-react'
+import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/app/dialogs'
 import { FavoriteIcon } from '@/components/app/favorite-icon'
 import { itemHref } from '@/components/app/palette'
@@ -17,12 +21,9 @@ import {
 } from '@/components/ui/context-menu'
 import { Hint } from '@/components/ui/tooltip'
 import { api } from '@/lib/api'
+import { withBase } from '@/lib/base-path'
 import { $t, $tp } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { useQueryClient } from '@tanstack/react-query'
-import { ArrowUpRight, CheckSquare, Share2, Square, Trash2, X } from 'lucide-react'
-import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react'
-import { toast } from 'sonner'
 
 /**
  * Les éléments cochés d'un dossier, pour agir sur plusieurs à la fois — comme la liste des
@@ -219,7 +220,7 @@ export function ItemMenu({
           </>
         ) : (
           <>
-            <ContextMenuItem onSelect={() => window.location.assign(itemHref(item))}>
+            <ContextMenuItem onSelect={() => window.location.assign(withBase(itemHref(item)))}>
               <ArrowUpRight />
               {$t('Ouvrir')}
               <ContextMenuShortcut>{$t('Entrée')}</ContextMenuShortcut>

@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@plugin 'tailwindcss-animate';
+@plugin "tailwindcss-animate";
 
 @custom-variant dark (&:is(.dark *));
 /* A short screen — a laptop at 720 px — where a tall composition has to tighten. */
@@ -297,10 +297,9 @@
   }
 }
 
-
 /* ── eodia insights ─────────────────────────────────────────────────────────── */
 
-@import 'react-grid-layout/css/styles.css';
+@import "react-grid-layout/css/styles.css";
 
 @layer base {
   html,
@@ -419,7 +418,7 @@
 
 /* ── Assistant IA ─────────────────────────────────────────────────────────── */
 @property --ai-angle {
-  syntax: '<angle>';
+  syntax: "<angle>";
   inherits: false;
   initial-value: 0deg;
 }
@@ -472,17 +471,35 @@
   }
 }
 .ai-grid {
-  background-image: linear-gradient(to right, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px);
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklch, var(--foreground) 6%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--foreground) 6%, transparent) 1px,
+      transparent 1px
+    );
   background-size: 44px 44px;
   -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 20%, transparent 75%);
   mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 20%, transparent 75%);
 }
 .ai-glow {
-  background: radial-gradient(ellipse 50% 40% at 50% 0%, color-mix(in oklch, var(--primary) 14%, transparent), transparent 70%);
+  background: radial-gradient(
+    ellipse 50% 40% at 50% 0%,
+    color-mix(in oklch, var(--primary) 14%, transparent),
+    transparent 70%
+  );
 }
 .ai-shimmer {
-  background: linear-gradient(90deg, var(--muted-foreground) 0%, var(--foreground) 50%, var(--muted-foreground) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--muted-foreground) 0%,
+    var(--foreground) 50%,
+    var(--muted-foreground) 100%
+  );
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -505,9 +522,21 @@
 .card-accent {
   /* The theme's colour, in a light breath: a glow from the top right, a hint below. */
   background:
-    radial-gradient(110% 85% at 100% 0%, color-mix(in oklab, var(--primary) 20%, transparent), transparent 62%),
-    radial-gradient(80% 70% at 0% 100%, color-mix(in oklab, var(--primary) 9%, transparent), transparent 70%),
-    linear-gradient(165deg, color-mix(in oklab, var(--primary) 5%, var(--card)), color-mix(in oklab, var(--primary) 11%, var(--card))) !important;
+    radial-gradient(
+      110% 85% at 100% 0%,
+      color-mix(in oklab, var(--primary) 20%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      80% 70% at 0% 100%,
+      color-mix(in oklab, var(--primary) 9%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      165deg,
+      color-mix(in oklab, var(--primary) 5%, var(--card)),
+      color-mix(in oklab, var(--primary) 11%, var(--card))
+    ) !important;
   border-color: color-mix(in oklab, var(--primary) 16%, transparent) !important;
 }
 /* A card of one's own colour (set inline), or none at all: the page shows through. */
@@ -701,11 +730,16 @@
   animation: nav-appear 0.15s 0.12s both;
 }
 .nav-progress::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0 auto 0 0;
   width: 100%;
-  background: linear-gradient(90deg, transparent, var(--primary) 30%, color-mix(in oklab, var(--primary) 60%, #a3e635));
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--primary) 30%,
+    color-mix(in oklab, var(--primary) 60%, #a3e635)
+  );
   box-shadow: 0 0 8px color-mix(in oklab, var(--primary) 60%, transparent);
   transform-origin: left;
   animation: nav-advance 8s cubic-bezier(0.1, 0.7, 0.2, 1) both;

@@ -1,8 +1,8 @@
 'use client'
 
+import { Star } from 'lucide-react'
 import { $t } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { Star } from 'lucide-react'
 
 /** The same favourite symbol in actions and status badges. */
 export function FavoriteIcon({

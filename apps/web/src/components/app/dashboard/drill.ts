@@ -8,14 +8,24 @@ export interface DrillStep {
 }
 
 /** The grain below each: a year opens on its months, a month on its days. */
-const FINER: Partial<Record<TemporalUnit, TemporalUnit>> = { year: 'month', quarter: 'month', month: 'day', week: 'day' }
+const FINER: Partial<Record<TemporalUnit, TemporalUnit>> = {
+  year: 'month',
+  quarter: 'month',
+  month: 'day',
+  week: 'day',
+}
 
-const sameColumn = (b: Breakout, source: NonNullable<ResultColumn['source']>) => b.field === source.field && (b.join ?? '') === (source.join ?? '')
+const sameColumn = (b: Breakout, source: NonNullable<ResultColumn['source']>) =>
+  b.field === source.field && (b.join ?? '') === (source.join ?? '')
 
 /** The grouping of the query the clicked value comes from. */
 function breakoutOf(query: BuilderQuery, column: ResultColumn): Breakout | null {
   if (!column.source) return null
-  return query.breakouts?.find((b) => sameColumn(b, column.source as NonNullable<ResultColumn['source']>)) ?? null
+  return (
+    query.breakouts?.find((b) =>
+      sameColumn(b, column.source as NonNullable<ResultColumn['source']>),
+    ) ?? null
+  )
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -54,7 +64,11 @@ export function canDrillBy(query: BuilderQuery | null, column: ResultColumn): bo
  * The period clicked, opened: its rows only, on the finer grain — « 2026 » becomes its twelve
  * months, « mars 2026 » its days.
  */
-export function drillTime(query: BuilderQuery, column: ResultColumn, value: unknown): DrillStep | null {
+export function drillTime(
+  query: BuilderQuery,
+  column: ResultColumn,
+  value: unknown,
+): DrillStep | null {
   const b = breakoutOf(query, column)
   const unit = b?.unit as TemporalUnit | undefined
   const finer = unit ? FINER[unit] : undefined
@@ -73,25 +87,41 @@ export function drillTime(query: BuilderQuery, column: ResultColumn, value: unkn
 }
 
 /** The value clicked, broken down by another column: « Bretagne » by city, by product… */
-export function drillBy(query: BuilderQuery, column: ResultColumn, value: unknown, by: { field: string; label: string }): DrillStep | null {
+export function drillBy(
+  query: BuilderQuery,
+  column: ResultColumn,
+  value: unknown,
+  by: { field: string; label: string },
+): DrillStep | null {
   const b = breakoutOf(query, column)
   if (!b) return null
   const ref = { field: b.field, ...(b.join ? { join: b.join } : {}) }
-  const filter: Filter = value === null || value === undefined ? { column: ref, op: 'empty', values: [] } : { column: ref, op: 'is', values: [value as string | number | boolean] }
+  const filter: Filter =
+    value === null || value === undefined
+      ? { column: ref, op: 'empty', values: [] }
+      : { column: ref, op: 'is', values: [value as string | number | boolean] }
   return {
     label: `${formatValue(value, column)} › ${by.label}`,
     query: {
       ...query,
       filters: [...(query.filters ?? []), filter],
-      breakouts: (query.breakouts ?? []).map((x) => (x === b ? { field: by.field, ...(b.join ? { join: b.join } : {}) } : x)),
+      breakouts: (query.breakouts ?? []).map((x) =>
+        x === b ? { field: by.field, ...(b.join ? { join: b.join } : {}) } : x,
+      ),
     },
   }
 }
 
 /** The date a query moves along: its grouping cut to a period. */
-export function timeOf(query: BuilderQuery | null): { field: string; join?: string; unit: TemporalUnit } | null {
-  const b = query?.breakouts?.find((x) => x.unit && ['day', 'week', 'month', 'quarter', 'year'].includes(x.unit))
-  return b ? { field: b.field, ...(b.join ? { join: b.join } : {}), unit: b.unit as TemporalUnit } : null
+export function timeOf(
+  query: BuilderQuery | null,
+): { field: string; join?: string; unit: TemporalUnit } | null {
+  const b = query?.breakouts?.find(
+    (x) => x.unit && ['day', 'week', 'month', 'quarter', 'year'].includes(x.unit),
+  )
+  return b
+    ? { field: b.field, ...(b.join ? { join: b.join } : {}), unit: b.unit as TemporalUnit }
+    : null
 }
 
 /**
@@ -99,11 +129,16 @@ export function timeOf(query: BuilderQuery | null): { field: string; join?: stri
  * as filters write them, and as one reads them.
  */
 export function periodsIn(
-  result: { readonly columns: readonly ResultColumn[]; readonly rows: ReadonlyArray<readonly unknown[]> },
+  result: {
+    readonly columns: readonly ResultColumn[]
+    readonly rows: ReadonlyArray<readonly unknown[]>
+  },
   time: { field: string; join?: string; unit: TemporalUnit },
   chosen?: unknown,
 ): { previous: { expr: string; label: string }; current: { expr: string; label: string } } | null {
-  const i = result.columns.findIndex((c) => c.source?.field === time.field && (c.source.join ?? '') === (time.join ?? '') && c.unit)
+  const i = result.columns.findIndex(
+    (c) => c.source?.field === time.field && (c.source.join ?? '') === (time.join ?? '') && c.unit,
+  )
   const column = result.columns[i]
   if (i < 0 || !column) return null
   const values = [...new Set(result.rows.map((r) => String(r[i] ?? '')).filter(Boolean))].sort()
@@ -114,5 +149,8 @@ export function periodsIn(
   const ce = periodOf(cur, time.unit)
   const pe = periodOf(prev, time.unit)
   if (!ce || !pe) return null
-  return { previous: { expr: pe, label: formatValue(prev, column) }, current: { expr: ce, label: formatValue(cur, column) } }
+  return {
+    previous: { expr: pe, label: formatValue(prev, column) },
+    current: { expr: ce, label: formatValue(cur, column) },
+  }
 }

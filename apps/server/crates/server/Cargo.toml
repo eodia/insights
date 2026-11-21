@@ -1,0 +1,33 @@
+[package]
+name = "eodia-server"
+description = "Le serveur eodia insights : assemble les domaines, sert l'OPA de Trino, migre le catalogue, démarre la démo et la file de jobs."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "eodia-server"
+path = "src/main.rs"
+
+[[bin]]
+name = "eodia-load"
+path = "src/bin/load.rs"
+
+[dependencies]
+eodia_base.workspace = true
+eodia_contracts.workspace = true
+eodia_query.workspace = true
+eodia_content.workspace = true
+eodia_sources.workspace = true
+eodia_admin.workspace = true
+eodia_delivery.workspace = true
+eodia_ai.workspace = true
+eodia_mcp.workspace = true
+tokio.workspace = true
+axum.workspace = true
+tower.workspace = true
+bytes.workspace = true
+serde_json.workspace = true
+futures-util.workspace = true
+hyper-util.workspace = true
+http-body-util.workspace = true

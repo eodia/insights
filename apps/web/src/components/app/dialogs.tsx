@@ -1,17 +1,24 @@
 'use client'
 
 import type { Folder } from '@eodia/contracts'
-import { Choice } from '@/components/ui/choice'
+import { Loader2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Choice } from '@/components/ui/choice'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { $t } from '@/lib/i18n'
 import { folderLabel } from '@/lib/folders'
+import { $t } from '@/lib/i18n'
 import { useFolders, useMe } from '@/lib/queries'
-import { Loader2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
 
 /** The folders one can save into, by their path: « Ventes / Régions ». */
 export function useWritableFolders(): { value: string; label: string }[] {
@@ -29,9 +36,24 @@ export function useWritableFolders(): { value: string; label: string }[] {
     .sort((a, b) => a.label.localeCompare(b.label))
 }
 
-export function FolderPicker({ value, onChange }: { value: string | null; onChange: (id: string) => void }) {
+export function FolderPicker({
+  value,
+  onChange,
+}: {
+  value: string | null
+  onChange: (id: string) => void
+}) {
   const options = useWritableFolders()
-  return <Choice value={value} onValueChange={onChange} options={options} aria-label={$t('Dossier')} size="default" className="w-full" />
+  return (
+    <Choice
+      value={value}
+      onValueChange={onChange}
+      options={options}
+      aria-label={$t('Dossier')}
+      size="default"
+      className="w-full"
+    />
+  )
 }
 
 /** Name, description and folder: what saving a question or creating a dashboard asks. */
@@ -98,12 +120,24 @@ export function SaveDialog({
           </DialogHeader>
           <div className="space-y-1.5">
             <Label htmlFor="save-name">{$t('Nom')}</Label>
-            <Input id="save-name" value={name} onChange={(e) => setName(e.target.value)} autoFocus required />
+            <Input
+              id="save-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoFocus
+              required
+            />
           </div>
           {withDescription ? (
             <div className="space-y-1.5">
               <Label htmlFor="save-desc">{$t('Description')}</Label>
-              <Textarea id="save-desc" value={text} onChange={(e) => setText(e.target.value)} rows={2} placeholder={$t('Facultative')} />
+              <Textarea
+                id="save-desc"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                rows={2}
+                placeholder={$t('Facultative')}
+              />
             </div>
           ) : null}
           {withFolder ? (

@@ -2,7 +2,13 @@
  * Affichage des valeurs : un nombre, une date, une durée lus selon le type sémantique et le
  * format choisis dans « Structure ». Dates et nombres par `Intl`, jamais en dur.
  */
-import type { ColumnFormat, LookColor, ResultColumn, TemporalUnit } from '@eodia/contracts'
+import type {
+  ColumnFormat,
+  LookColor,
+  ResultColumn,
+  TemporalUnit,
+  VisualizationSettings,
+} from '@eodia/contracts'
 import { MONEY_TYPES, type SemanticType } from '@eodia/contracts'
 import { $t, intlLocale } from './i18n'
 
@@ -35,7 +41,11 @@ export function effectiveFormat(col: Pick<ResultColumn, 'semantic' | 'format'>):
   return f
 }
 
-export function formatNumber(value: number, format: ColumnFormat = {}, opts: FormatOptions = {}): string {
+export function formatNumber(
+  value: number,
+  format: ColumnFormat = {},
+  opts: FormatOptions = {},
+): string {
   if (!Number.isFinite(value)) return String(value)
   const decimals = opts.decimals ?? format.decimals ?? undefined
   const grouping = format.separators === false ? false : undefined
@@ -46,12 +56,18 @@ export function formatNumber(value: number, format: ColumnFormat = {}, opts: For
       out = numberFormat({
         style: 'currency',
         currency: format.currency ?? 'EUR',
-        ...(compact ? { notation: 'compact', maximumFractionDigits: 1 } : { minimumFractionDigits: decimals ?? 2, maximumFractionDigits: decimals ?? 2 }),
+        ...(compact
+          ? { notation: 'compact', maximumFractionDigits: 1 }
+          : { minimumFractionDigits: decimals ?? 2, maximumFractionDigits: decimals ?? 2 }),
       }).format(value)
       break
     case 'percent': {
       const ratio = format.percent_ratio === false ? value / 100 : value
-      out = numberFormat({ style: 'percent', maximumFractionDigits: decimals ?? 1, minimumFractionDigits: 0 }).format(ratio)
+      out = numberFormat({
+        style: 'percent',
+        maximumFractionDigits: decimals ?? 1,
+        minimumFractionDigits: 0,
+      }).format(ratio)
       break
     }
     case 'duration':
@@ -63,11 +79,19 @@ export function formatNumber(value: number, format: ColumnFormat = {}, opts: For
       break
     }
     case 'integer':
-      out = numberFormat({ maximumFractionDigits: 0, ...(grouping === false ? { useGrouping: false } : {}) }).format(value)
+      out = numberFormat({
+        maximumFractionDigits: 0,
+        ...(grouping === false ? { useGrouping: false } : {}),
+      }).format(value)
       break
     default:
       out = numberFormat({
-        ...(compact ? { notation: 'compact', maximumFractionDigits: 1 } : { maximumFractionDigits: decimals ?? (Number.isInteger(value) ? 0 : 2), ...(decimals !== undefined ? { minimumFractionDigits: decimals } : {}) }),
+        ...(compact
+          ? { notation: 'compact', maximumFractionDigits: 1 }
+          : {
+              maximumFractionDigits: decimals ?? (Number.isInteger(value) ? 0 : 2),
+              ...(decimals !== undefined ? { minimumFractionDigits: decimals } : {}),
+            }),
         ...(grouping === false ? { useGrouping: false } : {}),
       }).format(value)
   }
@@ -77,7 +101,10 @@ export function formatNumber(value: number, format: ColumnFormat = {}, opts: For
 function formatDuration(value: number, unit: NonNullable<ColumnFormat['duration_unit']>): string {
   const seconds = value * { ms: 0.001, s: 1, min: 60, h: 3600, d: 86400 }[unit]
   const abs = Math.abs(seconds)
-  const n = (x: number, u: string, d = 1) => numberFormat({ style: 'unit', unit: u, unitDisplay: 'short', maximumFractionDigits: d }).format(x)
+  const n = (x: number, u: string, d = 1) =>
+    numberFormat({ style: 'unit', unit: u, unitDisplay: 'short', maximumFractionDigits: d }).format(
+      x,
+    )
   if (abs < 1) return n(seconds * 1000, 'millisecond', 0)
   if (abs < 60) return n(seconds, 'second')
   if (abs < 3600) return n(seconds / 60, 'minute')
@@ -100,14 +127,30 @@ function dateFormat(options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
 export function parseDate(value: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(value)
   if (!m) return null
-  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] ?? 0), Number(m[5] ?? 0), Number(m[6] ?? 0))
+  return new Date(
+    Number(m[1]),
+    Number(m[2]) - 1,
+    Number(m[3]),
+    Number(m[4] ?? 0),
+    Number(m[5] ?? 0),
+    Number(m[6] ?? 0),
+  )
 }
 
-const WEEKDAYS = () => Array.from({ length: 7 }, (_, i) => dateFormat({ weekday: 'long' }).format(new Date(2024, 0, 1 + i)))
-const MONTHS = () => Array.from({ length: 12 }, (_, i) => dateFormat({ month: 'long' }).format(new Date(2024, i, 1)))
+const WEEKDAYS = () =>
+  Array.from({ length: 7 }, (_, i) =>
+    dateFormat({ weekday: 'long' }).format(new Date(2024, 0, 1 + i)),
+  )
+const MONTHS = () =>
+  Array.from({ length: 12 }, (_, i) => dateFormat({ month: 'long' }).format(new Date(2024, i, 1)))
 
 /** A date as its period says it: `mars 2026`, `T1 2026`, `sem. du 3 mars`. */
-export function formatDate(value: unknown, kind: string, unit?: TemporalUnit, format: ColumnFormat = {}): string {
+export function formatDate(
+  value: unknown,
+  kind: string,
+  unit?: TemporalUnit,
+  format: ColumnFormat = {},
+): string {
   if (value === null || value === undefined || value === '') return ''
   if (typeof value === 'number' && unit) {
     switch (unit) {
@@ -129,26 +172,43 @@ export function formatDate(value: unknown, kind: string, unit?: TemporalUnit, fo
     case 'year':
       return String(d.getFullYear())
     case 'quarter':
-      return $t('T{quarter} {year}', { quarter: Math.floor(d.getMonth() / 3) + 1, year: d.getFullYear() })
+      return $t('T{quarter} {year}', {
+        quarter: Math.floor(d.getMonth() / 3) + 1,
+        year: d.getFullYear(),
+      })
     case 'month':
       return dateFormat({ month: 'long', year: 'numeric' }).format(d)
     case 'week':
-      return $t('sem. du {day}', { day: dateFormat({ day: 'numeric', month: 'short', year: 'numeric' }).format(d) })
+      return $t('sem. du {day}', {
+        day: dateFormat({ day: 'numeric', month: 'short', year: 'numeric' }).format(d),
+      })
     case 'day':
       return dateFormat({ day: 'numeric', month: 'short', year: 'numeric' }).format(d)
     case 'hour':
     case 'minute':
-      return dateFormat({ day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d)
+      return dateFormat({
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(d)
   }
   if (format.date_style === 'relative') return relative(d)
-  if (format.date_style === 'custom' && format.date_pattern) return byPattern(d, format.date_pattern)
+  if (format.date_style === 'custom' && format.date_pattern)
+    return byPattern(d, format.date_pattern)
   const withTime = kind === 'datetime' && format.time !== 'none'
   const long = format.date_style === 'long'
   return dateFormat({
     day: 'numeric',
     month: long ? 'long' : format.date_style === 'short' ? '2-digit' : 'short',
     year: 'numeric',
-    ...(withTime ? { hour: '2-digit', minute: '2-digit', ...(format.time === 'seconds' ? { second: '2-digit' } : {}) } : {}),
+    ...(withTime
+      ? {
+          hour: '2-digit',
+          minute: '2-digit',
+          ...(format.time === 'seconds' ? { second: '2-digit' } : {}),
+        }
+      : {}),
   }).format(d)
 }
 
@@ -186,9 +246,14 @@ function relative(d: Date): string {
 }
 
 /** Any value of a result column, as text. */
-export function formatValue(value: unknown, col: Pick<ResultColumn, 'type' | 'semantic' | 'format' | 'unit'>, opts: FormatOptions = {}): string {
+export function formatValue(
+  value: unknown,
+  col: Pick<ResultColumn, 'type' | 'semantic' | 'format' | 'unit'>,
+  opts: FormatOptions = {},
+): string {
   if (value === null || value === undefined) return ''
-  if (col.type === 'date' || col.type === 'datetime' || (col.unit && col.type === 'number')) return formatDate(value, col.type, col.unit, col.format)
+  if (col.type === 'date' || col.type === 'datetime' || (col.unit && col.type === 'number'))
+    return formatDate(value, col.type, col.unit, col.format)
   if (typeof value === 'number') return formatNumber(value, effectiveFormat(col), opts)
   if (typeof value === 'boolean') return value ? $t('Oui') : $t('Non')
   if (typeof value === 'object') return JSON.stringify(value)
@@ -196,6 +261,39 @@ export function formatValue(value: unknown, col: Pick<ResultColumn, 'type' | 'se
 }
 
 export const formatCount = (n: number) => numberFormat({}).format(n)
+
+/**
+ * A figure (a number, a progress bar, a gauge) as its visualization formats it: its own style —
+ * in percent — over its column's, and its decimals, prefix, suffix.
+ */
+export function figureFormat<C extends Pick<ResultColumn, 'semantic' | 'format'>>(
+  col: C,
+  settings: VisualizationSettings,
+  compactByDefault: boolean,
+): { col: C; opts: FormatOptions } {
+  const styled = settings.number_style
+    ? {
+        ...col,
+        format: {
+          ...effectiveFormat(col),
+          number_style: settings.number_style,
+          percent_ratio: settings.percent_ratio !== false,
+        },
+      }
+    : col
+  // Decimals asked for are shown: compact only by default when none are.
+  return {
+    col: styled,
+    opts: {
+      compact:
+        settings.compact ??
+        (compactByDefault && (settings.decimals === undefined || settings.decimals === null)),
+      decimals: settings.decimals ?? null,
+      prefix: settings.prefix,
+      suffix: settings.suffix,
+    },
+  }
+}
 
 export function formatAgo(iso: string): string {
   const d = new Date(iso)

@@ -1,4 +1,3 @@
-import type { ResolvedTheme } from './themes'
 /**
  * Le domaine tel que l'API le sert : sources, structure, contenu, utilisateurs.
  * Une seule organisation par instance : aucune notion de tenant.
@@ -19,6 +18,7 @@ import type {
   SemanticType,
   Visibility,
 } from './metadata'
+import type { ResolvedTheme } from './themes'
 
 // ── Moteurs ─────────────────────────────────────────────────────────────────
 
@@ -63,7 +63,10 @@ export interface EngineField {
  * schemas databases, and Trino refuses one in the connection URL: the source's « Base de
  * données » is enforced here instead, by the synchronisation and the access decisions.
  */
-export function sourceSchemas(engine: Engine, config: Readonly<Record<string, unknown>>): ReadonlySet<string> | null {
+export function sourceSchemas(
+  engine: Engine,
+  config: Readonly<Record<string, unknown>>,
+): ReadonlySet<string> | null {
   if (engine !== 'mysql') return null
   const names = String(config.database ?? '')
     .split(',')
@@ -73,7 +76,10 @@ export function sourceSchemas(engine: Engine, config: Readonly<Record<string, un
 }
 
 /** Whether a field applies to these settings (its `when`); one that does not is ignored. */
-export function fieldApplies(field: EngineField, settings: Readonly<Record<string, unknown>>): boolean {
+export function fieldApplies(
+  field: EngineField,
+  settings: Readonly<Record<string, unknown>>,
+): boolean {
   if (!field.when) return true
   const v = settings[field.when.key]
   return field.when.is.includes(String(v ?? ''))
@@ -114,26 +120,62 @@ const S3 = [
 const TRINO_TEMPLATES: EngineTemplate[] = [
   {
     label: 'Iceberg · metastore Hive',
-    values: { connector: 'iceberg', properties: ['iceberg.catalog.type=hive_metastore', 'hive.metastore.uri=thrift://metastore:9083', ...S3].join('\n') },
+    values: {
+      connector: 'iceberg',
+      properties: [
+        'iceberg.catalog.type=hive_metastore',
+        'hive.metastore.uri=thrift://metastore:9083',
+        ...S3,
+      ].join('\n'),
+    },
   },
   {
     label: 'Iceberg · catalogue REST',
     values: {
       connector: 'iceberg',
-      properties: ['iceberg.catalog.type=rest', 'iceberg.rest-catalog.uri=https://catalogue.exemple.fr', 'iceberg.rest-catalog.warehouse=', ...S3].join('\n'),
+      properties: [
+        'iceberg.catalog.type=rest',
+        'iceberg.rest-catalog.uri=https://catalogue.exemple.fr',
+        'iceberg.rest-catalog.warehouse=',
+        ...S3,
+      ].join('\n'),
     },
   },
   {
     label: 'Iceberg · AWS Glue',
-    values: { connector: 'iceberg', properties: ['iceberg.catalog.type=glue', 'hive.metastore.glue.region=eu-west-3', 'fs.s3.enabled=true', 's3.region=eu-west-3'].join('\n') },
+    values: {
+      connector: 'iceberg',
+      properties: [
+        'iceberg.catalog.type=glue',
+        'hive.metastore.glue.region=eu-west-3',
+        'fs.s3.enabled=true',
+        's3.region=eu-west-3',
+      ].join('\n'),
+    },
   },
-  { label: 'Hive', values: { connector: 'hive', properties: ['hive.metastore.uri=thrift://metastore:9083', ...S3].join('\n') } },
-  { label: 'Delta Lake', values: { connector: 'delta_lake', properties: ['hive.metastore.uri=thrift://metastore:9083', ...S3].join('\n') } },
+  {
+    label: 'Hive',
+    values: {
+      connector: 'hive',
+      properties: ['hive.metastore.uri=thrift://metastore:9083', ...S3].join('\n'),
+    },
+  },
+  {
+    label: 'Delta Lake',
+    values: {
+      connector: 'delta_lake',
+      properties: ['hive.metastore.uri=thrift://metastore:9083', ...S3].join('\n'),
+    },
+  },
   {
     label: 'ClickHouse',
     values: {
       connector: 'clickhouse',
-      properties: ['connection-url=jdbc:clickhouse://clickhouse.exemple.fr:8123/', 'connection-user=', 'connection-password='].join('\n'),
+      properties: [
+        'connection-url=jdbc:clickhouse://clickhouse.exemple.fr:8123/',
+        'connection-user=',
+        'connection-password=',
+      ].join('\n'),
     },
   },
 ]
@@ -168,7 +210,13 @@ const ICEBERG_FIELDS: EngineField[] = [
     placeholder: 'https://catalogue.exemple.fr/api/catalog',
     when: { key: 'catalog_type', is: ['rest'] },
   },
-  { key: 'warehouse', label: 'Entrepôt (warehouse)', type: 'text', placeholder: 'Facultatif', when: { key: 'catalog_type', is: ['rest'] } },
+  {
+    key: 'warehouse',
+    label: 'Entrepôt (warehouse)',
+    type: 'text',
+    placeholder: 'Facultatif',
+    when: { key: 'catalog_type', is: ['rest'] },
+  },
   {
     key: 'rest_credential',
     label: 'Identifiant OAuth2',
@@ -200,7 +248,14 @@ const ICEBERG_FIELDS: EngineField[] = [
     help: 'Le catalogue REST délivre les accès aux fichiers (vended credentials) : les clés S3 deviennent inutiles.',
     when: { key: 'catalog_type', is: ['rest'] },
   },
-  { key: 'glue_region', label: 'Région Glue', type: 'text', required: true, placeholder: 'eu-west-3', when: { key: 'catalog_type', is: ['glue'] } },
+  {
+    key: 'glue_region',
+    label: 'Région Glue',
+    type: 'text',
+    required: true,
+    placeholder: 'eu-west-3',
+    when: { key: 'catalog_type', is: ['glue'] },
+  },
   {
     key: 's3_endpoint',
     label: 'Endpoint S3',
@@ -208,7 +263,14 @@ const ICEBERG_FIELDS: EngineField[] = [
     placeholder: 'https://s3.exemple.fr',
     help: 'Vide pour AWS ; sinon l’adresse de MinIO, Ceph, Scality…',
   },
-  { key: 's3_region', label: 'Région S3', type: 'text', required: true, default: 'us-east-1', help: 'Exigée même hors AWS : gardez us-east-1 pour MinIO.' },
+  {
+    key: 's3_region',
+    label: 'Région S3',
+    type: 'text',
+    required: true,
+    default: 'us-east-1',
+    help: 'Exigée même hors AWS : gardez us-east-1 pour MinIO.',
+  },
   { key: 's3_access_key', label: 'Clé d’accès S3', type: 'text' },
   { key: 's3_secret_key', label: 'Clé secrète S3', type: 'password', secret: true },
   {
@@ -280,7 +342,13 @@ export const ENGINE_SPECS: Readonly<Record<Engine, EngineSpec>> = {
     nativeQuery: true,
     fields: [
       ...hostPort(1521),
-      { key: 'service', label: 'Nom de service', type: 'text', required: true, placeholder: 'ORCLPDB1' },
+      {
+        key: 'service',
+        label: 'Nom de service',
+        type: 'text',
+        required: true,
+        placeholder: 'ORCLPDB1',
+      },
       ...credentials,
     ],
   },
@@ -339,7 +407,23 @@ export const ENGINE_SPECS: Readonly<Record<Engine, EngineSpec>> = {
         required: true,
         placeholder: 'iceberg, hive, delta_lake…',
         help: 'La valeur de connector.name dans le fichier du catalogue.',
-        suggestions: ['iceberg', 'hive', 'delta_lake', 'hudi', 'clickhouse', 'elasticsearch', 'opensearch', 'kafka', 'cassandra', 'bigquery', 'redshift', 'druid', 'pinot', 'tpch', 'memory'],
+        suggestions: [
+          'iceberg',
+          'hive',
+          'delta_lake',
+          'hudi',
+          'clickhouse',
+          'elasticsearch',
+          'opensearch',
+          'kafka',
+          'cassandra',
+          'bigquery',
+          'redshift',
+          'druid',
+          'pinot',
+          'tpch',
+          'memory',
+        ],
       },
       {
         key: 'properties',
@@ -497,6 +581,11 @@ export interface DatasourceOptions {
   readonly dependencies?: readonly string[]
   /** Cache TTL in seconds for the results read from this source; null: the instance's. */
   readonly cache_ttl?: number | null
+  /**
+   * Kept by the host application (`PUT /api/v1/host/source`), not by hand; each person reads it
+   * with their own rights there (`HOST_ACCESS_URL`), in every space.
+   */
+  readonly delegated?: boolean
 }
 
 /** A technical catalog a source depends on, as its settings list it. */
@@ -573,7 +662,11 @@ export interface SourceView {
 
 /** What reads a view: what an edit or a removal of it would touch. */
 export interface ViewImpact {
-  readonly questions: readonly { readonly id: string; readonly name: string; readonly type: string }[]
+  readonly questions: readonly {
+    readonly id: string
+    readonly name: string
+    readonly type: string
+  }[]
   readonly dashboards: readonly { readonly id: string; readonly name: string }[]
   /** Those of other spaces the source is shared with: counted, not named. */
   readonly elsewhere: number
@@ -658,6 +751,12 @@ export interface SyncReport {
   readonly columns: { readonly added: number; readonly removed: number; readonly retyped: number }
   readonly fingerprinted: number
   readonly values: number
+  /**
+   * What could not be read this time (too slow, or an error): a schema, `schema.table` or
+   * `schema.table.column`. Their known structure and values are kept as they were. `items`
+   * names the first ones only.
+   */
+  readonly skipped?: { readonly count: number; readonly items: readonly string[] }
 }
 
 export interface JobState {
@@ -814,7 +913,17 @@ export interface QueryAdvice {
 export interface QueryExecution {
   readonly id: string
   readonly user: UserSummary | null
-  readonly origin: 'editor' | 'question' | 'card' | 'api' | 'mcp' | 'copilot' | 'share' | 'home' | 'subscription' | 'alert'
+  readonly origin:
+    | 'editor'
+    | 'question'
+    | 'card'
+    | 'api'
+    | 'mcp'
+    | 'copilot'
+    | 'share'
+    | 'home'
+    | 'subscription'
+    | 'alert'
   readonly question: string | null
   readonly sql: string
   readonly duration_ms: number

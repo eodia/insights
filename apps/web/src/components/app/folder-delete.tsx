@@ -1,6 +1,10 @@
 'use client'
 
 import type { Folder } from '@eodia/contracts'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { CornerLeftUp, Loader2, Trash2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -14,10 +18,6 @@ import { api } from '@/lib/api'
 import { $t, $tp } from '@/lib/i18n'
 import { keys, useMe } from '@/lib/queries'
 import { cn } from '@/lib/utils'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CornerLeftUp, Loader2, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { toast } from 'sonner'
 
 interface Contents {
   folders: number

@@ -1,9 +1,9 @@
 'use client'
 
+import { useRef, useState } from 'react'
 import { $t } from '@/lib/i18n'
 import { usePaneSize } from '@/lib/panes'
 import { cn } from '@/lib/utils'
-import { useRef, useState } from 'react'
 
 type Side = 'left' | 'right' | 'top'
 
@@ -76,7 +76,10 @@ export function Pane({
   }
 
   return (
-    <Tag className={cn('relative shrink-0', className)} style={vertical ? { height: size } : { width: size }}>
+    <Tag
+      className={cn('relative shrink-0', className)}
+      style={vertical ? { height: size } : { width: size }}
+    >
       {children}
       {/* biome-ignore lint/a11y/useSemanticElements: a resizable splitter is a focusable separator */}
       <div
@@ -96,7 +99,9 @@ export function Pane({
         onKeyDown={onKeyDown}
         className={cn(
           'group absolute z-30 touch-none outline-none',
-          vertical ? '-bottom-1 left-0 h-2 w-full cursor-row-resize' : 'top-0 h-full w-2 cursor-col-resize',
+          vertical
+            ? '-bottom-1 left-0 h-2 w-full cursor-row-resize'
+            : 'top-0 h-full w-2 cursor-col-resize',
           side === 'left' && '-right-1',
           side === 'right' && '-left-1',
         )}
@@ -104,13 +109,19 @@ export function Pane({
         <span
           className={cn(
             'pointer-events-none absolute bg-primary opacity-0 transition-opacity group-hover:opacity-60 group-focus-visible:opacity-100',
-            vertical ? 'inset-x-0 top-1/2 h-0.5 -translate-y-1/2' : 'inset-y-0 left-1/2 w-0.5 -translate-x-1/2',
+            vertical
+              ? 'inset-x-0 top-1/2 h-0.5 -translate-y-1/2'
+              : 'inset-y-0 left-1/2 w-0.5 -translate-x-1/2',
             dragging && 'opacity-100',
           )}
         />
       </div>
       {/* While dragging, the cursor stays a resize cursor over iframes and charts too. */}
-      {dragging ? <div className={cn('fixed inset-0 z-50', vertical ? 'cursor-row-resize' : 'cursor-col-resize')} /> : null}
+      {dragging ? (
+        <div
+          className={cn('fixed inset-0 z-50', vertical ? 'cursor-row-resize' : 'cursor-col-resize')}
+        />
+      ) : null}
     </Tag>
   )
 }

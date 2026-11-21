@@ -1,6 +1,9 @@
 'use client'
 
 import { type Datasource, ENGINE_SPECS, type TableMeta } from '@eodia/contracts'
+import { ArrowUpRight, Loader2, Plus, Search } from 'lucide-react'
+import Link from 'next/link'
+import { useState } from 'react'
 import {
   CatalogName,
   ENGINE_NAMES,
@@ -12,9 +15,6 @@ import {
 import { Input } from '@/components/ui/input'
 import { $t, $tp } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { ArrowUpRight, Loader2, Plus, Search } from 'lucide-react'
-import Link from 'next/link'
-import { useState } from 'react'
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
@@ -30,7 +30,11 @@ function SourceFolder({
   source,
   tables,
   dark,
-}: { source: Datasource; tables: readonly TableMeta[]; dark: boolean }) {
+}: {
+  source: Datasource
+  tables: readonly TableMeta[]
+  dark: boolean
+}) {
   const chip = 'rounded-lg px-2.5 py-1 text-xs'
   return (
     <Link href={`/data/${source.id}`} className="group relative block h-80">
@@ -121,7 +125,14 @@ function SourceFolder({
             {$t(SCHEDULE_LABELS[source.sync.schedule])}
           </span>
           {source.shared ? (
-            <span className={cn(chip, dark ? 'bg-violet-300/15 text-violet-200' : 'bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300')}>
+            <span
+              className={cn(
+                chip,
+                dark
+                  ? 'bg-violet-300/15 text-violet-200'
+                  : 'bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
+              )}
+            >
               {$t('Partagée par « {name} »', { name: source.workspace.name })}
             </span>
           ) : null}

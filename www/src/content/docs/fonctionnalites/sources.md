@@ -118,7 +118,24 @@ l’écran suit la progression en direct :
    les listes des filtres et l’apparence des valeurs.
 
 Les schémas système de chaque moteur sont ignorés. Si le pilote natif échoue, la synchronisation
-se contente de Trino : clés et commentaires restent simplement inconnus cette fois.
+se contente de Trino : clés et commentaires gardent ce qu’on en savait, et le rapport nomme ce
+qui n’a pas pu être relu.
+
+Sur une très grosse base, la structure se lit schéma par schéma puis par lots de tables. Plusieurs
+tables sont lues en même temps (`SYNC_CONCURRENCY`) et chaque requête a son propre délai
+(`SYNC_QUERY_TIMEOUT_MS`). Un schéma, une table ou une colonne trop lent ou illisible est
+**sauté cette fois-ci** : il garde ce qu’on en savait, et le rapport le nomme. Dès qu’une colonne
+d’une table dépasse le délai, les autres colonnes de cette table attendent la synchronisation
+suivante.
+
+Sur **Oracle**, dont le dictionnaire (`ALL_*`) est lent sur une grosse base, le pilote natif ne lit
+que les schémas synchronisés, et lit en même temps, chacune avec son propre délai, ses cinq
+parties : tables, colonnes, commentaires, clés primaires et clés étrangères. Une partie trop lente
+est seule sautée. Côté Trino, la correspondance des noms sans tenir compte de la casse est gardée
+10 minutes en cache au lieu d’une, ce qui évite de relister tout le dictionnaire pendant la
+synchronisation. Le réglage s’applique aux catalogues créés ou modifiés après la mise à jour, ou
+à tous au redémarrage de Trino. Si c’est encore lent, restreignez les **schémas** de la source et
+faites calculer les statistiques du dictionnaire par le DBA (`DBMS_STATS.GATHER_DICTIONARY_STATS`).
 
 :::tip[Ce que vous écrivez n’est jamais écrasé]
 Le type sémantique deviné n’est qu’une proposition : ce que vous choisissez dans **Structure**

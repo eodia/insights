@@ -1,14 +1,37 @@
 'use client'
 
-import type { ColumnAccess, ColumnMeta, DataAccess, Datasource, Folder, FolderAccess, Group, QueryLevel, TableMeta } from '@eodia/contracts'
+import type {
+  ColumnAccess,
+  ColumnMeta,
+  DataAccess,
+  Datasource,
+  Folder,
+  FolderAccess,
+  Group,
+  QueryLevel,
+  TableMeta,
+} from '@eodia/contracts'
+import { useQueryClient } from '@tanstack/react-query'
 import {
+  ChevronRight,
+  Columns3,
+  Filter,
+  FolderClosed,
+  Layers,
+  Loader2,
+  Lock,
+  SlidersHorizontal,
+} from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import {
+  adminKeys,
   COLUMN_ACCESS_TEXT,
   DATA_ACCESS_TEXT,
   FOLDER_ACCESS_TEXT,
+  fail,
   type PermissionsOverview,
   QUERY_LEVEL_TEXT,
-  adminKeys,
-  fail,
 } from '@/components/app/admin/common'
 import { RowRuleEditor } from '@/components/app/admin/row-rule-editor'
 import { Chip, ItemTile, LookIcon } from '@/components/app/look'
@@ -20,10 +43,6 @@ import { api } from '@/lib/api'
 import { $t, $tp } from '@/lib/i18n'
 import { keys, useTables } from '@/lib/queries'
 import { cn } from '@/lib/utils'
-import { useQueryClient } from '@tanstack/react-query'
-import { ChevronRight, Columns3, Filter, FolderClosed, Layers, Loader2, Lock, SlidersHorizontal } from 'lucide-react'
-import { useState } from 'react'
-import { toast } from 'sonner'
 
 type Perms = PermissionsOverview
 type Inheritable<T extends string> = T | 'inherit'
@@ -31,10 +50,23 @@ type Inheritable<T extends string> = T | 'inherit'
 // ── Lecture des permissions d'un groupe ─────────────────────────────────────
 
 export function sourceAccess(p: Perms, group: string, ds: string): DataAccess | null {
-  return p.data.find((d) => d.group === group && d.datasource === ds && d.schema === null && d.table === null)?.access ?? null
+  return (
+    p.data.find(
+      (d) => d.group === group && d.datasource === ds && d.schema === null && d.table === null,
+    )?.access ?? null
+  )
 }
-export function schemaAccess(p: Perms, group: string, ds: string, schema: string): DataAccess | null {
-  return p.data.find((d) => d.group === group && d.datasource === ds && d.schema === schema && d.table === null)?.access ?? null
+export function schemaAccess(
+  p: Perms,
+  group: string,
+  ds: string,
+  schema: string,
+): DataAccess | null {
+  return (
+    p.data.find(
+      (d) => d.group === group && d.datasource === ds && d.schema === schema && d.table === null,
+    )?.access ?? null
+  )
 }
 export function tableAccess(p: Perms, group: string, table: string): DataAccess | null {
   return p.data.find((d) => d.group === group && d.table === table)?.access ?? null
@@ -44,11 +76,35 @@ export function queryLevel(p: Perms, group: string, ds: string): QueryLevel {
 }
 
 function AccessDot({ access }: { access: DataAccess }) {
-  return <span className={cn('inline-block size-2 shrink-0 rounded-full', access === 'read' ? 'bg-green-500' : access === 'restricted' ? 'bg-amber-500' : 'bg-zinc-300 dark:bg-zinc-600')} />
+  return (
+    <span
+      className={cn(
+        'inline-block size-2 shrink-0 rounded-full',
+        access === 'read'
+          ? 'bg-green-500'
+          : access === 'restricted'
+            ? 'bg-amber-500'
+            : 'bg-zinc-300 dark:bg-zinc-600',
+      )}
+    />
+  )
 }
 
 const accessOptions = (inherited?: DataAccess) => [
-  ...(inherited ? [{ value: 'inherit', label: $t('Hérité · {access}', { access: $t(DATA_ACCESS_TEXT[inherited]) }), render: <span className="flex items-center gap-2 text-muted-foreground"><AccessDot access={inherited} />{$t('Hérité · {access}', { access: $t(DATA_ACCESS_TEXT[inherited]) })}</span> }] : []),
+  ...(inherited
+    ? [
+        {
+          value: 'inherit',
+          label: $t('Hérité · {access}', { access: $t(DATA_ACCESS_TEXT[inherited]) }),
+          render: (
+            <span className="flex items-center gap-2 text-muted-foreground">
+              <AccessDot access={inherited} />
+              {$t('Hérité · {access}', { access: $t(DATA_ACCESS_TEXT[inherited]) })}
+            </span>
+          ),
+        },
+      ]
+    : []),
   ...(['none', 'read', 'restricted'] as const).map((a) => ({
     value: a,
     label: $t(DATA_ACCESS_TEXT[a]),
@@ -65,7 +121,12 @@ const accessOptions = (inherited?: DataAccess) => [
 function useApply() {
   const qc = useQueryClient()
   const [pending, setPending] = useState<string | null>(null)
-  const apply = async (key: string, path: string, body: unknown, message = $t('Permission enregistrée')) => {
+  const apply = async (
+    key: string,
+    path: string,
+    body: unknown,
+    message = $t('Permission enregistrée'),
+  ) => {
     setPending(key)
     try {
       await api.put(path, body)
@@ -82,11 +143,22 @@ function useApply() {
 
 // ── Colonnes ────────────────────────────────────────────────────────────────
 
-function ColumnRules({ group, columns, perms }: { group: string; columns: readonly ColumnMeta[]; perms: Perms }) {
+function ColumnRules({
+  group,
+  columns,
+  perms,
+}: {
+  group: string
+  columns: readonly ColumnMeta[]
+  perms: Perms
+}) {
   const { apply, pending } = useApply()
   const [masks, setMasks] = useState<Record<string, string>>({})
   const ruleOf = (col: string) => perms.columns.find((c) => c.group === group && c.column === col)
-  const options = (['read', 'masked', 'hidden'] as const).map((a) => ({ value: a, label: $t(COLUMN_ACCESS_TEXT[a]) }))
+  const options = (['read', 'masked', 'hidden'] as const).map((a) => ({
+    value: a,
+    label: $t(COLUMN_ACCESS_TEXT[a]),
+  }))
   return (
     <div className="overflow-hidden rounded-lg border bg-background">
       {columns.map((col) => {
@@ -95,10 +167,18 @@ function ColumnRules({ group, columns, perms }: { group: string; columns: readon
         const mask = masks[col.id] ?? rule?.mask ?? ''
         const saveMask = () => {
           if ((rule?.mask ?? '') === mask.trim()) return
-          void apply(col.id, '/v1/permissions/column', { group, column: col.id, access: 'masked', mask: mask.trim() || null }, $t('Masque enregistré'))
+          void apply(
+            col.id,
+            '/v1/permissions/column',
+            { group, column: col.id, access: 'masked', mask: mask.trim() || null },
+            $t('Masque enregistré'),
+          )
         }
         return (
-          <div key={col.id} className="flex flex-wrap items-center gap-3 border-b px-3 py-2 last:border-b-0">
+          <div
+            key={col.id}
+            className="flex flex-wrap items-center gap-3 border-b px-3 py-2 last:border-b-0"
+          >
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-medium">{col.label || col.name}</div>
               <div className="truncate font-mono text-xs text-muted-foreground">
@@ -106,7 +186,9 @@ function ColumnRules({ group, columns, perms }: { group: string; columns: readon
               </div>
             </div>
             {access === 'masked' ? (
-              <Hint label={$t('Une expression Trino sur la colonne ; vide, la valeur devient NULL.')}>
+              <Hint
+                label={$t('Une expression Trino sur la colonne ; vide, la valeur devient NULL.')}
+              >
                 <Input
                   value={mask}
                   onChange={(e) => setMasks({ ...masks, [col.id]: e.target.value })}
@@ -120,13 +202,26 @@ function ColumnRules({ group, columns, perms }: { group: string; columns: readon
                 />
               </Hint>
             ) : null}
-            {pending === col.id ? <Loader2 className="size-4 animate-spin text-muted-foreground" /> : null}
+            {pending === col.id ? (
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            ) : null}
             <Choice
               value={access}
-              onValueChange={(v) => apply(col.id, '/v1/permissions/column', { group, column: col.id, access: v === 'read' ? 'inherit' : v, mask: v === 'masked' ? mask.trim() || null : null })}
+              onValueChange={(v) =>
+                apply(col.id, '/v1/permissions/column', {
+                  group,
+                  column: col.id,
+                  access: v === 'read' ? 'inherit' : v,
+                  mask: v === 'masked' ? mask.trim() || null : null,
+                })
+              }
               options={options}
               aria-label={$t('Accès à la colonne {col}', { col: col.name })}
-              className={cn('w-32', access === 'hidden' && 'text-destructive', access === 'masked' && 'text-amber-700 dark:text-amber-400')}
+              className={cn(
+                'w-32',
+                access === 'hidden' && 'text-destructive',
+                access === 'masked' && 'text-amber-700 dark:text-amber-400',
+              )}
               size="xs"
             />
           </div>
@@ -138,7 +233,17 @@ function ColumnRules({ group, columns, perms }: { group: string; columns: readon
 
 // ── Tables ──────────────────────────────────────────────────────────────────
 
-function TableRow({ table, group, perms, inherited }: { table: TableMeta; group: string; perms: Perms; inherited: DataAccess }) {
+function TableRow({
+  table,
+  group,
+  perms,
+  inherited,
+}: {
+  table: TableMeta
+  group: string
+  perms: Perms
+  inherited: DataAccess
+}) {
   const { apply, pending } = useApply()
   const [open, setOpen] = useState(false)
   const own = tableAccess(perms, group, table.id)
@@ -151,11 +256,35 @@ function TableRow({ table, group, perms, inherited }: { table: TableMeta; group:
   return (
     <div className={cn('border-t', open && restricted && 'bg-muted/30')}>
       <div className="grid grid-cols-[minmax(0,1fr)_200px_200px] items-center gap-4 py-2 pr-4 pl-12">
-        <button type="button" onClick={() => restricted && setOpen(!open)} className={cn('flex min-w-0 items-center gap-2 text-left', !restricted && 'cursor-default')}>
-          {restricted ? <ChevronRight className={cn('size-4 shrink-0 text-muted-foreground transition-transform', open && 'rotate-90')} /> : <span className="size-4 shrink-0" />}
-          {table.icon ? <LookIcon name={table.icon} color={table.color} /> : <ItemTile kind="table" className="size-6 [&_svg]:size-3" />}
+        <button
+          type="button"
+          onClick={() => restricted && setOpen(!open)}
+          className={cn(
+            'flex min-w-0 items-center gap-2 text-left',
+            !restricted && 'cursor-default',
+          )}
+        >
+          {restricted ? (
+            <ChevronRight
+              className={cn(
+                'size-4 shrink-0 text-muted-foreground transition-transform',
+                open && 'rotate-90',
+              )}
+            />
+          ) : (
+            <span className="size-4 shrink-0" />
+          )}
+          {table.icon ? (
+            <LookIcon name={table.icon} color={table.color} />
+          ) : (
+            <ItemTile kind="table" className="size-6 [&_svg]:size-3" />
+          )}
           <span className="min-w-16 truncate text-sm font-medium">{table.label || table.name}</span>
-          {table.label && table.label !== table.name ? <span className="min-w-0 shrink-[3] truncate font-mono text-xs text-muted-foreground">{table.name}</span> : null}
+          {table.label && table.label !== table.name ? (
+            <span className="min-w-0 shrink-[3] truncate font-mono text-xs text-muted-foreground">
+              {table.name}
+            </span>
+          ) : null}
           {restricted && colRules > 0 ? (
             <Chip color="amber" className="h-5 shrink-0">
               <Columns3 className="size-3" />
@@ -172,7 +301,15 @@ function TableRow({ table, group, perms, inherited }: { table: TableMeta; group:
         <div className="flex items-center gap-2">
           <Choice
             value={own ?? 'inherit'}
-            onValueChange={(v) => apply(table.id, '/v1/permissions/data', { group, datasource: table.datasource, schema: table.schema, table: table.id, access: v as Inheritable<DataAccess> })}
+            onValueChange={(v) =>
+              apply(table.id, '/v1/permissions/data', {
+                group,
+                datasource: table.datasource,
+                schema: table.schema,
+                table: table.id,
+                access: v as Inheritable<DataAccess>,
+              })
+            }
             options={accessOptions(inherited)}
             aria-label={$t('Accès à la table {table}', { table: table.name })}
             className="w-full"
@@ -182,7 +319,12 @@ function TableRow({ table, group, perms, inherited }: { table: TableMeta; group:
         <div className="flex items-center gap-2">
           {pending ? <Loader2 className="size-4 animate-spin text-muted-foreground" /> : null}
           {restricted ? (
-            <Button variant={open ? 'secondary' : 'ghost'} size="sm" className="h-7 text-xs" onClick={() => setOpen(!open)}>
+            <Button
+              variant={open ? 'secondary' : 'ghost'}
+              size="sm"
+              className="h-7 text-xs"
+              onClick={() => setOpen(!open)}
+            >
               <SlidersHorizontal /> {open ? $t('Masquer les règles') : $t('Règles de restriction')}
             </Button>
           ) : null}
@@ -193,17 +335,36 @@ function TableRow({ table, group, perms, inherited }: { table: TableMeta; group:
           <div>
             <div className="mb-2 flex items-center gap-2">
               <Columns3 className="size-4 text-muted-foreground" />
-              <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{$t('Colonnes')}</h4>
-              <span className="text-xs text-muted-foreground">{$t('Masquée : la valeur est remplacée (NULL par défaut). Cachée : la colonne n’existe plus pour le groupe.')}</span>
+              <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                {$t('Colonnes')}
+              </h4>
+              <span className="text-xs text-muted-foreground">
+                {$t(
+                  'Masquée : la valeur est remplacée (NULL par défaut). Cachée : la colonne n’existe plus pour le groupe.',
+                )}
+              </span>
             </div>
             <ColumnRules group={group} columns={columns} perms={perms} />
           </div>
           <div>
             <div className="mb-2 flex items-center gap-2">
               <Filter className="size-4 text-muted-foreground" />
-              <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{$t('Lignes')}</h4>
+              <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                {$t('Lignes')}
+              </h4>
             </div>
-            <RowRuleEditor key={policy ? `${policy.id}:${JSON.stringify(policy.conditions)}:${policy.match}` : 'none'} group={group} table={table.id} columns={columns} policy={policy} attributes={perms.attributes} />
+            <RowRuleEditor
+              key={
+                policy
+                  ? `${policy.id}:${JSON.stringify(policy.conditions)}:${policy.match}`
+                  : 'none'
+              }
+              group={group}
+              table={table.id}
+              columns={columns}
+              policy={policy}
+              attributes={perms.attributes}
+            />
           </div>
         </div>
       ) : null}
@@ -211,13 +372,29 @@ function TableRow({ table, group, perms, inherited }: { table: TableMeta; group:
   )
 }
 
-function SourceTables({ ds, group, perms, dsAccess }: { ds: Datasource; group: string; perms: Perms; dsAccess: DataAccess }) {
+function SourceTables({
+  ds,
+  group,
+  perms,
+  dsAccess,
+}: {
+  ds: Datasource
+  group: string
+  perms: Perms
+  dsAccess: DataAccess
+}) {
   const { data: tables, isLoading } = useTables(ds.id, true)
   const { apply, pending } = useApply()
-  if (isLoading) return <Loader2 className="mx-auto my-4 size-4 animate-spin text-muted-foreground" />
+  if (isLoading)
+    return <Loader2 className="mx-auto my-4 size-4 animate-spin text-muted-foreground" />
   const active = (tables ?? []).filter((t) => t.status === 'active')
   const schemas = [...new Set(active.map((t) => t.schema))].sort()
-  if (active.length === 0) return <p className="border-t px-12 py-3 text-sm text-muted-foreground">{$t('Aucune table synchronisée.')}</p>
+  if (active.length === 0)
+    return (
+      <p className="border-t px-12 py-3 text-sm text-muted-foreground">
+        {$t('Aucune table synchronisée.')}
+      </p>
+    )
   return (
     <div>
       {schemas.map((schema) => {
@@ -229,17 +406,33 @@ function SourceTables({ ds, group, perms, dsAccess }: { ds: Datasource; group: s
               <div className="flex min-w-0 items-center gap-2">
                 <Layers className="size-4 text-muted-foreground" />
                 <span className="truncate font-mono text-[13px]">{schema}</span>
-                <span className="text-xs text-muted-foreground">{$tp(active.filter((t) => t.schema === schema).length, '{count} table', '{count} tables')}</span>
+                <span className="text-xs text-muted-foreground">
+                  {$tp(
+                    active.filter((t) => t.schema === schema).length,
+                    '{count} table',
+                    '{count} tables',
+                  )}
+                </span>
               </div>
               <Choice
                 value={own ?? 'inherit'}
-                onValueChange={(v) => apply(`schema:${schema}`, '/v1/permissions/data', { group, datasource: ds.id, schema, table: null, access: v as Inheritable<DataAccess> })}
+                onValueChange={(v) =>
+                  apply(`schema:${schema}`, '/v1/permissions/data', {
+                    group,
+                    datasource: ds.id,
+                    schema,
+                    table: null,
+                    access: v as Inheritable<DataAccess>,
+                  })
+                }
                 options={accessOptions(dsAccess)}
                 aria-label={$t('Accès au schéma {schema}', { schema })}
                 className="w-full"
                 size="xs"
               />
-              <div>{pending ? <Loader2 className="size-4 animate-spin text-muted-foreground" /> : null}</div>
+              <div>
+                {pending ? <Loader2 className="size-4 animate-spin text-muted-foreground" /> : null}
+              </div>
             </div>
             {active
               .filter((t) => t.schema === schema)
@@ -256,18 +449,43 @@ function SourceTables({ ds, group, perms, dsAccess }: { ds: Datasource; group: s
 
 // ── Sources ─────────────────────────────────────────────────────────────────
 
-function SourceRow({ ds, group, perms, readOnly }: { ds: Datasource; group: string; perms: Perms; readOnly: boolean }) {
+function SourceRow({
+  ds,
+  group,
+  perms,
+  readOnly,
+}: {
+  ds: Datasource
+  group: string
+  perms: Perms
+  readOnly: boolean
+}) {
   const { apply, pending } = useApply()
   const [open, setOpen] = useState(false)
   const access = readOnly ? 'read' : (sourceAccess(perms, group, ds.id) ?? 'none')
   const level = readOnly ? 'native' : queryLevel(perms, group, ds.id)
-  const overrides = perms.data.filter((d) => d.group === group && d.datasource === ds.id && (d.schema !== null || d.table !== null)).length
-  const levels = (['none', 'builder', 'sql', 'native'] as const).filter((l) => l !== 'native' || ds.options.native_sql || level === 'native')
+  const overrides = perms.data.filter(
+    (d) => d.group === group && d.datasource === ds.id && (d.schema !== null || d.table !== null),
+  ).length
+  const levels = (['none', 'builder', 'sql', 'native'] as const).filter(
+    (l) => l !== 'native' || ds.options.native_sql || level === 'native',
+  )
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
       <div className="grid grid-cols-[minmax(0,1fr)_200px_200px] items-center gap-4 px-4 py-3">
-        <button type="button" onClick={() => !readOnly && setOpen(!open)} disabled={readOnly} className="flex min-w-0 items-center gap-3 text-left">
-          <ChevronRight className={cn('size-4 shrink-0 text-muted-foreground transition-transform', open && 'rotate-90', readOnly && 'invisible')} />
+        <button
+          type="button"
+          onClick={() => !readOnly && setOpen(!open)}
+          disabled={readOnly}
+          className="flex min-w-0 items-center gap-3 text-left"
+        >
+          <ChevronRight
+            className={cn(
+              'size-4 shrink-0 text-muted-foreground transition-transform',
+              open && 'rotate-90',
+              readOnly && 'invisible',
+            )}
+          />
           <ItemTile kind="source" />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -276,13 +494,23 @@ function SourceRow({ ds, group, perms, readOnly }: { ds: Datasource; group: stri
             </div>
             <div className="truncate text-xs text-muted-foreground">
               {$tp(ds.stats.tables, '{count} table', '{count} tables')}
-              {overrides > 0 ? ` · ${$tp(overrides, '{count} réglage plus fin', '{count} réglages plus fins')}` : ''}
+              {overrides > 0
+                ? ` · ${$tp(overrides, '{count} réglage plus fin', '{count} réglages plus fins')}`
+                : ''}
             </div>
           </div>
         </button>
         <Choice
           value={access}
-          onValueChange={(v) => apply(`ds:${ds.id}`, '/v1/permissions/data', { group, datasource: ds.id, schema: null, table: null, access: v as DataAccess })}
+          onValueChange={(v) =>
+            apply(`ds:${ds.id}`, '/v1/permissions/data', {
+              group,
+              datasource: ds.id,
+              schema: null,
+              table: null,
+              access: v as DataAccess,
+            })
+          }
           options={accessOptions()}
           aria-label={$t('Accès aux données de {source}', { source: ds.name })}
           disabled={readOnly}
@@ -291,18 +519,28 @@ function SourceRow({ ds, group, perms, readOnly }: { ds: Datasource; group: stri
         <div className="flex items-center gap-2">
           <Choice
             value={level}
-            onValueChange={(v) => apply(`q:${ds.id}`, '/v1/permissions/query', { group, datasource: ds.id, level: v as QueryLevel })}
+            onValueChange={(v) =>
+              apply(`q:${ds.id}`, '/v1/permissions/query', {
+                group,
+                datasource: ds.id,
+                level: v as QueryLevel,
+              })
+            }
             options={levels.map((l) => ({ value: l, label: $t(QUERY_LEVEL_TEXT[l]) }))}
             aria-label={$t('Requêtes sur {source}', { source: ds.name })}
             disabled={readOnly}
             className="w-full"
           />
-          {pending ? <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" /> : null}
+          {pending ? (
+            <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
+          ) : null}
         </div>
       </div>
       {!readOnly && access === 'restricted' && level === 'native' ? (
         <div className="border-t bg-amber-50/60 px-4 py-2 text-xs text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-          {$t('En accès restreint, le SQL natif reste interdit : les règles ne pourraient pas s’y appliquer. Le groupe écrira en SQL Trino.')}
+          {$t(
+            'En accès restreint, le SQL natif reste interdit : les règles ne pourraient pas s’y appliquer. Le groupe écrira en SQL Trino.',
+          )}
         </div>
       ) : null}
       {open ? <SourceTables ds={ds} group={group} perms={perms} dsAccess={access} /> : null}
@@ -310,7 +548,15 @@ function SourceRow({ ds, group, perms, readOnly }: { ds: Datasource; group: stri
   )
 }
 
-export function DataMatrix({ group, perms, datasources }: { group: Group; perms: Perms; datasources: readonly Datasource[] }) {
+export function DataMatrix({
+  group,
+  perms,
+  datasources,
+}: {
+  group: Group
+  perms: Perms
+  datasources: readonly Datasource[]
+}) {
   const readOnly = group.kind === 'admin'
   return (
     <div className="space-y-2">
@@ -320,21 +566,40 @@ export function DataMatrix({ group, perms, datasources }: { group: Group; perms:
         <span>{$t('Requêtes')}</span>
       </div>
       {datasources.map((ds) => (
-        <SourceRow key={`${group.id}:${ds.id}`} ds={ds} group={group.id} perms={perms} readOnly={readOnly} />
+        <SourceRow
+          key={`${group.id}:${ds.id}`}
+          ds={ds}
+          group={group.id}
+          perms={perms}
+          readOnly={readOnly}
+        />
       ))}
-      {datasources.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">{$t('Aucune source de données connectée.')}</p> : null}
+      {datasources.length === 0 ? (
+        <p className="py-8 text-center text-sm text-muted-foreground">
+          {$t('Aucune source de données connectée.')}
+        </p>
+      ) : null}
     </div>
   )
 }
 
 // ── Dossiers ────────────────────────────────────────────────────────────────
 
-export function FolderMatrix({ group, perms, folders }: { group: Group; perms: Perms; folders: readonly Folder[] }) {
+export function FolderMatrix({
+  group,
+  perms,
+  folders,
+}: {
+  group: Group
+  perms: Perms
+  folders: readonly Folder[]
+}) {
   const qc = useQueryClient()
   const { apply, pending } = useApply()
   const readOnly = group.kind === 'admin'
   const shared = folders.filter((f) => !f.personal)
-  const children = (parent: string | null) => shared.filter((f) => f.parent === parent).sort((a, b) => a.name.localeCompare(b.name))
+  const children = (parent: string | null) =>
+    shared.filter((f) => f.parent === parent).sort((a, b) => a.name.localeCompare(b.name))
   const ordered: { folder: Folder; depth: number }[] = []
   const walk = (parent: string | null, depth: number) => {
     for (const f of children(parent)) {
@@ -344,9 +609,13 @@ export function FolderMatrix({ group, perms, folders }: { group: Group; perms: P
   }
   walk(null, 0)
   // Folders whose parent is out of sight (personal): shown at the root.
-  for (const f of shared) if (!ordered.some((o) => o.folder.id === f.id)) ordered.push({ folder: f, depth: 0 })
+  for (const f of shared)
+    if (!ordered.some((o) => o.folder.id === f.id)) ordered.push({ folder: f, depth: 0 })
 
-  const options = (['inherit', 'none', 'view', 'edit', 'manage'] as const).map((a) => ({ value: a, label: a === 'inherit' ? $t('Hérité') : $t(FOLDER_ACCESS_TEXT[a]) }))
+  const options = (['inherit', 'none', 'view', 'edit', 'manage'] as const).map((a) => ({
+    value: a,
+    label: a === 'inherit' ? $t('Hérité') : $t(FOLDER_ACCESS_TEXT[a]),
+  }))
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
       <div className="grid grid-cols-[minmax(0,1fr)_220px] gap-4 border-b bg-muted/40 px-4 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -354,13 +623,24 @@ export function FolderMatrix({ group, perms, folders }: { group: Group; perms: P
         <span>{$t('Accès du groupe')}</span>
       </div>
       {ordered.map(({ folder, depth }) => {
-        const own = perms.folders.find((p) => p.group === group.id && p.folder === folder.id)?.access
+        const own = perms.folders.find(
+          (p) => p.group === group.id && p.folder === folder.id,
+        )?.access
         return (
-          <div key={folder.id} className="grid grid-cols-[minmax(0,1fr)_220px] items-center gap-4 border-b px-4 py-2.5 last:border-b-0">
+          <div
+            key={folder.id}
+            className="grid grid-cols-[minmax(0,1fr)_220px] items-center gap-4 border-b px-4 py-2.5 last:border-b-0"
+          >
             <div className="flex min-w-0 items-center gap-2" style={{ paddingLeft: depth * 20 }}>
-              {folder.icon ? <LookIcon name={folder.icon} color={folder.color} /> : <FolderClosed className="size-4 text-muted-foreground" />}
+              {folder.icon ? (
+                <LookIcon name={folder.icon} color={folder.color} />
+              ) : (
+                <FolderClosed className="size-4 text-muted-foreground" />
+              )}
               <span className="truncate text-sm font-medium">{folder.name}</span>
-              {folder.description ? <span className="truncate text-xs text-muted-foreground">{folder.description}</span> : null}
+              {folder.description ? (
+                <span className="truncate text-xs text-muted-foreground">{folder.description}</span>
+              ) : null}
             </div>
             <div className="flex items-center gap-2">
               {readOnly ? (
@@ -371,7 +651,11 @@ export function FolderMatrix({ group, perms, folders }: { group: Group; perms: P
                 <Choice
                   value={own ?? 'inherit'}
                   onValueChange={async (v) => {
-                    await apply(folder.id, '/v1/permissions/folder', { group: group.id, folder: folder.id, access: v as Inheritable<FolderAccess> })
+                    await apply(folder.id, '/v1/permissions/folder', {
+                      group: group.id,
+                      folder: folder.id,
+                      access: v as Inheritable<FolderAccess>,
+                    })
                     await qc.invalidateQueries({ queryKey: keys.folders })
                   }}
                   options={options}
@@ -380,12 +664,18 @@ export function FolderMatrix({ group, perms, folders }: { group: Group; perms: P
                   size="xs"
                 />
               )}
-              {pending === folder.id ? <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" /> : null}
+              {pending === folder.id ? (
+                <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
+              ) : null}
             </div>
           </div>
         )
       })}
-      {ordered.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">{$t('Aucun dossier partagé.')}</p> : null}
+      {ordered.length === 0 ? (
+        <p className="py-8 text-center text-sm text-muted-foreground">
+          {$t('Aucun dossier partagé.')}
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -401,4 +691,3 @@ export function groupSummary(p: Perms, group: Group): string {
   if (restricted) parts.push($tp(restricted, '{count} restreinte', '{count} restreintes'))
   return parts.length ? parts.join(' · ') : $t('Aucun accès aux données')
 }
-

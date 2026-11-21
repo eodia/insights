@@ -2,11 +2,6 @@
 
 import '@xyflow/react/dist/style.css'
 import type { ColumnMeta, Relation, TableMeta } from '@eodia/contracts'
-import { Switch } from '@/components/ui/switch'
-import { api } from '@/lib/api'
-import { $t } from '@/lib/i18n'
-import { useTables } from '@/lib/queries'
-import { cn } from '@/lib/utils'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Background,
@@ -21,14 +16,19 @@ import {
   Position,
   ReactFlow,
   type ReactFlowInstance,
-  type XYPosition,
   useEdgesState,
   useNodesState,
+  type XYPosition,
 } from '@xyflow/react'
 import { KeyRound, Link2, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { Switch } from '@/components/ui/switch'
+import { api } from '@/lib/api'
+import { $t } from '@/lib/i18n'
+import { useTables } from '@/lib/queries'
+import { cn } from '@/lib/utils'
 import { TypeGlyph } from './column-bits'
 import { TableGlyph } from './tree'
 
@@ -48,8 +48,16 @@ const ROW_H = 26
 function TableNodeView({ data }: NodeProps<TableNode>) {
   const { table, columns, keys, href, active } = data
   return (
-    <div className={cn('w-[250px] overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm', active && 'border-primary ring-2 ring-primary/30')}>
-      <Link href={href} className="flex h-[50px] items-center gap-2 border-b bg-muted/50 px-3 hover:bg-muted">
+    <div
+      className={cn(
+        'w-[250px] overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm',
+        active && 'border-primary ring-2 ring-primary/30',
+      )}
+    >
+      <Link
+        href={href}
+        className="flex h-[50px] items-center gap-2 border-b bg-muted/50 px-3 hover:bg-muted"
+      >
         <TableGlyph table={table} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">{table.label}</span>
@@ -61,14 +69,38 @@ function TableNodeView({ data }: NodeProps<TableNode>) {
       <div>
         {columns.map((c) => (
           <div key={c.id} className="relative flex h-[26px] items-center gap-1.5 px-3 text-xs">
-            <Handle type="target" position={Position.Left} id={`t-${c.id}`} className="!size-2 !border-background !bg-muted-foreground" />
-            {c.pk ? <KeyRound className="size-3 shrink-0 text-amber-500" /> : keys.has(c.id) ? <Link2 className="size-3 shrink-0 text-sky-500" /> : <TypeGlyph type={c.type} className="size-3" />}
-            <span className={cn('min-w-0 flex-1 truncate', (c.pk || keys.has(c.id)) && 'font-medium')}>{c.label}</span>
-            <span className="truncate font-mono text-[10px] text-muted-foreground">{c.type.replace(/\(.*\)/, '')}</span>
-            <Handle type="source" position={Position.Right} id={`s-${c.id}`} className="!size-2 !border-background !bg-muted-foreground" />
+            <Handle
+              type="target"
+              position={Position.Left}
+              id={`t-${c.id}`}
+              className="!size-2 !border-background !bg-muted-foreground"
+            />
+            {c.pk ? (
+              <KeyRound className="size-3 shrink-0 text-amber-500" />
+            ) : keys.has(c.id) ? (
+              <Link2 className="size-3 shrink-0 text-sky-500" />
+            ) : (
+              <TypeGlyph type={c.type} className="size-3" />
+            )}
+            <span
+              className={cn('min-w-0 flex-1 truncate', (c.pk || keys.has(c.id)) && 'font-medium')}
+            >
+              {c.label}
+            </span>
+            <span className="truncate font-mono text-[10px] text-muted-foreground">
+              {c.type.replace(/\(.*\)/, '')}
+            </span>
+            <Handle
+              type="source"
+              position={Position.Right}
+              id={`s-${c.id}`}
+              className="!size-2 !border-background !bg-muted-foreground"
+            />
           </div>
         ))}
-        {columns.length === 0 ? <div className="px-3 py-1.5 text-[11px] text-muted-foreground">{$t('Aucune clé')}</div> : null}
+        {columns.length === 0 ? (
+          <div className="px-3 py-1.5 text-[11px] text-muted-foreground">{$t('Aucune clé')}</div>
+        ) : null}
       </div>
     </div>
   )
@@ -77,7 +109,15 @@ function TableNodeView({ data }: NodeProps<TableNode>) {
 const nodeTypes = { table: TableNodeView }
 
 /** The entity-relationship diagram of a source: tables, their keys, the relations between them. */
-export function RelationsDiagram({ datasource, current, readOnly }: { datasource: string; current: string | null; readOnly: boolean }) {
+export function RelationsDiagram({
+  datasource,
+  current,
+  readOnly,
+}: {
+  datasource: string
+  current: string | null
+  readOnly: boolean
+}) {
   const qc = useQueryClient()
   const { data: tables = [], isLoading } = useTables(datasource, true)
   const { data: relations = [], isLoading: loadingRel } = useQuery({
@@ -97,9 +137,13 @@ export function RelationsDiagram({ datasource, current, readOnly }: { datasource
       degree.set(r.from.table, (degree.get(r.from.table) ?? 0) + 1)
       degree.set(r.to.table, (degree.get(r.to.table) ?? 0) + 1)
     }
-    const sorted = [...tables].sort((a, b) => (degree.get(b.id) ?? 0) - (degree.get(a.id) ?? 0) || a.label.localeCompare(b.label))
+    const sorted = [...tables].sort(
+      (a, b) => (degree.get(b.id) ?? 0) - (degree.get(a.id) ?? 0) || a.label.localeCompare(b.label),
+    )
     const shown = sorted.map((t) => {
-      const cols = (t.columns ?? []).filter((c) => all || c.pk || linked.has(c.id) || c.semantic === 'fk' || c.fk)
+      const cols = (t.columns ?? []).filter(
+        (c) => all || c.pk || linked.has(c.id) || c.semantic === 'fk' || c.fk,
+      )
       return { t, cols }
     })
     // Layered grid: a table sits left of the tables it references, so arrows run left to right;
@@ -135,7 +179,13 @@ export function RelationsDiagram({ datasource, current, readOnly }: { datasource
         id: t.id,
         type: 'table',
         position: { x: col * (NODE_W + 140), y },
-        data: { table: t, columns: cols, keys: linked, href: `/data/${datasource}/${t.id}`, active: t.id === current },
+        data: {
+          table: t,
+          columns: cols,
+          keys: linked,
+          href: `/data/${datasource}/${t.id}`,
+          active: t.id === current,
+        },
       })
       columnY.set(col, y + height(cols.length) + 50)
     }
@@ -150,7 +200,13 @@ export function RelationsDiagram({ datasource, current, readOnly }: { datasource
           id: t.id,
           type: 'table',
           position: { x: j * (NODE_W + 140), y },
-          data: { table: t, columns: cols, keys: linked, href: `/data/${datasource}/${t.id}`, active: t.id === current },
+          data: {
+            table: t,
+            columns: cols,
+            keys: linked,
+            href: `/data/${datasource}/${t.id}`,
+            active: t.id === current,
+          },
         })
       })
       y += tallest + 50
@@ -189,9 +245,11 @@ export function RelationsDiagram({ datasource, current, readOnly }: { datasource
       dragged.current.clear()
       lastAll.current = all
     }
-    setNodes(computed.nodes.map((n) => ({ ...n, position: dragged.current.get(n.id) ?? n.position })))
+    setNodes(
+      computed.nodes.map((n) => ({ ...n, position: dragged.current.get(n.id) ?? n.position })),
+    )
     setEdges(computed.edges)
-    const t = setTimeout(() => void flow.current?.fitView({ padding: 0.15, duration: 200 }), 60)
+    const t = setTimeout(() => void flow.current?.fitView({ padding: '15%', duration: 200 }), 60)
     return () => clearTimeout(t)
   }, [computed, all, setNodes, setEdges])
 
@@ -229,7 +287,8 @@ export function RelationsDiagram({ datasource, current, readOnly }: { datasource
     await refresh()
   }
 
-  if (isLoading || loadingRel) return <Loader2 className="m-auto size-5 animate-spin text-muted-foreground" />
+  if (isLoading || loadingRel)
+    return <Loader2 className="m-auto size-5 animate-spin text-muted-foreground" />
 
   return (
     <div className="relative h-full min-h-[480px] w-full">
@@ -238,7 +297,8 @@ export function RelationsDiagram({ datasource, current, readOnly }: { datasource
           <span className="h-0.5 w-6 rounded bg-slate-400" /> {$t('Détectée')}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-0 w-6 border-t-2 border-dashed border-violet-500" /> {$t('Déclarée à la main')}
+          <span className="h-0 w-6 border-t-2 border-dashed border-violet-500" />{' '}
+          {$t('Déclarée à la main')}
         </span>
         <span className="h-4 w-px bg-border" />
         <div className="flex items-center gap-2">
@@ -248,7 +308,9 @@ export function RelationsDiagram({ datasource, current, readOnly }: { datasource
       </div>
       {!readOnly ? (
         <div className="absolute top-3 right-3 z-10 max-w-xs rounded-xl border bg-background/95 px-3 py-2 text-xs text-muted-foreground shadow-sm backdrop-blur">
-          {$t('Tirez d’une colonne vers la clé d’une autre table pour déclarer une relation ; sélectionnez une relation déclarée et appuyez sur Suppr pour la retirer.')}
+          {$t(
+            'Tirez d’une colonne vers la clé d’une autre table pour déclarer une relation ; sélectionnez une relation déclarée et appuyez sur Suppr pour la retirer.',
+          )}
         </div>
       ) : null}
       <ReactFlow
@@ -266,9 +328,9 @@ export function RelationsDiagram({ datasource, current, readOnly }: { datasource
         nodesConnectable={!readOnly}
         edgesFocusable
         deleteKeyCode={readOnly ? null : ['Delete', 'Backspace']}
-        colorMode={dark ? 'dark' : 'light'}
+        forceColorMode={dark ? 'dark' : 'light'}
         fitView
-        fitViewOptions={{ padding: 0.15 }}
+        fitViewOptions={{ padding: '15%' }}
         minZoom={0.2}
         proOptions={{ hideAttribution: true }}
       >

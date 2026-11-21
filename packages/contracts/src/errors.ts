@@ -27,5 +27,9 @@ export interface ApiErrorBody {
     readonly code: ErrorCode
     readonly message: string
     readonly details?: unknown
+    /** The error's mark in the server's log: what one quotes to find it there. */
+    readonly ref?: string
+    /** Its stack, outside production only. */
+    readonly stack?: string
   }
 }

@@ -1,5 +1,8 @@
 'use client'
 
+import { Database, FolderPlus, PanelLeft, Plus, Search } from 'lucide-react'
+import Link from 'next/link'
+import { Fragment, useEffect } from 'react'
 import { Orb } from '@/components/app/assistant/orb'
 import { DashboardArt, QuestionArt, SqlArt } from '@/components/app/illustrations'
 import { NotificationsBell } from '@/components/app/notifications'
@@ -13,14 +16,17 @@ import {
 import { Hint } from '@/components/ui/tooltip'
 import { $t } from '@/lib/i18n'
 import { useMe } from '@/lib/queries'
+import { useRouter } from '@/lib/router'
 import { useUi } from '@/lib/store'
 import { cn } from '@/lib/utils'
-import { Database, FolderPlus, PanelLeft, Plus, Search } from 'lucide-react'
-import Link from 'next/link'
-import { useRouter } from '@/lib/router'
-import { Fragment, useEffect } from 'react'
 
-export function Topbar({ onNewFolder, onNewDashboard }: { onNewFolder: () => void; onNewDashboard: () => void }) {
+export function Topbar({
+  onNewFolder,
+  onNewDashboard,
+}: {
+  onNewFolder: () => void
+  onNewDashboard: () => void
+}) {
   const crumbs = useUi((s) => s.crumbs)
   const toggleSidebar = useUi((s) => s.toggleSidebar)
   const setPalette = useUi((s) => s.setPalette)
@@ -56,7 +62,10 @@ export function Topbar({ onNewFolder, onNewDashboard }: { onNewFolder: () => voi
           <PanelLeft className="size-[18px] text-muted-foreground" />
         </Button>
       </Hint>
-      <nav aria-label={$t("Fil d'Ariane")} className="flex min-w-0 flex-1 items-center gap-2 text-[15px]">
+      <nav
+        aria-label={$t("Fil d'Ariane")}
+        className="flex min-w-0 flex-1 items-center gap-2 text-[15px]"
+      >
         {crumbs.map((c, i) => (
           <Fragment key={`${c.label}-${i}`}>
             {i > 0 ? <span className="text-muted-foreground/60">/</span> : null}
@@ -65,7 +74,15 @@ export function Topbar({ onNewFolder, onNewDashboard }: { onNewFolder: () => voi
                 {c.label}
               </Link>
             ) : (
-              <span className={i === crumbs.length - 1 && i > 0 ? 'truncate text-muted-foreground' : 'truncate font-semibold'}>{c.label}</span>
+              <span
+                className={
+                  i === crumbs.length - 1 && i > 0
+                    ? 'truncate text-muted-foreground'
+                    : 'truncate font-semibold'
+                }
+              >
+                {c.label}
+              </span>
             )}
           </Fragment>
         ))}
@@ -81,15 +98,27 @@ export function Topbar({ onNewFolder, onNewDashboard }: { onNewFolder: () => voi
         <DropdownMenuContent align="end" className="w-[min(600px,calc(100vw-2rem))] p-2">
           {/* What each opens, drawn as on the home page; then the smaller things to create. */}
           <div className={cn('grid gap-2', me?.can.use_sql ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
-            <NewTile title={$t('Question')} text={$t('Explorer une table sans écrire de SQL')} onSelect={() => router.push('/question/new')}>
+            <NewTile
+              title={$t('Question')}
+              text={$t('Explorer une table sans écrire de SQL')}
+              onSelect={() => router.push('/question/new')}
+            >
               <QuestionArt className="px-3.5" />
             </NewTile>
             {me?.can.use_sql ? (
-              <NewTile title={$t('Requête SQL')} text={$t('Trino SQL sur toutes vos sources')} onSelect={() => router.push('/sql')}>
+              <NewTile
+                title={$t('Requête SQL')}
+                text={$t('Trino SQL sur toutes vos sources')}
+                onSelect={() => router.push('/sql')}
+              >
                 <SqlArt className="px-3.5 text-[11px]" />
               </NewTile>
             ) : null}
-            <NewTile title={$t('Tableau de bord')} text={$t('Des cartes à placer sur une grille')} onSelect={onNewDashboard}>
+            <NewTile
+              title={$t('Tableau de bord')}
+              text={$t('Des cartes à placer sur une grille')}
+              onSelect={onNewDashboard}
+            >
               <DashboardArt className="px-3.5 py-3" />
             </NewTile>
           </div>
@@ -118,22 +147,26 @@ export function Topbar({ onNewFolder, onNewDashboard }: { onNewFolder: () => voi
             >
               <Orb size={16} tone="violet" />
               <span className="hidden sm:inline">{$t('Demander au copilote')}</span>
-              <kbd className="hidden rounded-md bg-violet-500/15 px-1.5 py-0.5 font-mono text-[10px] text-violet-700 md:inline dark:text-violet-300">Ctrl J</kbd>
+              <kbd className="hidden rounded-md bg-violet-500/15 px-1.5 py-0.5 font-mono text-[10px] text-violet-700 md:inline dark:text-violet-300">
+                Ctrl J
+              </kbd>
             </button>
           </Hint>
         ) : (
-        <button
-          type="button"
-          onClick={toggleCopilot}
-          aria-pressed={false}
-          className="group relative inline-flex h-9 items-center rounded-full bg-gradient-to-r from-violet-500/70 via-fuchsia-400/60 to-primary/70 p-px shadow-[0_6px_20px_-10px_rgba(124,58,237,0.6)] transition-shadow hover:shadow-[0_8px_26px_-8px_rgba(124,58,237,0.7)]"
-        >
-          <span className="inline-flex h-full items-center gap-2 rounded-full bg-background/95 pr-2 pl-3 text-[13.5px] font-medium text-foreground transition-colors group-hover:bg-background/85">
-            <Orb size={16} tone="violet" className="transition-transform group-hover:rotate-12" />
-            <span className="hidden sm:inline">{$t('Demander au copilote')}</span>
-            <kbd className="hidden rounded-md bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground md:inline">Ctrl J</kbd>
-          </span>
-        </button>
+          <button
+            type="button"
+            onClick={toggleCopilot}
+            aria-pressed={false}
+            className="group relative inline-flex h-9 items-center rounded-full bg-gradient-to-r from-violet-500/70 via-fuchsia-400/60 to-primary/70 p-px shadow-[0_6px_20px_-10px_rgba(124,58,237,0.6)] transition-shadow hover:shadow-[0_8px_26px_-8px_rgba(124,58,237,0.7)]"
+          >
+            <span className="inline-flex h-full items-center gap-2 rounded-full bg-background/95 pr-2 pl-3 text-[13.5px] font-medium text-foreground transition-colors group-hover:bg-background/85">
+              <Orb size={16} tone="violet" className="transition-transform group-hover:rotate-12" />
+              <span className="hidden sm:inline">{$t('Demander au copilote')}</span>
+              <kbd className="hidden rounded-md bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground md:inline">
+                Ctrl J
+              </kbd>
+            </span>
+          </button>
         )
       ) : null}
     </header>
@@ -141,7 +174,17 @@ export function Topbar({ onNewFolder, onNewDashboard }: { onNewFolder: () => voi
 }
 
 /** A thing to create, drawn as what it opens. */
-function NewTile({ title, text, onSelect, children }: { title: string; text: string; onSelect: () => void; children: React.ReactNode }) {
+function NewTile({
+  title,
+  text,
+  onSelect,
+  children,
+}: {
+  title: string
+  text: string
+  onSelect: () => void
+  children: React.ReactNode
+}) {
   return (
     <DropdownMenuItem
       onSelect={onSelect}

@@ -1,0 +1,30 @@
+{
+  "name": "@eodia/mcp-view",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "description": "La vue MCP Apps des graphiques (chart.html) et leur rendu pour QuickJS (render.js), embarqués par le serveur.",
+  "scripts": {
+    "build": "tsx build.mts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@eodia/contracts": "workspace:*",
+    "@formatjs/intl-datetimeformat": "8.2.0",
+    "@formatjs/intl-getcanonicallocales": "3.4.0",
+    "@formatjs/intl-listformat": "9.1.0",
+    "@formatjs/intl-locale": "5.5.0",
+    "@formatjs/intl-numberformat": "10.1.0",
+    "@formatjs/intl-pluralrules": "7.1.0",
+    "@formatjs/intl-relativetimeformat": "13.0.3",
+    "@modelcontextprotocol/ext-apps": "^1.7.5",
+    "echarts": "^6.1.0",
+    "esbuild": "^0.28.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

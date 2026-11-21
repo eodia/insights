@@ -38,7 +38,7 @@ Every UI text is written in French in the code: `$t('Enregistrer')`,
   `db.exemple.fr`, `ORCLPDB1`, `xy12345.eu-west-1`, `tpch.splits-per-node=4`.
 - A key `Mot||sens` = the word before `||`, in the meaning after it: translate the word only;
   never output the `||` part.
-- Fragments (start/end with a space, ` · `, ` — `): keep the same leading/trailing spaces and
+- Fragments (start/end with a space, `·`, `—`): keep the same leading/trailing spaces and
   punctuation.
 - Style: sentence case (not Title Case) for labels and buttons, as modern product UIs do;
   short labels stay short; no French typography (no space before `:` `;` `?` `!`, no « »:
@@ -50,58 +50,58 @@ Every UI text is written in French in the code: `$t('Enregistrer')`,
 
 ## Glossary (French → English → Spanish)
 
-| French | English | Spanish |
-|---|---|---|
-| question | question | pregunta |
-| tableau de bord | dashboard | panel |
-| carte (d'un tableau de bord) | card | tarjeta |
-| carte (géographique) | map | mapa |
-| onglet | tab | pestaña |
-| dossier / sous-dossier | folder / subfolder | carpeta / subcarpeta |
-| collection personnelle | personal collection | colección personal |
-| source (de données) | data source | fuente de datos |
-| synchronisation | sync | sincronización |
-| empreinte | fingerprint | huella |
-| Structure (écran) | Structure | Estructura |
-| modèle | model | modelo |
-| métrique | metric | métrica |
-| mesure | measure | medida |
-| dimension | dimension | dimensión |
-| type sémantique | semantic type | tipo semántico |
-| visibilité : Normale / Masquée / Technique | Normal / Hidden / Technical | Normal / Oculta / Técnica |
-| filtre / paramètre | filter / parameter | filtro / parámetro |
-| filtre associatif | associative filter | filtro asociativo |
-| valeurs possibles / exclues | possible / excluded values | valores posibles / excluidos |
-| jointure | join | unión |
-| regroupement / agrégation | grouping / aggregation | agrupación / agregación |
-| prévision | forecast | previsión |
-| course de barres / de courbes | bar race / line race | carrera de barras / de líneas |
-| droits / permissions | permissions | permisos |
-| groupe | group | grupo |
-| Administrateurs / Tous les utilisateurs | Administrators / All users | Administradores / Todos los usuarios |
-| règle de lignes | row rule | regla de filas |
-| masque (colonne) | mask | máscara |
-| niveau de requête | query level | nivel de consulta |
-| partage / lien de partage | sharing / share link | uso compartido / enlace para compartir |
-| intégration signée | signed embedding | inserción firmada |
-| jeton d'intégration | integration token | token de integración |
-| copilot | copilot | copiloto |
-| historique | history | historial |
-| éditeur SQL | SQL editor | editor SQL |
-| requête | query | consulta |
-| résultat | result | resultado |
-| ligne (de résultat) | row | fila |
-| colonne | column | columna |
-| Tableau (visualisation) | Table | Tabla |
-| Tableau croisé | Pivot table | Tabla dinámica |
-| Camembert | Pie | Circular |
-| Entonnoir | Funnel | Embudo |
-| Nuage de points | Scatter | Dispersión |
-| Jauge | Gauge | Indicador |
-| Barres / Barres horizontales | Bar / Row | Barras / Barras horizontales |
-| Lignes / Aires / Combiné | Line / Area / Combo | Líneas / Áreas / Combinado |
-| Autres (catégorie regroupée) | Other | Otros |
-| Enregistrer / Annuler / Supprimer | Save / Cancel / Delete | Guardar / Cancelar / Eliminar |
-| Rafraîchir | Refresh | Actualizar |
-| picto / pictogramme | icon | icono |
-| Langue du navigateur | Browser language | Idioma del navegador |
+| French                                     | English                     | Spanish                                |
+| ------------------------------------------ | --------------------------- | -------------------------------------- |
+| question                                   | question                    | pregunta                               |
+| tableau de bord                            | dashboard                   | panel                                  |
+| carte (d'un tableau de bord)               | card                        | tarjeta                                |
+| carte (géographique)                       | map                         | mapa                                   |
+| onglet                                     | tab                         | pestaña                                |
+| dossier / sous-dossier                     | folder / subfolder          | carpeta / subcarpeta                   |
+| collection personnelle                     | personal collection         | colección personal                     |
+| source (de données)                        | data source                 | fuente de datos                        |
+| synchronisation                            | sync                        | sincronización                         |
+| empreinte                                  | fingerprint                 | huella                                 |
+| Structure (écran)                          | Structure                   | Estructura                             |
+| modèle                                     | model                       | modelo                                 |
+| métrique                                   | metric                      | métrica                                |
+| mesure                                     | measure                     | medida                                 |
+| dimension                                  | dimension                   | dimensión                              |
+| type sémantique                            | semantic type               | tipo semántico                         |
+| visibilité : Normale / Masquée / Technique | Normal / Hidden / Technical | Normal / Oculta / Técnica              |
+| filtre / paramètre                         | filter / parameter          | filtro / parámetro                     |
+| filtre associatif                          | associative filter          | filtro asociativo                      |
+| valeurs possibles / exclues                | possible / excluded values  | valores posibles / excluidos           |
+| jointure                                   | join                        | unión                                  |
+| regroupement / agrégation                  | grouping / aggregation      | agrupación / agregación                |
+| prévision                                  | forecast                    | previsión                              |
+| course de barres / de courbes              | bar race / line race        | carrera de barras / de líneas          |
+| droits / permissions                       | permissions                 | permisos                               |
+| groupe                                     | group                       | grupo                                  |
+| Administrateurs / Tous les utilisateurs    | Administrators / All users  | Administradores / Todos los usuarios   |
+| règle de lignes                            | row rule                    | regla de filas                         |
+| masque (colonne)                           | mask                        | máscara                                |
+| niveau de requête                          | query level                 | nivel de consulta                      |
+| partage / lien de partage                  | sharing / share link        | uso compartido / enlace para compartir |
+| intégration signée                         | signed embedding            | inserción firmada                      |
+| jeton d'intégration                        | integration token           | token de integración                   |
+| copilot                                    | copilot                     | copiloto                               |
+| historique                                 | history                     | historial                              |
+| éditeur SQL                                | SQL editor                  | editor SQL                             |
+| requête                                    | query                       | consulta                               |
+| résultat                                   | result                      | resultado                              |
+| ligne (de résultat)                        | row                         | fila                                   |
+| colonne                                    | column                      | columna                                |
+| Tableau (visualisation)                    | Table                       | Tabla                                  |
+| Tableau croisé                             | Pivot table                 | Tabla dinámica                         |
+| Camembert                                  | Pie                         | Circular                               |
+| Entonnoir                                  | Funnel                      | Embudo                                 |
+| Nuage de points                            | Scatter                     | Dispersión                             |
+| Jauge                                      | Gauge                       | Indicador                              |
+| Barres / Barres horizontales               | Bar / Row                   | Barras / Barras horizontales           |
+| Lignes / Aires / Combiné                   | Line / Area / Combo         | Líneas / Áreas / Combinado             |
+| Autres (catégorie regroupée)               | Other                       | Otros                                  |
+| Enregistrer / Annuler / Supprimer          | Save / Cancel / Delete      | Guardar / Cancelar / Eliminar          |
+| Rafraîchir                                 | Refresh                     | Actualizar                             |
+| picto / pictogramme                        | icon                        | icono                                  |
+| Langue du navigateur                       | Browser language            | Idioma del navegador                   |

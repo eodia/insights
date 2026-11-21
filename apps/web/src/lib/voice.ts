@@ -15,7 +15,12 @@ interface Recognition {
   lang: string
   interimResults: boolean
   continuous: boolean
-  onresult: ((e: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null
+  onresult:
+    | ((e: {
+        resultIndex: number
+        results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>
+      }) => void)
+    | null
   onend: (() => void) | null
   onerror: ((e: { error: string }) => void) | null
   start(): void
@@ -27,12 +32,16 @@ type RecognitionCtor = new () => Recognition
 
 const recognitionCtor = (): RecognitionCtor | null => {
   if (typeof window === 'undefined') return null
-  const w = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor }
+  const w = window as unknown as {
+    SpeechRecognition?: RecognitionCtor
+    webkitSpeechRecognition?: RecognitionCtor
+  }
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null
 }
 
 /** The language spoken and read: the interface's. */
-const speechLang = () => ({ fr: 'fr-FR', en: 'en-US', es: 'es-ES' })[intlLocale().slice(0, 2)] ?? intlLocale()
+const speechLang = () =>
+  ({ fr: 'fr-FR', en: 'en-US', es: 'es-ES' })[intlLocale().slice(0, 2)] ?? intlLocale()
 
 /** A question asked aloud: its answer is read aloud when it comes. */
 let replyAloud = false
@@ -41,7 +50,15 @@ let replyAloud = false
  * Dictation: what is said is written as it comes (`onText`), then given once the person stops
  * speaking (`onFinal`) — to be sent at once.
  */
-export function useDictation({ onText, onFinal, onError }: { onText: (text: string) => void; onFinal: (text: string) => void; onError?: (reason: string) => void }) {
+export function useDictation({
+  onText,
+  onFinal,
+  onError,
+}: {
+  onText: (text: string) => void
+  onFinal: (text: string) => void
+  onError?: (reason: string) => void
+}) {
   const [supported, setSupported] = useState(false)
   const [listening, setListening] = useState(false)
   const rec = useRef<Recognition | null>(null)
@@ -113,7 +130,9 @@ export function speakReply(markdown: string): void {
   if (!text) return
   const u = new SpeechSynthesisUtterance(text)
   u.lang = speechLang()
-  const voice = window.speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(u.lang.slice(0, 2).toLowerCase()))
+  const voice = window.speechSynthesis
+    .getVoices()
+    .find((v) => v.lang.toLowerCase().startsWith(u.lang.slice(0, 2).toLowerCase()))
   if (voice) u.voice = voice
   window.speechSynthesis.cancel()
   window.speechSynthesis.speak(u)

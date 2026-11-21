@@ -80,7 +80,7 @@ export interface Endpoint {
 export const endpointId = (method: Method, path: string) => `${method}-${path.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
 
 /**
- * The API's tags, in French as it declares them (`apps/api/src/routes`): marked here so the
+ * The API's tags, in French as it declares them (`apps/server/crates/base/assets/openapi.json`): marked here so the
  * catalog carries them, translated where the documentation shows a tag.
  */
 export const API_TAGS = [

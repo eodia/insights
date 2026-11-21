@@ -1,4 +1,12 @@
-import { LOCALES, LOCALE_COOKIE, LOCALE_NAMES, type Locale, SOURCE_LOCALE, isLocale, matchLocale } from '@eodia/contracts'
+import {
+  isLocale,
+  LOCALE_COOKIE,
+  LOCALE_NAMES,
+  LOCALES,
+  type Locale,
+  matchLocale,
+  SOURCE_LOCALE,
+} from '@eodia/contracts'
 
 /**
  * L'interface dans la langue de la personne. Tout texte s'écrit en français dans `$t('…')` :
@@ -151,7 +159,7 @@ export function chooseLocale(chosen: Locale | null): void {
   window.location.reload()
 }
 
-export { LOCALES, LOCALE_NAMES, type Locale }
+export { LOCALE_NAMES, LOCALES, type Locale }
 
 /** The two groups every instance has, named in French by the catalogue. */
 const SYSTEM_GROUPS: ReadonlySet<string> = new Set([

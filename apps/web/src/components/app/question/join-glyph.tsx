@@ -1,8 +1,8 @@
 'use client'
 
 import type { Join } from '@eodia/contracts'
-import { cn } from '@/lib/utils'
 import { useId } from 'react'
+import { cn } from '@/lib/utils'
 
 /**
  * How two tables meet, drawn as two overlapping circles — the source on the left, the joined

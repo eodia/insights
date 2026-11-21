@@ -1,14 +1,20 @@
 'use client'
 
 import type { Datasource, Engine } from '@eodia/contracts'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { $t, msg } from '@/lib/i18n'
-import { keys, useEngines } from '@/lib/queries'
-import { cn } from '@/lib/utils'
 import { useQueryClient } from '@tanstack/react-query'
 import { ChevronRight, Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { $t, msg } from '@/lib/i18n'
+import { keys, useEngines } from '@/lib/queries'
+import { cn } from '@/lib/utils'
 import { SourceForm } from './source-form'
 import { EngineBadge } from './source-look'
 
@@ -27,7 +33,15 @@ const ENGINE_HINTS: Partial<Record<Engine, string>> = {
 const NO_DRIVER: ReadonlySet<Engine> = new Set(['iceberg', 'trino'])
 
 /** « Ajouter une source » : the engine first, then its connection form. */
-export function NewSourceDialog({ open, onOpenChange, onCreated }: { open: boolean; onOpenChange: (open: boolean) => void; onCreated: (ds: Datasource) => void }) {
+export function NewSourceDialog({
+  open,
+  onOpenChange,
+  onCreated,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onCreated: (ds: Datasource) => void
+}) {
   const { data: engines, isLoading } = useEngines()
   const [engine, setEngine] = useState<Engine | null>(null)
   const qc = useQueryClient()
@@ -47,14 +61,22 @@ export function NewSourceDialog({ open, onOpenChange, onCreated }: { open: boole
           </div>
           <DialogTitle className="flex items-center gap-3 text-lg">
             {spec ? <EngineBadge engine={spec.engine} size="sm" /> : null}
-            {spec ? $t('Connecter {engine}', { engine: $t(spec.label) }) : $t('Ajouter une source de données')}
+            {spec
+              ? $t('Connecter {engine}', { engine: $t(spec.label) })
+              : $t('Ajouter une source de données')}
           </DialogTitle>
           <DialogDescription>
             {spec
               ? NO_DRIVER.has(spec.engine)
-                ? $t('Le catalogue est créé dans Trino, ce qui teste la connexion, puis la structure est synchronisée.')
-                : $t('La connexion est testée avec le pilote natif, puis le catalogue est créé dans Trino et la structure synchronisée.')
-              : $t('Choisissez le moteur de la base à connecter. Toutes les requêtes passeront par Trino.')}
+                ? $t(
+                    'Le catalogue est créé dans Trino, ce qui teste la connexion, puis la structure est synchronisée.',
+                  )
+                : $t(
+                    'La connexion est testée avec le pilote natif, puis le catalogue est créé dans Trino et la structure synchronisée.',
+                  )
+              : $t(
+                  'Choisissez le moteur de la base à connecter. Toutes les requêtes passeront par Trino.',
+                )}
           </DialogDescription>
         </DialogHeader>
 
@@ -65,7 +87,9 @@ export function NewSourceDialog({ open, onOpenChange, onCreated }: { open: boole
             onBack={() => setEngine(null)}
             onCancel={() => onOpenChange(false)}
             onSaved={async (ds) => {
-              toast.success($t('Source « {name} » ajoutée : synchronisation lancée.', { name: ds.name }))
+              toast.success(
+                $t('Source « {name} » ajoutée : synchronisation lancée.', { name: ds.name }),
+              )
               await qc.invalidateQueries({ queryKey: keys.datasources })
               await qc.invalidateQueries({ queryKey: keys.tree })
               onOpenChange(false)
@@ -89,7 +113,9 @@ export function NewSourceDialog({ open, onOpenChange, onCreated }: { open: boole
                     {$t(e.label)}
                     <ChevronRight className="ml-auto size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                   </div>
-                  <div className="text-xs text-muted-foreground">{ENGINE_HINTS[e.engine] ? $t(ENGINE_HINTS[e.engine] as string) : null}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {ENGINE_HINTS[e.engine] ? $t(ENGINE_HINTS[e.engine] as string) : null}
+                  </div>
                 </div>
               </button>
             ))}

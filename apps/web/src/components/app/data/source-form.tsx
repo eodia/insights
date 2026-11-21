@@ -1,19 +1,48 @@
 'use client'
 
-import { CATALOG_NAME_RE, type Datasource, type DatasourceInput, type EngineField, type EngineSpec, fieldApplies, sourceSchemas } from '@eodia/contracts'
+import {
+  CATALOG_NAME_RE,
+  type Datasource,
+  type DatasourceInput,
+  type EngineField,
+  type EngineSpec,
+  fieldApplies,
+  sourceSchemas,
+} from '@eodia/contracts'
+import {
+  CalendarDays,
+  CheckCircle2,
+  ChevronRight,
+  ClipboardPaste,
+  Copy,
+  Hand,
+  Info,
+  Loader2,
+  Plug,
+  Plus,
+  Timer,
+  Trash2,
+  XCircle,
+} from 'lucide-react'
+import { useId, useState } from 'react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Segmented } from '@/components/ui/segmented'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { api } from '@/lib/api'
 import { $t, intlLocale, msg } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { CalendarDays, CheckCircle2, ChevronRight, ClipboardPaste, Copy, Hand, Info, Loader2, Plug, Plus, Timer, Trash2, XCircle } from 'lucide-react'
-import { toast } from 'sonner'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Segmented } from '@/components/ui/segmented'
-import { useId, useState } from 'react'
 
 type ConfigValue = string | number | boolean
 type Schedule = Datasource['sync']['schedule']
@@ -37,7 +66,9 @@ export const ENGINE_SPEC_TEXT = [
   msg('Utilisateur'),
   msg('Mot de passe'),
   msg('Base de données'),
-  msg('Seules ces bases sont exposées, séparées par des virgules ; vide, toutes celles que l’utilisateur voit.'),
+  msg(
+    'Seules ces bases sont exposées, séparées par des virgules ; vide, toutes celles que l’utilisateur voit.',
+  ),
   msg('ventes, crm'),
   msg('Chiffrer la connexion'),
   msg('Faire confiance au certificat du serveur'),
@@ -50,7 +81,9 @@ export const ENGINE_SPEC_TEXT = [
   msg('Connecteur'),
   msg('Propriétés'),
   msg('La valeur de connector.name dans le fichier du catalogue.'),
-  msg('Une propriété par ligne, au format clé=valeur : le fichier du catalogue, sans connector.name. Une valeur laissée vide est ignorée.'),
+  msg(
+    'Une propriété par ligne, au format clé=valeur : le fichier du catalogue, sans connector.name. Une valeur laissée vide est ignorée.',
+  ),
   msg('Iceberg · metastore Hive'),
   msg('Iceberg · catalogue REST'),
   msg('Apache Iceberg'),
@@ -65,7 +98,9 @@ export const ENGINE_SPEC_TEXT = [
   msg('Jeton OAuth2'),
   msg('Facultatif : un catalogue ouvert n’en demande pas.'),
   msg('Accès au stockage fournis par le catalogue'),
-  msg('Le catalogue REST délivre les accès aux fichiers (vended credentials) : les clés S3 deviennent inutiles.'),
+  msg(
+    'Le catalogue REST délivre les accès aux fichiers (vended credentials) : les clés S3 deviennent inutiles.',
+  ),
   msg('Région Glue'),
   msg('Endpoint S3'),
   msg('Vide pour AWS ; sinon l’adresse de MinIO, Ceph, Scality…'),
@@ -132,10 +167,24 @@ function initialConfig(spec: EngineSpec, ds?: Datasource): Record<string, Config
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <div className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{children}</div>
+  return (
+    <div className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+      {children}
+    </div>
+  )
 }
 
-function Field({ field, value, onChange, secretSet }: { field: EngineField; value: ConfigValue; onChange: (v: ConfigValue) => void; secretSet: boolean }) {
+function Field({
+  field,
+  value,
+  onChange,
+  secretSet,
+}: {
+  field: EngineField
+  value: ConfigValue
+  onChange: (v: ConfigValue) => void
+  secretSet: boolean
+}) {
   const id = useId()
   const required = field.required && !(field.secret && secretSet)
   if (field.type === 'choice') {
@@ -158,16 +207,29 @@ function Field({ field, value, onChange, secretSet }: { field: EngineField; valu
       <div className="flex items-center justify-between gap-4 rounded-lg border px-3 py-2.5">
         <div className="min-w-0">
           <Label htmlFor={id}>{$t(field.label)}</Label>
-          {field.help ? <p className="mt-0.5 text-xs text-muted-foreground">{$t(field.help)}</p> : null}
+          {field.help ? (
+            <p className="mt-0.5 text-xs text-muted-foreground">{$t(field.help)}</p>
+          ) : null}
         </div>
         <Switch id={id} checked={value === true} onCheckedChange={onChange} />
       </div>
     )
   }
   const listId = `${id}-suggestions`
-  const placeholder = field.secret && secretSet ? $t('••••• (inchangé)') : field.placeholder ? $t(field.placeholder) : undefined
+  const placeholder =
+    field.secret && secretSet
+      ? $t('••••• (inchangé)')
+      : field.placeholder
+        ? $t(field.placeholder)
+        : undefined
   return (
-    <div className={cn('space-y-1.5', field.type === 'textarea' && 'sm:col-span-2', field.key === 'connection_url' && 'sm:col-span-2')}>
+    <div
+      className={cn(
+        'space-y-1.5',
+        field.type === 'textarea' && 'sm:col-span-2',
+        field.key === 'connection_url' && 'sm:col-span-2',
+      )}
+    >
       <Label htmlFor={id}>
         {$t(field.label)}
         {required ? <span className="text-destructive">*</span> : null}
@@ -185,13 +247,17 @@ function Field({ field, value, onChange, secretSet }: { field: EngineField; valu
       ) : (
         <Input
           id={id}
-          type={field.type === 'password' ? 'password' : field.type === 'number' ? 'number' : 'text'}
+          type={
+            field.type === 'password' ? 'password' : field.type === 'number' ? 'number' : 'text'
+          }
           value={String(value)}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           autoComplete={field.type === 'password' ? 'new-password' : 'off'}
           list={field.suggestions ? listId : undefined}
-          className={cn((field.key === 'connection_url' || field.suggestions) && 'font-mono text-xs')}
+          className={cn(
+            (field.key === 'connection_url' || field.suggestions) && 'font-mono text-xs',
+          )}
         />
       )}
       {field.suggestions ? (
@@ -202,7 +268,11 @@ function Field({ field, value, onChange, secretSet }: { field: EngineField; valu
         </datalist>
       ) : null}
       {field.help ? <p className="text-xs text-muted-foreground">{$t(field.help)}</p> : null}
-      {field.secret && secretSet ? <p className="text-xs text-muted-foreground">{$t('Laissez vide pour conserver la valeur enregistrée.')}</p> : null}
+      {field.secret && secretSet ? (
+        <p className="text-xs text-muted-foreground">
+          {$t('Laissez vide pour conserver la valeur enregistrée.')}
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -238,10 +308,16 @@ export function SourceForm({
   const [description, setDescription] = useState(source?.description ?? '')
   const [catalog, setCatalog] = useState('')
   const [schedule, setSchedule] = useState<Schedule>(source?.sync.schedule ?? 'hourly')
-  const [config, setConfig] = useState<Record<string, ConfigValue>>(() => initialConfig(spec, source))
+  const [config, setConfig] = useState<Record<string, ConfigValue>>(() =>
+    initialConfig(spec, source),
+  )
   const [nativeSql, setNativeSql] = useState(source?.options.native_sql ?? true)
-  const [cacheTtl, setCacheTtl] = useState<string>(source?.options.cache_ttl != null ? String(source.options.cache_ttl) : '')
-  const [props, setProps] = useState<{ key: string; value: string }[]>(() => Object.entries(source?.options.trino_properties ?? {}).map(([key, value]) => ({ key, value })))
+  const [cacheTtl, setCacheTtl] = useState<string>(
+    source?.options.cache_ttl != null ? String(source.options.cache_ttl) : '',
+  )
+  const [props, setProps] = useState<{ key: string; value: string }[]>(() =>
+    Object.entries(source?.options.trino_properties ?? {}).map(([key, value]) => ({ key, value })),
+  )
   const [advanced, setAdvanced] = useState(props.length > 0)
   const [pasting, setPasting] = useState(false)
   const [pasted, setPasted] = useState('')
@@ -255,13 +331,27 @@ export function SourceForm({
   const catId = useId()
   const ttlId = useId()
 
-  const catalogError = catalog && !CATALOG_NAME_RE.test(catalog) ? $t('Minuscules, chiffres, _ et - ; commence par une lettre.') : null
+  const catalogError =
+    catalog && !CATALOG_NAME_RE.test(catalog)
+      ? $t('Minuscules, chiffres, _ et - ; commence par une lettre.')
+      : null
   const fields = spec.fields.filter((f) => fieldApplies(f, config))
   // Kept to some databases, the source cannot take native SQL: it would reach the others.
   const native = spec.nativeQuery && sourceSchemas(spec.engine, config) === null
-  const missing = fields.filter((f) => f.required && !(f.secret && source?.secrets.includes(f.key)) && (config[f.key] === '' || config[f.key] === undefined))
-  const ttlInvalid = cacheTtl !== '' && !(Number.isInteger(Number(cacheTtl)) && Number(cacheTtl) >= 0)
-  const valid = name.trim() !== '' && missing.length === 0 && !catalogError && !ttlInvalid && (!technical || editing || catalog.trim() !== '')
+  const missing = fields.filter(
+    (f) =>
+      f.required &&
+      !(f.secret && source?.secrets.includes(f.key)) &&
+      (config[f.key] === '' || config[f.key] === undefined),
+  )
+  const ttlInvalid =
+    cacheTtl !== '' && !(Number.isInteger(Number(cacheTtl)) && Number(cacheTtl) >= 0)
+  const valid =
+    name.trim() !== '' &&
+    missing.length === 0 &&
+    !catalogError &&
+    !ttlInvalid &&
+    (!technical || editing || catalog.trim() !== '')
 
   const build = (): DatasourceInput => {
     const cfg: Record<string, ConfigValue> = {}
@@ -272,7 +362,9 @@ export function SourceForm({
       if (v === '' && (f.secret || !f.required)) continue
       cfg[f.key] = f.type === 'number' && v !== '' ? Number(v) : v
     }
-    const trino = Object.fromEntries(props.filter((p) => p.key.trim()).map((p) => [p.key.trim(), p.value]))
+    const trino = Object.fromEntries(
+      props.filter((p) => p.key.trim()).map((p) => [p.key.trim(), p.value]),
+    )
     return {
       name: name.trim(),
       engine: spec.engine,
@@ -293,7 +385,12 @@ export function SourceForm({
     setTest(null)
     try {
       const input = build()
-      setTest(await api.post<TestResult>('/v1/datasources/test', { ...input, ...(source ? { id: source.id } : {}) }))
+      setTest(
+        await api.post<TestResult>('/v1/datasources/test', {
+          ...input,
+          ...(source ? { id: source.id } : {}),
+        }),
+      )
     } catch (err) {
       setTest({ ok: false, error: err instanceof Error ? err.message : String(err), ms: 0 })
     } finally {
@@ -306,7 +403,9 @@ export function SourceForm({
     setError(null)
     try {
       const input = build()
-      const ds = source ? await api.put<Datasource>(`/v1/datasources/${source.id}`, input) : await api.post<Datasource>(createPath, input)
+      const ds = source
+        ? await api.put<Datasource>(`/v1/datasources/${source.id}`, input)
+        : await api.post<Datasource>(createPath, input)
       onSaved(ds)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -332,7 +431,13 @@ export function SourceForm({
               {$t('Nom')}
               <span className="text-destructive">*</span>
             </Label>
-            <Input id={nameId} value={name} onChange={(e) => setName(e.target.value)} placeholder={$t('Boutique, Entrepôt…')} autoFocus={!editing} />
+            <Input
+              id={nameId}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={$t('Boutique, Entrepôt…')}
+              autoFocus={!editing}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor={catId}>
@@ -340,22 +445,39 @@ export function SourceForm({
               {technical && !editing ? <span className="text-destructive">*</span> : null}
             </Label>
             {editing ? (
-              <div className="flex h-9 items-center rounded-md border bg-muted/50 px-3 font-mono text-sm text-muted-foreground">{source.catalog}</div>
+              <div className="flex h-9 items-center rounded-md border bg-muted/50 px-3 font-mono text-sm text-muted-foreground">
+                {source.catalog}
+              </div>
             ) : (
-              <Input id={catId} value={catalog} onChange={(e) => setCatalog(e.target.value)} placeholder={name ? catalogFromName(name) : 'boutique'} className="font-mono" />
+              <Input
+                id={catId}
+                value={catalog}
+                onChange={(e) => setCatalog(e.target.value)}
+                placeholder={name ? catalogFromName(name) : 'boutique'}
+                className="font-mono"
+              />
             )}
-            <p className={cn('text-xs', catalogError ? 'text-destructive' : 'text-muted-foreground')}>
+            <p
+              className={cn('text-xs', catalogError ? 'text-destructive' : 'text-muted-foreground')}
+            >
               {catalogError ??
                 (editing
                   ? $t('Le catalogue ne change pas : le SQL le cite.')
                   : technical
                     ? $t('Exactement celui que citent les vues, « iceberg-raw » par exemple.')
-                    : $t('Facultatif : dérivé du nom. Le SQL cite les tables en catalogue.schéma.table.'))}
+                    : $t(
+                        'Facultatif : dérivé du nom. Le SQL cite les tables en catalogue.schéma.table.',
+                      ))}
             </p>
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor={descId}>{$t('Description')}</Label>
-            <Input id={descId} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={$t('Facultative')} />
+            <Input
+              id={descId}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder={$t('Facultative')}
+            />
           </div>
         </div>
       </div>
@@ -383,7 +505,9 @@ export function SourceForm({
                 </Button>
               ))}
             </div>
-            <p className="text-xs text-muted-foreground">{$t('Remplacez ensuite les valeurs d’exemple par celles de votre catalogue.')}</p>
+            <p className="text-xs text-muted-foreground">
+              {$t('Remplacez ensuite les valeurs d’exemple par celles de votre catalogue.')}
+            </p>
           </div>
         ) : null}
         <div className="grid gap-3 sm:grid-cols-2">
@@ -404,7 +528,9 @@ export function SourceForm({
           <p className="flex items-start gap-2 rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-800 dark:bg-sky-950/50 dark:text-sky-200">
             <Info className="mt-0.5 size-3.5 shrink-0" />
             <span>
-              {$t('En développement, Trino tourne dans Docker : « localhost » est traduit automatiquement en « host.docker.internal » pour que Trino joigne votre base.')}
+              {$t(
+                'En développement, Trino tourne dans Docker : « localhost » est traduit automatiquement en « host.docker.internal » pour que Trino joigne votre base.',
+              )}
             </span>
           </p>
         ) : null}
@@ -421,39 +547,78 @@ export function SourceForm({
               onValueChange={(v) => setSchedule(v as Schedule)}
               aria-label={$t('Synchronisation du schéma')}
               options={[
-                { value: 'hourly', label: $t('Chaque heure'), icon: Timer, hint: $t('Toutes les heures') },
-                { value: 'daily', label: $t('Chaque jour'), icon: CalendarDays, hint: $t('Tous les jours') },
-                { value: 'manual', label: $t('Manuelle'), icon: Hand, hint: $t('Manuelle uniquement') },
+                {
+                  value: 'hourly',
+                  label: $t('Chaque heure'),
+                  icon: Timer,
+                  hint: $t('Toutes les heures'),
+                },
+                {
+                  value: 'daily',
+                  label: $t('Chaque jour'),
+                  icon: CalendarDays,
+                  hint: $t('Tous les jours'),
+                },
+                {
+                  value: 'manual',
+                  label: $t('Manuelle'),
+                  icon: Hand,
+                  hint: $t('Manuelle uniquement'),
+                },
               ]}
             />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor={ttlId}>{$t('Cache des résultats (secondes)')}</Label>
-            <Input id={ttlId} type="number" min={0} value={cacheTtl} onChange={(e) => setCacheTtl(e.target.value)} placeholder={$t('Réglage de l’instance')} />
+            <Input
+              id={ttlId}
+              type="number"
+              min={0}
+              value={cacheTtl}
+              onChange={(e) => setCacheTtl(e.target.value)}
+              placeholder={$t('Réglage de l’instance')}
+            />
           </div>
           <div className="flex items-center justify-between gap-4 rounded-lg border px-3 py-2.5 sm:col-span-2">
             <div className="min-w-0">
               <div className="text-sm font-medium">{$t('Autoriser le SQL natif')}</div>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {native
-                  ? $t('Les personnes autorisées peuvent écrire des requêtes dans le dialecte de la base, transmises telles quelles.')
+                  ? $t(
+                      'Les personnes autorisées peuvent écrire des requêtes dans le dialecte de la base, transmises telles quelles.',
+                    )
                   : spec.nativeQuery
-                    ? $t('Indisponible quand la source se limite à certaines bases : une requête native atteindrait les autres.')
-                    : $t('Ce moteur n’accepte pas de requête native : seul le SQL Trino est possible.')}
+                    ? $t(
+                        'Indisponible quand la source se limite à certaines bases : une requête native atteindrait les autres.',
+                      )
+                    : $t(
+                        'Ce moteur n’accepte pas de requête native : seul le SQL Trino est possible.',
+                      )}
               </p>
             </div>
-            <Switch checked={native && nativeSql} onCheckedChange={setNativeSql} disabled={!native} aria-label={$t('Autoriser le SQL natif')} />
+            <Switch
+              checked={native && nativeSql}
+              onCheckedChange={setNativeSql}
+              disabled={!native}
+              aria-label={$t('Autoriser le SQL natif')}
+            />
           </div>
         </div>
 
-        <button type="button" onClick={() => setAdvanced((v) => !v)} className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground">
+        <button
+          type="button"
+          onClick={() => setAdvanced((v) => !v)}
+          className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+        >
           <ChevronRight className={cn('size-4 transition-transform', advanced && 'rotate-90')} />
           {$t('Avancé')}
         </button>
         {advanced ? (
           <div className="space-y-2 rounded-xl border p-3">
             <div className="flex items-center gap-2">
-              <div className="flex-1 text-sm font-medium">{$t('Propriétés du catalogue Trino')}</div>
+              <div className="flex-1 text-sm font-medium">
+                {$t('Propriétés du catalogue Trino')}
+              </div>
               <Button
                 type="button"
                 variant="ghost"
@@ -461,24 +626,44 @@ export function SourceForm({
                 className="h-7 text-xs"
                 disabled={!props.some((p) => p.key.trim())}
                 onClick={async () => {
-                  const json = JSON.stringify(Object.fromEntries(props.filter((p) => p.key.trim()).map((p) => [p.key.trim(), p.value])), null, 2)
+                  const json = JSON.stringify(
+                    Object.fromEntries(
+                      props.filter((p) => p.key.trim()).map((p) => [p.key.trim(), p.value]),
+                    ),
+                    null,
+                    2,
+                  )
                   await navigator.clipboard.writeText(json)
                   toast.success($t('Propriétés copiées en JSON.'))
                 }}
               >
                 <Copy /> {$t('Copier en JSON')}
               </Button>
-              <Button type="button" variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setPasting(true)}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-7 text-xs"
+                onClick={() => setPasting(true)}
+              >
                 <ClipboardPaste /> {$t('Coller')}
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">{$t('Ajoutées aux réglages par défaut du connecteur : cache des métadonnées, pushdown, délais…')}</p>
+            <p className="text-xs text-muted-foreground">
+              {$t(
+                'Ajoutées aux réglages par défaut du connecteur : cache des métadonnées, pushdown, délais…',
+              )}
+            </p>
             {props.map((p, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: rows are edited in place
               <div key={i} className="flex items-center gap-2">
                 <Input
                   value={p.key}
-                  onChange={(e) => setProps((list) => list.map((x, j) => (j === i ? { ...x, key: e.target.value } : x)))}
+                  onChange={(e) =>
+                    setProps((list) =>
+                      list.map((x, j) => (j === i ? { ...x, key: e.target.value } : x)),
+                    )
+                  }
                   placeholder="metadata.cache-ttl"
                   className="h-8 flex-1 font-mono text-xs"
                   aria-label={$t('Propriété')}
@@ -486,17 +671,32 @@ export function SourceForm({
                 <span className="text-muted-foreground">=</span>
                 <Input
                   value={p.value}
-                  onChange={(e) => setProps((list) => list.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))}
+                  onChange={(e) =>
+                    setProps((list) =>
+                      list.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)),
+                    )
+                  }
                   placeholder="10m"
                   className="h-8 flex-1 font-mono text-xs"
                   aria-label={$t('Valeur')}
                 />
-                <Button type="button" variant="ghost" size="icon-sm" onClick={() => setProps((list) => list.filter((_, j) => j !== i))} aria-label={$t('Retirer')}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setProps((list) => list.filter((_, j) => j !== i))}
+                  aria-label={$t('Retirer')}
+                >
                   <Trash2 />
                 </Button>
               </div>
             ))}
-            <Button type="button" variant="outline" size="sm" onClick={() => setProps((list) => [...list, { key: '', value: '' }])}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setProps((list) => [...list, { key: '', value: '' }])}
+            >
               <Plus /> {$t('Ajouter une propriété')}
             </Button>
           </div>
@@ -505,9 +705,20 @@ export function SourceForm({
           <DialogContent className="sm:max-w-lg">
             <DialogHeader>
               <DialogTitle>{$t('Coller des propriétés')}</DialogTitle>
-              <DialogDescription>{$t('Un objet JSON { "clé": "valeur" }, ou des lignes clé=valeur comme dans un fichier de catalogue. Elles remplacent les propriétés actuelles.')}</DialogDescription>
+              <DialogDescription>
+                {$t(
+                  'Un objet JSON { "clé": "valeur" }, ou des lignes clé=valeur comme dans un fichier de catalogue. Elles remplacent les propriétés actuelles.',
+                )}
+              </DialogDescription>
             </DialogHeader>
-            <Textarea value={pasted} onChange={(e) => setPasted(e.target.value)} rows={10} spellCheck={false} className="font-mono text-xs" placeholder={'{\n  "metadata.cache-ttl": "10m"\n}'} />
+            <Textarea
+              value={pasted}
+              onChange={(e) => setPasted(e.target.value)}
+              rows={10}
+              spellCheck={false}
+              className="font-mono text-xs"
+              placeholder={'{\n  "metadata.cache-ttl": "10m"\n}'}
+            />
             {pasteError ? <p className="text-xs text-destructive">{pasteError}</p> : null}
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={() => setPasting(false)}>
@@ -518,7 +729,10 @@ export function SourceForm({
                 disabled={!pasted.trim()}
                 onClick={() => {
                   const read = readProperties(pasted)
-                  if (!read) return setPasteError($t('Ni un objet JSON de textes, ni des lignes clé=valeur.'))
+                  if (!read)
+                    return setPasteError(
+                      $t('Ni un objet JSON de textes, ni des lignes clé=valeur.'),
+                    )
                   setProps(Object.entries(read).map(([key, value]) => ({ key, value })))
                   setPasted('')
                   setPasteError(null)
@@ -537,19 +751,41 @@ export function SourceForm({
         <div
           className={cn(
             'flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm',
-            test.ok ? 'bg-green-50 text-green-800 dark:bg-green-950/50 dark:text-green-200' : 'bg-red-50 text-red-800 dark:bg-red-950/50 dark:text-red-200',
+            test.ok
+              ? 'bg-green-50 text-green-800 dark:bg-green-950/50 dark:text-green-200'
+              : 'bg-red-50 text-red-800 dark:bg-red-950/50 dark:text-red-200',
           )}
         >
-          {test.ok ? <CheckCircle2 className="mt-0.5 size-4 shrink-0" /> : <XCircle className="mt-0.5 size-4 shrink-0" />}
+          {test.ok ? (
+            <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
+          ) : (
+            <XCircle className="mt-0.5 size-4 shrink-0" />
+          )}
           <div className="min-w-0">
-            <div className="font-medium">{test.ok ? $t('Connexion réussie') : $t('Connexion impossible')}</div>
+            <div className="font-medium">
+              {test.ok ? $t('Connexion réussie') : $t('Connexion impossible')}
+            </div>
             <div className="text-xs break-words opacity-90">
-              {test.ok ? [test.version, test.ms ? new Intl.NumberFormat(intlLocale(), { style: 'unit', unit: 'millisecond' }).format(test.ms) : null].filter(Boolean).join(' · ') : test.error}
+              {test.ok
+                ? [
+                    test.version,
+                    test.ms
+                      ? new Intl.NumberFormat(intlLocale(), {
+                          style: 'unit',
+                          unit: 'millisecond',
+                        }).format(test.ms)
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                : test.error}
             </div>
           </div>
         </div>
       ) : null}
-      {error ? <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p> : null}
+      {error ? (
+        <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>
+      ) : null}
 
       <div className="flex flex-wrap items-center gap-2 border-t pt-4">
         {onBack ? (
@@ -557,7 +793,12 @@ export function SourceForm({
             {$t('Retour')}
           </Button>
         ) : null}
-        <Button type="button" variant="outline" onClick={runTest} disabled={testing || missing.length > 0}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={runTest}
+          disabled={testing || missing.length > 0}
+        >
           {testing ? <Loader2 className="animate-spin" /> : <Plug />}
           {$t('Tester la connexion')}
         </Button>
@@ -573,7 +814,9 @@ export function SourceForm({
         </Button>
       </div>
       {saving && !editing ? (
-        <p className="text-right text-xs text-muted-foreground">{$t('Test de la connexion et création du catalogue Trino…')}</p>
+        <p className="text-right text-xs text-muted-foreground">
+          {$t('Test de la connexion et création du catalogue Trino…')}
+        </p>
       ) : null}
     </form>
   )

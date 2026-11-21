@@ -1,33 +1,80 @@
 'use client'
 
 import {
+  CONDITION_LIMITS,
+  conditionAllowsRun,
+  conditionCard,
+  conditionHolds,
   type DashboardCard,
   type DashboardParameter,
   type DisplayCondition,
   type DisplayRule,
   type FilterTest,
   type RowsTest,
-  CONDITION_LIMITS,
-  conditionAllowsRun,
-  conditionCard,
-  conditionHolds,
   sqlVariableNames,
-  truthy, type TableSearch } from '@eodia/contracts'
+  type TableSearch,
+  truthy,
+} from '@eodia/contracts'
+import {
+  keepPreviousData,
+  type QueryClient,
+  type QueryKey,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import { Code2, Filter as FilterIcon, Plus, Rows3, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Choice } from '@/components/ui/choice'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
 import { Textarea } from '@/components/ui/textarea'
 import type { RunResult } from '@/lib/api'
 import { $t, msg } from '@/lib/i18n'
-import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
-import { Code2, Filter as FilterIcon, Plus, Rows3, Trash2 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
-import { type Values, filterName } from './parameters'
+import { filterName, type Values } from './parameters'
 
-/** How a dashboard runs a card: its own, a shared link's, an embed's. */
-export type Runner = (card: DashboardCard, values: Values, opts: { fresh: boolean; draft: boolean; search?: TableSearch }) => Promise<RunResult>
+/**
+ * How a dashboard runs a card: its own, a shared link's, an embed's. `signal` aborts the call
+ * once no card on screen waits for it any more (another dashboard, another tab). `stale`: a
+ * result past its cache duration will do — the server marks it so.
+ */
+export type Runner = (
+  card: DashboardCard,
+  values: Values,
+  opts: {
+    fresh: boolean
+    draft: boolean
+    search?: TableSearch
+    signal?: AbortSignal
+    stale?: boolean
+  },
+) => Promise<RunResult>
+
+/**
+ * A card's run, at once from the cache even past its duration: shown while the query runs anew,
+ * then replaced. A refresh asked for, or a draft, goes straight to the data.
+ */
+async function runStaleFirst(
+  qc: QueryClient,
+  key: QueryKey,
+  run: (stale: boolean) => Promise<RunResult>,
+  quick: boolean,
+): Promise<RunResult> {
+  if (!quick) return run(false)
+  const first = await run(true)
+  if (!first.stale) return first
+  qc.setQueryData(key, first)
+  return run(false)
+}
 
 /** The values a card's result depends on: only the filters tied to it. */
 export function relevantValues(card: DashboardCard, values: Values): Values {
@@ -39,12 +86,37 @@ export function relevantValues(card: DashboardCard, values: Values): Values {
  * A card's run — the same query, cached once, whoever asks: the card itself, or what checks
  * whether it shows.
  */
-export function useCardRun(opts: { card: DashboardCard; dashboardId: string; values: Values; tick: number; fresh: boolean; draft: boolean; runner: Runner; enabled: boolean }) {
+export function useCardRun(opts: {
+  card: DashboardCard
+  dashboardId: string
+  values: Values
+  tick: number
+  fresh: boolean
+  draft: boolean
+  runner: Runner
+  enabled: boolean
+}) {
   const { card, dashboardId, values, tick, fresh, draft, runner, enabled } = opts
   const relevant = useMemo(() => relevantValues(card, values), [card, values])
+  const qc = useQueryClient()
   return useQuery({
-    queryKey: ['card', dashboardId, card.id, JSON.stringify({ q: card.question, query: card.query, m: card.mappings, draft }), JSON.stringify(relevant), tick],
-    queryFn: () => runner(card, values, { fresh, draft }),
+    queryKey: [
+      'card',
+      dashboardId,
+      card.id,
+      JSON.stringify({ q: card.question, query: card.query, m: card.mappings, draft }),
+      JSON.stringify(relevant),
+      tick,
+    ],
+    // The signal read, the run is cancelled when its last card leaves the screen: it no longer
+    // holds one of the browser's few connections, nor Trino.
+    queryFn: ({ signal, queryKey }) =>
+      runStaleFirst(
+        qc,
+        queryKey,
+        (stale) => runner(card, values, { fresh, draft, signal, ...(stale ? { stale } : {}) }),
+        !fresh && !draft,
+      ),
     enabled,
     staleTime: Number.POSITIVE_INFINITY,
     retry: false,
@@ -54,14 +126,43 @@ export function useCardRun(opts: { card: DashboardCard; dashboardId: string; val
 }
 
 /** The answers of a condition's query rules, by rank: each run as a card of its own. */
-function useQueryAnswers(owner: string, condition: DisplayCondition | undefined, ctx: { dashboardId: string; values: Values; tick: number; draft: boolean; runner: Runner }) {
-  const rules = (condition?.rules ?? []).map((rule, index) => ({ rule, index })).filter((r): r is { rule: Extract<DisplayRule, { kind: 'query' }>; index: number } => r.rule.kind === 'query')
+function useQueryAnswers(
+  owner: string,
+  condition: DisplayCondition | undefined,
+  ctx: { dashboardId: string; values: Values; tick: number; draft: boolean; runner: Runner },
+) {
+  const qc = useQueryClient()
+  const rules = (condition?.rules ?? [])
+    .map((rule, index) => ({ rule, index }))
+    .filter(
+      (r): r is { rule: Extract<DisplayRule, { kind: 'query' }>; index: number } =>
+        r.rule.kind === 'query',
+    )
   const results = useQueries({
     queries: rules.map(({ rule, index }) => {
       const card = conditionCard(owner, index, rule)
       return {
-        queryKey: ['card', ctx.dashboardId, card.id, JSON.stringify({ query: card.query, m: card.mappings, draft: ctx.draft }), JSON.stringify(relevantValues(card, ctx.values)), ctx.tick],
-        queryFn: () => ctx.runner(card, ctx.values, { fresh: false, draft: ctx.draft }),
+        queryKey: [
+          'card',
+          ctx.dashboardId,
+          card.id,
+          JSON.stringify({ query: card.query, m: card.mappings, draft: ctx.draft }),
+          JSON.stringify(relevantValues(card, ctx.values)),
+          ctx.tick,
+        ],
+        queryFn: ({ signal, queryKey }: { signal: AbortSignal; queryKey: QueryKey }) =>
+          runStaleFirst(
+            qc,
+            queryKey,
+            (stale) =>
+              ctx.runner(card, ctx.values, {
+                fresh: false,
+                draft: ctx.draft,
+                signal,
+                ...(stale ? { stale } : {}),
+              }),
+            !ctx.draft,
+          ),
         staleTime: Number.POSITIVE_INFINITY,
         retry: false,
       }
@@ -94,15 +195,33 @@ export function CardCondition(props: {
   const { card, onAnswer } = props
   const query = useQueryAnswers(card.id, card.condition, props)
   const allow = conditionAllowsRun(card.condition, { values: props.values, query })
-  const needsRows = card.kind === 'question' && (card.condition?.rules ?? []).some((r) => r.kind === 'rows')
+  const needsRows =
+    card.kind === 'question' && (card.condition?.rules ?? []).some((r) => r.kind === 'rows')
   const run = useCardRun({ ...props, enabled: needsRows && allow === true })
-  const shown = allow === false ? false : conditionHolds(card.condition, { values: props.values, query, rows: run.data?.rows.length, isTab: card.kind !== 'question' })
+  const shown =
+    allow === false
+      ? false
+      : conditionHolds(card.condition, {
+          values: props.values,
+          query,
+          rows: run.data?.rows.length,
+          isTab: card.kind !== 'question',
+        })
   useEffect(() => onAnswer(card.id, shown), [card.id, shown, onAnswer])
   return null
 }
 
 /** Says whether a tab shows: its rules on the filters, and its queries. */
-export function TabCondition(props: { id: string; condition: DisplayCondition; dashboardId: string; values: Values; tick: number; draft: boolean; runner: Runner; onAnswer: (id: string, shown: boolean | undefined) => void }) {
+export function TabCondition(props: {
+  id: string
+  condition: DisplayCondition
+  dashboardId: string
+  values: Values
+  tick: number
+  draft: boolean
+  runner: Runner
+  onAnswer: (id: string, shown: boolean | undefined) => void
+}) {
   const { id, condition, onAnswer } = props
   const query = useQueryAnswers(id, condition, props)
   const shown = conditionHolds(condition, { values: props.values, query, isTab: true })
@@ -126,16 +245,33 @@ const ROWS_TEST_LABELS: Record<RowsTest, string> = {
 }
 
 /** What a dashboard filter is, for a SQL variable of type « filtre » it feeds. */
-const columnKind = (p: DashboardParameter | undefined) => (p?.type === 'number' ? 'number' : p?.type === 'date' ? 'date' : 'text')
+const columnKind = (p: DashboardParameter | undefined) =>
+  p?.type === 'number' ? 'number' : p?.type === 'date' ? 'date' : 'text'
 
 /** One rule, as it is set. */
-function RuleRow({ rule, parameters, onChange, onRemove }: { rule: DisplayRule; parameters: readonly DashboardParameter[]; onChange: (r: DisplayRule) => void; onRemove: () => void }) {
+function RuleRow({
+  rule,
+  parameters,
+  onChange,
+  onRemove,
+}: {
+  rule: DisplayRule
+  parameters: readonly DashboardParameter[]
+  onChange: (r: DisplayRule) => void
+  onRemove: () => void
+}) {
   const filters = parameters.filter((p) => p.type !== 'temporal_unit')
   return (
     <div className="space-y-2 rounded-lg border bg-background p-3">
       <div className="flex items-start gap-2">
         <span className="mt-1.5 shrink-0 text-muted-foreground">
-          {rule.kind === 'filter' ? <FilterIcon className="size-4" /> : rule.kind === 'query' ? <Code2 className="size-4" /> : <Rows3 className="size-4" />}
+          {rule.kind === 'filter' ? (
+            <FilterIcon className="size-4" />
+          ) : rule.kind === 'query' ? (
+            <Code2 className="size-4" />
+          ) : (
+            <Rows3 className="size-4" />
+          )}
         </span>
         <div className="min-w-0 flex-1 space-y-2">
           {rule.kind === 'filter' ? (
@@ -152,13 +288,21 @@ function RuleRow({ rule, parameters, onChange, onRemove }: { rule: DisplayRule; 
               <Choice
                 value={rule.test}
                 onValueChange={(v) => onChange({ ...rule, test: v as FilterTest })}
-                options={(Object.keys(FILTER_TEST_LABELS) as FilterTest[]).map((k) => ({ value: k, label: $t(FILTER_TEST_LABELS[k]) }))}
+                options={(Object.keys(FILTER_TEST_LABELS) as FilterTest[]).map((k) => ({
+                  value: k,
+                  label: $t(FILTER_TEST_LABELS[k]),
+                }))}
                 aria-label={$t('Test')}
                 className="min-w-56 flex-1"
                 searchable={false}
               />
               {rule.test === 'equals' || rule.test === 'not_equals' ? (
-                <Input value={rule.value ?? ''} onChange={(e) => onChange({ ...rule, value: e.target.value })} placeholder={$t('Valeur')} className="h-8 w-40" />
+                <Input
+                  value={rule.value ?? ''}
+                  onChange={(e) => onChange({ ...rule, value: e.target.value })}
+                  placeholder={$t('Valeur')}
+                  className="h-8 w-40"
+                />
               ) : null}
             </div>
           ) : rule.kind === 'rows' ? (
@@ -167,14 +311,25 @@ function RuleRow({ rule, parameters, onChange, onRemove }: { rule: DisplayRule; 
               <Choice
                 value={rule.test}
                 onValueChange={(v) => onChange({ ...rule, test: v as RowsTest })}
-                options={(Object.keys(ROWS_TEST_LABELS) as RowsTest[]).map((k) => ({ value: k, label: $t(ROWS_TEST_LABELS[k]) }))}
+                options={(Object.keys(ROWS_TEST_LABELS) as RowsTest[]).map((k) => ({
+                  value: k,
+                  label: $t(ROWS_TEST_LABELS[k]),
+                }))}
                 aria-label={$t('Test')}
                 className="w-48"
                 searchable={false}
               />
               {rule.test === 'at_least' || rule.test === 'at_most' ? (
                 <>
-                  <Input type="number" min={0} value={rule.value ?? 1} onChange={(e) => onChange({ ...rule, value: Math.max(0, Number(e.target.value) || 0) })} className="h-8 w-24" />
+                  <Input
+                    type="number"
+                    min={0}
+                    value={rule.value ?? 1}
+                    onChange={(e) =>
+                      onChange({ ...rule, value: Math.max(0, Number(e.target.value) || 0) })
+                    }
+                    className="h-8 w-24"
+                  />
                   <span>{$t('lignes')}</span>
                 </>
               ) : null}
@@ -183,7 +338,12 @@ function RuleRow({ rule, parameters, onChange, onRemove }: { rule: DisplayRule; 
             <QueryRule rule={rule} parameters={filters} onChange={onChange} />
           )}
         </div>
-        <Button size="icon-sm" variant="ghost" onClick={onRemove} aria-label={$t('Retirer la règle')}>
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          onClick={onRemove}
+          aria-label={$t('Retirer la règle')}
+        >
           <Trash2 />
         </Button>
       </div>
@@ -192,23 +352,54 @@ function RuleRow({ rule, parameters, onChange, onRemove }: { rule: DisplayRule; 
 }
 
 /** A rule by SQL: its query, each `{{variable}}` tied to a filter and to the column it bears on. */
-function QueryRule({ rule, parameters, onChange }: { rule: Extract<DisplayRule, { kind: 'query' }>; parameters: readonly DashboardParameter[]; onChange: (r: DisplayRule) => void }) {
+function QueryRule({
+  rule,
+  parameters,
+  onChange,
+}: {
+  rule: Extract<DisplayRule, { kind: 'query' }>
+  parameters: readonly DashboardParameter[]
+  onChange: (r: DisplayRule) => void
+}) {
   const names = sqlVariableNames(rule.sql)
-  const mappingOf = (name: string) => rule.mappings?.find((m) => 'variable' in m.target && m.target.variable === name)?.parameter ?? ''
+  const mappingOf = (name: string) =>
+    rule.mappings?.find((m) => 'variable' in m.target && m.target.variable === name)?.parameter ??
+    ''
   const variableOf = (name: string) => rule.variables?.find((v) => v.name === name)
   // The variables follow the text: one tied by name to a filter of the same name, by default.
-  const update = (sql: string, tie: Record<string, { parameter?: string; column?: string }> = {}) => {
+  const update = (
+    sql: string,
+    tie: Record<string, { parameter?: string; column?: string }> = {},
+  ) => {
     const next = sqlVariableNames(sql)
     const variables = next.map((name) => {
-      const parameter = tie[name]?.parameter ?? (mappingOf(name) || parameters.find((p) => p.id === name || filterName(p).toLowerCase() === name.toLowerCase())?.id) ?? ''
+      const parameter =
+        tie[name]?.parameter ??
+        (mappingOf(name) ||
+          parameters.find(
+            (p) => p.id === name || filterName(p).toLowerCase() === name.toLowerCase(),
+          )?.id) ??
+        ''
       const column = tie[name]?.column ?? variableOf(name)?.column ?? name
-      return { name, label: name, type: 'filter' as const, column, column_kind: columnKind(parameters.find((p) => p.id === parameter)) as 'text' | 'number' | 'date', parameter }
+      return {
+        name,
+        label: name,
+        type: 'filter' as const,
+        column,
+        column_kind: columnKind(parameters.find((p) => p.id === parameter)) as
+          | 'text'
+          | 'number'
+          | 'date',
+        parameter,
+      }
     })
     onChange({
       kind: 'query',
       sql,
       variables: variables.map(({ parameter: _p, ...v }) => v),
-      mappings: variables.filter((v) => v.parameter).map((v) => ({ parameter: v.parameter, target: { variable: v.name } })),
+      mappings: variables
+        .filter((v) => v.parameter)
+        .map((v) => ({ parameter: v.parameter, target: { variable: v.name } })),
     })
   }
   return (
@@ -222,7 +413,11 @@ function QueryRule({ rule, parameters, onChange }: { rule: Extract<DisplayRule, 
         spellCheck={false}
         maxLength={CONDITION_LIMITS.sql}
       />
-      <p className="text-[11px] text-muted-foreground">{$t('Oui : la première valeur est vraie — true, un nombre non nul, un texte non vide. Écrivez WHERE {{nom}} pour filtrer comme un filtre du tableau de bord.')}</p>
+      <p className="text-[11px] text-muted-foreground">
+        {$t(
+          'Oui : la première valeur est vraie — true, un nombre non nul, un texte non vide. Écrivez WHERE {{nom}} pour filtrer comme un filtre du tableau de bord.',
+        )}
+      </p>
       {names.length ? (
         <div className="space-y-1.5">
           {names.map((name) => (
@@ -238,7 +433,11 @@ function QueryRule({ rule, parameters, onChange }: { rule: Extract<DisplayRule, 
                 className="w-40"
               />
               <span className="text-muted-foreground">{$t('sur la colonne')}</span>
-              <Input value={variableOf(name)?.column ?? name} onChange={(e) => update(rule.sql, { [name]: { column: e.target.value } })} className="h-7 w-40 font-mono text-xs" />
+              <Input
+                value={variableOf(name)?.column ?? name}
+                onChange={(e) => update(rule.sql, { [name]: { column: e.target.value } })}
+                className="h-7 w-40 font-mono text-xs"
+              />
             </div>
           ))}
         </div>
@@ -278,14 +477,25 @@ export function ConditionDialog({
     setRules([...(condition?.rules ?? [])])
   }, [open])
   const firstFilter = parameters.find((p) => p.type !== 'temporal_unit')?.id ?? ''
-  const add = (rule: DisplayRule) => setRules((r) => (r.length >= CONDITION_LIMITS.rules ? r : [...r, rule]))
-  const complete = rules.every((r) => (r.kind === 'filter' ? !!r.parameter && ((r.test !== 'equals' && r.test !== 'not_equals') || !!r.value) : r.kind === 'query' ? r.sql.trim() !== '' : true))
+  const add = (rule: DisplayRule) =>
+    setRules((r) => (r.length >= CONDITION_LIMITS.rules ? r : [...r, rule]))
+  const complete = rules.every((r) =>
+    r.kind === 'filter'
+      ? !!r.parameter && ((r.test !== 'equals' && r.test !== 'not_equals') || !!r.value)
+      : r.kind === 'query'
+        ? r.sql.trim() !== ''
+        : true,
+  )
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{$t('Masquée tant que la condition n’est pas remplie. Une règle sur un filtre se lit sans requête ; une requête SQL tourne avec vos droits.')}</DialogDescription>
+          <DialogDescription>
+            {$t(
+              'Masquée tant que la condition n’est pas remplie. Une règle sur un filtre se lit sans requête ; une requête SQL tourne avec vos droits.',
+            )}
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           {rules.length > 1 ? (
@@ -310,16 +520,29 @@ export function ConditionDialog({
               onRemove={() => setRules((all) => all.filter((_, j) => j !== i))}
             />
           ))}
-          {rules.length === 0 ? <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">{$t('Aucune règle : toujours affichée.')}</p> : null}
+          {rules.length === 0 ? (
+            <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
+              {$t('Aucune règle : toujours affichée.')}
+            </p>
+          ) : null}
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" disabled={!parameters.length} onClick={() => add({ kind: 'filter', parameter: firstFilter, test: 'one' })}>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!parameters.length}
+              onClick={() => add({ kind: 'filter', parameter: firstFilter, test: 'one' })}
+            >
               <Plus /> {$t('Sur un filtre')}
             </Button>
             <Button size="sm" variant="outline" onClick={() => add({ kind: 'query', sql: '' })}>
               <Plus /> {$t('Requête SQL')}
             </Button>
             {rows ? (
-              <Button size="sm" variant="outline" onClick={() => add({ kind: 'rows', test: 'some' })}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => add({ kind: 'rows', test: 'some' })}
+              >
                 <Plus /> {$t('Sur le résultat de la carte')}
               </Button>
             ) : null}
@@ -357,13 +580,17 @@ export function ConditionDialog({
 }
 
 /** A condition said in a few words, for the badge of a card or a tab being edited. */
-export function conditionSummary(condition: DisplayCondition, parameters: readonly DashboardParameter[]): string {
+export function conditionSummary(
+  condition: DisplayCondition,
+  parameters: readonly DashboardParameter[],
+): string {
   const said = condition.rules.map((r) => {
     if (r.kind === 'filter') {
       const p = parameters.find((x) => x.id === r.parameter)
       return `${p ? filterName(p) : '?'} ${$t(FILTER_TEST_LABELS[r.test])}${r.value ? ` « ${r.value} »` : ''}`
     }
-    if (r.kind === 'rows') return `${$t('Résultat')} ${$t(ROWS_TEST_LABELS[r.test])}${r.test === 'at_least' || r.test === 'at_most' ? ` ${r.value ?? 1}` : ''}`
+    if (r.kind === 'rows')
+      return `${$t('Résultat')} ${$t(ROWS_TEST_LABELS[r.test])}${r.test === 'at_least' || r.test === 'at_most' ? ` ${r.value ?? 1}` : ''}`
     return $t('Requête SQL')
   })
   return said.join(condition.match === 'any' ? ` ${$t('ou')} ` : ` ${$t('et')} `)

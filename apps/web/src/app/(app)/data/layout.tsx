@@ -1,11 +1,11 @@
 'use client'
 
+import { useParams, usePathname, useSearchParams } from 'next/navigation'
+import { type ReactNode, Suspense } from 'react'
 import { NewSourceDialog } from '@/components/app/data/new-source-dialog'
 import { StructureTree } from '@/components/app/structure/tree'
 import { useDatasources, useMe, useTables } from '@/lib/queries'
-import { useParams, usePathname, useSearchParams } from 'next/navigation'
 import { useRouter } from '@/lib/router'
-import { type ReactNode, Suspense } from 'react'
 
 /**
  * The tree of « Sources de données » lives here, not in the page: a page is made anew for each

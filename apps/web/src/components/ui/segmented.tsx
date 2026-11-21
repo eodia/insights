@@ -74,7 +74,9 @@ export function Segmented<T extends string>({
             )}
           >
             {Icon ? <Icon className={cn('size-4 shrink-0', on ? 'text-primary' : '')} /> : null}
-            <span className={cn('truncate', inline ? 'min-w-0' : 'w-full text-center')}>{o.label}</span>
+            <span className={cn('truncate', inline ? 'min-w-0' : 'w-full text-center')}>
+              {o.label}
+            </span>
           </button>
         )
         return o.hint ? (

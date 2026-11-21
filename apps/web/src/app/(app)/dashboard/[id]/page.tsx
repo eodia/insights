@@ -1,13 +1,37 @@
 'use client'
 
+import type { Dashboard, ItemSummary, ParameterValue } from '@eodia/contracts'
+import { cardConstraints, parseConditionCardId, savedConditionCard } from '@eodia/contracts'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  BellRing,
+  Braces,
+  ClipboardPaste,
+  Copy,
+  Ellipsis,
+  FileDown,
+  History,
+  LayoutDashboard,
+  Link2,
+  Loader2,
+  MonitorPlay,
+  Plus,
+  Settings2,
+  Share2,
+  Trash2,
+} from 'lucide-react'
+import { useSearchParams } from 'next/navigation'
+import { Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { toast } from 'sonner'
+import type { SummaryText } from '@/components/app/dashboard/cards'
 import { Presentation } from '@/components/app/dashboard/presentation'
 import { VersionsDialog } from '@/components/app/dashboard/versions'
 import { DashboardView, type Runner } from '@/components/app/dashboard/view'
-import { FavoriteIcon } from '@/components/app/favorite-icon'
-import { ConfirmDialog, FolderPicker } from '@/components/app/dialogs'
-import { ShareDialog } from '@/components/app/share-dialog'
 import { ExportDialog } from '@/components/app/delivery/export'
 import { SubscriptionsDialog } from '@/components/app/delivery/subscriptions'
+import { ConfirmDialog, FolderPicker } from '@/components/app/dialogs'
+import { FavoriteIcon } from '@/components/app/favorite-icon'
+import { ShareDialog } from '@/components/app/share-dialog'
 import { ThemePicker } from '@/components/app/theme-picker'
 import { Button } from '@/components/ui/button'
 import { Choice } from '@/components/ui/choice'
@@ -35,44 +59,25 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { Hint } from '@/components/ui/tooltip'
-import { type RunResult, api } from '@/lib/api'
+import { api, type RunResult } from '@/lib/api'
 import { formatAgo } from '@/lib/format'
 import { $t } from '@/lib/i18n'
 import { keys, useDashboard } from '@/lib/queries'
+import { useRouter } from '@/lib/router'
+import { idOf, useSlug } from '@/lib/slug'
 import { useCrumbs, useUi } from '@/lib/store'
 import { ThemeLogo, ThemeScope } from '@/lib/theme'
-import type { Dashboard, ItemSummary, ParameterValue } from '@eodia/contracts'
-import type { SummaryText } from '@/components/app/dashboard/cards'
 import { cn } from '@/lib/utils'
-import { cardConstraints, parseConditionCardId, savedConditionCard } from '@eodia/contracts'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  BellRing,
-  Braces,
-  ClipboardPaste,
-  Copy,
-  Ellipsis,
-  FileDown,
-  LayoutDashboard,
-  Link2,
-  Loader2,
-  Plus,
-  Settings2,
-  Share2,
-  Trash2,
-  MonitorPlay,
-  History,
-} from 'lucide-react'
-import { useSearchParams } from 'next/navigation'
-import { useRouter } from '@/lib/router'
-import { Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { toast } from 'sonner'
 
 function SettingsDialog({
   open,
   onOpenChange,
   dashboard,
-}: { open: boolean; onOpenChange: (o: boolean) => void; dashboard: Dashboard }) {
+}: {
+  open: boolean
+  onOpenChange: (o: boolean) => void
+  dashboard: Dashboard
+}) {
   const qc = useQueryClient()
   const [form, setForm] = useState({
     name: dashboard.name,
@@ -124,21 +129,39 @@ function SettingsDialog({
               {(
                 [
                   ['full', $t('Pleine largeur'), $t('Toute la largeur de l’écran')],
-                  ['a4', $t('Page A4'), $t('Centré, à la largeur d’une page à l’italienne : il se lit comme il s’imprime')],
+                  [
+                    'a4',
+                    $t('Page A4'),
+                    $t(
+                      'Centré, à la largeur d’une page à l’italienne : il se lit comme il s’imprime',
+                    ),
+                  ],
                 ] as const
               ).map(([w, label, hint]) => (
                 <button
                   key={w}
                   type="button"
                   onClick={() => setForm({ ...form, width: w })}
-                  className={cn('flex gap-3 rounded-xl p-2.5 text-left ring-1 transition-colors', form.width === w ? 'bg-primary/8 ring-2 ring-primary' : 'ring-border hover:bg-muted/60')}
+                  className={cn(
+                    'flex gap-3 rounded-xl p-2.5 text-left ring-1 transition-colors',
+                    form.width === w
+                      ? 'bg-primary/8 ring-2 ring-primary'
+                      : 'ring-border hover:bg-muted/60',
+                  )}
                 >
                   <span className="flex h-10 w-14 shrink-0 items-stretch justify-center rounded-md bg-muted p-1">
-                    <span className={cn('rounded-[3px] bg-background shadow-xs', w === 'full' ? 'w-full' : 'w-7')} />
+                    <span
+                      className={cn(
+                        'rounded-[3px] bg-background shadow-xs',
+                        w === 'full' ? 'w-full' : 'w-7',
+                      )}
+                    />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[13px] font-medium">{label}</span>
-                    <span className="block text-[11.5px] leading-snug text-muted-foreground">{hint}</span>
+                    <span className="block text-[11.5px] leading-snug text-muted-foreground">
+                      {hint}
+                    </span>
                   </span>
                 </button>
               ))}
@@ -243,7 +266,10 @@ function DashboardScreen({ id }: { id: string }) {
   // Starred: among one's favourites (the home page's list, shared with the sidebar).
   const { data: home } = useQuery({
     queryKey: ['home'],
-    queryFn: () => api.get<{ recent: ItemSummary[]; bookmarks: ItemSummary[]; latest: ItemSummary[] }>('/v1/home'),
+    queryFn: () =>
+      api.get<{ recent: ItemSummary[]; bookmarks: ItemSummary[]; latest: ItemSummary[] }>(
+        '/v1/home',
+      ),
     staleTime: 60_000,
   })
   const starred = !!dashboard && (home?.bookmarks ?? []).some((b) => b.id === dashboard.id)
@@ -266,14 +292,17 @@ function DashboardScreen({ id }: { id: string }) {
       filterValues.current = v
       if (!dashboard) return
       const changed = Object.fromEntries(
-        dashboard.parameters.filter((p) => JSON.stringify(v[p.id] ?? null) !== JSON.stringify(p.default ?? null)).map((p) => [p.id, v[p.id] ?? null]),
+        dashboard.parameters
+          .filter((p) => JSON.stringify(v[p.id] ?? null) !== JSON.stringify(p.default ?? null))
+          .map((p) => [p.id, v[p.id] ?? null]),
       )
       const url = new URL(window.location.href)
       if (Object.keys(changed).length) url.searchParams.set('v', JSON.stringify(changed))
       else url.searchParams.delete('v')
       url.searchParams.delete('back')
       url.searchParams.delete('filters')
-      if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url)
+      if (url.href !== window.location.href)
+        window.history.replaceState(window.history.state, '', url)
     },
     [dashboard],
   )
@@ -284,6 +313,7 @@ function DashboardScreen({ id }: { id: string }) {
     },
     { label: dashboard?.name ?? '…' },
   ])
+  useSlug('/dashboard', id, dashboard?.name)
   // Until the dashboard is drawn — it then tells its filters too.
   useEffect(() => {
     const c = useUi.getState().copilotContext
@@ -297,9 +327,12 @@ function DashboardScreen({ id }: { id: string }) {
   if (!dashboard)
     return <Loader2 className="m-auto mt-20 size-5 animate-spin text-muted-foreground" />
 
-  const runner: Runner = async (card, values, { fresh, draft, search }) => {
+  const runner: Runner = async (card, values, { fresh, draft, search, signal, stale }) => {
+    const init = signal ? { signal } : undefined
     // A display condition's query, as saved: the server finds it in the dashboard, and ties it.
-    const saved = parseConditionCardId(card.id) ? savedConditionCard(dashboard, card) : dashboard.cards.some((c) => c.id === card.id && JSON.stringify(c) === JSON.stringify(card))
+    const saved = parseConditionCardId(card.id)
+      ? savedConditionCard(dashboard, card)
+      : dashboard.cards.some((c) => c.id === card.id && JSON.stringify(c) === JSON.stringify(card))
     if (draft || !saved) {
       // A card not saved yet runs as its own question, under the same filters.
       const constraints = cardConstraints(
@@ -308,22 +341,42 @@ function DashboardScreen({ id }: { id: string }) {
         values,
       )
       if (card.question)
-        return api.post<RunResult>(`/v1/questions/${card.question}/run`, { constraints, fresh, ...(search ? { search } : {}) })
+        return api.post<RunResult>(
+          `/v1/questions/${card.question}/run`,
+          { constraints, fresh, ...(stale ? { stale } : {}), ...(search ? { search } : {}) },
+          init,
+        )
       const compare = (card.visualization?.settings as { compare?: string } | undefined)?.compare
-      return api.post<RunResult>('/v1/query', { query: card.query, constraints, fresh, ...(compare && card.query?.kind === 'builder' ? { compare } : {}), ...(search ? { search } : {}) })
+      return api.post<RunResult>(
+        '/v1/query',
+        {
+          query: card.query,
+          constraints,
+          fresh,
+          ...(compare && card.query?.kind === 'builder' ? { compare } : {}),
+          ...(search ? { search } : {}),
+        },
+        init,
+      )
     }
-    return api.post<RunResult>(`/v1/dashboards/${dashboard.id}/cards/${card.id}/run`, {
-      values,
-      fresh,
-      ...(search ? { search } : {}),
-    })
+    return api.post<RunResult>(
+      `/v1/dashboards/${dashboard.id}/cards/${card.id}/run`,
+      {
+        values,
+        fresh,
+        ...(stale ? { stale } : {}),
+        ...(search ? { search } : {}),
+      },
+      init,
+    )
   }
   const editable = dashboard.access !== 'view'
   // The open tab lives in the address: a link opens it, and Back and Forward go from tab to tab.
   const tab = params.get('tab')
   const dashboardHref = (t: string | null) => {
     // The filters follow from tab to tab.
-    const v = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('v')
+    const v =
+      typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('v')
     const q = new URLSearchParams({ ...(t ? { tab: t } : {}), ...(v ? { v } : {}) })
     return `/dashboard/${dashboard.id}${q.size ? `?${q}` : ''}`
   }
@@ -332,29 +385,54 @@ function DashboardScreen({ id }: { id: string }) {
 
   return (
     <div ref={root} className="h-full">
-      <ThemeScope theme={dashboard.resolved_theme} className="theme-surface flex h-full flex-col bg-surface">
-        <div className={cn('flex w-full gap-3 px-6 transition-all duration-200', dashboard.width === 'a4' && 'mx-auto max-w-[1171px]', folded ? 'items-center pt-2.5 pb-0.5' : 'items-start pt-5 pb-1', editingNow && 'bg-primary/[0.06]')}>
+      <ThemeScope
+        theme={dashboard.resolved_theme}
+        className="theme-surface flex h-full flex-col bg-surface"
+      >
+        <div
+          className={cn(
+            'flex w-full gap-3 px-6 transition-all duration-200',
+            dashboard.width === 'a4' && 'mx-auto max-w-[1171px]',
+            folded ? 'items-center pt-2.5 pb-0.5' : 'items-start pt-5 pb-1',
+            editingNow && 'bg-primary/[0.06]',
+          )}
+        >
           {dashboard.resolved_theme?.settings.logo_position !== 'right' ? (
             <ThemeLogo
               theme={dashboard.resolved_theme}
               className="mt-0.5 shrink-0 object-contain"
             />
           ) : null}
-          {dashboard.resolved_theme?.settings.logo && dashboard.resolved_theme.settings.logo_position !== 'right' ? null : (
-            <span className={cn('flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/15 to-primary/5 text-primary ring-1 ring-primary/15 transition-all duration-200', folded ? 'size-8' : 'mt-0.5 size-11')}>
+          {dashboard.resolved_theme?.settings.logo &&
+          dashboard.resolved_theme.settings.logo_position !== 'right' ? null : (
+            <span
+              className={cn(
+                'flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/15 to-primary/5 text-primary ring-1 ring-primary/15 transition-all duration-200',
+                folded ? 'size-8' : 'mt-0.5 size-11',
+              )}
+            >
               <LayoutDashboard className={cn('transition-all', folded ? 'size-4' : 'size-5')} />
             </span>
           )}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <h1 className={cn('theme-title truncate leading-tight font-semibold tracking-[-0.02em] transition-all duration-200', folded ? 'text-lg' : 'text-[26px]')}>
+              <h1
+                className={cn(
+                  'theme-title truncate leading-tight font-semibold tracking-[-0.02em] transition-all duration-200',
+                  folded ? 'text-lg' : 'text-[26px]',
+                )}
+              >
                 {dashboard.name}
               </h1>
               <Hint label={starred ? $t('Retirer des favoris') : $t('Ajouter aux favoris')}>
                 <button
                   type="button"
                   onClick={async () => {
-                    await api.post('/v1/bookmarks', { kind: 'dashboard', id: dashboard.id, on: !starred })
+                    await api.post('/v1/bookmarks', {
+                      kind: 'dashboard',
+                      id: dashboard.id,
+                      on: !starred,
+                    })
                     await qc.invalidateQueries({ queryKey: ['home'] })
                   }}
                   className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-amber-500"
@@ -364,12 +442,22 @@ function DashboardScreen({ id }: { id: string }) {
                 </button>
               </Hint>
             </div>
-            <p className={cn('flex min-w-0 items-center gap-1.5 overflow-hidden text-sm text-muted-foreground transition-all duration-200', folded ? 'max-h-0 opacity-0' : 'mt-0.5 max-h-6 opacity-100')}>
-              {dashboard.description ? <span className="truncate">{dashboard.description}</span> : null}
+            <p
+              className={cn(
+                'flex min-w-0 items-center gap-1.5 overflow-hidden text-sm text-muted-foreground transition-all duration-200',
+                folded ? 'max-h-0 opacity-0' : 'mt-0.5 max-h-6 opacity-100',
+              )}
+            >
+              {dashboard.description ? (
+                <span className="truncate">{dashboard.description}</span>
+              ) : null}
               {dashboard.description ? <span className="text-muted-foreground/50">·</span> : null}
               <span className="shrink-0 text-xs">
                 {dashboard.created_by
-                  ? $t('Mis à jour {when} · {name}', { when: formatAgo(dashboard.updated_at), name: dashboard.created_by.name })
+                  ? $t('Mis à jour {when} · {name}', {
+                      when: formatAgo(dashboard.updated_at),
+                      name: dashboard.created_by.name,
+                    })
                   : $t('Mis à jour {when}', { when: formatAgo(dashboard.updated_at) })}
               </span>
             </p>
@@ -400,8 +488,12 @@ function DashboardScreen({ id }: { id: string }) {
             onEditingChange={setEditingNow}
             savedViews
             collaborative
-            summarizer={(card, values, { fresh, draft }) =>
-              api.post<SummaryText>(`/v1/dashboards/${dashboard.id}/cards/${card.id}/summary`, { values, fresh, ...(draft ? { card } : {}) })
+            summarizer={(card, values, { fresh, draft, signal }) =>
+              api.post<SummaryText>(
+                `/v1/dashboards/${dashboard.id}/cards/${card.id}/summary`,
+                { values, fresh, ...(draft ? { card } : {}) },
+                signal ? { signal } : undefined,
+              )
             }
             {...(carried ? { initialFilters: carried } : {})}
             restoring={params.get('back') === '1'}
@@ -469,7 +561,11 @@ function DashboardScreen({ id }: { id: string }) {
                       <DropdownMenuItem
                         onSelect={async () => {
                           await navigator.clipboard.writeText(window.location.href)
-                          toast.success($t('Lien copié : il ouvre le tableau de bord avec ces filtres et cet onglet.'))
+                          toast.success(
+                            $t(
+                              'Lien copié : il ouvre le tableau de bord avec ces filtres et cet onglet.',
+                            ),
+                          )
                         }}
                       >
                         <Link2 /> {$t('Copier le lien de cette vue')}
@@ -479,7 +575,9 @@ function DashboardScreen({ id }: { id: string }) {
                       </DropdownMenuItem>
                     </DropdownMenuGroup>
                     <DropdownMenuSeparator />
-                    <DropdownMenuLabel className={MENU_LABEL}>{$t('Tableau de bord')}</DropdownMenuLabel>
+                    <DropdownMenuLabel className={MENU_LABEL}>
+                      {$t('Tableau de bord')}
+                    </DropdownMenuLabel>
                     <DropdownMenuGroup>
                       {editable ? (
                         <>
@@ -495,10 +593,13 @@ function DashboardScreen({ id }: { id: string }) {
                         onSelect={async () => {
                           await api.post('/v1/bookmarks', { kind: 'dashboard', id, on: !starred })
                           await qc.invalidateQueries({ queryKey: ['home'] })
-                          toast.success(starred ? $t('Retiré des favoris.') : $t('Ajouté aux favoris.'))
+                          toast.success(
+                            starred ? $t('Retiré des favoris.') : $t('Ajouté aux favoris.'),
+                          )
                         }}
                       >
-                        <FavoriteIcon active={starred} /> {starred ? $t('Retirer des favoris') : $t('Ajouter aux favoris')}
+                        <FavoriteIcon active={starred} />{' '}
+                        {starred ? $t('Retirer des favoris') : $t('Ajouter aux favoris')}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onSelect={async () => {
@@ -515,28 +616,35 @@ function DashboardScreen({ id }: { id: string }) {
                         <Braces /> JSON
                       </DropdownMenuSubTrigger>
                       <DropdownMenuSubContent className="w-56">
-                          <DropdownMenuItem
-                            onSelect={async () => {
-                              try {
-                                const json = await api.get<unknown>(`/v1/dashboards/${id}/export`)
-                                await navigator.clipboard.writeText(JSON.stringify(json, null, 2))
-                                toast.success($t('Tableau de bord copié en JSON : collez-le dans « Coller un JSON » pour en créer un autre.'))
-                              } catch (err) {
-                                toast.error(err instanceof Error ? err.message : String(err))
-                              }
-                            }}
-                          >
-                            <Braces /> {$t('Copier en JSON')}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => setPasting(true)}>
-                            <ClipboardPaste /> {$t('Coller un JSON…')}
-                          </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={async () => {
+                            try {
+                              const json = await api.get<unknown>(`/v1/dashboards/${id}/export`)
+                              await navigator.clipboard.writeText(JSON.stringify(json, null, 2))
+                              toast.success(
+                                $t(
+                                  'Tableau de bord copié en JSON : collez-le dans « Coller un JSON » pour en créer un autre.',
+                                ),
+                              )
+                            } catch (err) {
+                              toast.error(err instanceof Error ? err.message : String(err))
+                            }
+                          }}
+                        >
+                          <Braces /> {$t('Copier en JSON')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => setPasting(true)}>
+                          <ClipboardPaste /> {$t('Coller un JSON…')}
+                        </DropdownMenuItem>
                       </DropdownMenuSubContent>
                     </DropdownMenuSub>
                     {editable ? (
                       <>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setRemove(true)}>
+                        <DropdownMenuItem
+                          className="text-destructive focus:text-destructive"
+                          onSelect={() => setRemove(true)}
+                        >
                           <Trash2 /> {$t('Supprimer')}
                         </DropdownMenuItem>
                       </>
@@ -553,8 +661,19 @@ function DashboardScreen({ id }: { id: string }) {
           <DialogHeader>
             <DialogTitle>{$t('Nouveau tableau de bord depuis un JSON')}</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-muted-foreground">{$t('Collez un tableau de bord copié avec « Copier en JSON » : il est créé à côté de celui-ci, dans le même dossier.')}</p>
-          <Textarea value={pasted} onChange={(e) => setPasted(e.target.value)} rows={12} spellCheck={false} className="font-mono text-xs" placeholder='{ "format": "eodia-insights/dashboard", … }' />
+          <p className="text-sm text-muted-foreground">
+            {$t(
+              'Collez un tableau de bord copié avec « Copier en JSON » : il est créé à côté de celui-ci, dans le même dossier.',
+            )}
+          </p>
+          <Textarea
+            value={pasted}
+            onChange={(e) => setPasted(e.target.value)}
+            rows={12}
+            spellCheck={false}
+            className="font-mono text-xs"
+            placeholder='{ "format": "eodia-insights/dashboard", … }'
+          />
           {pasteError ? <p className="text-xs text-destructive">{pasteError}</p> : null}
           <DialogFooter>
             <Button variant="ghost" onClick={() => setPasting(false)}>
@@ -570,7 +689,10 @@ function DashboardScreen({ id }: { id: string }) {
                   return setPasteError($t('Ce texte n’est pas du JSON.'))
                 }
                 try {
-                  const d = await api.post<Dashboard>('/v1/dashboards/import', { folder: dashboard.folder, dashboard: parsed })
+                  const d = await api.post<Dashboard>('/v1/dashboards/import', {
+                    folder: dashboard.folder,
+                    dashboard: parsed,
+                  })
                   setPasting(false)
                   setPasted('')
                   setPasteError(null)
@@ -585,8 +707,20 @@ function DashboardScreen({ id }: { id: string }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      {exporting ? <ExportDialog dashboard={dashboard} values={filterValues.current as Record<string, ParameterValue | null>} onClose={() => setExporting(false)} /> : null}
-      {subscribing ? <SubscriptionsDialog dashboard={dashboard} values={filterValues.current as Record<string, ParameterValue | null>} onClose={() => setSubscribing(false)} /> : null}
+      {exporting ? (
+        <ExportDialog
+          dashboard={dashboard}
+          values={filterValues.current as Record<string, ParameterValue | null>}
+          onClose={() => setExporting(false)}
+        />
+      ) : null}
+      {subscribing ? (
+        <SubscriptionsDialog
+          dashboard={dashboard}
+          values={filterValues.current as Record<string, ParameterValue | null>}
+          onClose={() => setSubscribing(false)}
+        />
+      ) : null}
       <ShareDialog
         open={share}
         onOpenChange={setShare}
@@ -604,7 +738,9 @@ function DashboardScreen({ id }: { id: string }) {
           onRestored={() => qc.invalidateQueries({ queryKey: keys.dashboard(dashboard.id) })}
         />
       ) : null}
-      {presenting ? <Presentation dashboard={dashboard} runner={runner} onClose={() => setPresenting(false)} /> : null}
+      {presenting ? (
+        <Presentation dashboard={dashboard} runner={runner} onClose={() => setPresenting(false)} />
+      ) : null}
       <ConfirmDialog
         open={remove}
         onOpenChange={setRemove}
@@ -621,14 +757,13 @@ function DashboardScreen({ id }: { id: string }) {
   )
 }
 
-
 /** A group's name in a menu: small, quiet, above its items. */
 const MENU_LABEL = 'text-[11px] font-medium tracking-wide text-muted-foreground uppercase'
 export default function DashboardPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   return (
     <Suspense>
-      <DashboardScreen id={id} />
+      <DashboardScreen id={idOf(id)} />
     </Suspense>
   )
 }

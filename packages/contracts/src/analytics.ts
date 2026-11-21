@@ -1,4 +1,4 @@
-import type { ColumnFormat, LookColor } from './metadata'
+import type { ColumnFormat, LookColor, NumberStyle } from './metadata'
 
 /**
  * Analyse : les questions posées aux sources, leur affichage, et les tableaux de bord qui
@@ -84,20 +84,33 @@ export const AGGREGATION_FNS = [
   'cum_count',
   'cum_sum',
   'metric',
+  'custom',
 ] as const
 export type AggregationFn = (typeof AGGREGATION_FNS)[number]
 
 /** The functions that read no column. */
-export const COLUMNLESS_FNS: ReadonlySet<AggregationFn> = new Set(['count', 'cum_count', 'metric'])
+export const COLUMNLESS_FNS: ReadonlySet<AggregationFn> = new Set([
+  'count',
+  'cum_count',
+  'metric',
+  'custom',
+])
 
 export interface Aggregation {
   readonly fn: AggregationFn
-  /** Absent for `count` and `cum_count`. */
+  /** Absent for `count`, `cum_count`, `metric` and `custom`. */
   readonly column?: ColumnRef
   /** For `metric`: the identifier of the saved metric. */
   readonly metric?: string
+  /**
+   * For `custom`: a Trino SQL expression aggregating the rows, `sum(prix * quantite)` (needs
+   * the SQL query level). It cites the source's columns, and `alias.colonne` for a join.
+   */
+  readonly expression?: string
   /** What the result column is called; the kernel names it when absent. */
   readonly label?: string
+  /** How its values read, over the format of the column it reads. */
+  readonly format?: ColumnFormat
 }
 
 /** Where rows come from: a synchronised table, or a saved question / model. */
@@ -320,7 +333,15 @@ export type MapRegion = (typeof MAP_REGIONS)[number]
  * (`resultName`): a setting survives a change of period or of filter.
  */
 /** The named palettes of the charts (`apps/web/src/lib/palettes.ts`), or one's own. */
-export const COLOR_SCHEMES = ['eodia', 'vif', 'ocean', 'terre', 'doux', 'degrade', 'custom'] as const
+export const COLOR_SCHEMES = [
+  'eodia',
+  'vif',
+  'ocean',
+  'terre',
+  'doux',
+  'degrade',
+  'custom',
+] as const
 export type ColorScheme = (typeof COLOR_SCHEMES)[number]
 
 /** How a pivot orders its rows or columns: as the query returns them, by label, or by total. */
@@ -341,6 +362,14 @@ export interface VisualizationSettings {
   readonly stack?: 'none' | 'stacked' | 'percent'
   readonly values?: boolean
   readonly legend?: boolean
+  /** Where the legend stands — the chart's own place when unset (or uto): above most, beside a pie. */
+  readonly legend_position?: 'auto' | 'top' | 'bottom' | 'left' | 'right'
+  /** …along that side: at its start, in its middle, at its end. */
+  readonly legend_align?: 'start' | 'center' | 'end'
+  /** …the mark before each name, the chart's when unset. */
+  readonly legend_icon?: 'circle' | 'roundRect' | 'line' | 'diamond'
+  /** …whether a click on a name hides its series (yes by default). */
+  readonly legend_toggle?: boolean
   readonly series?: Readonly<Record<string, SeriesSettings>>
   readonly goal?: number | null
   readonly goal_label?: string
@@ -359,6 +388,12 @@ export interface VisualizationSettings {
   readonly decimals?: number | null
   readonly prefix?: string
   readonly suffix?: string
+  /** A figure's style (a number, a progress bar, a gauge), rather than its column's: in percent. */
+  readonly number_style?: NumberStyle
+  /** …a percentage held as 0.42 (true, by default) or as 42 (false). */
+  readonly percent_ratio?: boolean
+  /** Formats chosen here for result columns, by name, over their own. */
+  readonly column_formats?: Readonly<Record<string, ColumnFormat>>
   /** A pie: a ring, and the total in its middle. */
   readonly donut?: boolean
   /** The trend: which earlier value the last one is compared with. */
@@ -402,7 +437,6 @@ export interface VisualizationSettings {
   readonly sort_slices?: boolean
   /** Each entry of the legend with its share — by default. */
   readonly legend_values?: boolean
-  readonly legend_position?: 'auto' | 'top' | 'bottom' | 'left' | 'right'
 
   // ── Axes ──
   /** The labels of the horizontal and the vertical axis. */
@@ -476,6 +510,21 @@ export interface VisualizationSettings {
   /** The small curve beside the number: a line, an area, bars, or none. */
   readonly spark?: 'area' | 'line' | 'bars' | 'none'
 
+  // ── Gauge ──
+  /** Its shape: an open arc (by default), a dial with a needle, half a circle, a whole ring. */
+  readonly gauge_style?: 'arc' | 'needle' | 'half' | 'ring'
+  /** The thickness of its band. */
+  readonly gauge_width?: 'thin' | 'normal' | 'thick'
+  /**
+   * Coloured zones, from the minimum up: each up to `to`, the last (`to` null) up to the maximum.
+   * The value takes its zone's colour; a dial draws them along its band.
+   */
+  readonly gauge_zones?: readonly GaugeZone[]
+  /** Ticks and figures along the band — on a dial by default. */
+  readonly gauge_scale?: boolean
+  /** The measure's name under the value. */
+  readonly gauge_label?: boolean
+
   // ── Polar bars ──
   /** Bars that wind around the centre (radial), or that rise from it like petals (column). */
   readonly polar_style?: 'radial' | 'column'
@@ -497,6 +546,8 @@ export interface VisualizationSettings {
   // ── Tables ──
   /** The columns renamed, by result name. */
   readonly column_labels?: Readonly<Record<string, string>>
+  /** The columns aligned otherwise than by default (numbers right, the rest left), by result name. */
+  readonly column_align?: Readonly<Record<string, 'left' | 'center' | 'right'>>
   /** Numbers drawn with a bar in their cell. */
   readonly cell_bars?: readonly string[]
   /** Columns whose cells are coloured from their smallest value to their largest. */
@@ -525,6 +576,12 @@ export interface VisualizationSettings {
   readonly region_labels?: boolean
 }
 
+/** A gauge's zone: up to `to` (up to the maximum when null), in its colour. */
+export interface GaugeZone {
+  readonly to: number | null
+  readonly color: string
+}
+
 /**
  * A colour given by a value: `montant gt 1000` in green. Without a column, it reads the
  * number shown; `row` colours the whole line of a table.
@@ -549,7 +606,14 @@ export interface ColorRule {
 }
 
 /** The pictograms of the first rules, by their old short names: what each now draws. */
-export const RULE_ICON_NAMES: Readonly<Record<string, string>> = { up: 'arrow-up', down: 'arrow-down', dot: 'circle', warn: 'triangle-alert', check: 'check', flag: 'flag' }
+export const RULE_ICON_NAMES: Readonly<Record<string, string>> = {
+  up: 'arrow-up',
+  down: 'arrow-down',
+  dot: 'circle',
+  warn: 'triangle-alert',
+  check: 'check',
+  flag: 'flag',
+}
 
 /** A table column's cells coloured from its smallest value to its largest. */
 export interface CellScale {
@@ -573,7 +637,13 @@ export function scaleColor(palette: ScalePalette, t: number): string {
   const hex = (c: string) => [1, 3, 5].map((k) => Number.parseInt(c.slice(k, k + 2), 16))
   const a = hex(stops[i] as string)
   const b = hex(stops[i + 1] as string)
-  return `#${a.map((v, k) => Math.round(v + ((b[k] as number) - v) * f).toString(16).padStart(2, '0')).join('')}`
+  return `#${a
+    .map((v, k) =>
+      Math.round(v + ((b[k] as number) - v) * f)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`
 }
 
 export type RuleOperandRef = { readonly column: string } | { readonly variable: string }
@@ -581,7 +651,12 @@ export type RuleOperandRef = { readonly column: string } | { readonly variable: 
 export type RuleOperand = (ref: RuleOperandRef) => unknown
 
 /** The first rule of a column a value meets. */
-export function ruleFor(rules: readonly ColorRule[] | undefined, column: string, value: unknown, operand?: RuleOperand): ColorRule | null {
+export function ruleFor(
+  rules: readonly ColorRule[] | undefined,
+  column: string,
+  value: unknown,
+  operand?: RuleOperand,
+): ColorRule | null {
   for (const rule of rules ?? []) {
     if (rule.row || (rule.column !== undefined && rule.column !== column)) continue
     if (ruleHolds(rule, value, operand)) return rule
@@ -589,7 +664,8 @@ export function ruleFor(rules: readonly ColorRule[] | undefined, column: string,
   return null
 }
 
-const blank = (v: unknown) => v === null || v === undefined || (typeof v === 'string' && v.trim() === '')
+const blank = (v: unknown) =>
+  v === null || v === undefined || (typeof v === 'string' && v.trim() === '')
 
 /**
  * Whether a value meets a rule: compared as numbers when both are, as texts otherwise (equal,
@@ -600,7 +676,8 @@ export function ruleHolds(rule: ColorRule, value: unknown, operand?: RuleOperand
   // A filter of several values: its first.
   const target = Array.isArray(given) ? given[0] : given
   if (blank(value) || blank(target)) return false
-  if (rule.op === 'contains') return String(value).toLocaleLowerCase().includes(String(target).toLocaleLowerCase())
+  if (rule.op === 'contains')
+    return String(value).toLocaleLowerCase().includes(String(target).toLocaleLowerCase())
   const n = typeof value === 'number' ? value : Number(value)
   const t = typeof target === 'number' ? target : Number(target)
   if (!Number.isFinite(n) || !Number.isFinite(t) || typeof value === 'boolean') {
@@ -694,6 +771,11 @@ export interface QueryResult {
   readonly sql?: string
   /** When the result comes from the cache: when it was computed. */
   readonly cached_at?: string
+  /**
+   * Older than its cache keeps it fresh, served only because the caller accepted it: shown at
+   * once while the query runs anew.
+   */
+  readonly stale?: boolean
 }
 
 /**
@@ -852,7 +934,10 @@ export function cardConstraints(
  * The dashboard filters of a card, as filters of its builder query — and, for a period filter,
  * as the unit of its grouping.
  */
-export function applyConstraints(query: BuilderQuery, constraints: readonly Constraint[]): BuilderQuery {
+export function applyConstraints(
+  query: BuilderQuery,
+  constraints: readonly Constraint[],
+): BuilderQuery {
   let filters = [...(query.filters ?? [])]
   let breakouts = [...(query.breakouts ?? [])]
   for (const c of constraints) {
@@ -871,22 +956,32 @@ export function applyConstraints(query: BuilderQuery, constraints: readonly Cons
         break
       case 'number': {
         const [lo, hi] = (Array.isArray(v) ? v : [v]) as (number | null)[]
-        if (c.operator === 'between') filters.push({ column, op: 'between', values: [lo ?? '', hi ?? ''] })
-        else if (c.operator === 'gte' && lo !== null && lo !== undefined) filters.push({ column, op: 'gte', values: [lo] })
-        else if (c.operator === 'lte' && lo !== null && lo !== undefined) filters.push({ column, op: 'lte', values: [lo] })
+        if (c.operator === 'between')
+          filters.push({ column, op: 'between', values: [lo ?? '', hi ?? ''] })
+        else if (c.operator === 'gte' && lo !== null && lo !== undefined)
+          filters.push({ column, op: 'gte', values: [lo] })
+        else if (c.operator === 'lte' && lo !== null && lo !== undefined)
+          filters.push({ column, op: 'lte', values: [lo] })
         else if (lo !== null && lo !== undefined) filters.push({ column, op: 'eq', values: [lo] })
         break
       }
       case 'temporal_unit': {
         const unit = String(Array.isArray(v) ? v[0] : v) as TemporalUnit
         breakouts = breakouts.map((b) =>
-          b.field === column.field && (b.join ?? '') === (column.join ?? '') && b.unit !== undefined ? { ...b, unit } : b,
+          b.field === column.field && (b.join ?? '') === (column.join ?? '') && b.unit !== undefined
+            ? { ...b, unit }
+            : b,
         )
         break
       }
     }
   }
-  filters = filters.filter((f) => !('values' in f) || f.values.length > 0 || ['empty', 'not_empty', 'true', 'false'].includes(f.op))
+  filters = filters.filter(
+    (f) =>
+      !('values' in f) ||
+      f.values.length > 0 ||
+      ['empty', 'not_empty', 'true', 'false'].includes(f.op),
+  )
   return { ...query, filters, breakouts }
 }
 
@@ -919,7 +1014,8 @@ export function kindOfTrinoType(type: string): ColumnKind {
   if (t.startsWith('timestamp')) return 'datetime'
   if (t.startsWith('time')) return 'time'
   if (t === 'boolean') return 'boolean'
-  if (t === 'json' || t.startsWith('row') || t.startsWith('array') || t.startsWith('map')) return 'json'
+  if (t === 'json' || t.startsWith('row') || t.startsWith('array') || t.startsWith('map'))
+    return 'json'
   return 'other'
 }
 
@@ -982,8 +1078,18 @@ export type RowsTest = (typeof ROWS_TESTS)[number]
  * rights, its `{{…}}` tied to the filters; the card's own result — how many rows it has.
  */
 export type DisplayRule =
-  | { readonly kind: 'filter'; readonly parameter: string; readonly test: FilterTest; readonly value?: string }
-  | { readonly kind: 'query'; readonly sql: string; readonly variables?: readonly SqlVariable[]; readonly mappings?: readonly CardMapping[] }
+  | {
+      readonly kind: 'filter'
+      readonly parameter: string
+      readonly test: FilterTest
+      readonly value?: string
+    }
+  | {
+      readonly kind: 'query'
+      readonly sql: string
+      readonly variables?: readonly SqlVariable[]
+      readonly mappings?: readonly CardMapping[]
+    }
   | { readonly kind: 'rows'; readonly test: RowsTest; readonly value?: number }
 
 export interface DisplayCondition {
@@ -1002,7 +1108,10 @@ function chosenValues(value: ParameterValue | null | undefined): string[] {
 }
 
 /** A rule on a filter: does it hold for these values? */
-export function filterRuleHolds(rule: Extract<DisplayRule, { kind: 'filter' }>, values: Readonly<Record<string, ParameterValue | null | undefined>>): boolean {
+export function filterRuleHolds(
+  rule: Extract<DisplayRule, { kind: 'filter' }>,
+  values: Readonly<Record<string, ParameterValue | null | undefined>>,
+): boolean {
   const chosen = chosenValues(values[rule.parameter])
   switch (rule.test) {
     case 'one':
@@ -1052,7 +1161,11 @@ export function parseConditionCardId(id: string): { owner: string; index: number
 }
 
 /** A query rule as a card: what the kernel runs, its filters tied by the rule's own mappings. */
-export function conditionCard(owner: string, index: number, rule: Extract<DisplayRule, { kind: 'query' }>): DashboardCard {
+export function conditionCard(
+  owner: string,
+  index: number,
+  rule: Extract<DisplayRule, { kind: 'query' }>,
+): DashboardCard {
   return {
     id: conditionCardId(owner, index),
     tab: null,
@@ -1071,12 +1184,20 @@ export function conditionCard(owner: string, index: number, rule: Extract<Displa
  * Whether a query rule's card is the one the saved dashboard holds: then the server runs it from
  * there; otherwise — being edited — it runs as a query of its own.
  */
-export function savedConditionCard(dashboard: { readonly cards: readonly DashboardCard[]; readonly tabs: readonly DashboardTab[] }, card: DashboardCard): boolean {
+export function savedConditionCard(
+  dashboard: { readonly cards: readonly DashboardCard[]; readonly tabs: readonly DashboardTab[] },
+  card: DashboardCard,
+): boolean {
   const ref = parseConditionCardId(card.id)
   if (!ref) return false
-  const condition = dashboard.cards.find((c) => c.id === ref.owner)?.condition ?? dashboard.tabs.find((t) => t.id === ref.owner)?.condition
+  const condition =
+    dashboard.cards.find((c) => c.id === ref.owner)?.condition ??
+    dashboard.tabs.find((t) => t.id === ref.owner)?.condition
   const rule = condition?.rules[ref.index]
-  return rule?.kind === 'query' && JSON.stringify(conditionCard(ref.owner, ref.index, rule)) === JSON.stringify(card)
+  return (
+    rule?.kind === 'query' &&
+    JSON.stringify(conditionCard(ref.owner, ref.index, rule)) === JSON.stringify(card)
+  )
 }
 
 /**
@@ -1094,10 +1215,18 @@ export function conditionHolds(
     readonly isTab?: boolean
   },
 ): boolean | undefined {
-  const rules = (condition?.rules ?? []).map((rule, index) => ({ rule, index })).filter(({ rule }) => !(ctx.isTab && rule.kind === 'rows'))
+  const rules = (condition?.rules ?? [])
+    .map((rule, index) => ({ rule, index }))
+    .filter(({ rule }) => !(ctx.isTab && rule.kind === 'rows'))
   if (!rules.length) return true
   const answers = rules.map(({ rule, index }) =>
-    rule.kind === 'filter' ? filterRuleHolds(rule, ctx.values) : rule.kind === 'query' ? ctx.query(index) : ctx.rows === undefined ? undefined : rowsRuleHolds(rule, ctx.rows),
+    rule.kind === 'filter'
+      ? filterRuleHolds(rule, ctx.values)
+      : rule.kind === 'query'
+        ? ctx.query(index)
+        : ctx.rows === undefined
+          ? undefined
+          : rowsRuleHolds(rule, ctx.rows),
   )
   if (condition?.match === 'any') {
     if (answers.some((a) => a === true)) return true
@@ -1111,10 +1240,24 @@ export function conditionHolds(
  * Whether the card may run before its own result is known: a condition already false — on a
  * filter, or a query that answered — spares the query. Its `rows` rules wait for the result.
  */
-export function conditionAllowsRun(condition: DisplayCondition | undefined, ctx: { readonly values: Readonly<Record<string, ParameterValue | null | undefined>>; readonly query: (index: number) => boolean | undefined }): boolean | undefined {
+export function conditionAllowsRun(
+  condition: DisplayCondition | undefined,
+  ctx: {
+    readonly values: Readonly<Record<string, ParameterValue | null | undefined>>
+    readonly query: (index: number) => boolean | undefined
+  },
+): boolean | undefined {
   if (!condition?.rules.length) return true
   const before = { ...condition, rules: condition.rules.map((r) => (r.kind === 'rows' ? null : r)) }
-  const answers = before.rules.map((rule, index) => (rule === null ? (condition.match === 'any' ? false : true) : rule.kind === 'filter' ? filterRuleHolds(rule, ctx.values) : ctx.query(index)))
+  const answers = before.rules.map((rule, index) =>
+    rule === null
+      ? condition.match === 'any'
+        ? false
+        : true
+      : rule.kind === 'filter'
+        ? filterRuleHolds(rule, ctx.values)
+        : ctx.query(index),
+  )
   // With « any », a `rows` rule could hold whatever the others say: the card runs to know.
   if (condition.match === 'any') {
     if (condition.rules.some((r) => r.kind === 'rows')) return true
@@ -1125,10 +1268,31 @@ export function conditionAllowsRun(condition: DisplayCondition | undefined, ctx:
   return answers.some((a) => a === undefined) ? undefined : true
 }
 
-export const CARD_KINDS = ['question', 'heading', 'text', 'embed', 'filter', 'buttons', 'link', 'variable', 'image', 'separator', 'summary', 'block'] as const
+export const CARD_KINDS = [
+  'question',
+  'heading',
+  'text',
+  'embed',
+  'filter',
+  'buttons',
+  'link',
+  'variable',
+  'image',
+  'separator',
+  'summary',
+  'block',
+] as const
 
 /** The home page's own blocks, laid among its cards: its lists, drawn by the page itself. */
-export const HOME_BLOCKS = ['favorites', 'alerts', 'recent', 'latest', 'shortcuts', 'tables', 'sources'] as const
+export const HOME_BLOCKS = [
+  'favorites',
+  'alerts',
+  'recent',
+  'latest',
+  'shortcuts',
+  'tables',
+  'sources',
+] as const
 export type HomeBlockKind = (typeof HOME_BLOCKS)[number]
 
 /** A heading's look: everything a section title may want, the theme's when left out. */
@@ -1247,7 +1411,12 @@ export interface DashboardCard {
    * What a click on a point of its chart does: filter this dashboard (by default), or open
    * another — Qlik's drill to a sheet —, filtered on the value clicked, the filters carried.
    */
-  readonly click?: { readonly action: 'filter' | 'dashboard'; readonly dashboard?: string; readonly tab?: string | null; readonly carry?: boolean }
+  readonly click?: {
+    readonly action: 'filter' | 'dashboard'
+    readonly dashboard?: string
+    readonly tab?: string | null
+    readonly carry?: boolean
+  }
   /** Selection buttons: how they look. */
   readonly buttons?: { readonly style?: 'pills' | 'segmented'; readonly all?: boolean }
   /** Shown only when it holds: hidden otherwise, its query not even run when a filter says no. */
@@ -1630,7 +1799,6 @@ export const QUERY_LIMITS = {
   bytes: 200_000,
 } as const
 
-
 // ── Comparing periods ────────────────────────────────────────────────────────
 
 /** What a chart over time is compared to: the same period a year before, or the one just before. */
@@ -1699,7 +1867,11 @@ export function comparedQuery(
     if (!span?.start || !span.end) return null
     // Whole months — this quarter, the last 12 months — move by months, the rest by days.
     if (span.start.endsWith('-01') && lastOfMonth(span.end)) {
-      const months = (Number(span.end.slice(0, 4)) - Number(span.start.slice(0, 4))) * 12 + Number(span.end.slice(5, 7)) - Number(span.start.slice(5, 7)) + 1
+      const months =
+        (Number(span.end.slice(0, 4)) - Number(span.start.slice(0, 4))) * 12 +
+        Number(span.end.slice(5, 7)) -
+        Number(span.start.slice(5, 7)) +
+        1
       shift = { months }
     } else {
       const days = Math.round((Date.parse(span.end) - Date.parse(span.start)) / 86_400_000) + 1
@@ -1729,8 +1901,18 @@ function shiftValue(value: unknown, by: PeriodShift): unknown {
  * The result with the period compared to beside it: each measure gains its past value, read
  * from `previous` at the same groupings — the date moved forward by `shift`.
  */
-export function mergeCompared<T extends QueryResult>(current: T, previous: QueryResult, shift: PeriodShift, label: string): T {
-  const time = current.columns.findIndex((c) => c.role === 'dimension' && !!c.unit && ['day', 'week', 'month', 'quarter', 'year'].includes(c.unit))
+export function mergeCompared<T extends QueryResult>(
+  current: T,
+  previous: QueryResult,
+  shift: PeriodShift,
+  label: string,
+): T {
+  const time = current.columns.findIndex(
+    (c) =>
+      c.role === 'dimension' &&
+      !!c.unit &&
+      ['day', 'week', 'month', 'quarter', 'year'].includes(c.unit),
+  )
   if (time < 0) return current
   const dims = current.columns.map((c, i) => ({ c, i })).filter(({ c }) => c.role === 'dimension')
   const metrics = current.columns.map((c, i) => ({ c, i })).filter(({ c }) => c.role === 'metric')
@@ -1746,7 +1928,12 @@ export function mergeCompared<T extends QueryResult>(current: T, previous: Query
   const past = new Map(previous.rows.map((r) => [keyOf(r, previous.columns, true), r]))
   const columns: ResultColumn[] = [
     ...current.columns,
-    ...metrics.map(({ c }) => ({ ...c, name: `${c.name}__compared`, label: `${c.label} · ${label}`, compared: { of: c.name } })),
+    ...metrics.map(({ c }) => ({
+      ...c,
+      name: `${c.name}__compared`,
+      label: `${c.label} · ${label}`,
+      compared: { of: c.name },
+    })),
   ]
   const rows = current.rows.map((r) => {
     const p = past.get(keyOf(r, current.columns, false))
@@ -1769,7 +1956,13 @@ export interface ExplainResult {
   readonly dimensions: ReadonlyArray<{
     readonly column: { readonly name: string; readonly label: string }
     readonly score: number
-    readonly contributors: ReadonlyArray<{ readonly value: string; readonly previous: number; readonly current: number; readonly change: number; readonly share: number }>
+    readonly contributors: ReadonlyArray<{
+      readonly value: string
+      readonly previous: number
+      readonly current: number
+      readonly change: number
+      readonly share: number
+    }>
     /** Values beyond those shown. */
     readonly others: number
   }>

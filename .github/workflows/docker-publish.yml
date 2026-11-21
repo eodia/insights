@@ -1,8 +1,10 @@
 name: Publier l’image Docker
 
-# The image of eodia insights — api, worker, web and mcp in one, picked by the container's
+# The image of eodia insights — the Rust server and the web in one, picked by the container's
 # argument — on Docker Hub, eodia/insights: a `v0.1.0` tag publishes 0.1.0, 0.1 and latest; a
-# prerelease (`v0.2.0-rc.1`) publishes its exact version only. For amd64 and arm64 (emulated).
+# prerelease (`v0.2.0-rc.1`) publishes its exact version only. For amd64 and arm64: the Rust
+# server is cross-compiled and the web built once, on the runner's platform (Dockerfile); QEMU
+# only runs the final stage's apt-get for arm64.
 # The site has its own tags, `www-v*` (deploy-www.yml).
 #
 # Needs the repository secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN (a Docker Hub access

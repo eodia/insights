@@ -1,6 +1,6 @@
 # Stack de développement d'eodia insights.
 # - catalog : la base applicative (utilisateurs, questions, tableaux de bord…)
-# - trino   : le moteur unique d'exécution ; ses catalogues sont recréés par l'API (catalog.store=memory)
+# - trino   : le moteur unique d'exécution ; ses catalogues sont recréés par le serveur (catalog.store=memory)
 # - demo-pg / demo-mongo : deux sources d'exemple pour la démo inter-bases
 # - render / mail (profil « delivery ») : le rendu PDF et image des abonnements (Gotenberg) et une
 #   boîte de réception de test (Mailpit, http://localhost:58025) —
@@ -16,10 +16,10 @@ services:
       POSTGRES_USER: eodia
       POSTGRES_PASSWORD: eodia
       POSTGRES_DB: eodia
-    ports: ['127.0.0.1:55435:5432']
+    ports: ["127.0.0.1:55435:5432"]
     volumes: [catalog-data:/var/lib/postgresql/data]
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U eodia']
+      test: ["CMD-SHELL", "pg_isready -U eodia"]
       interval: 5s
       retries: 20
 
@@ -27,15 +27,15 @@ services:
     image: trinodb/trino:483
     environment:
       CATALOG_MANAGEMENT: dynamic
-      OPA_URL: ${OPA_URL:-http://host.docker.internal:4100/internal/opa/dev-opa-secret}
-    ports: ['127.0.0.1:58080:8080']
-    extra_hosts: ['host.docker.internal:host-gateway']
+      OPA_URL: ${OPA_URL:-http://host.docker.internal:4200/internal/opa/dev-opa-secret}
+    ports: ["127.0.0.1:58080:8080"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
     volumes:
       - ./docker/trino/etc/config.properties:/etc/trino/config.properties:ro
       - ./docker/trino/etc/access-control.properties:/etc/trino/access-control.properties:ro
       - ./docker/trino/etc/jvm.config:/etc/trino/jvm.config:ro
     healthcheck:
-      test: ['CMD', 'curl', '-fs', 'http://localhost:8080/v1/info']
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/v1/info"]
       interval: 5s
       retries: 60
 
@@ -45,26 +45,31 @@ services:
       POSTGRES_USER: demo
       POSTGRES_PASSWORD: demo
       POSTGRES_DB: boutique
-    ports: ['127.0.0.1:55434:5432']
-    volumes: ['./docker/demo/boutique.sql:/docker-entrypoint-initdb.d/01-boutique.sql:ro']
+    ports: ["127.0.0.1:55434:5432"]
+    volumes: ["./docker/demo/boutique.sql:/docker-entrypoint-initdb.d/01-boutique.sql:ro"]
 
   demo-mongo:
     image: mongo:8
-    ports: ['127.0.0.1:57017:27017']
-    volumes: ['./docker/demo/mongo-init.js:/docker-entrypoint-initdb.d/01-init.js:ro']
+    ports: ["127.0.0.1:57017:27017"]
+    volumes: ["./docker/demo/mongo-init.js:/docker-entrypoint-initdb.d/01-init.js:ro"]
 
   render:
     image: gotenberg/gotenberg:8.20.1
     profiles: [delivery]
-    ports: ['127.0.0.1:58300:3000']
-    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ["127.0.0.1:58300:3000"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
     # The print page is on this machine: Chromium may reach it, nothing else is opened.
-    command: ['gotenberg', '--chromium-allow-list=^http://host\.docker\.internal(:[0-9]+)?/.*', '--api-timeout=90s']
+    command:
+      [
+        "gotenberg",
+        '--chromium-allow-list=^http://host\.docker\.internal(:[0-9]+)?/.*',
+        "--api-timeout=90s",
+      ]
 
   mail:
     image: axllent/mailpit:v1.27.10
     profiles: [delivery]
-    ports: ['127.0.0.1:51025:1025', '127.0.0.1:58025:8025']
+    ports: ["127.0.0.1:51025:1025", "127.0.0.1:58025:8025"]
 
 volumes:
   catalog-data:

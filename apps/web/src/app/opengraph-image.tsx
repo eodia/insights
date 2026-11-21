@@ -1,5 +1,5 @@
-import { BrandMark } from '@/components/app/brand-mark'
 import { ImageResponse } from 'next/og'
+import { BrandMark } from '@/components/app/brand-mark'
 
 export const alt =
   'eodia insights — Vos données prennent du sens. Tableaux de bord, exploration et copilot IA.'

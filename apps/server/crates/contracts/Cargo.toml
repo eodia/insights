@@ -1,0 +1,18 @@
+[package]
+name = "eodia-contracts"
+description = "Le contrat partagé : constantes, schémas zod (mêmes erreurs) et types de packages/contracts."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "eodia_contracts"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+tokio-postgres.workspace = true
