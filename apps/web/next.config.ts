@@ -18,7 +18,7 @@ for (const name of ['.env', '.env.local']) {
  * pour les cookies). Il ne dépend jamais du serveur — aucune action serveur n'ouvre de connexion
  * aux données.
  */
-const API = process.env.API_URL ?? 'http://localhost:4200'
+const API = process.env.API_URL ?? 'http://localhost:4100'
 /** The MCP server (`/mcp` of the same server): relayed too, so the address shown in « API et MCP » answers even without a proxy in front. */
 const MCP = process.env.MCP_URL ?? API
 

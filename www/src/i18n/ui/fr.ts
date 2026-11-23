@@ -647,7 +647,7 @@ const fr = {
 		title: 'Vos données ne quittent',
 		titleAccent: 'jamais votre serveur.',
 		lede: 'Une image Docker, un fichier Compose : PostgreSQL pour le catalogue, Trino, l’application et Caddy pour le HTTPS. Le premier écran crée le compte administrateur.',
-		points: ['HTTPS automatique avec Caddy', 'Une image, cinq rôles : api, web, worker, mcp, all', 'Migrations du catalogue scellées et rejouables'],
+		points: ['HTTPS automatique avec Caddy', 'Une image, cinq rôles : server, web, worker, mcp, all', 'Migrations du catalogue scellées et rejouables'],
 		cta: 'Guide d’installation',
 	},
 

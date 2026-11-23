@@ -10,15 +10,20 @@ développer, `docker-compose.prod.yml` pour la production.
 
 ## Pour développer
 
-Prérequis : Node.js 22 ou plus, pnpm 9 et Docker.
+Prérequis : Rust (stable), Node.js 22 ou plus, pnpm 9 et Docker. Sous Windows, le serveur se
+construit avec la chaîne GNU de Rust (voir
+[`apps/server/README.md`](https://github.com/eodia/insights/blob/main/apps/server/README.md)).
 
 ```bash
 git clone https://github.com/eodia/insights.git && cd insights
 docker compose up -d            # catalogue, Trino et deux bases de démonstration
 pnpm install
-pnpm --filter @eodia/api dev    # l’API, sur le port 4100 (worker inclus)
+pnpm dev:server                 # le serveur, sur le port 4100 (API, OPA, MCP et file de jobs)
 pnpm --filter @eodia/web dev    # l’interface, sur le port 3100
 ```
+
+`pnpm dev:server` revient à lancer `cargo run --release -p eodia-server` dans `apps/server` :
+la première compilation prend quelques minutes, les suivantes quelques secondes.
 
 Ouvrez [http://localhost:3100](http://localhost:3100). Au premier démarrage, une **instance de
 démonstration** est créée : une boutique en ligne sur PostgreSQL, un service client sur MongoDB,
@@ -26,31 +31,35 @@ des questions, un tableau de bord et deux comptes. Voir [Premiers pas](/insights
 
 | Service | Adresse | Rôle |
 |---|---|---|
-| Interface | http://localhost:3100 | Next.js ; relaie `/api/*` vers l’API |
-| API | http://localhost:4100 | REST `/api/v1`, authentification, endpoint OPA |
+| Interface | http://localhost:3100 | Next.js ; relaie `/api/*` et `/mcp` vers le serveur |
+| Serveur | http://localhost:4100 | REST `/api/v1`, authentification, endpoint OPA, MCP sur `/mcp` |
 | Trino | http://localhost:58080 | le moteur de requêtes |
 | Catalogue | localhost:55435 | PostgreSQL de l’application |
 | Démo PostgreSQL | localhost:55434 | la base `boutique` |
 | Démo MongoDB | localhost:57017 | la base `support` |
 
-Tous les ports sont publiés sur `127.0.0.1` seulement. Pour le serveur MCP en développement :
+Les services Docker sont publiés sur `127.0.0.1` seulement. Le serveur MCP n’a pas de processus à
+lui : c’est le serveur, sur `http://localhost:4100/mcp`.
 
-```bash
-pnpm --filter @eodia/mcp dev    # http://localhost:4200/mcp
-```
-
-:::note[L’API d’abord]
-Trino interroge l’API avant chaque instruction, y compris celles de l’application elle-même
-(création des catalogues, synchronisation). L’API se met donc à écouter **avant** de parler à
-Trino. Si Trino n’est pas encore prêt, elle le dit dans son journal et recrée les catalogues dès
-qu’il répond.
+:::note[Le serveur d’abord]
+Trino interroge le serveur avant chaque instruction, y compris celles de l’application
+elle-même (création des catalogues, synchronisation). Le serveur se met donc à écouter **avant**
+de parler à Trino. Si Trino n’est pas encore prêt, il le dit dans son journal et recrée les
+catalogues dès qu’il répond. En développement, Trino joint le serveur à l’adresse `OPA_URL` du
+fichier `.env` (`http://host.docker.internal:4100/internal/opa/dev-opa-secret` par défaut).
 :::
 
 ## En production
 
-Une **image unique**, construite par le `Dockerfile` du dépôt, contient l’API, l’interface, le
-worker et le serveur MCP. `docker-compose.prod.yml` l’assemble avec PostgreSQL, Trino et
-[Caddy](https://caddyserver.com/), qui obtient le certificat HTTPS.
+Une **image unique**, construite par le `Dockerfile` du dépôt (ou publiée sur Docker Hub,
+`eodia/insights`), contient le serveur — l’API, l’endpoint OPA, le MCP et la file de jobs, en un
+seul binaire Rust — et l’interface. `docker-compose.prod.yml` l’assemble avec PostgreSQL, Trino
+et [Caddy](https://caddyserver.com/), qui obtient le certificat HTTPS.
+
+:::tip[Vous venez d’une version antérieure ?]
+Depuis la 0.7, le serveur remplace l’API, le worker et le serveur MCP, sur le même port 4100 :
+voir [Passer à la 0.7](/insights/hebergement/passer-a-la-0-7/).
+:::
 
 Prérequis : un serveur avec Docker et Compose v2, un nom de domaine qui pointe vers lui, et les
 ports 80 et 443 ouverts. Trino demande à lui seul quelques gigaoctets de mémoire (2 Go de tas dans
@@ -89,7 +98,7 @@ passe des sources et les secrets d’intégration ne sont plus lisibles.
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-Au premier démarrage, l’API applique les migrations du catalogue. Ouvrez ensuite
+Au premier démarrage, le serveur applique les migrations du catalogue. Ouvrez ensuite
 `https://bi.exemple.fr` : **le premier écran crée le compte administrateur**.
 
 :::caution[La première visite crée l’administrateur]
@@ -101,8 +110,8 @@ administrateur. Créez ce compte dès que l’instance est joignable.
 
 | Chemin | Service |
 |---|---|
-| `/api/*` | l’API (REST, authentification, copilot en SSE) |
-| `/mcp` | le serveur MCP |
+| `/api/*` | le serveur, port 4100 (REST, authentification, copilot en SSE) |
+| `/mcp` | le serveur, port 4100 (MCP) |
 | tout le reste | l’interface |
 | `/internal/*` | **rien** : Caddy répond 404 |
 

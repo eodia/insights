@@ -3,10 +3,11 @@ title: Variables d’environnement
 description: Toutes les variables lues par eodia insights, et leur valeur par défaut.
 ---
 
-L’API et le worker lisent leur configuration dans l’environnement, une fois, au démarrage
-(`packages/core/src/config.ts`). Avec `docker-compose.prod.yml`, placez-les dans un fichier
-`.env` à côté de lui : le compose les transmet aux services. **Une valeur vide vaut « non
-définie ».**
+Le serveur (et le worker, s’il tourne à part) lit sa configuration dans l’environnement, une
+fois, au démarrage (`apps/server/crates/base/src/config.rs`) ; lancé depuis le dépôt, il complète
+avec les fichiers `.env` puis `.env.local` de sa racine, l’environnement l’emportant. Avec
+`docker-compose.prod.yml`, placez-les dans un fichier `.env` à côté de lui : le compose les
+transmet aux services. **Une valeur vide vaut « non définie ».**
 
 Les valeurs par défaut sont celles du développement ; `NODE_ENV=production`, que l’image pose
 d’office, en change quelques-unes.
@@ -21,7 +22,7 @@ d’office, en change quelques-unes.
 | `DB_PASSWORD` | le mot de passe du PostgreSQL du catalogue (compose de production) |
 
 :::caution[`SECRET_KEY`]
-Sans elle, l’API refuse de démarrer en production. Une valeur qui n’est pas faite de 64
+Sans elle, le serveur refuse de démarrer en production. Une valeur qui n’est pas faite de 64
 caractères hexadécimaux est acceptée et dérivée par SHA-256, mais préférez le format attendu.
 La changer rend illisibles les secrets déjà enregistrés : générez-la une fois, sauvegardez-la
 avec le catalogue.
@@ -39,7 +40,7 @@ avec le catalogue.
 | `CACHE_TTL` | `300` | durée du cache de résultats, en secondes, quand rien d’autre ne la fixe |
 | `CACHE_STALE_TTL` | `604800` | secondes pendant lesquelles un résultat expiré reste affiché à l’ouverture d’un tableau de bord, le temps qu’il soit recalculé (`0` : jamais) |
 | `DEMO` | `1` en développement, `0` en production | crée l’instance de démonstration au premier démarrage |
-| `INPROCESS_WORKER` | `1` en développement, `0` en production | fait tourner le worker dans l’API |
+| `INPROCESS_WORKER` | `1` en développement, `0` en production | fait tourner la file de jobs dans le serveur ; le rôle `all` de l’image la pose à `1`, et le compose de production aussi |
 | `WORKER_CONCURRENCY` | `3` | tâches qu’un worker mène en même temps (synchronisations, abonnements, alertes…) : une longue synchro ne bloque plus les autres |
 | `SYNC_CONCURRENCY` | `4` | requêtes qu’une synchronisation lance en même temps sur sa source (empreintes, valeurs, structure) |
 | `SYNC_QUERY_TIMEOUT_MS` | `120000` | délai d’une requête de synchronisation : au-delà, ce schéma, cette table ou cette colonne est sauté cette fois-ci et gardé tel quel, et le rapport le nomme |
@@ -59,7 +60,7 @@ avec le catalogue.
 | `TRINO_SERVICE_USER` | `eodia-service` | l’utilisateur Trino de l’application (catalogues, synchronisation), à qui l’endpoint OPA accorde tout |
 | `TRINO_PASSWORD` | — | le mot de passe Trino, si votre cluster exige une authentification |
 | `TRINO_LOCALHOST_ALIAS` | `host.docker.internal` en développement | le nom par lequel Trino, en conteneur, joint une base déclarée sur `localhost` |
-| `OPA_URL` | — | lue par **Trino** : l’adresse de l’endpoint OPA, `http://api:4100/internal/opa/<secret>` ; le compose la construit |
+| `OPA_URL` | — | lue par **Trino** : l’adresse de l’endpoint OPA, `http://server:4100/internal/opa/<secret>` (le nom du service qui fait tourner le serveur, port 4100) ; le compose la construit |
 
 ## Connexion
 
@@ -75,9 +76,9 @@ avec le catalogue.
 | `OIDC_GROUPS_CLAIM` | — | le claim qui porte les groupes à refléter |
 | `HOST_SSO_SECRET` | — | le secret partagé avec une application hôte : ses utilisateurs se connectent par `/api/auth/host`, et elle pose sa source par `PUT /api/v1/host/source` |
 | `HOST_SSO_ISSUER` | `host` | l’émetteur des jetons de l’hôte, audience de ceux qu’insights lui envoie |
-| `HOST_ACCESS_URL` | — | où l’API demande les droits d’une personne sur la source de l’hôte : chacun y lit avec ses propres droits chez l’hôte |
+| `HOST_ACCESS_URL` | — | où le serveur demande les droits d’une personne sur la source de l’hôte : chacun y lit avec ses propres droits chez l’hôte |
 | `HOST_PUBLIC_URL` | — | l’adresse publique de l’hôte, seule autorisée à afficher l’interface dans un cadre ; lue aussi par le web à la construction |
-| `INSIGHTS_BASE_PATH` | — | le chemin sous lequel l’interface est servie (`/insights`) : lu par le web **à la construction** ; `PUBLIC_URL` et `RENDER_PAGE_URL` l’incluent alors, l’API répond toujours sous `/api` |
+| `INSIGHTS_BASE_PATH` | — | le chemin sous lequel l’interface est servie (`/insights`) : lu par le web **à la construction**, ou au démarrage du rôle `web` dans l’image ; `PUBLIC_URL` et `RENDER_PAGE_URL` l’incluent alors, le serveur répond toujours sous `/api` |
 
 Voir [Authentification unique](/insights/hebergement/sso/).
 
@@ -119,17 +120,20 @@ Voir [Copilot](/insights/fonctionnalites/copilot/).
 
 | Variable | Défaut | Lue par | Rôle |
 |---|---|---|---|
-| `API_PORT`, `API_HOST` | `4100`, `0.0.0.0` | l’API | son écoute |
+| `API_PORT`, `API_HOST` | `4100`, `0.0.0.0` | le serveur | son écoute : API, endpoint OPA et MCP (`/mcp`) ; `RUST_PORT` et `RUST_HOST`, de la 0.7.0, sont encore acceptées |
 | `WEB_PORT` | `3100` | l’image (rôle `web`) | l’écoute de l’interface |
-| `API_URL` | `http://localhost:4100` | l’interface (au build), le serveur MCP | l’adresse de l’API |
-| `MCP_PORT`, `MCP_HOST` | `4200`, `0.0.0.0` | le serveur MCP | son écoute |
-| `EODIA_URL`, `EODIA_TOKEN` | `http://localhost:4100`, — | le serveur MCP en stdio | l’adresse de l’application et le jeton |
-| `WITH_MCP` | `1` | l’image (rôle `all`) | `0` retire le serveur MCP du conteneur |
-| `MCP_URL` | `http://localhost:4200` | `web` | le serveur MCP auquel l’interface relaie `/mcp` |
+| `API_URL` | `http://localhost:4100` ; `http://127.0.0.1:4100` dans l’image | l’interface (**au build**), `eodia-mcp` | l’adresse du serveur, à qui l’interface relaie `/api/*` |
+| `MCP_URL` | `API_URL` | l’interface (au build) | à qui l’interface relaie `/mcp` : le serveur, sauf disposition particulière |
+| `CATALOG_MIGRATIONS_DIR` | — (migrations intégrées au binaire) | le serveur | un dossier de migrations à appliquer à la place de celles du binaire |
+| `MCP_PORT`, `MCP_HOST` | `4200`, `0.0.0.0` | `eodia-mcp` (rôle `mcp`) | l’écoute du serveur MCP autonome, en HTTP ; inutile pour `/mcp` du serveur |
+| `EODIA_URL`, `EODIA_TOKEN` | `http://localhost:4100`, — | `eodia-mcp --stdio` | l’adresse de l’application et le jeton |
+
+La variable `WITH_MCP` des versions antérieures n’est plus lue : en mode `all`, le MCP est servi
+sur `/mcp` par le serveur. Voir [Passer à la 0.7](/insights/hebergement/passer-a-la-0-7/).
 
 ## Compose de production
 
 | Variable | Défaut | Rôle |
 |---|---|---|
 | `ACME_EMAIL` | — | l’adresse de contact pour Let’s Encrypt |
-| `IMAGE` | `eodia-insights:latest` | l’image utilisée pour `api`, `worker`, `web` et `mcp` |
+| `IMAGE` | `eodia-insights:latest` | l’image utilisée pour `server` et `web` (`eodia/insights:0.7.1` pour l’image publiée) |

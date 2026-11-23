@@ -26,13 +26,13 @@
 
 	handle /api/* {
 		# Le copilot et la progression des synchros parlent en SSE : rien ne doit tamponner.
-		reverse_proxy server:4200 {
+		reverse_proxy server:4100 {
 			flush_interval -1
 		}
 	}
 
 	handle /mcp* {
-		reverse_proxy server:4200 {
+		reverse_proxy server:4100 {
 			flush_interval -1
 		}
 	}

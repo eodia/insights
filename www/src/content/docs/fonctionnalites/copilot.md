@@ -157,12 +157,14 @@ Sans clé, le copilot reste désactivé, y compris pour `openai-compatible` : do
 `AI_API_KEY` même si votre serveur n’en vérifie pas.
 :::
 
-:::caution[Un certificat que Node.js ne reconnaît pas]
+:::caution[Un certificat que le serveur ne reconnaît pas]
 Derrière un proxy d’entreprise qui re-signe le trafic, ou devant un serveur interne au certificat
-auto-signé, l’appel au fournisseur échoue sur une erreur de certificat. `AI_PROVIDER_SSL_VERIFY=false`
+auto-signé, l’appel au fournisseur échoue sur une erreur de certificat. Le serveur fait confiance
+aux autorités de certification du système (dans l’image, celles du paquet `ca-certificates` de
+Debian) : y ajouter celle de votre proxy est la voie propre. À défaut, `AI_PROVIDER_SSL_VERIFY=false`
 lève la vérification pour ces appels seulement : Trino, le fournisseur d’identité et le serveur
 d’e-mails gardent la leur. Le trafic reste chiffré, mais l’identité du serveur n’est plus prouvée :
-réservez-le à un réseau que vous maîtrisez. L’API le rappelle au démarrage.
+réservez-le à un réseau que vous maîtrisez. Le serveur le rappelle au démarrage.
 :::
 
 **Administration › Réglages** montre le fournisseur, le modèle, le quota et si la configuration

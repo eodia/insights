@@ -26,8 +26,8 @@ Ce qui le distingue :
 ```
                          ┌──────────────── Caddy (HTTPS) ────────────────┐
   navigateur ───────────►│  /        → web  :3100   (Next.js)            │
-  scripts, SDK ─────────►│  /api/*   → server :4200 (Rust, REST + auth)  │
-  Claude, agents MCP ───►│  /mcp     → server :4200 (MCP Streamable HTTP)│
+  scripts, SDK ─────────►│  /api/*   → server :4100 (Rust, REST + auth)  │
+  Claude, agents MCP ───►│  /mcp     → server :4100 (MCP Streamable HTTP)│
                          └───────────────────────────────────────────────┘
                                           │
           ┌───────────────────────────────┼─────────────────────────────┐
@@ -62,7 +62,7 @@ avec la chaîne GNU (voir [apps/server/README.md](apps/server/README.md)).
 ```bash
 docker compose up -d            # catalogue Postgres :55435, Trino :58080, démo Postgres :55434, démo MongoDB :57017
 pnpm install
-pnpm dev:server                 # serveur :4200 (API, OPA, MCP, file de jobs) — cargo run --release
+pnpm dev:server                 # serveur :4100 (API, OPA, MCP, file de jobs) — cargo run --release
 pnpm --filter @eodia/web dev    # interface :3100
 ```
 
@@ -77,8 +77,8 @@ premier démarrage (une boutique en ligne sur PostgreSQL et un support client su
 | `admin@eodia.local`    | `eodia-insights` | Administrateur : tout                              |
 | `analyste@eodia.local` | `eodia-insights` | Les lignes de sa région seulement, e-mails masqués |
 
-Le serveur MCP est servi par le serveur lui-même, sur `http://localhost:4200/mcp`. Créez un jeton depuis la page **API et MCP** de l'application (surface MCP), puis déclarez le
-serveur dans votre client : Streamable HTTP `http://localhost:4200/mcp` avec l'en-tête
+Le serveur MCP est servi par le serveur lui-même, sur `http://localhost:4100/mcp`. Créez un jeton depuis la page **API et MCP** de l'application (surface MCP), puis déclarez le
+serveur dans votre client : Streamable HTTP `http://localhost:4100/mcp` avec l'en-tête
 `Authorization: Bearer eoi_…`, ou en stdio :
 
 ```json
@@ -87,7 +87,7 @@ serveur dans votre client : Streamable HTTP `http://localhost:4200/mcp` avec l'e
     "eodia-insights": {
       "command": "/chemin/vers/eodia-insights/apps/server/target/release/eodia-mcp",
       "args": ["--stdio"],
-      "env": { "EODIA_URL": "http://localhost:4200", "EODIA_TOKEN": "eoi_…" }
+      "env": { "EODIA_URL": "http://localhost:4100", "EODIA_TOKEN": "eoi_…" }
     }
   }
 }
@@ -151,9 +151,9 @@ du développement. Les fichiers `.env` puis `.env.local` de la racine du dépôt
 | `DEMO_PUBLIC`                                           | `0`                                                  | Démo ouverte à tous : entrée en un clic, connexions, droits et contenu de démo verrouillés ([docs/demo.md](docs/demo.md))                     |
 | `DEMO_PG_HOST` / `DEMO_PG_PORT` / `DEMO_MONGO_URL`      | `localhost` / `55434` / `mongodb://localhost:57017/` | Où répondent les deux bases d'exemple de la démo                                                                                              |
 | `INPROCESS_WORKER`                                      | `1` en dev, `0` en prod                              | Fait tourner la file de jobs dans le serveur (sinon : `eodia-server worker`)                                                                  |
-| `RUST_PORT` / `RUST_HOST`                               | `4200` / `0.0.0.0`                                   | Écoute du serveur (API, OPA, MCP)                                                                                                             |
+| `API_PORT` / `API_HOST`                               | `4100` / `0.0.0.0`                                   | Écoute du serveur (API, OPA, MCP)                                                                                                             |
 | `CATALOG_MIGRATIONS_DIR`                                | —                                                    | Dossier de migrations à lire au lieu de celles embarquées dans le binaire                                                                     |
-| `API_URL`                                               | `http://localhost:4200`                              | Web (au build : relais `/api/*` et `/mcp`) : adresse du serveur                                                                               |
+| `API_URL`                                               | `http://localhost:4100`                              | Web (au build : relais `/api/*` et `/mcp`) : adresse du serveur                                                                               |
 | `EODIA_URL` / `EODIA_TOKEN`                             | —                                                    | `eodia-mcp --stdio` : adresse de l'application et jeton                                                                                       |
 | `HOST_SSO_SECRET`                                       | —                                                    | Secret partagé avec une application hôte : connexion unique par `/api/auth/host`, source posée par `PUT /api/v1/host/source` (voir plus bas) |
 | `HOST_SSO_ISSUER`                                       | `host`                                               | Émetteur (`iss`) des jetons de l'hôte, audience de ceux qu'insights lui envoie                                                                 |
@@ -212,7 +212,7 @@ handle /insights* {
 # Ou le serveur en direct (flux SSE et gros envois sans passer par Next) — préfixe retiré :
 handle /insights/api/* {
   uri strip_prefix /insights
-  reverse_proxy server:4200
+  reverse_proxy server:4100
 }
 handle /insights* {
   reverse_proxy web:3100
@@ -227,11 +227,13 @@ Ne retirez pas le préfixe devant le web : Next l'attend (`basePath`). `PUBLIC_U
 Une image unique (`Dockerfile`, construction en plusieurs étapes : le binaire Rust compilé en
 croisé, puis `next build` en sortie autonome, `standalone`) contient le serveur et le web ;
 l'argument du conteneur choisit le rôle : `server` (API, OPA, MCP sur `/mcp`, et la file de jobs
-avec `INPROCESS_WORKER=1`), `worker` (la file seule), `web`, ou `all` (serveur avec sa file + web
-dans un seul conteneur, sous un petit superviseur).
+avec `INPROCESS_WORKER=1`), `worker` (la file seule), `web`, `mcp` (facultatif : le MCP seul,
+port 4200, devant le serveur d'`API_URL`), ou `all` (serveur avec sa file + web dans un seul
+conteneur, sous un petit superviseur). `api`, le rôle d'avant la 0.7, lance `server` : un compose
+de la 0.6 tourne tel quel (mêmes ports, même `OPA_URL`).
 
 `docker-compose.prod.yml` assemble l'ensemble : PostgreSQL du catalogue, Trino (configuration de
-`docker/trino/etc`, OPA pointé sur `http://server:4200/internal/opa/<secret>`), server, web et
+`docker/trino/etc`, OPA pointé sur `http://server:4100/internal/opa/<secret>`), server, web et
 Caddy en frontal (HTTPS automatique, `docker/Caddyfile`).
 
 ```bash

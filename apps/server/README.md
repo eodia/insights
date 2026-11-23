@@ -7,9 +7,9 @@ Next.js (`apps/web`) lui parle en HTTP ; `packages/contracts` (TypeScript) reste
 web, et son équivalent serde est le crate `contracts`.
 
 ```
-web :3100 ──/api/*, /mcp──► eodia-server :4200 ──► Postgres catalogue (schéma eodia)
+web :3100 ──/api/*, /mcp──► eodia-server :4100 ──► Postgres catalogue (schéma eodia)
                                               └──► Trino (X-Trino-User = la personne)
-client MCP ──/mcp (Bearer eoi_…)──► eodia-server :4200 ──(en mémoire)──► /api/* du même serveur
+client MCP ──/mcp (Bearer eoi_…)──► eodia-server :4100 ──(en mémoire)──► /api/* du même serveur
 Trino ──OPA──► eodia-server /internal/opa/<secret>/{allow,batch,row-filters,column-masks}
 ```
 
@@ -78,7 +78,7 @@ rend `404 Not Found` en texte.
 
 1. joue les migrations du catalogue (`migrate`, sous verrou ; refuse de démarrer si une migration
    scellée a changé) ;
-2. **écoute** (`RUST_HOST:RUST_PORT`, `0.0.0.0:4200`) — avant de parler à Trino, qui interroge
+2. **écoute** (`API_HOST:API_PORT`, `0.0.0.0:4100`) — avant de parler à Trino, qui interroge
    l'OPA pour chaque requête, y compris celles du service ;
 3. charge l'instantané des droits, puis `admin::start` : attend Trino, recrée les catalogues
    Trino manquants, crée l'instance de démonstration (`DEMO=1`, catalogue sans personne) ;
@@ -101,7 +101,7 @@ Prérequis : Rust stable. Sous Windows, sans Visual Studio :
 ```powershell
 cd apps\server
 $env:PATH = "$env:LOCALAPPDATA\mingw64\bin;$env:USERPROFILE\.cargo\bin;$env:PATH"
-cargo run --release -p eodia-server        # écoute sur :4200 (ou `pnpm dev:server` à la racine)
+cargo run --release -p eodia-server        # écoute sur :4100 (ou `pnpm dev:server` à la racine)
 cargo build --release -p eodia-server      # target\release\eodia-server.exe (`pnpm build:server`)
 cargo test --workspace                     # catalogue :55435 et Trino :58080 requis pour les tests d'intégration
 cargo clippy --workspace                   # `pnpm lint:server`
@@ -111,8 +111,8 @@ Cargo écrit sa progression sur stderr : PowerShell peut signaler un échec alor
 bien. Fiez-vous à `Finished` et à `test result`.
 
 Le web relaie `/api/*` et `/mcp` vers `API_URL` (`apps/web/next.config.ts`,
-`http://localhost:4200` par défaut). Trino joint l'OPA par `OPA_URL` (`docker-compose.yml` :
-`http://host.docker.internal:4200/internal/opa/dev-opa-secret`) ; le secret doit être
+`http://localhost:4100` par défaut). Trino joint l'OPA par `OPA_URL` (`docker-compose.yml` :
+`http://host.docker.internal:4100/internal/opa/dev-opa-secret`) ; le secret doit être
 `OPA_SECRET`. Après un changement : `docker compose up -d trino` (Trino ne lit son
 environnement qu'au démarrage), puis vérifiez une requête en analyste (lignes filtrées,
 e-mails masqués).
@@ -121,8 +121,8 @@ En image Docker (`Dockerfile` à la racine), le serveur est construit dans une �
 `rust:slim-bookworm` qui tourne sur la plateforme de la construction et compile **en croisé**
 pour la cible (`x86_64-` / `aarch64-unknown-linux-gnu`, gcc croisé de Debian pour le C de ring
 et de QuickJS) : l'image arm64 ne compile rien sous émulation. Les binaires `eodia-server` et
-`eodia-mcp` sont copiés dans `/usr/local/bin` de l'image finale (rôles `server`, `worker`,
-`all` : voir `docker/entrypoint.sh`).
+`eodia-mcp` sont copiés dans `/usr/local/bin` de l'image finale (rôles `server` — alias `api` —,
+`worker`, `mcp`, `all` : voir `docker/entrypoint.sh`).
 
 ### Migrations du catalogue
 
@@ -150,7 +150,7 @@ calcule).
 
 ### MCP
 
-Le MCP est servi par `eodia-server` sur `/mcp` (même port que l'API) : `http://<hôte>:4200/mcp`
+Le MCP est servi par `eodia-server` sur `/mcp` (même port que l'API) : `http://<hôte>:4100/mcp`
 (ou l'URL publique du web suivie de `/mcp`), en-tête `Authorization: Bearer eoi_…`. Les outils
 appellent l'API **en mémoire** (le routeur, avec le jeton de la personne et
 `x-eodia-surface: mcp`) : mêmes contrôles d'identité, de droits et de Trino qu'en HTTP.
@@ -158,8 +158,8 @@ appellent l'API **en mémoire** (le routeur, avec le jeton de la personne et
 Le binaire `eodia-mcp` sert le même MCP seul, devant une API distante, ou en stdio :
 
 ```powershell
-cargo run --release -p eodia-mcp                                           # http://localhost:4300/mcp, API_URL (défaut :4200)
-$env:EODIA_TOKEN = "eoi_…"; cargo run --release -p eodia-mcp -- --stdio   # stdio, EODIA_URL (défaut :4200)
+cargo run --release -p eodia-mcp                                           # http://localhost:4200/mcp, API_URL (défaut :4100)
+$env:EODIA_TOKEN = "eoi_…"; cargo run --release -p eodia-mcp -- --stdio   # stdio, EODIA_URL (défaut :4100)
 ```
 
 Ressources embarquées (`crates/mcp/assets`) :
@@ -182,12 +182,12 @@ La configuration (`crates/base/src/config.rs`) lit `.env` puis `.env.local` à l
 
 | Variable | Défaut |
 |---|---|
-| `RUST_PORT` / `RUST_HOST` | `4200` / `0.0.0.0` |
+| `API_PORT` / `API_HOST` | `4100` / `0.0.0.0` |
 | `CATALOG_MIGRATIONS_DIR` | aucune : les migrations embarquées |
 | `PUBLIC_URL` / `EODIA_URL` (liens « ouvrir dans eodia » des outils MCP) | vide |
-| `MCP_PORT` / `MCP_HOST` (binaire `eodia-mcp`) | `4300` / `0.0.0.0` |
-| `API_URL` (binaire `eodia-mcp` en HTTP, sinon `EODIA_URL`) | `http://localhost:4200` |
-| `EODIA_URL` / `EODIA_TOKEN` (`eodia-mcp --stdio`) | `http://localhost:4200` / obligatoire |
+| `MCP_PORT` / `MCP_HOST` (binaire `eodia-mcp`) | `4200` / `0.0.0.0` |
+| `API_URL` (binaire `eodia-mcp` en HTTP, sinon `EODIA_URL`) | `http://localhost:4100` |
+| `EODIA_URL` / `EODIA_TOKEN` (`eodia-mcp --stdio`) | `http://localhost:4100` / obligatoire |
 
 ## Tests et vérifications
 
@@ -203,7 +203,7 @@ La configuration (`crates/base/src/config.rs`) lit `.env` puis `.env.local` à l
   `admin` obtient `[16000, 13, "zoe.vincent2518@exemple.fr"]`, `analyste`
   `[1514, 1, "zo•••"]` (filtre de lignes sur la région, e-mail masqué).
 - Banc de non-régression (`bench/`, Node.js) : `node bench\parity.mjs --golden [scénarios…]`
-  rejoue les scénarios `bench/scenarios/*.json` contre ce serveur (`RUST_URL`, défaut `:4200`)
+  rejoue les scénarios `bench/scenarios/*.json` contre ce serveur (`RUST_URL`, défaut `:4100`)
   et les compare aux réponses enregistrées de l'ancien Node (`bench/golden/<scénario>.json` :
   `socle`, `query`, `content`, `sources`, `delegated`). Les étapes dont la réponse dépend du
   moment (contenus récents, compteurs, refus mémorisés de `view-owners`) peuvent s'en écarter

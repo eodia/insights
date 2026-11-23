@@ -26,7 +26,7 @@ queries come naturally.
 
 ## Permissions enforced by the engine
 
-Before each statement, Trino asks the eodia insights API what the person can read: the API
+Before each statement, Trino asks the eodia insights server what the person can read: the server
 mimics an **OPA** (Open Policy Agent) server, with no need to deploy one. It answers which tables
 are visible, which columns are hidden or masked, and which filter to add to each read of a table.
 

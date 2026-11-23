@@ -154,12 +154,14 @@ Without a key, the copilot stays disabled, including for `openai-compatible`: gi
 `AI_API_KEY` a value even if your server does not check it.
 :::
 
-:::caution[A certificate Node.js does not recognise]
+:::caution[A certificate the server does not recognise]
 Behind a corporate proxy that re-signs traffic, or in front of an internal server with a
-self-signed certificate, calls to the provider fail on a certificate error.
+self-signed certificate, calls to the provider fail on a certificate error. The server trusts the
+system's certificate authorities (in the image, those of Debian's `ca-certificates` package):
+adding your proxy's authority there is the clean way. Failing that,
 `AI_PROVIDER_SSL_VERIFY=false` lifts the check for those calls only: Trino, the identity provider
 and the mail server keep theirs. Traffic stays encrypted, but the server's identity is no longer
-proven: keep it to a network you control. The API reminds you of it at startup.
+proven: keep it to a network you control. The server reminds you of it at startup.
 :::
 
 **Administration › Settings** shows the provider, the model, the

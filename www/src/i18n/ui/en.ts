@@ -548,7 +548,7 @@ export default {
 		title: 'Your data never leaves',
 		titleAccent: 'your server.',
 		lede: 'One Docker image, one Compose file: PostgreSQL for the catalog, Trino, the app, and Caddy for HTTPS. The first screen creates the admin account.',
-		points: ['Automatic HTTPS with Caddy', 'One image, five roles: api, web, worker, mcp, all', 'Sealed, replayable catalog migrations'],
+		points: ['Automatic HTTPS with Caddy', 'One image, five roles: server, web, worker, mcp, all', 'Sealed, replayable catalog migrations'],
 		cta: 'Installation guide',
 	},
 

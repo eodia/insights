@@ -145,7 +145,7 @@ export const MCP_TOOLS: readonly McpTool[] = [
  * shares the application's address, under `/mcp`.
  */
 export function mcpUrl(): string {
-  if (typeof window === 'undefined') return 'http://localhost:4200/mcp'
+  if (typeof window === 'undefined') return 'http://localhost:4100/mcp'
   const { protocol, hostname, port, origin } = window.location
-  return port === '3100' ? `${protocol}//${hostname}:4200/mcp` : `${origin}${BASE_PATH}/mcp`
+  return port === '3100' ? `${protocol}//${hostname}:4100/mcp` : `${origin}${BASE_PATH}/mcp`
 }

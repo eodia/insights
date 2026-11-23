@@ -27,8 +27,8 @@ requêtes **inter-bases** sont naturelles.
 
 ## Les permissions appliquées par le moteur
 
-Avant chaque instruction, Trino demande à l’API d’eodia insights ce que la personne peut lire :
-l’API imite un serveur **OPA** (Open Policy Agent), sans qu’il faille en déployer un. Elle
+Avant chaque instruction, Trino demande au serveur d’eodia insights ce que la personne peut lire :
+le serveur imite un serveur **OPA** (Open Policy Agent), sans qu’il faille en déployer un. Il
 répond quelles tables sont visibles, quelles colonnes sont cachées ou masquées, et quel filtre
 ajouter à chaque lecture d’une table.
 

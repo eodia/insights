@@ -5,12 +5,12 @@
 # (`docker run eodia-insights server`, voir docker/entrypoint.sh).
 #
 #   docker build -t eodia-insights .
-#   docker build --build-arg API_URL=http://server:4200 -t eodia-insights .
+#   docker build --build-arg API_URL=http://server:4100 -t eodia-insights .
 #   docker buildx build --platform linux/amd64,linux/arm64 -t eodia/insights:x.y.z --push .
 #
 # API_URL est lu par next.config.ts AU BUILD : les rewrites `/api/*` et `/mcp` de Next y sont
 # figés. Derrière Caddy (docker-compose.prod.yml), `/api/*` et `/mcp` vont directement au
-# serveur et ce relais ne sert pas ; en mode `all`, le serveur est sur 127.0.0.1:4200 (la valeur
+# serveur et ce relais ne sert pas ; en mode `all`, le serveur est sur 127.0.0.1:4100 (la valeur
 # par défaut).
 #
 # Multi-architecture sans émulation pour ce qui coûte : le serveur est compilé en croisé
@@ -81,7 +81,7 @@ RUN --mount=type=cache,id=eodia-pnpm-store,target=/pnpm/store \
 FROM deps AS build
 COPY packages/ packages/
 COPY apps/web/ apps/web/
-ARG API_URL=http://127.0.0.1:4200
+ARG API_URL=http://127.0.0.1:4100
 ARG PUBLIC_URL=http://localhost:3100
 ENV API_URL=${API_URL}
 ENV PUBLIC_URL=${PUBLIC_URL}
@@ -109,7 +109,7 @@ RUN set -eu; \
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
-    RUST_PORT=4200 \
+    API_PORT=4100 \
     WEB_PORT=3100
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates tini \
@@ -118,6 +118,6 @@ WORKDIR /app
 COPY --from=server /out/ /usr/local/bin/
 COPY --from=build --chown=node:node /out/ /app/
 USER node
-EXPOSE 3100 4200
+EXPOSE 3100 4100
 ENTRYPOINT ["/usr/bin/tini", "--", "/app/docker/entrypoint.sh"]
 CMD ["all"]

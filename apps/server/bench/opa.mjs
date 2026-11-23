@@ -21,7 +21,7 @@ export async function opaSamples() {
   ]
 }
 const isMain = process.argv[1]?.endsWith('opa.mjs')
-const RUST = process.env.RUST_URL ?? 'http://localhost:4200'
+const RUST = process.env.RUST_URL ?? 'http://localhost:4100'
 if (isMain) {
   let failures = 0
   for (const [kind, input] of await opaSamples()) {

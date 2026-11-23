@@ -8,8 +8,9 @@ ou votre propre agent y découvrent vos sources, lisent vos métriques et vos qu
 écrivent du SQL Trino — **en lecture seule**, sous les droits du jeton. Un seul outil écrit :
 `save_question`, qui garde un résultat comme question.
 
-Le serveur ne détient **aucun secret** et ne lit jamais les données lui-même : il relaie le
-jeton de chaque appel à l’[API REST](/insights/integrations/api-rest/), donc à Trino et à ses
+Le serveur MCP fait partie du serveur d’eodia insights, sur le chemin `/mcp` : il ne détient
+**aucun secret** et ne lit jamais les données lui-même. Chaque appel passe, avec le jeton de
+l’appelant, par l’[API REST](/insights/integrations/api-rest/), donc par Trino et ses
 permissions. Il sert plusieurs personnes à la fois, chacune avec son jeton.
 
 ## Créer un jeton
@@ -25,7 +26,8 @@ Le serveur parle **Streamable HTTP**, sans session, sur `POST /mcp` :
 | Contexte | Adresse |
 |---|---|
 | Production (derrière Caddy) | `https://bi.exemple.fr/mcp` |
-| Développement | `http://localhost:4200/mcp` (`pnpm --filter @eodia/mcp dev`) |
+| Image en mode `all`, sans proxy | `http://hote:3100/mcp` (l’interface relaie au serveur) ou `http://hote:4100/mcp` |
+| Développement | `http://localhost:4100/mcp` (`pnpm dev:server`) |
 
 Chaque requête porte l’en-tête `Authorization: Bearer eoi_…`. Pour un client qui accepte une
 configuration HTTP (Cursor, VS Code…) :
@@ -64,20 +66,38 @@ Avec **Claude Desktop**, par la passerelle `mcp-remote` (`claude_desktop_config.
 ```
 
 Le serveur accepte les appels de toute origine (le jeton voyage dans un en-tête, jamais dans un
-cookie), ce qui permet aux inspecteurs MCP dans le navigateur de le joindre. `GET /health`
-répond sans jeton.
+cookie), ce qui permet aux inspecteurs MCP dans le navigateur de le joindre. Pour vérifier qu’il
+répond, `GET /api/health` suffit : `/mcp` vit dans le même processus.
 
 ## En stdio
 
-Pour un client qui lance le serveur lui-même, depuis un clone du dépôt, avec l’option
-`--stdio`. L’adresse de l’application et le jeton passent par l’environnement :
+Pour un client qui lance le serveur lui-même, le binaire `eodia-mcp` prend l’option `--stdio`.
+Il est livré dans l’image (`/usr/local/bin/eodia-mcp`) et se compile depuis un clone du dépôt
+(`cargo build --release -p eodia-mcp` dans `apps/server`, qui le dépose dans
+`apps/server/target/release/`). L’adresse de l’application et le jeton passent par
+l’environnement :
 
 ```json
 {
   "mcpServers": {
     "eodia-insights": {
-      "command": "npx",
-      "args": ["tsx", "/chemin/vers/eodia-insights/apps/mcp/src/server.ts", "--stdio"],
+      "command": "/chemin/vers/eodia-insights/apps/server/target/release/eodia-mcp",
+      "args": ["--stdio"],
+      "env": { "EODIA_URL": "https://bi.exemple.fr", "EODIA_TOKEN": "eoi_…" }
+    }
+  }
+}
+```
+
+Sans compiler, l’image publiée fait l’affaire :
+
+```json
+{
+  "mcpServers": {
+    "eodia-insights": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i", "-e", "EODIA_URL", "-e", "EODIA_TOKEN",
+               "--entrypoint", "eodia-mcp", "eodia/insights:0.7.1", "--stdio"],
       "env": { "EODIA_URL": "https://bi.exemple.fr", "EODIA_TOKEN": "eoi_…" }
     }
   }
@@ -88,6 +108,12 @@ Pour un client qui lance le serveur lui-même, depuis un clone du dépôt, avec 
 |---|---|---|
 | `EODIA_URL` | `http://localhost:4100` | l’adresse de l’application (l’API est sous `/api`) |
 | `EODIA_TOKEN` | — | le jeton ; sans lui, le serveur refuse de démarrer |
+
+Sans `--stdio`, `eodia-mcp` sert le MCP seul en HTTP, sur `MCP_HOST`:`MCP_PORT` (défaut
+`0.0.0.0:4200`, le port du MCP des versions antérieures), en relayant à l’API d’`API_URL` (défaut
+`http://localhost:4100`) ; il répond alors aussi à `GET /health`. C’est ce que lance le rôle
+`mcp` de l’image (`docker run eodia-insights mcp`). Cette disposition, facultative, n’est utile
+que pour séparer le MCP du serveur — ou pour garder tel quel un compose d’avant la 0.7.
 
 ## Les douze outils
 
@@ -139,4 +165,4 @@ Montre-moi les commandes par mois et par statut, en barres empilées.
 - **Il perd l’accès aussitôt** que le jeton est révoqué.
 
 Ses requêtes apparaissent dans l’[historique](/insights/fonctionnalites/questions/#lhistorique-des-requêtes)
-du propriétaire du jeton, avec l’origine « API » : le serveur MCP passe par l’API REST.
+du propriétaire du jeton, avec l’origine « API » : le MCP passe par l’API REST.

@@ -10,16 +10,16 @@ eodia insights repose sur quelques décisions, fixées dans
 
 ```text
                          ┌──────────────── Caddy (HTTPS) ────────────────┐
-  navigateur ───────────►│  /        → web  :3100   (Next.js)            │
-  scripts, SDK ─────────►│  /api/*   → api  :4100   (Hono, REST + auth)  │
-  Claude, agents MCP ───►│  /mcp     → mcp  :4200   (MCP Streamable HTTP)│
+  navigateur ───────────►│  /        → web    :3100  (Next.js)           │
+  scripts, SDK ─────────►│  /api/*   → server :4100  (REST + auth)       │
+  Claude, agents MCP ───►│  /mcp     → server :4100  (MCP Streamable)    │
                          └───────────────────────────────────────────────┘
                                           │
           ┌───────────────────────────────┼─────────────────────────────┐
           ▼                               ▼                             ▼
   ┌───────────────┐   requêtes   ┌─────────────────┐  connecteurs  ┌──────────────┐
-  │ api / worker  │─────────────►│      Trino      │──────────────►│ vos bases :  │
-  │ @eodia/core   │◄─────────────│ (moteur unique) │               │ PG, MySQL,   │
+  │ server :4100  │─────────────►│      Trino      │──────────────►│ vos bases :  │
+  │ Rust (+ jobs) │◄─────────────│ (moteur unique) │               │ PG, MySQL,   │
   └───────┬───────┘  OPA : allow,└─────────────────┘               │ SQL Server,  │
           │          filtres de ligne,                             │ Oracle,      │
           │          masques de colonne                            │ Snowflake,   │
@@ -32,25 +32,27 @@ eodia insights repose sur quelques décisions, fixées dans
 
 | Composant | Rôle |
 |---|---|
-| **web** | l’interface Next.js ; ne parle qu’HTTP à l’API, ne touche jamais aux données |
-| **api** | le REST `/api/v1`, l’authentification, les pages publiques, et l’endpoint OPA appelé par Trino |
-| **worker** | la file de jobs : synchronisations, scan des valeurs, préchauffage ; dans l’API en développement |
-| **mcp** | le serveur MCP ; ne détient aucun secret, relaie le jeton de chaque appel à l’API |
+| **web** | l’interface Next.js ; ne parle qu’HTTP au serveur, ne touche jamais aux données |
+| **server** | un binaire Rust, `eodia-server`, sur le port 4100 : le REST `/api/v1`, l’authentification, les pages publiques, l’endpoint OPA appelé par Trino et le MCP sur `/mcp`, qui ne détient aucun secret et appelle l’API sous le jeton de chaque appel |
+| **worker** | la file de jobs : synchronisations, scan des valeurs, préchauffage, abonnements ; dans le serveur en développement et dans le compose de production (`INPROCESS_WORKER=1`), ou à part (rôle `worker`) |
 | **Trino** | le moteur unique d’exécution, sans état |
 | **PostgreSQL** | le catalogue de l’application |
 
-Le code est un monorepo TypeScript. `@eodia/core` porte la logique métier (authentification,
-droits, catalogue, requêtes, copilot, synchronisation, jobs) ; `@eodia/compiler` traduit une
-question de l’éditeur visuel et une règle de lignes en SQL Trino ; `@eodia/engine` parle à Trino ;
-`@eodia/drivers` porte les pilotes natifs ; `@eodia/contracts` les types et schémas partagés, d’où
-vient l’OpenAPI. Les applications (`apps/api`, `apps/web`, `apps/worker`, `apps/mcp`) sont des
-adaptateurs, et l’interface ne dépend jamais du noyau.
+Le serveur est un espace de travail Rust (`apps/server`), découpé en crates : `base` (configuration,
+identité, droits, endpoint OPA, Trino, catalogue, jobs), `query` (le compilateur, l’exécution sur
+Trino, le cache), `sources` (connexions, catalogues Trino, synchronisation), `content`
+(questions, tableaux de bord, dossiers…), `admin` (authentification, personnes, groupes, droits),
+`delivery` (abonnements, alertes, partages, intégrations signées), `ai` (copilot), `mcp` et
+`contracts` ; le crate `server` les assemble dans `eodia-server`. L’interface (`apps/web`,
+Next.js) est un adaptateur qui ne dépend jamais du serveur autrement que par HTTP ; les types et
+schémas qu’ils partagent vivent dans `packages/contracts`.
 
 ## Trino, moteur unique
 
 Toute requête d’une personne — éditeur visuel, SQL, carte, copilot, API, MCP — est exécutée par
-Trino. Les pilotes natifs des sept moteurs ne servent qu’à l’administration : tester une
-connexion, lire les clés, commentaires et volumes que Trino ne donne pas.
+Trino. Les pilotes natifs ne servent qu’à l’administration : tester une connexion, lire les clés,
+commentaires et volumes que Trino ne donne pas. Oracle n’en a pas : son dictionnaire est lu par
+le connecteur de Trino lui-même, sans client Oracle à installer.
 
 Chaque source est un **catalogue dynamique** (`CREATE CATALOG … USING …`). Trino tourne avec
 `catalog.store=memory` : **l’application est la source de vérité**. Elle garde la configuration
@@ -58,12 +60,12 @@ et les secrets des sources, et recrée les catalogues quand Trino redémarre.
 
 ## Le trajet d’une requête
 
-1. Une personne lance une question. L’API la compile en **SQL Trino** : l’éditeur visuel par
-   `@eodia/compiler`, le SQL tel quel après substitution des variables — chaque valeur devenant un
-   littéral échappé.
-2. L’API envoie l’instruction à Trino avec `X-Trino-User` = **l’identifiant de la personne**
+1. Une personne lance une question. Le serveur la compile en **SQL Trino** : l’éditeur visuel par
+   le compilateur du crate `query`, le SQL tel quel après substitution des variables — chaque
+   valeur devenant un littéral échappé.
+2. Le serveur envoie l’instruction à Trino avec `X-Trino-User` = **l’identifiant de la personne**
    (ou, pour une intégration signée, celui d’un visiteur virtuel).
-3. Avant d’exécuter, Trino interroge l’endpoint OPA de l’API,
+3. Avant d’exécuter, Trino interroge l’endpoint OPA du serveur,
    `/internal/opa/<secret>/…` :
 
    | Endpoint | Question de Trino | Réponse |
@@ -75,13 +77,13 @@ et les secrets des sources, et recrée les catalogues quand Trino redémarre.
 
 4. Trino exécute la requête réécrite — tables interdites invisibles, colonnes cachées absentes,
    filtres de ligne ajoutés, masques posés — et renvoie le résultat.
-5. L’API le met en cache sous une clé qui comprend l’empreinte des droits de la personne, et
+5. Le serveur le met en cache sous une clé qui comprend l’empreinte des droits de la personne, et
    l’inscrit dans l’historique.
 
-Il n’y a pas de serveur OPA à déployer : l’API **imite** ses réponses, à partir d’un instantané
-des permissions en mémoire. Les décisions viennent toutes d’un module pur et testé,
-`packages/core/src/access/decide.ts`, que l’endpoint OPA, le compilateur, le copilot et
-l’interface interrogent de la même façon.
+Il n’y a pas de serveur OPA à déployer : le serveur d’eodia insights **imite** ses réponses, à
+partir d’un instantané des permissions en mémoire. Les décisions viennent toutes d’un module pur
+et testé, `apps/server/crates/base/src/decide.rs`, que l’endpoint OPA, le compilateur, le copilot
+et l’interface (par l’API) interrogent de la même façon.
 
 ## La sécurité
 
@@ -106,19 +108,22 @@ l’interface interrogent de la même façon.
 - **Un journal d’audit** des actions sensibles.
 
 :::note[L’ordre de démarrage]
-Trino demande l’autorisation à l’API pour **toute** instruction, celles de l’application
-comprises. L’API ouvre donc le catalogue (`prepare()`), se met à écouter, et seulement ensuite
-parle à Trino (`start()`) pour recréer les catalogues.
+Trino demande l’autorisation au serveur pour **toute** instruction, celles de l’application
+comprises. Le serveur applique donc les migrations du catalogue, se met à écouter, et seulement
+ensuite parle à Trino pour recréer les catalogues. C’est aussi pourquoi l’`OPA_URL` de Trino doit
+viser le serveur (`http://server:4100/internal/opa/<secret>` dans le compose) : s’il ne le joint
+pas, toute requête échoue sur « Failed to query OPA backend ».
 :::
 
 ## Le catalogue et ses migrations
 
 Le catalogue est une base PostgreSQL, dans le schéma `DATABASE_SCHEMA` (`eodia` par
 défaut). Il change par **migrations numérotées**, dans
-`packages/catalog-schema/migrations/` : `0001_catalogue.sql`, puis les suivantes.
+`apps/server/migrations/` : `0001_catalogue.sql`, puis les suivantes. Elles sont intégrées au
+binaire à la compilation.
 
-- Au démarrage, l’API — ou le worker, le premier des deux — applique les migrations en attente,
-  chacune dans sa transaction, sous un verrou qui écarte les autres processus.
+- Au démarrage, le serveur — ou le worker, le premier des deux — applique les migrations en
+  attente, chacune dans sa transaction, sous un verrou qui écarte les autres processus.
 - Chaque migration appliquée est enregistrée avec sa **somme de contrôle**. Si un fichier déjà
   appliqué a changé, l’instance refuse de démarrer (`CATALOG_CHECKSUM_MISMATCH`).
 - À la publication d’une version, les migrations sont **scellées** dans `sealed.json` : une
@@ -126,9 +131,10 @@ défaut). Il change par **migrations numérotées**, dans
 
 ```bash
 pnpm catalog new ajout_des_rappels   # crée NNNN_ajout_des_rappels.sql
-pnpm catalog status                  # scellée ou non, appliquée ou non
+pnpm catalog status                  # scellée ou non
 pnpm catalog seal 0.2.0              # à la publication : fige les migrations non scellées
 pnpm catalog check [--release]       # échoue si une migration scellée a changé
+eodia-server catalog                 # appliquée ou non, sur la base de DATABASE_URL
 ```
 
 Une migration s’écrit **rejouable** (`IF NOT EXISTS`) : une installation mise à jour doit valoir

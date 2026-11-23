@@ -11,7 +11,7 @@ This image holds every part of eodia insights; the container's argument picks wh
 
 - the **interface**, on port `3100`: questions, dashboards, the copilot and all of the
   administration;
-- the **server**, on port `4200`, a single Rust binary: REST `/api/v1`, sign-in, public pages,
+- the **server**, on port `4100`, a single Rust binary: REST `/api/v1`, sign-in, public pages,
   the internal endpoint Trino asks before every query, the MCP server on `/mcp`, and the job
   queue (schema syncs, value scans, dashboard warm-up).
 
@@ -106,10 +106,10 @@ configs:
   trino-access-control:
     content: |
       access-control.name=opa
-      opa.policy.uri=http://insights:4200/internal/opa/${OPA_SECRET}/allow
-      opa.policy.batched-uri=http://insights:4200/internal/opa/${OPA_SECRET}/batch
-      opa.policy.row-filters-uri=http://insights:4200/internal/opa/${OPA_SECRET}/row-filters
-      opa.policy.batch-column-masking-uri=http://insights:4200/internal/opa/${OPA_SECRET}/column-masks
+      opa.policy.uri=http://insights:4100/internal/opa/${OPA_SECRET}/allow
+      opa.policy.batched-uri=http://insights:4100/internal/opa/${OPA_SECRET}/batch
+      opa.policy.row-filters-uri=http://insights:4100/internal/opa/${OPA_SECRET}/row-filters
+      opa.policy.batch-column-masking-uri=http://insights:4100/internal/opa/${OPA_SECRET}/column-masks
 
 volumes:
   catalog-data:
@@ -153,7 +153,7 @@ yourself, the repository ships `docker-compose.demo.yml`; see
 |               |                                                                                                       |
 | ------------- | ----------------------------------------------------------------------------------------------------- |
 | Architectures | `linux/amd64`, `linux/arm64`                                                                          |
-| Ports         | `3100` the interface · `4200` the server (API and MCP)                                                |
+| Ports         | `3100` the interface · `4100` the server (API and MCP)                                                |
 | Volume        | none: everything lives in the catalog database, nothing in the container                              |
 | Command       | none (`all`): the server and the interface · `server`, `web` or `worker`: one role alone              |
 | User          | `node`, unprivileged, under `tini`                                                                    |
@@ -167,11 +167,14 @@ and `/mcp` to the server.
 
 | Command         | Port       | What it runs                                                                                 |
 | --------------- | ---------- | -------------------------------------------------------------------------------------------- |
-| `all` (default) | 3100, 4200 | `server` (with its job queue) and `web` in one container                                     |
-| `server`        | 4200       | REST `/api/v1`, sign-in, public pages, the endpoint Trino asks, MCP on `/mcp`; the job queue with `INPROCESS_WORKER=1` |
+| `all` (default) | 3100, 4100 | `server` (with its job queue) and `web` in one container                                     |
+| `server`        | 4100       | REST `/api/v1`, sign-in, public pages, the endpoint Trino asks, MCP on `/mcp`; the job queue with `INPROCESS_WORKER=1` |
 | `web`           | 3100       | the Next.js interface                                                                        |
 | `worker`        | —          | the job queue alone; several workers can run together                                        |
+| `mcp`           | 4200       | optional: MCP alone (`MCP_PORT`) in front of the server at `API_URL`; the server already serves `/mcp` |
 
+`api`, the server's role before 0.7, still starts `server`: a Compose file written for 0.6 runs
+unchanged (same ports, same Trino `OPA_URL`).
 ### Tags
 
 | Tag      | Tracks                               |
@@ -249,9 +252,9 @@ Good to know, for this layout or your own:
 - **Never expose `/internal/*`.** Only Trino calls it, on the private network; the bundled
   Caddyfile answers 404.
 - **No buffering on `/api/*` and `/mcp`**: the copilot and sync progress use server-sent events.
-- **The interface's `/api/*` relay is fixed at build time** (`http://127.0.0.1:4200`, which suits
+- **The interface's `/api/*` relay is fixed at build time** (`http://127.0.0.1:4100`, which suits
   `all` mode). Behind the bundled Caddy, `/api/*` goes straight to the server. For any other
-  layout, build your own: `docker build --build-arg API_URL=http://server:4200 -t my-insights .`
+  layout, build your own: `docker build --build-arg API_URL=http://server:4100 -t my-insights .`
 
 To upgrade:
 

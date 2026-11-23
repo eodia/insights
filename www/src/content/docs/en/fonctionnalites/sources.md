@@ -65,7 +65,8 @@ left empty in the edit form, they keep their value.
 the connection form.
 
 1. **Test connection** tries the engine's **native driver**. Native drivers are used only for
-   this and for introspection: no data query ever goes through them.
+   this and for introspection: no data query ever goes through them. Oracle has none: the test
+   creates a temporary Trino catalog, lists its schemas, then removes it.
 2. **Add and sync** tests again, creates the catalog in Trino
    (`CREATE CATALOG … USING …`), saves the source, then starts the sync. A source
    that Trino refuses to open is not saved.
@@ -127,7 +128,9 @@ several tables are read at once (`SYNC_CONCURRENCY`), and each query has its own
 **skipped this time**: it keeps what was known about it, and the report names it. Once a column
 of a table has run past the time limit, the other columns of that table wait for the next sync.
 
-On **Oracle**, whose dictionary (`ALL_*`) is slow on a large database, the native driver reads
+On **Oracle**, whose dictionary (`ALL_*`) is slow on a large database, introspection — read
+through Trino's Oracle connector, in the source's catalog, with no Oracle client to install —
+reads
 only the synced schemas, and reads its five parts at once, each with its own time limit: tables,
 columns, comments, primary keys and foreign keys. A part that is too slow is the only one
 skipped. On the Trino side, the case-insensitive name mapping is cached for 10 minutes instead

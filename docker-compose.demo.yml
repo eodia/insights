@@ -34,7 +34,7 @@ x-app: &app
   build:
     context: .
     args:
-      API_URL: http://server:4200
+      API_URL: http://server:4100
       PUBLIC_URL: ${PUBLIC_URL:-https://${DOMAIN:?DOMAIN manquant}}
   restart: unless-stopped
   environment: &app-env
@@ -120,7 +120,7 @@ services:
     restart: unless-stopped
     environment:
       CATALOG_MANAGEMENT: dynamic
-      OPA_URL: http://server:4200/internal/opa/${OPA_SECRET:?OPA_SECRET manquant}
+      OPA_URL: http://server:4100/internal/opa/${OPA_SECRET:?OPA_SECRET manquant}
     volumes:
       - ./docker/trino/etc/config.properties:/etc/trino/config.properties:ro
       - ./docker/trino/etc/access-control.properties:/etc/trino/access-control.properties:ro
@@ -141,7 +141,7 @@ services:
           "CMD",
           "node",
           "-e",
-          "fetch('http://127.0.0.1:4200/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+          "fetch('http://127.0.0.1:4100/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
         ]
       interval: 10s
       start_period: 30s
@@ -152,7 +152,7 @@ services:
     command: ["web"]
     environment:
       <<: *app-env
-      API_URL: http://server:4200
+      API_URL: http://server:4100
     depends_on:
       server: { condition: service_healthy }
 

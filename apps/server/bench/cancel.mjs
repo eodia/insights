@@ -1,5 +1,5 @@
 // Annulation sur la passerelle : par la route /api/v1/query/cancel, puis par la déconnexion du client.
-const RUST = 'http://127.0.0.1:4200', TRINO = 'http://localhost:58080'
+const RUST = 'http://127.0.0.1:4100', TRINO = 'http://localhost:58080'
 const r = await fetch(RUST + '/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'admin@eodia.local', password: 'eodia-insights' }) })
 const cookie = r.headers.getSetCookie()[0].split(';')[0]
 const me = await (await fetch(RUST + '/api/v1/me', { headers: { cookie } })).json()

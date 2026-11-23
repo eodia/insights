@@ -65,7 +65,8 @@ laissés vides dans le formulaire de modification, ils gardent leur valeur.
 **Sources de données › Ajouter une source**, puis le moteur et le formulaire de connexion.
 
 1. **Tester la connexion** essaie le **pilote natif** du moteur. Les pilotes natifs ne servent
-   qu’à cela et à l’introspection : aucune requête de données ne passe par eux.
+   qu’à cela et à l’introspection : aucune requête de données ne passe par eux. Oracle n’en a
+   pas : le test crée un catalogue Trino temporaire, y liste les schémas, puis le retire.
 2. **Ajouter et synchroniser** teste à nouveau, crée le catalogue dans Trino
    (`CREATE CATALOG … USING …`), enregistre la source, puis lance la synchronisation. Une source
    que Trino refuse d’ouvrir n’est pas enregistrée.
@@ -128,7 +129,9 @@ tables sont lues en même temps (`SYNC_CONCURRENCY`) et chaque requête a son pr
 d’une table dépasse le délai, les autres colonnes de cette table attendent la synchronisation
 suivante.
 
-Sur **Oracle**, dont le dictionnaire (`ALL_*`) est lent sur une grosse base, le pilote natif ne lit
+Sur **Oracle**, dont le dictionnaire (`ALL_*`) est lent sur une grosse base, l’introspection — lue
+par le connecteur Oracle de Trino, dans le catalogue de la source, sans client Oracle à installer —
+ne lit
 que les schémas synchronisés, et lit en même temps, chacune avec son propre délai, ses cinq
 parties : tables, colonnes, commentaires, clés primaires et clés étrangères. Une partie trop lente
 est seule sautée. Côté Trino, la correspondance des noms sans tenir compte de la casse est gardée

@@ -1,6 +1,5 @@
-//! Configuration : mêmes variables d'environnement, mêmes valeurs par défaut que l'API Node
-//! (`packages/core/src/config.ts`, `env.ts`), plus celles propres au serveur Rust (`RUST_PORT`,
-//! `RUST_HOST`, `CATALOG_MIGRATIONS_DIR`). Les fichiers `.env` puis `.env.local`
+//! Configuration : mêmes variables d'environnement, mêmes valeurs par défaut que l'ancienne API
+//! Node (dont `API_PORT`/`API_HOST`, port 4100), plus `CATALOG_MIGRATIONS_DIR`. Les fichiers `.env` puis `.env.local`
 //! de la racine du dépôt sont lus sans jamais écraser une variable déjà présente.
 
 use sha2::{Digest, Sha256};
@@ -282,8 +281,9 @@ pub fn load_from(get: impl Fn(&str) -> Option<String>, _root: Option<&Path>) -> 
     let migrations_dir = env("CATALOG_MIGRATIONS_DIR").map(PathBuf::from);
 
     Config {
-        port: or("RUST_PORT", "4200").parse().unwrap_or(4200),
-        host: or("RUST_HOST", "0.0.0.0"),
+        // Même port et mêmes noms que l'API Node d'avant la 0.7 ; `RUST_*` (0.7.0) restent acceptés.
+        port: env("API_PORT").or_else(|| env("RUST_PORT")).and_then(|p| p.parse().ok()).unwrap_or(4100),
+        host: env("API_HOST").or_else(|| env("RUST_HOST")).unwrap_or_else(|| "0.0.0.0".into()),
         migrations_dir,
         dev,
         database_url: or("DATABASE_URL", "postgres://eodia:eodia@localhost:55435/eodia"),

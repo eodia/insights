@@ -8,8 +8,9 @@ or your own agent can discover your sources, read your metrics and questions, an
 write Trino SQL — **read-only**, with the token's permissions. Only one tool writes:
 `save_question`, which keeps a result as a question.
 
-The server holds **no secret** and never reads the data itself: it relays each call's
-token to the [REST API](/insights/en/integrations/api-rest/), and therefore to Trino and its
+The MCP server is part of the eodia insights server, on the `/mcp` path: it holds **no secret**
+and never reads the data itself. Each call goes, with the caller's token, through the
+[REST API](/insights/en/integrations/api-rest/), and therefore through Trino and its
 permissions. It serves several people at once, each with their own token.
 
 ## Creating a token
@@ -25,7 +26,8 @@ The server speaks **Streamable HTTP**, stateless, on `POST /mcp`:
 | Context | Address |
 |---|---|
 | Production (behind Caddy) | `https://bi.example.com/mcp` |
-| Development | `http://localhost:4200/mcp` (`pnpm --filter @eodia/mcp dev`) |
+| Image in `all` mode, without a proxy | `http://host:3100/mcp` (the interface relays to the server) or `http://host:4100/mcp` |
+| Development | `http://localhost:4100/mcp` (`pnpm dev:server`) |
 
 Each request carries the `Authorization: Bearer eoi_…` header. For a client that accepts an
 HTTP configuration (Cursor, VS Code…):
@@ -64,20 +66,38 @@ With **Claude Desktop**, through the `mcp-remote` bridge (`claude_desktop_config
 ```
 
 The server accepts calls from any origin (the token travels in a header, never in a
-cookie), which lets in-browser MCP inspectors reach it. `GET /health`
-responds without a token.
+cookie), which lets in-browser MCP inspectors reach it. To check that it answers,
+`GET /api/health` is enough: `/mcp` lives in the same process.
 
 ## Over stdio
 
-For a client that launches the server itself, from a clone of the repository, with the
-`--stdio` option. The application address and the token are passed through the environment:
+For a client that launches the server itself, the `eodia-mcp` binary takes the `--stdio` option.
+It ships in the image (`/usr/local/bin/eodia-mcp`) and can be compiled from a clone of the
+repository (`cargo build --release -p eodia-mcp` in `apps/server`, which puts it in
+`apps/server/target/release/`). The application address and the token are passed through the
+environment:
 
 ```json
 {
   "mcpServers": {
     "eodia-insights": {
-      "command": "npx",
-      "args": ["tsx", "/path/to/eodia-insights/apps/mcp/src/server.ts", "--stdio"],
+      "command": "/path/to/eodia-insights/apps/server/target/release/eodia-mcp",
+      "args": ["--stdio"],
+      "env": { "EODIA_URL": "https://bi.example.com", "EODIA_TOKEN": "eoi_…" }
+    }
+  }
+}
+```
+
+Without compiling, the published image does the job:
+
+```json
+{
+  "mcpServers": {
+    "eodia-insights": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i", "-e", "EODIA_URL", "-e", "EODIA_TOKEN",
+               "--entrypoint", "eodia-mcp", "eodia/insights:0.7.1", "--stdio"],
       "env": { "EODIA_URL": "https://bi.example.com", "EODIA_TOKEN": "eoi_…" }
     }
   }
@@ -88,6 +108,12 @@ For a client that launches the server itself, from a clone of the repository, wi
 |---|---|---|
 | `EODIA_URL` | `http://localhost:4100` | the application address (the API is under `/api`) |
 | `EODIA_TOKEN` | — | the token; without it, the server refuses to start |
+
+Without `--stdio`, `eodia-mcp` serves MCP alone over HTTP, on `MCP_HOST`:`MCP_PORT` (default
+`0.0.0.0:4200`, the MCP port of earlier versions), relaying to the API at `API_URL` (default
+`http://localhost:4100`); it then also answers `GET /health`. This is what the image's `mcp` role
+runs (`docker run eodia-insights mcp`). This optional layout is only useful to run MCP apart from
+the server — or to keep a pre-0.7 compose file as it is.
 
 ## The twelve tools
 
@@ -138,4 +164,4 @@ Show me the orders by month and by status, as stacked bars.
 - **It loses access immediately** when the token is revoked.
 
 Its queries appear in the token owner's [history](/insights/en/fonctionnalites/questions/#query-history),
-with the origin "API": the MCP server goes through the REST API.
+with the origin "API": MCP goes through the REST API.

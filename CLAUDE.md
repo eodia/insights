@@ -5,9 +5,9 @@ BI open source (AGPL-3.0-or-later) : toute requête passe par **Trino** ; les pe
 ## Lancer en développement
 
 - `docker compose up -d` (catalogue Postgres :55435, Trino :58080, démo Postgres :55434, démo MongoDB :57017).
-- `cargo run --release -p eodia-server` dans `apps/server` (ou `pnpm dev:server` : serveur :4200, API + OPA + MCP sur `/mcp` + file de jobs dans le processus) puis `pnpm --filter @eodia/web dev` (web :3100, relais `/api/*` et `/mcp` vers `API_URL`, `http://localhost:4200` par défaut). Sous Windows : chaîne GNU, `%LOCALAPPDATA%\mingw64\bin` en tête du PATH.
+- `cargo run --release -p eodia-server` dans `apps/server` (ou `pnpm dev:server` : serveur :4100, API + OPA + MCP sur `/mcp` + file de jobs dans le processus) puis `pnpm --filter @eodia/web dev` (web :3100, relais `/api/*` et `/mcp` vers `API_URL`, `http://localhost:4100` par défaut). Sous Windows : chaîne GNU, `%LOCALAPPDATA%\mingw64\bin` en tête du PATH.
 - Démo : `admin@eodia.local` / `eodia-insights` ; `analyste@eodia.local` voit des lignes filtrées et des e-mails masqués.
-- Le serveur doit écouter **avant** de parler à Trino (`main.rs` : migrations du catalogue, écoute, puis seulement catalogues Trino, démo et file de jobs) : Trino interroge l'OPA pour chaque requête, y compris celles du service. `OPA_URL` de Trino (docker compose) vise `:4200`.
+- Le serveur doit écouter **avant** de parler à Trino (`main.rs` : migrations du catalogue, écoute, puis seulement catalogues Trino, démo et file de jobs) : Trino interroge l'OPA pour chaque requête, y compris celles du service. `OPA_URL` de Trino (docker compose) vise `:4100`.
 
 ## Règles
 

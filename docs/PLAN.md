@@ -278,7 +278,7 @@ Un seul panneau, avec un contexte qui dépend de l'écran : éditeur SQL, questi
   - permissions ;
   - partage.
 - **OpenAPI 3.1** générée depuis zod, avec un SDK TypeScript généré à partir d'elle.
-- **MCP**, servie par `apps/mcp` :
+- **MCP**, servie par le serveur sur `/mcp` (crate `mcp` d'`apps/server`) :
   - `list_datasources`, `search_schema`, `describe_table` ;
   - `list_metrics`, `query_metric` ;
   - `list_questions`, `run_question` ;

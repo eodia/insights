@@ -4,9 +4,9 @@
  * connexion, exécution builder et SQL inter-bases, et surtout le modèle de sécurité —
  * l'analyste ne voit que sa région, des e-mails masqués, et ne passe pas en SQL natif.
  *
- *   node scripts/smoke.mjs [http://localhost:4200]
+ *   node scripts/smoke.mjs [http://localhost:4100]
  */
-const API = process.argv[2] ?? process.env.EODIA_API ?? 'http://localhost:4200'
+const API = process.argv[2] ?? process.env.EODIA_API ?? 'http://localhost:4100'
 let failures = 0
 
 async function session(email, password) {
