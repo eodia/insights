@@ -9,6 +9,7 @@ use eodia_base::audit::{audit, Audited};
 use eodia_base::crypto::{hash_password, random_token, sha256_hex, verify_password};
 use eodia_base::error::{internal, not_found};
 use eodia_base::http::{json, ok};
+use eodia_base::mailer::{mail_enabled, send_password_reset};
 use eodia_base::users::{create_user, create_user_in, open_session, validate_password, NewUser};
 use eodia_base::workspaces::{add_member, personal_folder};
 use eodia_base::{db, params, Actor, ApiResult, AppError, MaybeActor, Shared, Via};
@@ -22,13 +23,15 @@ pub const DEMO_ADMIN_PASSWORD: &str = "eodia-insights";
 pub const DEMO_ANALYST_EMAIL: &str = "analyste@eodia.local";
 
 static SETUP: LazyLock<Schema> =
-    LazyLock::new(|| object(vec![("email", string().email()), ("name", string().min(1).max(120)), ("password", string().min(10).max(500))]));
-static ACCEPT: LazyLock<Schema> = LazyLock::new(|| object(vec![("name", string().min(1).max(120)), ("password", string().min(10).max(500))]));
+    LazyLock::new(|| object(vec![("email", string().email()), ("name", string().min(1).max(120)), ("password", string().min(8).max(500))]));
+static ACCEPT: LazyLock<Schema> = LazyLock::new(|| object(vec![("name", string().min(1).max(120)), ("password", string().min(8).max(500))]));
+static RESET_INPUT: LazyLock<Schema> = LazyLock::new(|| object(vec![("password", string().min(8).max(500))]));
+static FORGOT: LazyLock<Schema> = LazyLock::new(|| object(vec![("email", string().min(3).max(320))]));
 static PROFILE: LazyLock<Schema> = LazyLock::new(|| {
     object(vec![
         ("name", string().min(1).max(120).optional()),
         ("locale", string().max(10).optional()),
-        ("password", object(vec![("current", string()), ("next", string().min(10).max(500))]).optional()),
+        ("password", object(vec![("current", string()), ("next", string().min(8).max(500))]).optional()),
     ])
 });
 static TOKEN_INPUT: LazyLock<Schema> = LazyLock::new(|| {
@@ -52,6 +55,7 @@ pub async fn state(State(st): State<Shared>, actor: MaybeActor) -> ApiResult {
     Ok(json(&json!({
         "setup_required": needs_setup(&st).await?,
         "password": cfg.password_login,
+        "password_reset": self_reset_enabled(&st),
         "oidc": cfg.oidc.as_ref().map(|o| json!({ "label": o.label })),
         "demo": cfg.demo.then(|| json!({
             "email": DEMO_ADMIN_EMAIL,
@@ -193,6 +197,99 @@ pub async fn accept(State(st): State<Shared>, Path(token): Path<String>, headers
     let session =
         accept_invitation(&st, &token, s(&input, "name").unwrap_or_default(), s(&input, "password").unwrap_or_default(), ip.as_deref(), ua.as_deref())
             .await?;
+    let mut res = ok();
+    set_session(&st, &mut res, &session);
+    Ok(res)
+}
+
+// ── Réinitialisation du mot de passe ────────────────────────────────────────
+
+/// « Mot de passe oublié » from the sign-in page: only when the link can go by e-mail.
+fn self_reset_enabled(st: &Shared) -> bool {
+    st.cfg.password_login && mail_enabled(st) && !st.cfg.demo_public
+}
+
+/// An active account with a password, that has not asked for a link in the last minute.
+const FORGOTTEN: &str = "SELECT u.id::text AS id, u.email::text AS email FROM app_user u
+     WHERE u.email = $1::text::citext AND u.active AND u.password_hash IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM password_reset r WHERE r.user_id = u.id AND r.created_at > now() - interval '1 minute')";
+
+/// `POST /api/auth/password-reset`: a reset link sent by e-mail. The same answer whether the
+/// address is known or not, and the e-mail goes after the answer, so neither tells.
+pub async fn forgot_password(State(st): State<Shared>, headers: HeaderMap, req: Request) -> ApiResult {
+    let input = body!(req, FORGOT);
+    if !self_reset_enabled(&st) {
+        return Err(AppError::new("FORBIDDEN", "Demandez un lien de réinitialisation à un administrateur."));
+    }
+    let email = s(&input, "email").unwrap_or_default().trim().to_lowercase();
+    let (ip, _) = meta(&headers);
+    let c = st.db().await?;
+    let row = db::one(&c, FORGOTTEN, &params![email]).await?;
+    drop(c);
+    let uid = row.as_ref().and_then(|r| r.get("id").and_then(Value::as_str)).map(String::from);
+    let mut details = json!({ "email": email });
+    if let Some(ip) = &ip {
+        details["ip"] = json!(ip);
+    }
+    audit(&st, uid.as_deref().map(|u| Audited::person(u, ip.clone())).as_ref(), "auth.password_reset_request", uid.as_deref().map(|u| ("user", Some(u))), details).await;
+    if let Some(uid) = uid {
+        let st = st.clone();
+        tokio::spawn(async move {
+            match crate::people::insert_password_reset(&st, &uid, None).await {
+                Ok((id, url)) => {
+                    if let Err(e) = send_password_reset(&st, &id, &email, &url, None).await {
+                        eprintln!("réinitialisation du mot de passe : e-mail non envoyé ({})", e.message);
+                    }
+                }
+                Err(e) => eprintln!("réinitialisation du mot de passe : {}", e.message),
+            }
+        });
+    }
+    Ok(ok())
+}
+
+const RESET: &str = "SELECT r.id::text AS id, u.id::text AS user_id, u.email::text AS email, u.name
+     FROM password_reset r JOIN app_user u ON u.id = r.user_id
+     WHERE r.token_hash = $1 AND r.used_at IS NULL AND r.expires_at > now() AND u.active";
+
+/// The link still valid, or a 404 — also when password sign-in is off.
+fn valid_reset(st: &Shared, row: Option<db::Row>) -> Result<db::Row, AppError> {
+    row.filter(|_| st.cfg.password_login).ok_or_else(|| not_found(Some("Lien expiré ou déjà utilisé.")))
+}
+
+/// `GET /api/auth/password-reset/:token`: whose password the link resets.
+pub async fn password_reset(State(st): State<Shared>, Path(token): Path<String>) -> ApiResult {
+    let c = st.db().await?;
+    let row = valid_reset(&st, db::one(&c, RESET, &params![sha256_hex(&token)]).await?)?;
+    Ok(json(&json!({ "email": row.get("email"), "name": row.get("name") })))
+}
+
+/// The new password set, the link spent, every other session closed — then a session opened.
+pub async fn reset_password(st: &Shared, token: &str, password: &str, ip: Option<&str>, ua: Option<&str>) -> Result<String, AppError> {
+    validate_password(password)?;
+    let p = password.to_string();
+    let hash = tokio::task::spawn_blocking(move || hash_password(&p)).await.map_err(internal)?;
+    let mut client = st.db().await?;
+    let tx = client.transaction().await?;
+    let row = valid_reset(st, db::one(&tx, &format!("{RESET} FOR UPDATE OF r"), &params![sha256_hex(token)]).await?)?;
+    let user_id = row.get("user_id").and_then(Value::as_str).unwrap_or_default().to_string();
+    let id = row.get("id").and_then(Value::as_str).unwrap_or_default().to_string();
+    db::exec(&tx, "UPDATE app_user SET password_hash = $2 WHERE id = $1", &params![user_id, hash]).await?;
+    db::exec(&tx, "UPDATE password_reset SET used_at = now() WHERE id = $1", &params![id]).await?;
+    db::exec(&tx, "DELETE FROM password_reset WHERE user_id = $1 AND used_at IS NULL", &params![user_id]).await?;
+    db::exec(&tx, "DELETE FROM session WHERE user_id = $1", &params![user_id]).await?;
+    tx.commit().await?;
+    drop(client);
+    st.changed();
+    audit(st, Some(&Audited::person(&user_id, None)), "user.password_reset_used", Some(("user", Some(&user_id))), json!({})).await;
+    open_session(st, &user_id, ip, ua).await
+}
+
+/// `POST /api/auth/password-reset/:token`.
+pub async fn use_password_reset(State(st): State<Shared>, Path(token): Path<String>, headers: HeaderMap, req: Request) -> ApiResult {
+    let input = body!(req, RESET_INPUT);
+    let (ip, ua) = meta(&headers);
+    let session = reset_password(&st, &token, s(&input, "password").unwrap_or_default(), ip.as_deref(), ua.as_deref()).await?;
     let mut res = ok();
     set_session(&st, &mut res, &session);
     Ok(res)

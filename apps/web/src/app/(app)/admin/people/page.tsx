@@ -2,7 +2,17 @@
 
 import type { Group, UserRow } from '@eodia/contracts'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Loader2, Mail, MailCheck, Search, Send, Trash2, UserPlus, Users } from 'lucide-react'
+import {
+  KeyRound,
+  Loader2,
+  Mail,
+  MailCheck,
+  Search,
+  Send,
+  Trash2,
+  UserPlus,
+  Users,
+} from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import {
@@ -166,6 +176,28 @@ function PersonDetail({
   const [link, setLink] = useState<string | null>(null)
   const [linking, setLinking] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [resetLink, setResetLink] = useState<string | null>(null)
+  const [resetting, setResetting] = useState(false)
+  const canReset = instanceAdmin && !self && user.active && user.auth.includes('password')
+  const passwordReset = async () => {
+    setResetting(true)
+    try {
+      const res = await api.post<{ url: string; emailed: boolean }>(
+        `/v1/admin/users/${user.id}/password-reset`,
+        {},
+      )
+      setResetLink(res.url)
+      toast.success(
+        res.emailed
+          ? $t('Lien de réinitialisation envoyé à {email}', { email: user.email })
+          : $t('Lien de réinitialisation créé : copiez-le pour la personne.'),
+      )
+    } catch (err) {
+      fail(err)
+    } finally {
+      setResetting(false)
+    }
+  }
   const accessLink = async () => {
     setLinking(true)
     try {
@@ -380,6 +412,37 @@ function PersonDetail({
                 </div>
               ))}
             </dl>
+            {canReset ? (
+              <div className="mt-3 space-y-2.5 rounded-xl border p-4">
+                <div className="flex items-center gap-4">
+                  <p className="min-w-0 flex-1 text-sm text-muted-foreground">
+                    {$t(
+                      'Un lien à usage unique, valable 24 heures, lui fait choisir un nouveau mot de passe. L’actuel reste valable tant que le lien n’a pas servi.',
+                    )}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="shrink-0"
+                    onClick={() => void passwordReset()}
+                    disabled={resetting}
+                  >
+                    {resetting ? <Loader2 className="animate-spin" /> : <KeyRound />}
+                    {resetLink ? $t('Nouveau lien') : $t('Réinitialiser le mot de passe')}
+                  </Button>
+                </div>
+                {resetLink ? (
+                  <>
+                    <CopyField value={resetLink} />
+                    <p className="text-xs text-muted-foreground">
+                      {$t(
+                        'Un nouveau lien remplace le précédent. Une fois utilisé, ses autres sessions sont fermées.',
+                      )}
+                    </p>
+                  </>
+                ) : null}
+              </div>
+            ) : null}
           </div>
           {instanceAdmin && !self ? (
             <div>
@@ -545,8 +608,8 @@ function CreateDialog({
           className="min-w-0 space-y-4"
           onSubmit={async (e) => {
             e.preventDefault()
-            if (password && password.length < 10) {
-              setError($t('Le mot de passe compte au moins 10 caractères.'))
+            if (password && password.length < 8) {
+              setError($t('Le mot de passe compte au moins 8 caractères.'))
               return
             }
             setBusy(true)
@@ -602,7 +665,7 @@ function CreateDialog({
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder={$t('Facultatif, 10 caractères au moins')}
+              placeholder={$t('Facultatif, 8 caractères au moins')}
               autoComplete="new-password"
             />
           </div>

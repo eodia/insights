@@ -23,10 +23,13 @@ groupes dédiés plutôt qu’à **Tous les utilisateurs**.
 
 Dans **Administration › Personnes**, un administrateur :
 
-- **crée** une personne, avec un mot de passe (10 caractères au moins) ou sans — elle se
+- **crée** une personne, avec un mot de passe (8 caractères au moins) ou sans — elle se
   connectera alors par l’[authentification unique](/insights/hebergement/sso/) ;
 - l’**invite** : un lien valable 7 jours, envoyé par e-mail si un serveur SMTP est configuré, à
   transmettre à la main sinon ;
+- **réinitialise son mot de passe** (administrateurs de l’instance) : un lien valable 24 heures,
+  à usage unique, envoyé ou transmis de la même façon — l’ancien mot de passe vaut jusqu’à son
+  usage, puis ses autres sessions sont fermées ;
 - règle ses **groupes** et ses **attributs** ;
 - la **désactive** : ses sessions sont aussitôt fermées.
 

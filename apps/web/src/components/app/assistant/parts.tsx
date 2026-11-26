@@ -286,9 +286,7 @@ export function ChartPart({ chart }: { chart: Chart }) {
   const dashboards = useQuery({
     queryKey: ['all-dashboards'],
     queryFn: () =>
-      api
-        .get<{ items: ItemSummary[] }>('/v1/search?q=')
-        .then((r) => r.items.filter((i) => i.kind === 'dashboard')),
+      api.get<{ items: ItemSummary[] }>('/v1/search?q=&kind=dashboard').then((r) => r.items),
     staleTime: 60_000,
   })
   const here = context.kind === 'dashboard' ? context.id : null

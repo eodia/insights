@@ -152,8 +152,8 @@ function Profile({ me }: { me: Me }) {
           onSubmit={async (e) => {
             e.preventDefault()
             setError(null)
-            if (next.length < 10)
-              return setError($t('Le nouveau mot de passe compte au moins 10 caractères.'))
+            if (next.length < 8)
+              return setError($t('Le nouveau mot de passe compte au moins 8 caractères.'))
             if (next !== confirm)
               return setError($t('Les deux saisies du nouveau mot de passe diffèrent.'))
             setChanging(true)
@@ -190,7 +190,7 @@ function Profile({ me }: { me: Me }) {
                 value={next}
                 onChange={(e) => setNext(e.target.value)}
                 autoComplete="new-password"
-                placeholder={$t('10 caractères au moins')}
+                placeholder={$t('8 caractères au moins')}
                 required
               />
             </div>

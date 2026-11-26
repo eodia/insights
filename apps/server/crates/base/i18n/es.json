@@ -117,7 +117,7 @@
   "Le fournisseur n'a pas renvoyé de jeton d'identité.": "El proveedor no devolvió un token de identidad.",
   "Le fournisseur n'a pas transmis d'adresse e-mail.": "El proveedor no proporcionó una dirección de correo electrónico.",
   "Le mot de passe actuel est incorrect.": "La contraseña actual es incorrecta.",
-  "Le mot de passe doit faire au moins 10 caractères.": "La contraseña debe tener al menos 10 caracteres.",
+  "Le mot de passe doit faire au moins 8 caractères.": "La contraseña debe tener al menos 8 caracteres.",
   "Le moteur d'une source ne change pas : créez-en une autre.": "El motor de una fuente no se puede cambiar: crea otra.",
   "Le nom du groupe est obligatoire.": "El nombre del grupo es obligatorio.",
   "Le SQL natif est indisponible sur une source limitée à certaines bases.": "El SQL nativo no está disponible en una fuente limitada a ciertas bases.",
@@ -453,5 +453,13 @@
   "Parenthèses non fermées dans l'expression.": "Paréntesis sin cerrar en la expresión.",
   "Une mesure personnalisée doit agréger les lignes : sum(…), count(…), avg(…), max(…)…": "Una medida personalizada debe agregar las filas: sum(…), count(…), avg(…), max(…)…",
   "Les mesures personnalisées demandent le droit SQL.": "Las medidas personalizadas requieren el permiso SQL.",
-  "Une métrique filtrée ne peut pas reposer sur une mesure personnalisée.": "Una métrica filtrada no puede basarse en una medida personalizada."
+  "Une métrique filtrée ne peut pas reposer sur une mesure personnalisée.": "Una métrica filtrada no puede basarse en una medida personalizada.",
+  "Choisir un nouveau mot de passe par un lien de réinitialisation": "Elegir una nueva contraseña con un enlace de restablecimiento",
+  "Créer un lien de réinitialisation du mot de passe (administrateurs de l’instance)": "Crear un enlace de restablecimiento de contraseña (administradores de la instancia)",
+  "Demandez un lien de réinitialisation à un administrateur.": "Pida un enlace de restablecimiento a un administrador.",
+  "La connexion par mot de passe est désactivée sur cette instance.": "El inicio de sesión con contraseña está desactivado en esta instancia.",
+  "Lien expiré ou déjà utilisé.": "Enlace caducado o ya utilizado.",
+  "Lire un lien de réinitialisation du mot de passe": "Obtener un enlace de restablecimiento de contraseña",
+  "Recevoir par e-mail un lien de réinitialisation du mot de passe": "Recibir por correo un enlace de restablecimiento de contraseña",
+  "Réactivez d’abord ce compte.": "Reactive primero esta cuenta."
 }

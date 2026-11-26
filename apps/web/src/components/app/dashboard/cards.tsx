@@ -969,7 +969,8 @@ export function CardSettingsDialog({
   const [q, setQ] = useState('')
   const dashboards = useQuery({
     queryKey: ['search', q, 'dashboards'],
-    queryFn: () => api.get<{ items: ItemSummary[] }>(`/v1/search?q=${encodeURIComponent(q)}`),
+    queryFn: () =>
+      api.get<{ items: ItemSummary[] }>(`/v1/search?q=${encodeURIComponent(q)}&kind=dashboard`),
     enabled: open && card.kind === 'link',
   })
   const filtersOf = (type: DashboardParameter['type']) =>
@@ -1328,7 +1329,8 @@ export function ClickDialog({
   }, [open, card.click])
   const dashboards = useQuery({
     queryKey: ['search', q, 'dashboards'],
-    queryFn: () => api.get<{ items: ItemSummary[] }>(`/v1/search?q=${encodeURIComponent(q)}`),
+    queryFn: () =>
+      api.get<{ items: ItemSummary[] }>(`/v1/search?q=${encodeURIComponent(q)}&kind=dashboard`),
     enabled: open && click.action === 'dashboard',
   })
   return (

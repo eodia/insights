@@ -478,9 +478,7 @@ export function QuestionEditor({ initial }: { initial: Draft }) {
   const dashboards = useQuery({
     queryKey: ['all-dashboards'],
     queryFn: () =>
-      api
-        .get<{ items: ItemSummary[] }>('/v1/search?q=')
-        .then((r) => r.items.filter((i) => i.kind === 'dashboard')),
+      api.get<{ items: ItemSummary[] }>('/v1/search?q=&kind=dashboard').then((r) => r.items),
   })
 
   const toSql = () => {

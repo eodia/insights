@@ -462,7 +462,7 @@
     "one": "{count} personne sur l’instance.",
     "other": "{count} personnes sur l’instance.",
     "where": [
-      "app/(app)/admin/people/page.tsx:992"
+      "app/(app)/admin/people/page.tsx:1055"
     ]
   },
   "{count} possibles sur {total}": {
@@ -666,7 +666,7 @@
   },
   "{email} perd tout accès, ses sessions et ses jetons sont fermés, son dossier personnel est effacé. Cette action est définitive.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:410"
+      "app/(app)/admin/people/page.tsx:473"
     ]
   },
   "{first} +{more}": {
@@ -751,17 +751,17 @@
   },
   "{name} a été ajouté·e": {
     "where": [
-      "app/(app)/admin/people/page.tsx:565"
+      "app/(app)/admin/people/page.tsx:628"
     ]
   },
   "{name} est désactivé·e": {
     "where": [
-      "app/(app)/admin/people/page.tsx:807"
+      "app/(app)/admin/people/page.tsx:870"
     ]
   },
   "{name} est réactivé·e": {
     "where": [
-      "app/(app)/admin/people/page.tsx:806"
+      "app/(app)/admin/people/page.tsx:869"
     ]
   },
   "{name} ne fait plus partie de l’espace": {
@@ -890,11 +890,6 @@
       "components/app/data/new-source-dialog.tsx:58"
     ]
   },
-  "10 caractères au moins": {
-    "where": [
-      "app/(app)/account/page.tsx:193"
-    ]
-  },
   "100 %": {
     "where": [
       "components/app/question/viz-settings.tsx:1718"
@@ -1009,6 +1004,11 @@
   "7 jours": {
     "where": [
       "components/app/performance.tsx:247"
+    ]
+  },
+  "8 caractères au moins": {
+    "where": [
+      "app/(app)/account/page.tsx:193"
     ]
   },
   "90 derniers jours": {
@@ -1265,7 +1265,7 @@
   },
   "Actif": {
     "where": [
-      "app/(app)/admin/people/page.tsx:238",
+      "app/(app)/admin/people/page.tsx:270",
       "components/app/delivery/subscriptions.tsx:254",
       "components/app/delivery/subscriptions.tsx:260"
     ]
@@ -1328,7 +1328,7 @@
   },
   "administrateur": {
     "where": [
-      "app/login/page.tsx:288"
+      "app/login/page.tsx:394"
     ]
   },
   "Administrateur": {
@@ -1347,7 +1347,7 @@
     "where": [
       "app/(app)/admin/audit/page.tsx:251",
       "app/(app)/admin/groups/page.tsx:511",
-      "app/(app)/admin/people/page.tsx:1043"
+      "app/(app)/admin/people/page.tsx:1106"
     ]
   },
   "Administratrice": {
@@ -1374,7 +1374,8 @@
   },
   "Adresse e-mail": {
     "where": [
-      "app/login/page.tsx:252"
+      "app/login/page.tsx:81",
+      "app/login/page.tsx:344"
     ]
   },
   "Adresse enregistrée — la remplacer…": {
@@ -1799,7 +1800,7 @@
   },
   "Analyste en Bretagne": {
     "where": [
-      "app/login/page.tsx:186"
+      "app/login/page.tsx:272"
     ]
   },
   "Ancien membre": {
@@ -1881,19 +1882,19 @@
   "Annuler": {
     "where": [
       "app/(app)/account/page.tsx:444",
-      "app/(app)/admin/people/page.tsx:359",
-      "app/(app)/admin/people/page.tsx:616"
+      "app/(app)/admin/people/page.tsx:391",
+      "app/(app)/admin/people/page.tsx:679"
     ]
   },
   "Annuler l’invitation": {
     "where": [
-      "app/(app)/admin/people/page.tsx:477",
-      "app/(app)/admin/people/page.tsx:1025"
+      "app/(app)/admin/people/page.tsx:540",
+      "app/(app)/admin/people/page.tsx:1088"
     ]
   },
   "Annuler l’invitation ?": {
     "where": [
-      "app/(app)/admin/people/page.tsx:1019"
+      "app/(app)/admin/people/page.tsx:1082"
     ]
   },
   "Annuler la dernière modification": {
@@ -2067,7 +2068,7 @@
   },
   "Assistant IA": {
     "where": [
-      "app/login/page.tsx:35",
+      "app/login/page.tsx:116",
       "components/app/assistant/assistant.tsx:461",
       "components/app/assistant/assistant.tsx:658"
     ]
@@ -2089,7 +2090,7 @@
   },
   "Attributs": {
     "where": [
-      "app/(app)/admin/people/page.tsx:322"
+      "app/(app)/admin/people/page.tsx:354"
     ]
   },
   "Attributs de la personne qui lit": {
@@ -2449,7 +2450,7 @@
   },
   "Aucune invitation en attente.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:949"
+      "app/(app)/admin/people/page.tsx:1012"
     ]
   },
   "Aucune ligne": {
@@ -2464,7 +2465,7 @@
   },
   "Aucune méthode": {
     "where": [
-      "app/(app)/admin/people/page.tsx:369"
+      "app/(app)/admin/people/page.tsx:401"
     ]
   },
   "Aucune question ni aucun tableau de bord ne lit cette vue.": {
@@ -2883,7 +2884,7 @@
   },
   "Bienvenue": {
     "where": [
-      "app/login/page.tsx:156"
+      "app/login/page.tsx:238"
     ]
   },
   "Bleu": {
@@ -3226,7 +3227,7 @@
   },
   "Ce compte n’a aucun moyen de se connecter : ni mot de passe, ni connexion d’entreprise. Un lien d’accès lui fait choisir son mot de passe.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:274"
+      "app/(app)/admin/people/page.tsx:306"
     ]
   },
   "Ce contenu ne peut pas être intégré.": {
@@ -3611,7 +3612,7 @@
   },
   "Chaque personne fait aussi partie de « Tous les utilisateurs ». Les droits des groupes s’additionnent.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:316"
+      "app/(app)/admin/people/page.tsx:348"
     ]
   },
   "Chaque requête envoyée à Trino, avec le SQL réellement exécuté : depuis l’éditeur, une question, un tableau de bord, l’API, le serveur MCP ou le copilot.": {
@@ -3779,6 +3780,11 @@
       "components/app/dashboard/conditions.tsx:284",
       "components/app/dashboard/conditions.tsx:431",
       "components/app/dashboard/view.tsx:1304"
+    ]
+  },
+  "Choisir un nouveau mot de passe": {
+    "where": [
+      "app/reset-password/[token]/page.tsx:54"
     ]
   },
   "Choisir une image (PNG, SVG, JPEG, WebP)": {
@@ -4224,30 +4230,30 @@
   },
   "Compte": {
     "where": [
-      "app/(app)/admin/people/page.tsx:364",
+      "app/(app)/admin/people/page.tsx:396",
       "components/app/data/source-form.tsx:76",
       "packages/contracts/src/domain.ts:363"
     ]
   },
   "Compte actif": {
     "where": [
-      "app/(app)/admin/people/page.tsx:140",
-      "app/(app)/admin/people/page.tsx:254"
+      "app/(app)/admin/people/page.tsx:150",
+      "app/(app)/admin/people/page.tsx:286"
     ]
   },
   "Compte de {name} supprimé": {
     "where": [
-      "app/(app)/admin/people/page.tsx:422"
+      "app/(app)/admin/people/page.tsx:485"
     ]
   },
   "Compte désactivé : ses sessions sont fermées.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:248"
+      "app/(app)/admin/people/page.tsx:280"
     ]
   },
   "Compte réactivé": {
     "where": [
-      "app/(app)/admin/people/page.tsx:248"
+      "app/(app)/admin/people/page.tsx:280"
     ]
   },
   "Compteur": {
@@ -4329,6 +4335,11 @@
       "app/(app)/admin/settings/page.tsx:535"
     ]
   },
+  "Confirmer le mot de passe": {
+    "where": [
+      "app/reset-password/[token]/page.tsx:70"
+    ]
+  },
   "Confirmer le nouveau mot de passe": {
     "where": [
       "app/(app)/account/page.tsx:198"
@@ -4375,7 +4386,7 @@
   },
   "Connexion": {
     "where": [
-      "app/(app)/admin/people/page.tsx:368",
+      "app/(app)/admin/people/page.tsx:400",
       "app/(app)/data/[[...path]]/page.tsx:164",
       "app/(app)/data/[[...path]]/page.tsx:275"
     ]
@@ -4398,7 +4409,7 @@
   },
   "Connexion impossible.": {
     "where": [
-      "app/login/page.tsx:131"
+      "app/login/page.tsx:213"
     ]
   },
   "Connexion réussie": {
@@ -4440,6 +4451,11 @@
     "where": [
       "components/app/home/sections.tsx:200",
       "lib/home.ts:42"
+    ]
+  },
+  "Contactez votre administrateur : il peut vous créer un lien pour choisir un nouveau mot de passe.": {
+    "where": [
+      "app/login/page.tsx:47"
     ]
   },
   "contient": {
@@ -4708,7 +4724,7 @@
   },
   "Créé le": {
     "where": [
-      "app/(app)/admin/people/page.tsx:371"
+      "app/(app)/admin/people/page.tsx:403"
     ]
   },
   "Créée dans ce tableau de bord, sans passer par un dossier": {
@@ -4719,7 +4735,7 @@
   "Créer": {
     "where": [
       "app/(app)/admin/groups/page.tsx:471",
-      "app/(app)/admin/people/page.tsx:620",
+      "app/(app)/admin/people/page.tsx:683",
       "app/(app)/browse/[[...folder]]/page.tsx:885"
     ]
   },
@@ -4767,7 +4783,7 @@
   "Créer mon compte": {
     "where": [
       "app/invitation/[token]/page.tsx:85",
-      "app/login/page.tsx:278"
+      "app/login/page.tsx:384"
     ]
   },
   "Créer un jeton": {
@@ -4788,7 +4804,7 @@
   },
   "Créer un lien d’accès": {
     "where": [
-      "app/(app)/admin/people/page.tsx:294"
+      "app/(app)/admin/people/page.tsx:326"
     ]
   },
   "Créer un lien de partage": {
@@ -4798,9 +4814,9 @@
   },
   "Créer une personne": {
     "where": [
-      "app/(app)/admin/people/page.tsx:576",
-      "app/(app)/admin/people/page.tsx:846",
-      "app/(app)/admin/people/page.tsx:851"
+      "app/(app)/admin/people/page.tsx:639",
+      "app/(app)/admin/people/page.tsx:909",
+      "app/(app)/admin/people/page.tsx:914"
     ]
   },
   "Créer une question, une requête SQL, un tableau de bord": {
@@ -4815,7 +4831,7 @@
   },
   "Créez le compte administrateur de cette instance.": {
     "where": [
-      "app/login/page.tsx:163"
+      "app/login/page.tsx:248"
     ]
   },
   "Croissant": {
@@ -5065,7 +5081,7 @@
   },
   "Demandez. Il répond, graphique à l’appui.": {
     "where": [
-      "app/login/page.tsx:35"
+      "app/login/page.tsx:116"
     ]
   },
   "Démarrage rapide": {
@@ -5193,7 +5209,7 @@
   },
   "Dernière connexion": {
     "where": [
-      "app/(app)/admin/people/page.tsx:373"
+      "app/(app)/admin/people/page.tsx:405"
     ]
   },
   "Dernière page": {
@@ -5248,14 +5264,14 @@
   },
   "Désactivé": {
     "where": [
-      "app/(app)/admin/people/page.tsx:119",
-      "app/(app)/admin/people/page.tsx:238",
+      "app/(app)/admin/people/page.tsx:129",
+      "app/(app)/admin/people/page.tsx:270",
       "app/(app)/admin/settings/page.tsx:535"
     ]
   },
   "Désactiver": {
     "where": [
-      "app/(app)/admin/people/page.tsx:131"
+      "app/(app)/admin/people/page.tsx:141"
     ]
   },
   "Désactiver le lien": {
@@ -5326,7 +5342,7 @@
   "Détails": {
     "where": [
       "app/(app)/admin/audit/page.tsx:158",
-      "app/(app)/admin/people/page.tsx:260",
+      "app/(app)/admin/people/page.tsx:292",
       "app/(app)/browse/[[...folder]]/page.tsx:485"
     ]
   },
@@ -5374,7 +5390,7 @@
   },
   "Direction": {
     "where": [
-      "app/login/page.tsx:180"
+      "app/login/page.tsx:266"
     ]
   },
   "Discrète": {
@@ -5577,8 +5593,8 @@
   "E-mail": {
     "where": [
       "app/(app)/account/page.tsx:136",
-      "app/(app)/admin/people/page.tsx:487",
-      "app/(app)/admin/people/page.tsx:584"
+      "app/(app)/admin/people/page.tsx:550",
+      "app/(app)/admin/people/page.tsx:647"
     ]
   },
   "E-mail (à moi)": {
@@ -5588,8 +5604,8 @@
   },
   "E-mail envoyé": {
     "where": [
-      "app/(app)/admin/people/page.tsx:677",
-      "app/(app)/admin/people/page.tsx:937"
+      "app/(app)/admin/people/page.tsx:740",
+      "app/(app)/admin/people/page.tsx:1000"
     ]
   },
   "E-mails": {
@@ -5730,7 +5746,7 @@
   },
   "Elle recevra un e-mail avec un lien pour choisir son mot de passe.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:713"
+      "app/(app)/admin/people/page.tsx:776"
     ]
   },
   "Elle se range dans le dossier choisi et en prend les droits.": {
@@ -5804,7 +5820,7 @@
   },
   "En attente": {
     "where": [
-      "app/(app)/admin/people/page.tsx:935"
+      "app/(app)/admin/people/page.tsx:998"
     ]
   },
   "En bas": {
@@ -5888,7 +5904,7 @@
   },
   "En SQL": {
     "where": [
-      "app/login/page.tsx:34"
+      "app/login/page.tsx:115"
     ]
   },
   "En trois étapes": {
@@ -5932,7 +5948,7 @@
     "where": [
       "app/(app)/account/page.tsx:144",
       "app/(app)/admin/groups/page.tsx:471",
-      "app/(app)/admin/people/page.tsx:346"
+      "app/(app)/admin/people/page.tsx:378"
     ]
   },
   "Enregistrer comme question": {
@@ -5950,6 +5966,11 @@
   "Enregistrer comme vue Trino": {
     "where": [
       "components/app/data/views.tsx:252"
+    ]
+  },
+  "Enregistrer et se connecter": {
+    "where": [
+      "app/reset-password/[token]/page.tsx:84"
     ]
   },
   "Enregistrer la question": {
@@ -6079,7 +6100,7 @@
   },
   "Entrez dans la démo sous l’un de ces deux profils :": {
     "where": [
-      "app/login/page.tsx:174"
+      "app/login/page.tsx:260"
     ]
   },
   "Envoi lancé.": {
@@ -6089,12 +6110,12 @@
   },
   "Envoyé le {date}": {
     "where": [
-      "app/(app)/admin/people/page.tsx:489"
+      "app/(app)/admin/people/page.tsx:552"
     ]
   },
   "Envoyée le": {
     "where": [
-      "app/(app)/admin/people/page.tsx:484"
+      "app/(app)/admin/people/page.tsx:547"
     ]
   },
   "Envoyer": {
@@ -6161,7 +6182,7 @@
   },
   "équipe régionale — lignes filtrées, e-mails masqués": {
     "where": [
-      "app/login/page.tsx:289"
+      "app/login/page.tsx:395"
     ]
   },
   "Erreur": {
@@ -6226,7 +6247,7 @@
   },
   "Essayez eodia insights": {
     "where": [
-      "app/login/page.tsx:158"
+      "app/login/page.tsx:240"
     ]
   },
   "est": {
@@ -6309,7 +6330,7 @@
   },
   "Et ce qui vient ensuite.": {
     "where": [
-      "app/login/page.tsx:40"
+      "app/login/page.tsx:121"
     ]
   },
   "Étape 1": {
@@ -6497,7 +6518,7 @@
   },
   "Expire le": {
     "where": [
-      "app/(app)/admin/people/page.tsx:485"
+      "app/(app)/admin/people/page.tsx:548"
     ]
   },
   "expire le {date}": {
@@ -6622,7 +6643,7 @@
   },
   "Facultatif": {
     "where": [
-      "app/(app)/admin/people/page.tsx:736",
+      "app/(app)/admin/people/page.tsx:799",
       "components/app/data/source-form.tsx:97",
       "packages/contracts/src/domain.ts:217"
     ]
@@ -6642,9 +6663,9 @@
       "packages/contracts/src/domain.ts:226"
     ]
   },
-  "Facultatif, 10 caractères au moins": {
+  "Facultatif, 8 caractères au moins": {
     "where": [
-      "app/(app)/admin/people/page.tsx:605"
+      "app/(app)/admin/people/page.tsx:668"
     ]
   },
   "Facultative": {
@@ -7523,6 +7544,11 @@
       "components/app/structure/pickers.tsx:33"
     ]
   },
+  "Indiquez votre adresse : vous recevrez un lien pour choisir un nouveau mot de passe.": {
+    "where": [
+      "app/login/page.tsx:76"
+    ]
+  },
   "Indisponible": {
     "where": [
       "components/app/home/exploration.tsx:73"
@@ -7572,7 +7598,7 @@
   },
   "Instance de démonstration": {
     "where": [
-      "app/login/page.tsx:285"
+      "app/login/page.tsx:391"
     ]
   },
   "Intégrable (iframe)": {
@@ -7629,17 +7655,17 @@
   },
   "Invitation annulée": {
     "where": [
-      "app/(app)/admin/people/page.tsx:1031"
+      "app/(app)/admin/people/page.tsx:1094"
     ]
   },
   "Invitation créée": {
     "where": [
-      "app/(app)/admin/people/page.tsx:661"
+      "app/(app)/admin/people/page.tsx:724"
     ]
   },
   "Invitation renvoyée à {email}": {
     "where": [
-      "app/(app)/admin/people/page.tsx:454"
+      "app/(app)/admin/people/page.tsx:517"
     ]
   },
   "Invitations": {
@@ -7649,29 +7675,29 @@
   },
   "Invitations en attente": {
     "where": [
-      "app/(app)/admin/people/page.tsx:873"
+      "app/(app)/admin/people/page.tsx:936"
     ]
   },
   "Invitée par": {
     "where": [
-      "app/(app)/admin/people/page.tsx:483"
+      "app/(app)/admin/people/page.tsx:546"
     ]
   },
   "Inviter": {
     "where": [
-      "app/(app)/admin/people/page.tsx:755",
-      "app/(app)/admin/people/page.tsx:841"
+      "app/(app)/admin/people/page.tsx:818",
+      "app/(app)/admin/people/page.tsx:904"
     ]
   },
   "Inviter par e-mail": {
     "where": [
-      "app/(app)/admin/people/page.tsx:835"
+      "app/(app)/admin/people/page.tsx:898"
     ]
   },
   "Inviter une personne": {
     "where": [
-      "app/(app)/admin/people/page.tsx:710",
-      "app/(app)/admin/people/page.tsx:957"
+      "app/(app)/admin/people/page.tsx:773",
+      "app/(app)/admin/people/page.tsx:1020"
     ]
   },
   "Invitez-le depuis « Personnes »": {
@@ -7697,13 +7723,13 @@
   "Jamais": {
     "where": [
       "app/(app)/account/page.tsx:434",
-      "app/(app)/admin/people/page.tsx:374",
+      "app/(app)/admin/people/page.tsx:406",
       "components/app/admin/common.tsx:133"
     ]
   },
   "Jamais connecté": {
     "where": [
-      "app/(app)/admin/people/page.tsx:110"
+      "app/(app)/admin/people/page.tsx:120"
     ]
   },
   "Jamais envoyé": {
@@ -7985,7 +8011,7 @@
   },
   "L’envoi d’e-mails n’est pas configuré : vous obtiendrez un lien à lui transmettre.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:714"
+      "app/(app)/admin/people/page.tsx:777"
     ]
   },
   "L’état du moteur de requêtes, le cache des résultats, le copilot et l’intégration signée.": {
@@ -8373,12 +8399,12 @@
   },
   "Le lien d’une invitation n’est montré qu’une fois. « Relancer » en crée un nouveau, valable 7 jours, et l’envoie par e-mail quand c’est possible : l’ancien ne fonctionne plus.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:506"
+      "app/(app)/admin/people/page.tsx:569"
     ]
   },
   "Le lien envoyé à {email} ne fonctionnera plus.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:1022"
+      "app/(app)/admin/people/page.tsx:1085"
     ]
   },
   "Le micro n’est pas autorisé pour ce site.": {
@@ -8398,9 +8424,9 @@
       "lib/periods.ts:206"
     ]
   },
-  "Le mot de passe compte au moins 10 caractères.": {
+  "Le mot de passe compte au moins 8 caractères.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:549"
+      "app/(app)/admin/people/page.tsx:612"
     ]
   },
   "Le nom du tableau de bord": {
@@ -8413,7 +8439,7 @@
       "components/app/question/expression-dialog.tsx:164"
     ]
   },
-  "Le nouveau mot de passe compte au moins 10 caractères.": {
+  "Le nouveau mot de passe compte au moins 8 caractères.": {
     "where": [
       "app/(app)/account/page.tsx:156"
     ]
@@ -8612,7 +8638,7 @@
   },
   "Les attributs décrivent la personne pour les règles de ligne : une règle « region = {attribute} » ne lui laisse voir que les lignes de sa région. Un attribut absent ne donne accès à aucune ligne.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:324"
+      "app/(app)/admin/people/page.tsx:356"
     ]
   },
   "Les attributs des personnes peuvent venir des claims OIDC.": {
@@ -8660,6 +8686,11 @@
       "components/app/question/viz-settings.tsx:1863"
     ]
   },
+  "Les deux mots de passe ne correspondent pas.": {
+    "where": [
+      "app/reset-password/[token]/page.tsx:39"
+    ]
+  },
   "Les deux saisies du nouveau mot de passe diffèrent.": {
     "where": [
       "app/(app)/account/page.tsx:158"
@@ -8697,7 +8728,7 @@
   },
   "Les étapes de la démonstration": {
     "where": [
-      "app/login/page.tsx:65"
+      "app/login/page.tsx:146"
     ]
   },
   "Les exemples lisent le jeton dans la variable EODIA_TOKEN. Il porte vos droits : gardez-le secret.": {
@@ -8772,7 +8803,7 @@
   },
   "Les mêmes tableaux, filtrés sur sa région ; les e-mails masqués.": {
     "where": [
-      "app/login/page.tsx:187"
+      "app/login/page.tsx:273"
     ]
   },
   "Les N derniers ou prochains jours, mois… ou il y a N périodes": {
@@ -8967,7 +8998,7 @@
   },
   "Lien": {
     "where": [
-      "app/(app)/admin/people/page.tsx:939"
+      "app/(app)/admin/people/page.tsx:1002"
     ]
   },
   "Lien copié : il ouvre le tableau de bord avec ces filtres et cet onglet.": {
@@ -8977,12 +9008,22 @@
   },
   "Lien d’accès créé : copiez-le pour la personne.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:181"
+      "app/(app)/admin/people/page.tsx:213"
     ]
   },
   "Lien d’accès envoyé à {email}": {
     "where": [
-      "app/(app)/admin/people/page.tsx:180"
+      "app/(app)/admin/people/page.tsx:212"
+    ]
+  },
+  "Lien de réinitialisation créé : copiez-le pour la personne.": {
+    "where": [
+      "app/(app)/admin/people/page.tsx:193"
+    ]
+  },
+  "Lien de réinitialisation envoyé à {email}": {
+    "where": [
+      "app/(app)/admin/people/page.tsx:192"
     ]
   },
   "Lien vers un tableau de bord": {
@@ -9160,7 +9201,7 @@
   },
   "Maison Arvor est une boutique fictive. Tout ce que vous modifiez est remis à zéro chaque nuit.": {
     "where": [
-      "app/login/page.tsx:209"
+      "app/login/page.tsx:295"
     ]
   },
   "Maj + clic : une plage · Ctrl + clic : seulement celle-ci · ↑ ↓ Espace · Ctrl + A : tout": {
@@ -9319,7 +9360,7 @@
   "Membres": {
     "where": [
       "app/(app)/admin/groups/page.tsx:331",
-      "app/(app)/admin/people/page.tsx:887",
+      "app/(app)/admin/people/page.tsx:950",
       "app/(app)/admin/workspace/page.tsx:157"
     ]
   },
@@ -9541,7 +9582,7 @@
   },
   "Modifications enregistrées": {
     "where": [
-      "app/(app)/admin/people/page.tsx:220"
+      "app/(app)/admin/people/page.tsx:252"
     ]
   },
   "Modifications non enregistrées": {
@@ -9680,16 +9721,16 @@
   "Mot de passe": {
     "where": [
       "app/(app)/account/page.tsx:149",
-      "app/(app)/admin/people/page.tsx:69",
-      "app/(app)/admin/people/page.tsx:599"
+      "app/(app)/admin/people/page.tsx:79",
+      "app/(app)/admin/people/page.tsx:662"
     ]
   },
   "Mot de passe :": {
     "where": [
-      "app/login/page.tsx:304"
+      "app/login/page.tsx:410"
     ]
   },
-  "Mot de passe (10 caractères au moins)": {
+  "Mot de passe (8 caractères au moins)": {
     "where": [
       "app/invitation/[token]/page.tsx:72"
     ]
@@ -9702,6 +9743,16 @@
   "Mot de passe changé": {
     "where": [
       "app/(app)/account/page.tsx:165"
+    ]
+  },
+  "Mot de passe oublié": {
+    "where": [
+      "app/login/page.tsx:242"
+    ]
+  },
+  "Mot de passe oublié ?": {
+    "where": [
+      "app/login/page.tsx:367"
     ]
   },
   "mot entier": {
@@ -9884,7 +9935,7 @@
     "where": [
       "app/(app)/account/page.tsx:126",
       "app/(app)/account/page.tsx:401",
-      "app/(app)/admin/people/page.tsx:299"
+      "app/(app)/admin/people/page.tsx:331"
     ]
   },
   "Nom (facultatif)": {
@@ -10054,7 +10105,7 @@
   },
   "Non envoyé : le lien a été transmis à la main": {
     "where": [
-      "app/(app)/admin/people/page.tsx:490"
+      "app/(app)/admin/people/page.tsx:553"
     ]
   },
   "non nulle": {
@@ -10141,22 +10192,28 @@
   },
   "Nouveau lien": {
     "where": [
-      "app/(app)/admin/people/page.tsx:501"
+      "app/(app)/admin/people/page.tsx:431",
+      "app/(app)/admin/people/page.tsx:564"
     ]
   },
   "Nouveau lien créé : copiez-le pour la personne.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:455"
+      "app/(app)/admin/people/page.tsx:518"
     ]
   },
   "Nouveau lien d’accès": {
     "where": [
-      "app/(app)/admin/people/page.tsx:294"
+      "app/(app)/admin/people/page.tsx:326"
     ]
   },
   "Nouveau mot de passe": {
     "where": [
       "app/(app)/account/page.tsx:186"
+    ]
+  },
+  "Nouveau mot de passe (8 caractères au moins)": {
+    "where": [
+      "app/reset-password/[token]/page.tsx:58"
     ]
   },
   "Nouveau secret": {
@@ -10444,7 +10501,7 @@
   },
   "ou": {
     "where": [
-      "app/login/page.tsx:227",
+      "app/login/page.tsx:313",
       "components/app/admin/row-rule-editor.tsx:226",
       "components/app/admin/row-rule-editor.tsx:309"
     ]
@@ -10477,7 +10534,7 @@
   },
   "Ou tout le SQL que vous voulez.": {
     "where": [
-      "app/login/page.tsx:34"
+      "app/login/page.tsx:115"
     ]
   },
   "Oui": {
@@ -10993,7 +11050,7 @@
   },
   "Personne ne correspond.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:902"
+      "app/(app)/admin/people/page.tsx:965"
     ]
   },
   "Personne ou groupe": {
@@ -11004,8 +11061,8 @@
   "Personnes": {
     "where": [
       "app/(app)/admin/audit/page.tsx:44",
-      "app/(app)/admin/people/page.tsx:873",
-      "app/(app)/admin/people/page.tsx:1043"
+      "app/(app)/admin/people/page.tsx:936",
+      "app/(app)/admin/people/page.tsx:1106"
     ]
   },
   "Personnes et groupes": {
@@ -11015,7 +11072,7 @@
   },
   "Personnes et invitations": {
     "where": [
-      "app/(app)/admin/people/page.tsx:991"
+      "app/(app)/admin/people/page.tsx:1054"
     ]
   },
   "Petit": {
@@ -11336,7 +11393,7 @@
   },
   "Prévisions": {
     "where": [
-      "app/login/page.tsx:40"
+      "app/login/page.tsx:121"
     ]
   },
   "PRINCIPAL_ROLE:ALL": {
@@ -11689,7 +11746,7 @@
   },
   "Réactiver": {
     "where": [
-      "app/(app)/admin/people/page.tsx:132"
+      "app/(app)/admin/people/page.tsx:142"
     ]
   },
   "Récents": {
@@ -11700,6 +11757,11 @@
   "Recevoir « {name} » à heure fixe, par e-mail ou dans Teams et Slack — en PDF, en image ou en résumé écrit.": {
     "where": [
       "components/app/delivery/subscriptions.tsx:137"
+    ]
+  },
+  "Recevoir le lien": {
+    "where": [
+      "app/login/page.tsx:95"
     ]
   },
   "Recherche dans le schéma": {
@@ -11785,7 +11847,7 @@
   "Rechercher une personne…": {
     "where": [
       "app/(app)/admin/groups/page.tsx:131",
-      "app/(app)/admin/people/page.tsx:831"
+      "app/(app)/admin/people/page.tsx:894"
     ]
   },
   "Rechercher une question, un modèle, une métrique…": {
@@ -11974,6 +12036,11 @@
       "components/app/visualization.tsx:1422"
     ]
   },
+  "Réinitialiser le mot de passe": {
+    "where": [
+      "app/(app)/admin/people/page.tsx:431"
+    ]
+  },
   "Réinitialiser le tri et le filtre": {
     "where": [
       "components/app/pivot-axis.tsx:147"
@@ -12002,7 +12069,7 @@
   },
   "Relancer": {
     "where": [
-      "app/(app)/admin/people/page.tsx:474"
+      "app/(app)/admin/people/page.tsx:537"
     ]
   },
   "Relation": {
@@ -12478,6 +12545,11 @@
       "components/app/data/source-form.tsx:793"
     ]
   },
+  "Retour à la connexion": {
+    "where": [
+      "app/login/page.tsx:100"
+    ]
+  },
   "Retour au tableau de bord": {
     "where": [
       "app/print/dashboard/[id]/page.tsx:327"
@@ -12490,7 +12562,7 @@
   },
   "Retrouvez vos tableaux de bord et vos questions.": {
     "where": [
-      "app/login/page.tsx:168"
+      "app/login/page.tsx:253"
     ]
   },
   "Revenir à la couleur de la palette": {
@@ -12622,7 +12694,7 @@
   },
   "Sans mot de passe, la personne se connectera par l’authentification unique (OIDC) de votre organisation.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:578"
+      "app/(app)/admin/people/page.tsx:641"
     ]
   },
   "sans passer par Trino": {
@@ -12637,7 +12709,7 @@
   },
   "Sans SQL": {
     "where": [
-      "app/login/page.tsx:33"
+      "app/login/page.tsx:114"
     ]
   },
   "Sans titre": {
@@ -12723,12 +12795,12 @@
   },
   "Se connecter": {
     "where": [
-      "app/login/page.tsx:278"
+      "app/login/page.tsx:384"
     ]
   },
   "Se connecter avec SSO": {
     "where": [
-      "app/login/page.tsx:221"
+      "app/login/page.tsx:307"
     ]
   },
   "Se déconnecter": {
@@ -12933,6 +13005,11 @@
       "app/(app)/admin/groups/page.tsx:252"
     ]
   },
+  "Si un compte correspond à {email}, un e-mail vient de partir avec un lien valable 24 heures.": {
+    "where": [
+      "app/login/page.tsx:53"
+    ]
+  },
   "Si… alors… sinon": {
     "where": [
       "components/app/question/expression-dialog.tsx:74"
@@ -12945,7 +13022,7 @@
   },
   "SMTP n’est pas configuré : les invitations se transmettent par lien.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:967"
+      "app/(app)/admin/people/page.tsx:1030"
     ]
   },
   "Snippets": {
@@ -13308,18 +13385,18 @@
   },
   "Supprimer le compte": {
     "where": [
-      "app/(app)/admin/people/page.tsx:399",
-      "app/(app)/admin/people/page.tsx:414"
+      "app/(app)/admin/people/page.tsx:462",
+      "app/(app)/admin/people/page.tsx:477"
     ]
   },
   "Supprimer le compte de {name} ?": {
     "where": [
-      "app/(app)/admin/people/page.tsx:409"
+      "app/(app)/admin/people/page.tsx:472"
     ]
   },
   "Supprimer le compte efface la personne de l’instance, avec son dossier personnel. Ce qu’elle a créé ailleurs reste, sans auteur ; son adresse peut être invitée de nouveau.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:389"
+      "app/(app)/admin/people/page.tsx:452"
     ]
   },
   "Supprimer le dossier": {
@@ -13481,7 +13558,7 @@
   "Tableau de bord": {
     "where": [
       "app/(app)/dashboard/[id]/page.tsx:579",
-      "app/login/page.tsx:37",
+      "app/login/page.tsx:118",
       "components/app/copilot.tsx:482"
     ]
   },
@@ -13599,7 +13676,7 @@
   },
   "Terminé": {
     "where": [
-      "app/(app)/admin/people/page.tsx:681",
+      "app/(app)/admin/people/page.tsx:744",
       "components/app/dashboard/view.tsx:1639",
       "components/app/docs/token-dialog.tsx:202"
     ]
@@ -13828,7 +13905,7 @@
   },
   "Tous les chiffres, l’administration et les droits, en lecture.": {
     "where": [
-      "app/login/page.tsx:181"
+      "app/login/page.tsx:267"
     ]
   },
   "Tous les droits sur l’instance": {
@@ -13931,7 +14008,7 @@
   },
   "Tout se retrouve sur un tableau de bord.": {
     "where": [
-      "app/login/page.tsx:38"
+      "app/login/page.tsx:119"
     ]
   },
   "Tout sélectionner": {
@@ -14108,7 +14185,7 @@
   },
   "Toutes vos bases.": {
     "where": [
-      "app/login/page.tsx:56"
+      "app/login/page.tsx:137"
     ]
   },
   "Tracé": {
@@ -14154,7 +14231,7 @@
   },
   "Transmettez ce lien à {email} : il n’est montré qu’une fois et reste valable 7 jours.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:668"
+      "app/(app)/admin/people/page.tsx:731"
     ]
   },
   "Transparente": {
@@ -14302,7 +14379,7 @@
   },
   "Un e-mail est parti vers {email}. Vous pouvez aussi lui transmettre ce lien :": {
     "where": [
-      "app/(app)/admin/people/page.tsx:664"
+      "app/(app)/admin/people/page.tsx:727"
     ]
   },
   "Un filtre de catégorie": {
@@ -14348,6 +14425,11 @@
   "un lien": {
     "where": [
       "components/app/dashboard/versions.tsx:34"
+    ]
+  },
+  "Un lien à usage unique, valable 24 heures, lui fait choisir un nouveau mot de passe. L’actuel reste valable tant que le lien n’a pas servi.": {
+    "where": [
+      "app/(app)/admin/people/page.tsx:419"
     ]
   },
   "Un lien s’exécute avec les droits de son auteur : un visiteur ne voit jamais plus que vous, et ne choisit pas ce que filtrent les cartes.": {
@@ -14398,6 +14480,11 @@
   "Un nombre que le lecteur règle — un objectif, un taux. Reliez le filtre à une variable {{nom}} d’une question SQL pour qu’elle le cite.": {
     "where": [
       "components/app/dashboard/cards.tsx:999"
+    ]
+  },
+  "Un nouveau lien remplace le précédent. Une fois utilisé, ses autres sessions sont fermées.": {
+    "where": [
+      "app/(app)/admin/people/page.tsx:438"
     ]
   },
   "Un objet JSON { \"clé\": \"valeur\" }, ou des lignes clé=valeur comme dans un fichier de catalogue. Elles remplacent les propriétés actuelles.": {
@@ -14507,7 +14594,7 @@
   },
   "Une boutique en ligne, ses bases PostgreSQL et MongoDB, trois ans d’historique — et tout ce qu’on en tire.": {
     "where": [
-      "app/login/page.tsx:165"
+      "app/login/page.tsx:250"
     ]
   },
   "Une bulle par catégorie, aussi grosse que sa valeur": {
@@ -14660,7 +14747,7 @@
   },
   "Une question, sans une ligne de SQL.": {
     "where": [
-      "app/login/page.tsx:33"
+      "app/login/page.tsx:114"
     ]
   },
   "Une rangée de boutons, une par valeur d’un filtre de catégorie : un clic la choisit.": {
@@ -14680,7 +14767,7 @@
   },
   "Une seule vérité.": {
     "where": [
-      "app/login/page.tsx:58"
+      "app/login/page.tsx:139"
     ]
   },
   "Une somme des seules lignes qui remplissent une condition": {
@@ -14798,7 +14885,7 @@
   },
   "Valable 7 jours, une seule fois. Un nouveau lien remplace le précédent.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:282"
+      "app/(app)/admin/people/page.tsx:314"
     ]
   },
   "valeur": {
@@ -15139,6 +15226,11 @@
       "lib/home.ts:39"
     ]
   },
+  "Vos autres sessions seront fermées.": {
+    "where": [
+      "app/reset-password/[token]/page.tsx:87"
+    ]
+  },
   "Vos chiffres clés sont calculés à chaque visite, sous vos droits, dans les tables que vous pouvez lire.": {
     "where": [
       "components/app/home/hero.tsx:61"
@@ -15212,7 +15304,7 @@
   },
   "Vous ne pouvez pas vous désactiver vous-même.": {
     "where": [
-      "app/(app)/admin/people/page.tsx:129"
+      "app/(app)/admin/people/page.tsx:139"
     ]
   },
   "vs {period}": {
@@ -15304,7 +15396,7 @@
   },
   "Zone sensible": {
     "where": [
-      "app/(app)/admin/people/page.tsx:386",
+      "app/(app)/admin/people/page.tsx:449",
       "components/app/data/source-settings.tsx:314"
     ]
   },

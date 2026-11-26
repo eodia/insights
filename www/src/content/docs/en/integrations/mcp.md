@@ -97,7 +97,7 @@ Without compiling, the published image does the job:
     "eodia-insights": {
       "command": "docker",
       "args": ["run", "--rm", "-i", "-e", "EODIA_URL", "-e", "EODIA_TOKEN",
-               "--entrypoint", "eodia-mcp", "eodia/insights:0.7.1", "--stdio"],
+               "--entrypoint", "eodia-mcp", "eodia/insights:0.8.0", "--stdio"],
       "env": { "EODIA_URL": "https://bi.example.com", "EODIA_TOKEN": "eoi_…" }
     }
   }

@@ -69,11 +69,11 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="p">{$t('Mot de passe (10 caractères au moins)')}</Label>
+              <Label htmlFor="p">{$t('Mot de passe (8 caractères au moins)')}</Label>
               <Input
                 id="p"
                 type="password"
-                minLength={10}
+                minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required

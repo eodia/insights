@@ -3,7 +3,7 @@
 //! les comptes de démonstration et leurs droits ne sont jamais modifiés.
 
 use axum::http::{Method, StatusCode};
-use eodia_base::testing::{test_app, Caller, TestApp};
+use eodia_base::testing::{test_app, test_app_with, Caller, TestApp};
 use serde_json::{json, Value};
 
 const ADMIN: &str = "admin@eodia.local";
@@ -136,6 +136,96 @@ async fn invitation_round_trip() {
 
     drop_user(&app, &admin, me["id"].as_str().unwrap()).await;
     sql(&app, "DELETE FROM invitation WHERE id = $1::text::uuid", &invitation).await;
+}
+
+#[tokio::test]
+async fn password_reset_round_trip() {
+    let Some(app) = test_app(eodia_admin::routes()).await else { return };
+    let admin = app.login(ADMIN, "").await;
+    let analyst = app.login(ANALYST, "").await;
+    let (id, email) = make_user(&app, &admin, "reset").await;
+    let path = format!("/api/v1/admin/users/{id}/password-reset");
+    let (status, headers, _) = app.raw(Method::POST, "/api/auth/login", Some(&json!({ "email": email, "password": PASSWORD })), &Caller::nobody()).await;
+    assert_eq!(status, StatusCode::OK);
+    let before = Caller { cookie: session_of(&headers), ..Caller::default() };
+
+    let (status, _) = app.post(&path, &json!({ "send": false }), &analyst).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    let (status, body) = app.post(&path, &json!({ "send": false }), &admin).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["emailed"], false);
+    let first = body["url"].as_str().unwrap().rsplit('/').next().unwrap().to_string();
+    let (status, body) = app.post(&path, &json!({ "send": false }), &admin).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let token = body["url"].as_str().unwrap().rsplit('/').next().unwrap().to_string();
+    let (status, _) = app.get(&format!("/api/auth/password-reset/{first}"), &Caller::nobody()).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "le nouveau lien remplace l'ancien");
+
+    let (status, body) = app.get(&format!("/api/auth/password-reset/{token}"), &Caller::nobody()).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["email"], email.as_str());
+    let (status, _) = app.get("/api/v1/me", &before).await;
+    assert_eq!(status, StatusCode::OK, "l'ancien mot de passe vaut tant que le lien n'a pas servi");
+
+    let (status, _) = app.post(&format!("/api/auth/password-reset/{token}"), &json!({ "password": "court" }), &Caller::nobody()).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let next = "un-nouveau-mot-de-passe";
+    let (status, headers, body) = app.raw(Method::POST, &format!("/api/auth/password-reset/{token}"), Some(&json!({ "password": next })), &Caller::nobody()).await;
+    assert_eq!(status, StatusCode::OK, "{}", String::from_utf8_lossy(&body));
+    let after = Caller { cookie: session_of(&headers), ..Caller::default() };
+    let (status, _) = app.get("/api/v1/me", &after).await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, _) = app.get("/api/v1/me", &before).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED, "les autres sessions sont fermées");
+    let (status, _) = app.post(&format!("/api/auth/password-reset/{token}"), &json!({ "password": next }), &Caller::nobody()).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "déjà utilisé");
+    let (status, _) = app.post("/api/auth/login", &json!({ "email": email, "password": PASSWORD }), &Caller::nobody()).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let (status, _) = app.post("/api/auth/login", &json!({ "email": email, "password": next }), &Caller::nobody()).await;
+    assert_eq!(status, StatusCode::OK);
+
+    let (status, _) = app.call(Method::PATCH, &format!("/api/v1/admin/users/{id}"), Some(&json!({ "active": false })), &admin).await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, _) = app.post(&path, &json!({ "send": false }), &admin).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "pas pour un compte désactivé");
+    drop_user(&app, &admin, &id).await;
+}
+
+#[tokio::test]
+async fn forgotten_password() {
+    let Some(app) = test_app_with(eodia_admin::routes(), |c| c.smtp = None).await else { return };
+    let (_, state) = app.get("/api/auth/state", &Caller::nobody()).await;
+    assert_eq!(state["password_reset"], false, "sans SMTP, rien ne peut partir");
+    let (status, _) = app.post("/api/auth/password-reset", &json!({ "email": ADMIN }), &Caller::nobody()).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+
+    // Un SMTP injoignable : le lien est créé, l'envoi échoue en arrière-plan sans rien dire.
+    let smtp = eodia_base::config::Smtp { url: "smtp://127.0.0.1:9".into(), from: "test <test@localhost>".into() };
+    let Some(app) = test_app_with(eodia_admin::routes(), |c| c.smtp = Some(smtp)).await else { return };
+    let (_, state) = app.get("/api/auth/state", &Caller::nobody()).await;
+    assert_eq!(state["password_reset"], true);
+    let admin = app.login(ADMIN, "").await;
+    let (id, email) = make_user(&app, &admin, "forgot").await;
+    let links = || async {
+        let c = app.st.db().await.unwrap();
+        c.query_one("SELECT count(*)::int FROM password_reset WHERE user_id = $1::text::uuid AND created_by IS NULL", &[&id]).await.unwrap().get::<_, i32>(0)
+    };
+    let (status, _) = app.post("/api/auth/password-reset", &json!({ "email": email.to_uppercase() }), &Caller::nobody()).await;
+    assert_eq!(status, StatusCode::OK);
+    for _ in 0..50 {
+        if links().await > 0 {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    assert_eq!(links().await, 1);
+    let (status, _) = app.post("/api/auth/password-reset", &json!({ "email": email }), &Caller::nobody()).await;
+    assert_eq!(status, StatusCode::OK);
+    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    assert_eq!(links().await, 1, "une demande par minute au plus");
+    let (status, _) = app.post("/api/auth/password-reset", &json!({ "email": "personne@inconnue.local" }), &Caller::nobody()).await;
+    assert_eq!(status, StatusCode::OK, "même réponse pour une adresse inconnue");
+    drop_user(&app, &admin, &id).await;
 }
 
 #[tokio::test]

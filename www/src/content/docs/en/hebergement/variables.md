@@ -88,8 +88,12 @@ See [Single sign-on](/insights/en/hebergement/sso/).
 | `SMTP_URL` | — | the outgoing server, as an SMTP connection URL: `smtps://user:password@smtp.example.com:465` |
 | `SMTP_FROM` | `eodia insights <noreply@localhost>` | the sender |
 
-Without SMTP, no e-mail is sent: an invitation's link is displayed so it can be passed on by hand,
+Without SMTP, no e-mail is sent: an invitation's link, like a password reset link ("Reset password"
+button on a person's page, for instance administrators only; valid 24 hours, single use), is
+displayed so it can be passed on by hand,
 and [subscriptions and alerts](/insights/en/fonctionnalites/abonnements/) only go to Teams and Slack.
+With SMTP, "Forgot password?" on the sign-in page e-mails that link to the person themselves; without
+SMTP, it tells them to ask an administrator.
 
 ## Rendering subscriptions
 
@@ -135,4 +139,4 @@ The `WITH_MCP` variable of earlier versions is no longer read: in `all` mode, MC
 | Variable | Default | Role |
 |---|---|---|
 | `ACME_EMAIL` | — | the contact address for Let’s Encrypt |
-| `IMAGE` | `eodia-insights:latest` | the image used for `server` and `web` (`eodia/insights:0.7.1` for the published image) |
+| `IMAGE` | `eodia-insights:latest` | the image used for `server` and `web` (`eodia/insights:0.8.0` for the published image) |

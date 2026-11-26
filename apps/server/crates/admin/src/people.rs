@@ -4,13 +4,13 @@
 use crate::perms::list_groups;
 use crate::util::{id_of, read, s, strings};
 use axum::extract::{Path, Request, State};
-use eodia_base::actor::require_admin;
+use eodia_base::actor::{require_admin, require_instance_admin};
 use eodia_base::audit::{audit, Audited};
 use eodia_base::crypto::{random_token, sha256_hex};
 use eodia_base::decide::is_instance_admin;
 use eodia_base::error::{invalid, not_found};
 use eodia_base::http::{json, ok};
-use eodia_base::mailer::{mail_enabled, send_invitation};
+use eodia_base::mailer::{mail_enabled, send_invitation, send_password_reset};
 use eodia_base::users::{create_user, NewUser};
 use eodia_base::{db, params, Actor, ApiResult, AppError, MaybeActor, Shared};
 use eodia_contracts::zod::{array, boolean, enumeration, object, record, string, Schema};
@@ -22,7 +22,7 @@ static USER_INPUT: LazyLock<Schema> = LazyLock::new(|| {
     object(vec![
         ("email", string().email()),
         ("name", string().min(1).max(120)),
-        ("password", string().min(10).max(500).optional()),
+        ("password", string().min(8).max(500).optional()),
         ("groups", array(string()).optional()),
         ("attributes", record(string(), string().max(500)).optional()),
     ])
@@ -397,12 +397,69 @@ async fn invitation_revoke(State(st): State<Shared>, Path(id): Path<String>, act
     Ok(ok())
 }
 
+// ── Réinitialisation du mot de passe ────────────────────────────────────────
+
+/// A one-time link that lets a person choose a new password, valid 24 hours — `(id, email, url)`.
+/// Their current password keeps working until the link is used; a new link replaces the previous one.
+pub async fn create_password_reset(st: &Shared, actor: &Actor, user: &str) -> Result<(String, String, String), AppError> {
+    if !st.cfg.password_login {
+        return Err(invalid("La connexion par mot de passe est désactivée sur cette instance.", None));
+    }
+    let c = st.db().await?;
+    let row = db::one(&c, "SELECT id, email::text AS email, active FROM app_user WHERE id::text = $1", &params![user])
+        .await?
+        .ok_or_else(|| not_found(Some("Personne introuvable.")))?;
+    if row.get("active") != Some(&Value::Bool(true)) {
+        return Err(invalid("Réactivez d’abord ce compte.", None));
+    }
+    let email = row.get("email").and_then(Value::as_str).unwrap_or_default().to_string();
+    let uid = row.get("id").and_then(Value::as_str).unwrap_or_default().to_string();
+    db::exec(&c, "DELETE FROM password_reset WHERE user_id = $1 AND used_at IS NULL", &params![uid]).await?;
+    drop(c);
+    let (id, url) = insert_password_reset(st, &uid, Some(&actor.user_id)).await?;
+    audit(st, Some(&audited(actor)), "user.password_reset", Some(("user", Some(uid.as_str()))), json!({ "email": email })).await;
+    Ok((id, email, url))
+}
+
+/// A new reset link for this person, valid 24 hours — `(id, url)`; the token itself is not kept.
+pub(crate) async fn insert_password_reset(st: &Shared, user_id: &str, created_by: Option<&str>) -> Result<(String, String), AppError> {
+    let token = random_token(32);
+    let c = st.db().await?;
+    let reset = db::one(
+        &c,
+        "INSERT INTO password_reset (user_id, token_hash, created_by, expires_at) VALUES ($1, $2, $3, now() + interval '24 hours') RETURNING id",
+        &params![user_id, sha256_hex(&token), created_by],
+    )
+    .await?;
+    let id = id_of(reset).as_str().unwrap_or_default().to_string();
+    Ok((id, format!("{}/reset-password/{token}", st.cfg.public_url)))
+}
+
+async fn password_reset(State(st): State<Shared>, Path(id): Path<String>, actor: MaybeActor, req: Request) -> ApiResult {
+    let (input, actor) = read!(actor, req, RENEW_INPUT);
+    require_instance_admin(&st, &actor).await?;
+    let (reset, email, url) = create_password_reset(&st, &actor, &id).await?;
+    let emailed = if input.get("send").and_then(Value::as_bool) != Some(false) && mail_enabled(&st) {
+        let c = st.db().await?;
+        let admin = db::one(&c, "SELECT name FROM app_user WHERE id = $1", &params![actor.user_id])
+            .await?
+            .and_then(|r| r.get("name").and_then(Value::as_str).map(String::from))
+            .unwrap_or_else(|| "Un administrateur".into());
+        drop(c);
+        send_password_reset(&st, &reset, &email, &url, Some(&admin)).await.unwrap_or(false)
+    } else {
+        false
+    };
+    Ok(json(&json!({ "url": url, "emailed": emailed })))
+}
+
 /// The routes of this module.
 pub(crate) fn routes() -> axum::Router<Shared> {
     use axum::routing::{delete, get, patch, post};
     axum::Router::new()
         .route("/api/v1/admin/users", get(users).post(user_create))
         .route("/api/v1/admin/users/{id}", patch(user_update).delete(user_delete))
+        .route("/api/v1/admin/users/{id}/password-reset", post(password_reset))
         .route("/api/v1/directory", get(directory))
         .route("/api/v1/admin/invitations", get(invitations).post(invitation_create))
         .route("/api/v1/admin/invitations/{id}/renew", post(invitation_renew))

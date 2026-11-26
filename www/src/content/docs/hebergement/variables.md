@@ -89,8 +89,12 @@ Voir [Authentification unique](/insights/hebergement/sso/).
 | `SMTP_URL` | — | le serveur d’envoi, en URL de connexion SMTP : `smtps://utilisateur:motdepasse@smtp.exemple.fr:465` |
 | `SMTP_FROM` | `eodia insights <noreply@localhost>` | l’expéditeur |
 
-Sans SMTP, aucun e-mail ne part : le lien d’une invitation s’affiche pour être transmis à la main,
+Sans SMTP, aucun e-mail ne part : le lien d’une invitation, comme celui d’une réinitialisation de mot
+de passe (bouton « Réinitialiser le mot de passe » sur la fiche d’une personne, réservé aux
+administrateurs de l’instance ; valable 24 heures, une seule fois), s’affiche pour être transmis à la main,
 et les [abonnements et alertes](/insights/fonctionnalites/abonnements/) ne partent que vers Teams et Slack.
+Avec SMTP, « Mot de passe oublié ? » sur la page de connexion envoie ce lien par e-mail à la personne
+elle-même ; sans SMTP, il l’invite à s’adresser à un administrateur.
 
 ## Rendu des abonnements
 
@@ -136,4 +140,4 @@ sur `/mcp` par le serveur. Voir [Passer à la 0.7](/insights/hebergement/passer-
 | Variable | Défaut | Rôle |
 |---|---|---|
 | `ACME_EMAIL` | — | l’adresse de contact pour Let’s Encrypt |
-| `IMAGE` | `eodia-insights:latest` | l’image utilisée pour `server` et `web` (`eodia/insights:0.7.1` pour l’image publiée) |
+| `IMAGE` | `eodia-insights:latest` | l’image utilisée pour `server` et `web` (`eodia/insights:0.8.0` pour l’image publiée) |

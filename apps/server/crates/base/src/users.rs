@@ -28,8 +28,8 @@ pub fn color_for(email: &str) -> &'static str {
 }
 
 pub fn validate_password(password: &str) -> Result<(), AppError> {
-    if password.encode_utf16().count() < 10 {
-        return Err(invalid("Le mot de passe doit faire au moins 10 caractères.", None));
+    if password.encode_utf16().count() < 8 {
+        return Err(invalid("Le mot de passe doit faire au moins 8 caractères.", None));
     }
     Ok(())
 }

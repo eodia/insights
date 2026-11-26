@@ -44,7 +44,13 @@ impl Caller {
 
 /// The application over `routes`, or `None` when the catalogue is not there.
 pub async fn test_app(routes: Router<Shared>) -> Option<TestApp> {
-    let cfg = config::load();
+    test_app_with(routes, |_| {}).await
+}
+
+/// [`test_app`] with its configuration adjusted (an SMTP server, a demo…).
+pub async fn test_app_with(routes: Router<Shared>, adjust: impl FnOnce(&mut config::Config)) -> Option<TestApp> {
+    let mut cfg = config::load();
+    adjust(&mut cfg);
     let st = AppState::new(cfg).ok()?;
     if tokio::time::timeout(std::time::Duration::from_secs(3), st.pool.get()).await.ok()?.is_err() {
         eprintln!("catalogue injoignable : test ignoré");

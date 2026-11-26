@@ -1,7 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, KeyRound, Loader2, MapPin, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, KeyRound, Loader2, Mail, MapPin, ShieldCheck } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
 import { Brand } from '@/components/app/brand'
@@ -17,9 +17,90 @@ import { cn } from '@/lib/utils'
 interface AuthState {
   setup_required: boolean
   password: boolean
+  password_reset: boolean
   oidc: { label: string } | null
   demo: { email: string; password: string; analyst: string; public: boolean } | null
   signed_in: boolean
+}
+
+/**
+ * « Mot de passe oublié » : a link by e-mail when the instance can send one, otherwise the way to
+ * an administrator.
+ */
+function ForgotPassword({
+  byMail,
+  initialEmail,
+  onBack,
+}: {
+  byMail: boolean
+  initialEmail: string
+  onBack: () => void
+}) {
+  const [email, setEmail] = useState(initialEmail)
+  const [busy, setBusy] = useState(false)
+  const [sent, setSent] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  return (
+    <div className="space-y-4">
+      {!byMail ? (
+        <p className="rounded-lg border bg-muted/40 p-3 text-sm">
+          {$t(
+            'Contactez votre administrateur : il peut vous créer un lien pour choisir un nouveau mot de passe.',
+          )}
+        </p>
+      ) : sent ? (
+        <p className="rounded-lg border bg-muted/40 p-3 text-sm">
+          {$t(
+            'Si un compte correspond à {email}, un e-mail vient de partir avec un lien valable 24 heures.',
+            { email },
+          )}
+        </p>
+      ) : (
+        <form
+          className="space-y-4"
+          onSubmit={async (e) => {
+            e.preventDefault()
+            setBusy(true)
+            setError(null)
+            try {
+              await api.post('/auth/password-reset', { email })
+              setSent(true)
+            } catch (err) {
+              setError(err instanceof ApiError ? err.message : String(err))
+            } finally {
+              setBusy(false)
+            }
+          }}
+        >
+          <p className="text-sm text-muted-foreground">
+            {$t(
+              'Indiquez votre adresse : vous recevrez un lien pour choisir un nouveau mot de passe.',
+            )}
+          </p>
+          <div className="space-y-1.5">
+            <Label htmlFor="forgot-email">{$t('Adresse e-mail')}</Label>
+            <Input
+              id="forgot-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="username"
+              autoFocus
+            />
+          </div>
+          {error ? <p className="text-sm text-destructive">{error}</p> : null}
+          <Button type="submit" size="lg" className="w-full" disabled={busy}>
+            {busy ? <Loader2 className="animate-spin" /> : <Mail />}
+            {$t('Recevoir le lien')}
+          </Button>
+        </form>
+      )}
+      <Button type="button" variant="ghost" className="w-full" onClick={onBack}>
+        <ArrowLeft /> {$t('Retour à la connexion')}
+      </Button>
+    </div>
+  )
 }
 
 const STEP_MS = 5200
@@ -118,6 +199,7 @@ function LoginForm() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(params.get('error'))
   const [shake, setShake] = useState(0)
+  const [forgot, setForgot] = useState(false)
 
   const signIn = async (credentials: { email: string; password: string; name?: string }) => {
     setBusy(true)
@@ -156,17 +238,21 @@ function LoginForm() {
             ? $t('Bienvenue')
             : state.demo?.public
               ? $t('Essayez eodia insights')
-              : $t('Connexion')}
+              : forgot
+                ? $t('Mot de passe oublié')
+                : $t('Connexion')}
         </h1>
-        <p className="text-sm text-muted-foreground">
-          {setup
-            ? $t('Créez le compte administrateur de cette instance.')
-            : state.demo?.public
-              ? $t(
-                  'Une boutique en ligne, ses bases PostgreSQL et MongoDB, trois ans d’historique — et tout ce qu’on en tire.',
-                )
-              : $t('Retrouvez vos tableaux de bord et vos questions.')}
-        </p>
+        {forgot && !setup ? null : (
+          <p className="text-sm text-muted-foreground">
+            {setup
+              ? $t('Créez le compte administrateur de cette instance.')
+              : state.demo?.public
+                ? $t(
+                    'Une boutique en ligne, ses bases PostgreSQL et MongoDB, trois ans d’historique — et tout ce qu’on en tire.',
+                  )
+                : $t('Retrouvez vos tableaux de bord et vos questions.')}
+          </p>
+        )}
       </div>
       {state.demo?.public && !setup ? (
         <div className="space-y-3">
@@ -212,7 +298,7 @@ function LoginForm() {
           </p>
         </div>
       ) : null}
-      {state.oidc && !setup ? (
+      {state.oidc && !setup && !forgot ? (
         <>
           <Button asChild variant="outline" size="lg" className="w-full">
             <a href={apiUrl(`/auth/oidc/start?return=${encodeURIComponent(back)}`)}>
@@ -230,7 +316,13 @@ function LoginForm() {
           ) : null}
         </>
       ) : null}
-      {state.demo?.public && !setup ? null : state.password || setup ? (
+      {state.demo?.public && !setup ? null : forgot && !setup ? (
+        <ForgotPassword
+          byMail={state.password_reset}
+          initialEmail={email}
+          onBack={() => setForgot(false)}
+        />
+      ) : state.password || setup ? (
         <form
           onSubmit={submit}
           key={shake}
@@ -261,7 +353,21 @@ function LoginForm() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="password">{$t('Mot de passe')}</Label>
+            <div className="flex items-center justify-between gap-3">
+              <Label htmlFor="password">{$t('Mot de passe')}</Label>
+              {setup ? null : (
+                <button
+                  type="button"
+                  className="text-xs text-muted-foreground hover:text-foreground hover:underline"
+                  onClick={() => {
+                    setError(null)
+                    setForgot(true)
+                  }}
+                >
+                  {$t('Mot de passe oublié ?')}
+                </button>
+              )}
+            </div>
             <Input
               id="password"
               type="password"
@@ -279,7 +385,7 @@ function LoginForm() {
           </Button>
         </form>
       ) : null}
-      {state.demo && !state.demo.public && !setup ? (
+      {state.demo && !state.demo.public && !setup && !forgot ? (
         <div className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground">
           <div className="mb-1.5 font-medium text-foreground">
             {$t('Instance de démonstration')}

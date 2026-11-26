@@ -117,7 +117,7 @@
   "Le fournisseur n'a pas renvoyé de jeton d'identité.": "The provider did not return an ID token.",
   "Le fournisseur n'a pas transmis d'adresse e-mail.": "The provider did not provide an email address.",
   "Le mot de passe actuel est incorrect.": "The current password is incorrect.",
-  "Le mot de passe doit faire au moins 10 caractères.": "The password must be at least 10 characters long.",
+  "Le mot de passe doit faire au moins 8 caractères.": "The password must be at least 8 characters long.",
   "Le moteur d'une source ne change pas : créez-en une autre.": "A source's engine cannot change: create another one.",
   "Le nom du groupe est obligatoire.": "The group name is required.",
   "Le SQL natif est indisponible sur une source limitée à certaines bases.": "Native SQL is unavailable on a source kept to some databases.",
@@ -453,5 +453,13 @@
   "Parenthèses non fermées dans l'expression.": "Unclosed parentheses in the expression.",
   "Une mesure personnalisée doit agréger les lignes : sum(…), count(…), avg(…), max(…)…": "A custom measure must aggregate the rows: sum(…), count(…), avg(…), max(…)…",
   "Les mesures personnalisées demandent le droit SQL.": "Custom measures require the SQL permission.",
-  "Une métrique filtrée ne peut pas reposer sur une mesure personnalisée.": "A filtered metric cannot rest on a custom measure."
+  "Une métrique filtrée ne peut pas reposer sur une mesure personnalisée.": "A filtered metric cannot rest on a custom measure.",
+  "Choisir un nouveau mot de passe par un lien de réinitialisation": "Choose a new password with a reset link",
+  "Créer un lien de réinitialisation du mot de passe (administrateurs de l’instance)": "Create a password reset link (instance administrators)",
+  "Demandez un lien de réinitialisation à un administrateur.": "Ask an administrator for a reset link.",
+  "La connexion par mot de passe est désactivée sur cette instance.": "Password sign-in is disabled on this instance.",
+  "Lien expiré ou déjà utilisé.": "Link expired or already used.",
+  "Lire un lien de réinitialisation du mot de passe": "Get a password reset link",
+  "Recevoir par e-mail un lien de réinitialisation du mot de passe": "Receive a password reset link by e-mail",
+  "Réactivez d’abord ce compte.": "Reactivate this account first."
 }

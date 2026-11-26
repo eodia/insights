@@ -147,6 +147,39 @@ pub async fn send_invitation(st: &AppState, id: &str, email: &str, url: &str, in
     Ok(sent)
 }
 
+/// The password reset e-mail — asked by an administrator (`admin`) or by the person — then
+/// `password_reset.emailed_at`.
+pub async fn send_password_reset(st: &AppState, id: &str, email: &str, url: &str, admin: Option<&str>) -> Result<bool, AppError> {
+    let subject = "Réinitialisez votre mot de passe eodia insights".to_string();
+    let (lead, note) = match admin {
+        Some(admin) => (
+            format!("{admin} vous propose de choisir un nouveau mot de passe pour eodia insights."),
+            "Le lien est valable 24 heures et ne sert qu'une fois. Votre mot de passe actuel reste valable tant qu'il n'a pas servi.",
+        ),
+        None => (
+            "Vous avez demandé à choisir un nouveau mot de passe pour eodia insights.".to_string(),
+            "Le lien est valable 24 heures et ne sert qu'une fois. Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail : votre mot de passe actuel reste valable.",
+        ),
+    };
+    let text = format!("Bonjour,\n\n{lead}\n{url}\n\n{note}");
+    let html = format!(
+        "<div style=\"font-family:system-ui,sans-serif;max-width:520px;margin:auto;padding:24px;color:#18181b\">
+    <h2 style=\"margin:0 0 16px\">Nouveau mot de passe</h2>
+    <p>{}</p>
+    <p style=\"margin:24px 0\"><a href=\"{}\" style=\"background:#2da31e;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600\">Choisir mon mot de passe</a></p>
+    <p style=\"color:#71717a;font-size:13px\">{}</p></div>",
+        escape(&lead),
+        escape(url),
+        escape(note)
+    );
+    let sent = send_mail(st, email, &subject, &text, &html, &[]).await?;
+    if sent {
+        let c = st.db().await?;
+        crate::db::exec(&c, "UPDATE password_reset SET emailed_at = now() WHERE id = $1", &crate::params![id]).await?;
+    }
+    Ok(sent)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

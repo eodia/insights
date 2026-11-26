@@ -36,6 +36,8 @@ pub fn routes() -> axum::Router<Shared> {
         .route("/api/auth/oidc/callback", get(oidc::callback))
         .route("/api/auth/host", get(oidc::host))
         .route("/api/auth/invitation/{token}", get(account::invitation).post(account::accept))
+        .route("/api/auth/password-reset", post(account::forgot_password))
+        .route("/api/auth/password-reset/{token}", get(account::password_reset).post(account::use_password_reset))
         .route("/api/v1/me", get(auth::me).patch(account::patch_me))
         .route("/api/v1/me/tokens", get(account::tokens).post(account::token_create))
         .route("/api/v1/me/tokens/{id}", delete(account::token_revoke))

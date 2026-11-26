@@ -23,10 +23,13 @@ access to dedicated groups rather than to **All users**.
 
 In **Administration › People**, an administrator:
 
-- **creates** a person, with a password (at least 10 characters) or without one — they will then
+- **creates** a person, with a password (at least 8 characters) or without one — they will then
   sign in through [single sign-on](/insights/en/hebergement/sso/);
 - **invites** them: a link valid for 7 days, sent by e-mail if an SMTP server is configured, to
   be passed on by hand otherwise;
+- **resets their password** (instance administrators): a single-use link valid for 24 hours, sent
+  or passed on the same way — the old password works until it is used, then their other sessions
+  are closed;
 - sets their **groups** and **attributes**;
 - **deactivates** them: their sessions are closed immediately.
 
