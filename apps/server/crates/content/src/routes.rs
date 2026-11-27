@@ -122,7 +122,8 @@ async fn search(State(st): State<Shared>, actor: MaybeActor, uri: Uri) -> ApiRes
     let actor = actor.required()?;
     let kind = q.get("kind").and_then(Value::as_str).filter(|k| !k.is_empty());
     let text = q.get("q").and_then(Value::as_str).unwrap_or("");
-    Ok(json(&folders::search(&st, &actor, text, if kind.is_some() { 200 } else { 30 }, kind).await?))
+    // A kind is asked for by the pickers, which list every one of that kind and filter there.
+    Ok(json(&folders::search(&st, &actor, text, if kind.is_some() { 1000 } else { 30 }, kind).await?))
 }
 
 async fn bookmark(State(st): State<Shared>, actor: MaybeActor, req: Request) -> ApiResult {

@@ -168,7 +168,9 @@ et [Prévisions](/insights/fonctionnalites/previsions/).
 
 - **Exporter** télécharge le résultat en **CSV**, **XLSX** ou **JSON**, jusqu’à 100 000 lignes,
   toujours sous vos droits.
-- **Ajouter à un tableau de bord** pose la question sur un tableau existant.
+- **Ajouter à un tableau de bord…** pose la question sur un tableau existant. Les tableaux y sont
+  rangés par dossier ; la recherche, sans tenir compte des accents, porte sur leur nom, leur
+  description et le chemin de leur dossier.
 - **Déplacer…** la range dans un autre dossier, ou la confie à un tableau de bord (et à l’un de
   ses onglets) : elle lui appartient alors, comme une question créée dans le tableau.
 - **Dupliquer**, **Enregistrer une copie**, **Partager** : voir

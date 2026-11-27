@@ -4,7 +4,6 @@ import {
   cardSize,
   DASHBOARD_COLUMNS,
   type Dashboard,
-  type ItemSummary,
   placedAfter,
   type VisualizationType,
 } from '@eodia/contracts'
@@ -29,6 +28,7 @@ import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { toast } from 'sonner'
 import { type Proposal, ProposalCard, stashDraft } from '@/components/app/copilot'
+import { DashboardPicker, DashboardPickerDialog } from '@/components/app/dashboard-picker'
 import { VIZ_ICONS } from '@/components/app/question/viz-settings'
 import { SqlCode } from '@/components/app/sql-code'
 import { Visualization } from '@/components/app/visualization'
@@ -38,11 +38,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Hint } from '@/components/ui/tooltip'
 import { api, type RunResult } from '@/lib/api'
 import { formatCount } from '@/lib/format'
@@ -283,13 +281,9 @@ export function ChartPart({ chart }: { chart: Chart }) {
   // screen when it is being edited, saved straight into the one chosen otherwise.
   const context = useUi((s) => s.copilotContext)
   const editingSink = useUi((s) => s.dashboardDraft)
-  const dashboards = useQuery({
-    queryKey: ['all-dashboards'],
-    queryFn: () =>
-      api.get<{ items: ItemSummary[] }>('/v1/search?q=&kind=dashboard').then((r) => r.items),
-    staleTime: 60_000,
-  })
   const here = context.kind === 'dashboard' ? context.id : null
+  const [pickOpen, setPickOpen] = useState(false)
+  const [quickOpen, setQuickOpen] = useState(false)
   const addTo = async (id: string, name: string) => {
     const size = cardSize('question', type)
     const card = {
@@ -319,29 +313,10 @@ export function ChartPart({ chart }: { chart: Chart }) {
       toast.error(err instanceof Error ? err.message : String(err))
     }
   }
-  const targets = [
-    ...(here ? (dashboards.data ?? []).filter((d) => d.id === here) : []),
-    ...(dashboards.data ?? []).filter((d) => d.id !== here),
-  ]
   const addMenu = (
-    <DropdownMenuSub>
-      <DropdownMenuSubTrigger>
-        <LayoutDashboard className="size-4" /> {$t('Ajouter à un tableau de bord')}
-      </DropdownMenuSubTrigger>
-      <DropdownMenuSubContent className="max-h-80 w-64 overflow-y-auto">
-        {targets.length === 0 ? (
-          <DropdownMenuItem disabled>{$t('Aucun tableau de bord')}</DropdownMenuItem>
-        ) : null}
-        {targets.map((d) => (
-          <DropdownMenuItem key={d.id} onSelect={() => void addTo(d.id, d.name)}>
-            <span className="min-w-0 flex-1 truncate">{d.name}</span>
-            {d.id === here ? (
-              <span className="shrink-0 text-[11px] text-primary">{$t('celui-ci')}</span>
-            ) : null}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuSubContent>
-    </DropdownMenuSub>
+    <DropdownMenuItem onSelect={() => setPickOpen(true)}>
+      <LayoutDashboard /> {$t('Ajouter à un tableau de bord…')}
+    </DropdownMenuItem>
   )
   let body: ReactNode
   if (run.isPending) {
@@ -434,8 +409,8 @@ export function ChartPart({ chart }: { chart: Chart }) {
             })
           : $t('Exécution sous vos droits…')}
         <span className="flex-1" />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+        <Popover modal open={quickOpen} onOpenChange={setQuickOpen}>
+          <PopoverTrigger asChild>
             <button
               type="button"
               title={$t('Ajouter à un tableau de bord')}
@@ -443,21 +418,28 @@ export function ChartPart({ chart }: { chart: Chart }) {
             >
               <LayoutDashboard className="size-3" /> {$t('Au tableau de bord')}
             </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="max-h-80 w-64 overflow-y-auto">
-            {targets.length === 0 ? (
-              <DropdownMenuItem disabled>{$t('Aucun tableau de bord')}</DropdownMenuItem>
-            ) : null}
-            {targets.map((d) => (
-              <DropdownMenuItem key={d.id} onSelect={() => void addTo(d.id, d.name)}>
-                <span className="min-w-0 flex-1 truncate">{d.name}</span>
-                {d.id === here ? (
-                  <span className="shrink-0 text-[11px] text-primary">{$t('celui-ci')}</span>
-                ) : null}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-80 p-2">
+            <DashboardPicker
+              autoFocus
+              current={here}
+              currentLabel={$t('celui-ci')}
+              listClassName="max-h-72"
+              onChange={(d) => {
+                setQuickOpen(false)
+                void addTo(d.id, d.name)
+              }}
+            />
+          </PopoverContent>
+        </Popover>
+        <DashboardPickerDialog
+          open={pickOpen}
+          onOpenChange={setPickOpen}
+          title={$t('Ajouter « {name} » à un tableau de bord', { name: chart.title })}
+          current={here}
+          currentLabel={$t('celui-ci')}
+          onPick={(d) => void addTo(d.id, d.name)}
+        />
         <span className="text-muted-foreground/40">·</span>
         <button
           type="button"

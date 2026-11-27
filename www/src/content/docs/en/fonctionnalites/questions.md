@@ -166,7 +166,8 @@ and [Forecasts](/insights/en/fonctionnalites/previsions/).
 
 - **Export** downloads the result as **CSV**, **XLSX** or **JSON**, up to 100,000 rows,
   always under your permissions.
-- **Add to a dashboard** places the question on an existing dashboard.
+- **Add to a dashboard…** places the question on an existing dashboard. Dashboards are listed by
+  folder; the search, which ignores accents, looks at their name, description and folder path.
 - **Move…** stores it in another folder, or hands it over to a dashboard (and to one of
   its tabs): it then belongs to the dashboard, like a question created within it.
 - **Duplicate**, **Save a copy**, **Share**: see

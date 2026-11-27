@@ -22,7 +22,7 @@ import {
   SQL_VARIABLE_TYPES,
   sqlVariableNames,
 } from '@eodia/contracts'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
   Ban,
@@ -54,6 +54,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ChartSkeleton } from '@/components/app/chart-skeleton'
+import { DashboardPickerDialog } from '@/components/app/dashboard-picker'
 import { AlertsDialog } from '@/components/app/delivery/alerts'
 import { ConfirmDialog, SaveDialog } from '@/components/app/dialogs'
 import { copyText } from '@/components/app/docs/code'
@@ -257,6 +258,7 @@ export function QuestionEditor({ initial }: { initial: Draft }) {
   // Opened from a dashboard's card: the way back, to where one was.
   const [back] = useState(() => returnPointFor(initial.id ?? undefined))
   const [moveOpen, setMoveOpen] = useState(false)
+  const [addOpen, setAddOpen] = useState(false)
   const [point, setPoint] = useState<PointClick | null>(null)
   const execution = useRef<string | null>(null)
 
@@ -475,11 +477,6 @@ export function QuestionEditor({ initial }: { initial: Draft }) {
       action: { label: $t('Ouvrir'), onClick: () => router.push(`/dashboard/${d.id}`) },
     })
   }
-  const dashboards = useQuery({
-    queryKey: ['all-dashboards'],
-    queryFn: () =>
-      api.get<{ items: ItemSummary[] }>('/v1/search?q=&kind=dashboard').then((r) => r.items),
-  })
 
   const toSql = () => {
     if (!result?.sql) return
@@ -724,18 +721,9 @@ export function QuestionEditor({ initial }: { initial: Draft }) {
               </DropdownMenuItem>
             ) : null}
             {draft.dashboard ? null : (
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <LayoutDashboard className="size-4" /> {$t('Ajouter à un tableau de bord')}
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="max-h-80 w-64 overflow-y-auto">
-                  {(dashboards.data ?? []).map((d) => (
-                    <DropdownMenuItem key={d.id} onSelect={() => addToDashboard(d)}>
-                      {d.name}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
+              <DropdownMenuItem onSelect={() => setAddOpen(true)}>
+                <LayoutDashboard /> {$t('Ajouter à un tableau de bord…')}
+              </DropdownMenuItem>
             )}
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
@@ -1210,6 +1198,18 @@ export function QuestionEditor({ initial }: { initial: Draft }) {
         initial={{ name: draft.name, description: draft.description, folder: draft.folder }}
         onSubmit={(v) => save(v)}
       />
+      {draft.id ? (
+        <DashboardPickerDialog
+          open={addOpen}
+          onOpenChange={setAddOpen}
+          title={$t('Ajouter « {name} » à un tableau de bord', { name: draft.name })}
+          onPick={(d) => {
+            addToDashboard(d).catch((err: unknown) =>
+              toast.error(err instanceof Error ? err.message : String(err)),
+            )
+          }}
+        />
+      ) : null}
       {draft.id ? (
         <MoveDialog
           open={moveOpen}

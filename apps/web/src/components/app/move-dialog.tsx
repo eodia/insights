@@ -1,9 +1,9 @@
 'use client'
 
-import type { Dashboard, ItemSummary } from '@eodia/contracts'
-import { useQuery } from '@tanstack/react-query'
-import { Check, FolderClosed, LayoutDashboard, Loader2, Search } from 'lucide-react'
+import type { Dashboard } from '@eodia/contracts'
+import { FolderClosed, LayoutDashboard, Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { DashboardPicker } from '@/components/app/dashboard-picker'
 import { FolderPicker } from '@/components/app/dialogs'
 import { Button } from '@/components/ui/button'
 import { Choice } from '@/components/ui/choice'
@@ -15,9 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { api } from '@/lib/api'
 import { $t } from '@/lib/i18n'
 import { useDashboard, useMe } from '@/lib/queries'
 import { cn } from '@/lib/utils'
@@ -50,7 +48,6 @@ export function MoveDialog({
   const [folder, setFolder] = useState<string | null>(null)
   const [dashboard, setDashboard] = useState<string | null>(null)
   const [tab, setTab] = useState<string | null>(null)
-  const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const offered = targets.join(',')
@@ -63,18 +60,9 @@ export function MoveDialog({
     setFolder(current?.folder ?? me?.personal_folder ?? null)
     setDashboard(current?.dashboard ?? null)
     setTab(current?.tab ?? null)
-    setQ('')
     setError(null)
   }, [open, current?.folder, current?.dashboard, current?.tab, me?.personal_folder, offered])
-  const dashboards = useQuery({
-    queryKey: ['search', 'dashboards'],
-    queryFn: () =>
-      api.get<{ items: ItemSummary[] }>('/v1/search?q=&kind=dashboard').then((r) => r.items),
-    enabled: open && mode === 'dashboard',
-  })
   const { data: chosen } = useDashboard(mode === 'dashboard' ? dashboard : null)
-  const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-  const list = (dashboards.data ?? []).filter((d) => !q || fold(d.name).includes(fold(q)))
   const tabs = (chosen as Dashboard | undefined)?.tabs ?? []
   const effectiveTab = tabs.some((t) => t.id === tab) ? tab : (tabs[0]?.id ?? null)
   const same =
@@ -129,46 +117,15 @@ export function MoveDialog({
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="relative">
-              <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder={$t('Rechercher un tableau de bord…')}
-                className="pl-9"
-              />
-            </div>
-            <div className="max-h-60 space-y-0.5 overflow-y-auto">
-              {dashboards.isLoading ? (
-                <Loader2 className="mx-auto my-4 size-4 animate-spin text-muted-foreground" />
-              ) : null}
-              {list.map((d) => (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => {
-                    setDashboard(d.id)
-                    setTab(null)
-                  }}
-                  className={cn(
-                    'flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-accent',
-                    dashboard === d.id && 'bg-accent font-medium',
-                  )}
-                >
-                  <LayoutDashboard className="size-4 shrink-0 text-muted-foreground" />
-                  <span className="flex-1 truncate">{d.name}</span>
-                  {d.id === current?.dashboard ? (
-                    <span className="text-xs text-muted-foreground">{$t('actuel')}</span>
-                  ) : null}
-                  {dashboard === d.id ? <Check className="size-4 text-primary" /> : null}
-                </button>
-              ))}
-              {!dashboards.isLoading && list.length === 0 ? (
-                <p className="px-2 py-4 text-sm text-muted-foreground">
-                  {$t('Aucun tableau de bord')}
-                </p>
-              ) : null}
-            </div>
+            <DashboardPicker
+              value={dashboard}
+              current={current?.dashboard ?? null}
+              currentLabel={$t('actuel')}
+              onChange={(d) => {
+                setDashboard(d.id)
+                setTab(null)
+              }}
+            />
             {tabs.length > 1 ? (
               <div className="space-y-1.5">
                 <Label>{$t('Onglet')}</Label>

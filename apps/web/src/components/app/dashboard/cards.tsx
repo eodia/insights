@@ -6,7 +6,6 @@ import {
   type DashboardCard,
   type DashboardParameter,
   type HeadingStyle,
-  type ItemSummary,
   type ParameterValue,
   parameterHasValue,
   SUMMARY_LIMITS,
@@ -29,6 +28,7 @@ import {
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Prose } from '@/components/app/assistant/parts'
+import { DashboardPicker } from '@/components/app/dashboard-picker'
 import { LookIcon } from '@/components/app/look'
 import { shrinkImage } from '@/components/app/structure/pickers'
 import { Button } from '@/components/ui/button'
@@ -966,13 +966,6 @@ export function CardSettingsDialog({
   }, [open])
   const c = { ...card, ...patch } as DashboardCard
   const set = (p: Partial<DashboardCard>) => setPatch((x) => ({ ...x, ...p }))
-  const [q, setQ] = useState('')
-  const dashboards = useQuery({
-    queryKey: ['search', q, 'dashboards'],
-    queryFn: () =>
-      api.get<{ items: ItemSummary[] }>(`/v1/search?q=${encodeURIComponent(q)}&kind=dashboard`),
-    enabled: open && card.kind === 'link',
-  })
   const filtersOf = (type: DashboardParameter['type']) =>
     parameters.filter((p) => p.type === type).map((p) => ({ value: p.id, label: filterName(p) }))
   const title = {
@@ -1118,31 +1111,11 @@ export function CardSettingsDialog({
                 />
               </Field>
               <Field label={$t('Tableau de bord')}>
-                <Input
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder={$t('Chercher un tableau de bord…')}
-                  className="h-8"
+                <DashboardPicker
+                  value={c.link?.dashboard ?? null}
+                  onChange={(d) => set({ link: { ...c.link, dashboard: d.id } })}
+                  listClassName="max-h-52"
                 />
-                <div className="max-h-44 space-y-0.5 overflow-y-auto rounded-md border p-1">
-                  {(dashboards.data?.items ?? [])
-                    .filter((i) => i.kind === 'dashboard')
-                    .map((i) => (
-                      <button
-                        key={i.id}
-                        type="button"
-                        onClick={() => set({ link: { ...c.link, dashboard: i.id } })}
-                        className={cn(
-                          'block w-full truncate rounded px-2 py-1 text-left text-sm',
-                          c.link?.dashboard === i.id
-                            ? 'bg-primary/10 font-medium text-primary'
-                            : 'hover:bg-accent',
-                        )}
-                      >
-                        {i.name}
-                      </button>
-                    ))}
-                </div>
               </Field>
               <Field label={$t('Présentation')}>
                 <Segmented
@@ -1323,16 +1296,9 @@ export function ClickDialog({
   const [click, setClick] = useState<NonNullable<DashboardCard['click']>>(
     card.click ?? { action: 'filter' },
   )
-  const [q, setQ] = useState('')
   useEffect(() => {
     if (open) setClick(card.click ?? { action: 'filter' })
   }, [open, card.click])
-  const dashboards = useQuery({
-    queryKey: ['search', q, 'dashboards'],
-    queryFn: () =>
-      api.get<{ items: ItemSummary[] }>(`/v1/search?q=${encodeURIComponent(q)}&kind=dashboard`),
-    enabled: open && click.action === 'dashboard',
-  })
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
@@ -1359,31 +1325,11 @@ export function ClickDialog({
                   'Le tableau choisi s’ouvre filtré sur la valeur cliquée — par le filtre du même nom que celui de la colonne, ou que la colonne elle-même.',
                 )}
               </p>
-              <Input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder={$t('Chercher un tableau de bord…')}
-                className="h-8"
+              <DashboardPicker
+                value={click.dashboard ?? null}
+                onChange={(d) => setClick((c) => ({ ...c, dashboard: d.id }))}
+                listClassName="max-h-56"
               />
-              <div className="max-h-48 space-y-0.5 overflow-y-auto rounded-md border p-1">
-                {(dashboards.data?.items ?? [])
-                  .filter((i) => i.kind === 'dashboard')
-                  .map((i) => (
-                    <button
-                      key={i.id}
-                      type="button"
-                      onClick={() => setClick((c) => ({ ...c, dashboard: i.id }))}
-                      className={cn(
-                        'block w-full truncate rounded px-2 py-1 text-left text-sm',
-                        click.dashboard === i.id
-                          ? 'bg-primary/10 font-medium text-primary'
-                          : 'hover:bg-accent',
-                      )}
-                    >
-                      {i.name}
-                    </button>
-                  ))}
-              </div>
               <label className="flex items-center justify-between gap-3 text-sm">
                 {$t('Emporter aussi les autres filtres choisis')}
                 <Switch
