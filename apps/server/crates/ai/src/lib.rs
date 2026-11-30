@@ -56,6 +56,7 @@ static COPILOT_INPUT: LazyLock<Schema> = LazyLock::new(|| {
         // Empty when files alone are sent: « what does this say? » goes without saying.
         ("message", string().max(8000).default(json!(""))),
         ("allow_run", boolean().nullable().optional()),
+        ("resume", boolean().nullable().optional()),
         ("context", record(string(), any()).nullable().optional()),
         (
             "attachments",
@@ -123,15 +124,21 @@ async fn copilot_route(State(st): State<Shared>, actor: MaybeActor, req: Request
     };
     let message = input["message"].as_str().unwrap_or("").to_string();
     let files: Vec<Value> = input.get("attachments").and_then(Value::as_array).cloned().unwrap_or_default();
-    if attachments::js_trim(&message).is_empty() && files.is_empty() {
+    let resume = input.get("resume").and_then(Value::as_bool).unwrap_or(false);
+    if !resume && attachments::js_trim(&message).is_empty() && files.is_empty() {
         return Err(invalid("Message invalide.", None));
     }
+    let conversation = input.get("conversation").and_then(Value::as_str).filter(|c| !c.is_empty()).map(String::from);
+    if resume && conversation.is_none() {
+        return Err(invalid("Rien à reprendre dans cette conversation.", None));
+    }
     let turn = TurnInput {
-        conversation: input.get("conversation").and_then(Value::as_str).filter(|c| !c.is_empty()).map(String::from),
+        conversation,
         context: input.get("context").filter(|c| !c.is_null()).cloned().unwrap_or_else(|| json!({ "kind": "general" })),
         message,
         allow_run: input.get("allow_run").and_then(Value::as_bool).unwrap_or(false),
         attachments: files,
+        resume,
     };
 
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<Bytes>();

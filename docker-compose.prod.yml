@@ -39,7 +39,7 @@
 #                        RENDER_URL=http://render:3000 et RENDER_PAGE_URL=http://web:3100
 #   AI_PROVIDER          anthropic | openai | mistral | openai-compatible | none
 #   AI_API_KEY (ou ANTHROPIC_API_KEY / OPENAI_API_KEY), AI_MODEL, AI_BASE_URL,
-#   AI_HOURLY_QUOTA (60) copilot
+#   AI_HOURLY_QUOTA      messages du copilot par personne et par heure (aucune limite)
 #   AI_PROVIDER_SSL_VERIFY  false : certificat du fournisseur d'IA non vérifié (true)
 #   DEMO                 1 : crée l'instance de démonstration (0)
 #   IMAGE                image à utiliser (eodia-insights:latest)
@@ -92,7 +92,7 @@ x-app: &app
     OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     AI_MODEL: ${AI_MODEL:-}
     AI_BASE_URL: ${AI_BASE_URL:-}
-    AI_HOURLY_QUOTA: ${AI_HOURLY_QUOTA:-60}
+    AI_HOURLY_QUOTA: ${AI_HOURLY_QUOTA:-}
     AI_PROVIDER_SSL_VERIFY: ${AI_PROVIDER_SSL_VERIFY:-true}
     DEMO: ${DEMO:-0}
     # Les jobs tournent dans le serveur (un seul processus pour l'API, l'OPA, le MCP et la file).

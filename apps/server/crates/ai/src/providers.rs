@@ -50,6 +50,35 @@ pub struct Turn {
     pub output: i64,
 }
 
+/// A turn that failed: the provider's message, and — when it is over its rate limit or
+/// overloaded — how many seconds to wait before trying again.
+#[derive(Debug, Clone)]
+pub struct ProviderError {
+    pub message: String,
+    pub retry_after: Option<u64>,
+}
+
+impl From<String> for ProviderError {
+    fn from(message: String) -> Self {
+        Self { message, retry_after: None }
+    }
+}
+
+impl From<&str> for ProviderError {
+    fn from(message: &str) -> Self {
+        message.to_string().into()
+    }
+}
+
+/// The least wait shown before a new attempt: under it, the limit has rarely been lifted.
+const MIN_RATE_WAIT: u64 = 20;
+const MAX_RATE_WAIT: u64 = 120;
+
+fn rate_limited(message: String, after: Option<Duration>) -> ProviderError {
+    let secs = after.map(|d| d.as_secs_f64().ceil() as u64).unwrap_or(0);
+    ProviderError { message, retry_after: Some(secs.clamp(MIN_RATE_WAIT, MAX_RATE_WAIT)) }
+}
+
 fn client(ssl_verify: bool) -> reqwest::Client {
     static VERIFIED: OnceLock<reqwest::Client> = OnceLock::new();
     static UNVERIFIED: OnceLock<reqwest::Client> = OnceLock::new();
@@ -85,7 +114,7 @@ impl Provider {
         messages: &[Value],
         on_text: &mut (dyn FnMut(&str) + Send),
         cancel: &CancellationToken,
-    ) -> Result<Turn, String> {
+    ) -> Result<Turn, ProviderError> {
         match self.kind {
             Kind::Anthropic => self.anthropic(system, tools, messages, on_text, cancel).await,
             Kind::OpenAi => self.openai(system, tools, messages, on_text, cancel).await,
@@ -126,7 +155,7 @@ impl Provider {
         messages: &[Value],
         on_text: &mut (dyn FnMut(&str) + Send),
         cancel: &CancellationToken,
-    ) -> Result<Turn, String> {
+    ) -> Result<Turn, ProviderError> {
         let base = self.base_url.clone().unwrap_or_else(|| "https://api.anthropic.com".into());
         let url = format!("{}/v1/messages?beta=true", base.trim_end_matches('/'));
         let body = serde_json::to_string(&self.anthropic_body(system, tools, messages)).map_err(|e| e.to_string())?;
@@ -184,8 +213,13 @@ impl Provider {
                         attempt += 1;
                         continue;
                     }
+                    let after = retry_after_unbounded(res.headers());
                     let text = res.text().await.unwrap_or_default();
-                    return Err(api_error_message(status, &text));
+                    let message = api_error_message(status, &text);
+                    if matches!(status, 429 | 529) {
+                        return Err(rate_limited(message, after));
+                    }
+                    return Err(message.into());
                 }
                 Ok(res) => break res,
             }
@@ -208,7 +242,12 @@ impl Provider {
             for (event, data) in events {
                 if event.as_deref() == Some("error") {
                     let parsed: Value = serde_json::from_str(&data).unwrap_or(Value::String(data.clone()));
-                    return Err(api_error_body(None, &parsed));
+                    let message = api_error_body(None, &parsed);
+                    let kind = parsed.pointer("/error/type").and_then(Value::as_str);
+                    if matches!(kind, Some("rate_limit_error" | "overloaded_error")) {
+                        return Err(rate_limited(message, None));
+                    }
+                    return Err(message.into());
                 }
                 let Ok(ev) = serde_json::from_str::<Value>(&data) else { continue };
                 accumulate(&mut snapshot, &mut buffers, &mut stopped, &ev, on_text);
@@ -240,7 +279,7 @@ impl Provider {
         messages: &[Value],
         on_text: &mut (dyn FnMut(&str) + Send),
         cancel: &CancellationToken,
-    ) -> Result<Turn, String> {
+    ) -> Result<Turn, ProviderError> {
         let base = self.base_url.clone().unwrap_or_default();
         let base = base.strip_suffix('/').unwrap_or(&base);
         let body = json!({
@@ -269,8 +308,13 @@ impl Provider {
         };
         if !res.status().is_success() {
             let status = res.status().as_u16();
+            let after = retry_after_unbounded(res.headers());
             let text = res.text().await.unwrap_or_default();
-            return Err(format!("Le fournisseur {} a répondu {status} : {}", self.name, utf16_prefix(&text, 300)));
+            let message = format!("Le fournisseur {} a répondu {status} : {}", self.name, utf16_prefix(&text, 300));
+            if status == 429 {
+                return Err(rate_limited(message, after));
+            }
+            return Err(message.into());
         }
         let mut text = String::new();
         let mut calls: Vec<(i64, String, String, String)> = vec![];
@@ -379,9 +423,14 @@ fn stainless_arch() -> &'static str {
 }
 
 fn retry_after(headers: &reqwest::header::HeaderMap) -> Option<Duration> {
+    retry_after_unbounded(headers).filter(|d| *d < Duration::from_secs(60))
+}
+
+/// The wait the provider asks for (`retry-after-ms`, `retry-after`), however long.
+fn retry_after_unbounded(headers: &reqwest::header::HeaderMap) -> Option<Duration> {
     let get = |k: &str| headers.get(k).and_then(|v| v.to_str().ok());
     if let Some(ms) = get("retry-after-ms").and_then(|v| v.parse::<f64>().ok()) {
-        return Some(Duration::from_secs_f64(ms.max(0.0) / 1000.0)).filter(|d| *d < Duration::from_secs(60));
+        return Some(Duration::from_secs_f64(ms.max(0.0) / 1000.0));
     }
     let raw = get("retry-after")?;
     let secs = match raw.parse::<f64>() {
@@ -391,7 +440,7 @@ fn retry_after(headers: &reqwest::header::HeaderMap) -> Option<Duration> {
             (at.timestamp_millis() - chrono::Utc::now().timestamp_millis()) as f64 / 1000.0
         }
     };
-    Some(Duration::from_secs_f64(secs.max(0.0))).filter(|d| *d < Duration::from_secs(60))
+    Some(Duration::from_secs_f64(secs.max(0.0)))
 }
 
 /// The SDK's wait before a new attempt: `retry-after` when given, else 0.5 s doubling, up to 8 s,
@@ -723,6 +772,22 @@ mod tests {
         );
         assert_eq!(api_error_message(401, r#"{"message":"nope"}"#), "401 nope");
         assert_eq!(api_error_message(502, "Bad gateway"), "502 Bad gateway");
+    }
+
+    #[test]
+    fn rate_limit_waits_at_least_twenty_seconds() {
+        let wait = |headers: &[(&'static str, &str)]| {
+            let mut h = reqwest::header::HeaderMap::new();
+            for (k, v) in headers {
+                h.insert(*k, v.parse().unwrap());
+            }
+            rate_limited("429".into(), retry_after_unbounded(&h)).retry_after
+        };
+        assert_eq!(wait(&[]), Some(20));
+        assert_eq!(wait(&[("retry-after", "3")]), Some(20));
+        assert_eq!(wait(&[("retry-after", "75")]), Some(75));
+        assert_eq!(wait(&[("retry-after-ms", "30500")]), Some(31));
+        assert_eq!(wait(&[("retry-after", "3600")]), Some(120));
     }
 
     #[test]

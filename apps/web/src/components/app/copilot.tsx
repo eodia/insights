@@ -37,6 +37,7 @@ import {
 } from '@/components/app/assistant/attachments'
 import { Morph } from '@/components/app/assistant/orb'
 import { type Chart, ChartPart, CodeBlock } from '@/components/app/assistant/parts'
+import { type RateLimit, RateLimited, rateLimitOf } from '@/components/app/rate-limited'
 import { SqlCode } from '@/components/app/sql-code'
 import { VoiceButton } from '@/components/app/voice-button'
 import { Button } from '@/components/ui/button'
@@ -86,6 +87,7 @@ type Entry =
       proposals: Proposal[]
       charts?: Chart[]
       error?: string
+      wait?: RateLimit
       done: boolean
     }
 
@@ -382,48 +384,27 @@ export function CopilotPanel() {
     bottom.current?.scrollIntoView({ block: 'end' })
   }, [entries])
 
-  const send = async (message: string) => {
-    if ((!message.trim() && attachments.files.length === 0) || busy) return
-    const files = attachments.payload()
-    const shown = attachments.files.map((f) => ({
-      name: f.name,
-      size: f.size,
-      ...(f.src ? { src: f.src } : {}),
-    }))
-    attachments.clear()
-    setShowHistory(false)
-    setText('')
+  const update = (
+    fn: (a: Extract<Entry, { role: 'assistant' }>) => Extract<Entry, { role: 'assistant' }>,
+  ) =>
+    setEntries((list) => {
+      const copy = [...list]
+      const last = copy[copy.length - 1]
+      if (last?.role === 'assistant') copy[copy.length - 1] = fn(last)
+      return copy
+    })
+  // Rate limits met in a row by the answer under way: the attempt shown in the wait.
+  const attempts = useRef(0)
+
+  /** One exchange with the copilot ? a message, or a resumption ?, streamed into the last answer. */
+  const run = async (body: Record<string, unknown>) => {
     setBusy(true)
     const controller = new AbortController()
     abort.current = controller
-    setEntries((e) => [
-      ...e,
-      { role: 'user', text: message, ...(shown.length ? { attachments: shown } : {}) },
-      { role: 'assistant', text: '', tools: [], proposals: [], done: false },
-    ])
-    const update = (
-      fn: (a: Extract<Entry, { role: 'assistant' }>) => Extract<Entry, { role: 'assistant' }>,
-    ) =>
-      setEntries((list) => {
-        const copy = [...list]
-        const last = copy[copy.length - 1]
-        if (last?.role === 'assistant') copy[copy.length - 1] = fn(last)
-        return copy
-      })
-    // The answer's last words — after its last tool —, read aloud if the question was spoken.
+    // The answer's last words ? after its last tool ?, read aloud if the question was spoken.
     let said = ''
     try {
-      for await (const { event, data } of postStream(
-        '/v1/copilot',
-        {
-          ...(conversation ? { conversation } : {}),
-          message,
-          allow_run: allowRun,
-          context,
-          ...(files.length ? { attachments: files } : {}),
-        },
-        controller.signal,
-      )) {
+      for await (const { event, data } of postStream('/v1/copilot', body, controller.signal)) {
         const d = data as Record<string, unknown>
         if (event === 'conversation') setConversation(String(d.id))
         else if (event === 'text') {
@@ -452,7 +433,11 @@ export function CopilotPanel() {
         // Filters for the dashboard on screen: set at once, Back undoes them.
         else if (event === 'filters')
           useUi.getState().dashboardFilters?.apply(d.values as Record<string, unknown>)
-        else if (event === 'error') update((a) => ({ ...a, error: String(d.message) }))
+        else if (event === 'error') {
+          const wait = rateLimitOf(d, attempts.current + 1)
+          if (wait) attempts.current = wait.attempt
+          update((a) => (wait ? { ...a, wait } : { ...a, error: String(d.message) }))
+        } else if (event === 'done') attempts.current = 0
       }
     } catch (err) {
       if (!controller.signal.aborted)
@@ -462,6 +447,39 @@ export function CopilotPanel() {
       setBusy(false)
       if (!controller.signal.aborted) speakReply(said)
     }
+  }
+
+  const send = async (message: string) => {
+    if ((!message.trim() && attachments.files.length === 0) || busy) return
+    const files = attachments.payload()
+    const shown = attachments.files.map((f) => ({
+      name: f.name,
+      size: f.size,
+      ...(f.src ? { src: f.src } : {}),
+    }))
+    attachments.clear()
+    setShowHistory(false)
+    setText('')
+    attempts.current = 0
+    setEntries((e) => [
+      ...e,
+      { role: 'user', text: message, ...(shown.length ? { attachments: shown } : {}) },
+      { role: 'assistant', text: '', tools: [], proposals: [], done: false },
+    ])
+    await run({
+      ...(conversation ? { conversation } : {}),
+      message,
+      allow_run: allowRun,
+      context,
+      ...(files.length ? { attachments: files } : {}),
+    })
+  }
+
+  /** After a rate limit: the same answer goes on where the provider stopped it. */
+  const resume = () => {
+    if (busy || !conversation) return
+    update((a) => ({ ...a, wait: undefined, error: undefined, done: false }))
+    void run({ conversation, resume: true, allow_run: allowRun, context })
   }
 
   // A prompt handed by a screen (« Décrire avec le copilote ») is sent as soon as it arrives.
@@ -674,6 +692,9 @@ export function CopilotPanel() {
                   {e.proposals.map((p) => (
                     <ProposalCard key={p.id} p={p} />
                   ))}
+                  {e.wait && i === entries.length - 1 ? (
+                    <RateLimited wait={e.wait} onRetry={resume} />
+                  ) : null}
                   {e.error ? (
                     <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
                       {e.error}

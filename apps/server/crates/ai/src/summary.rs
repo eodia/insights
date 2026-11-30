@@ -109,8 +109,8 @@ pub async fn ask(st: &Shared, actor: &Actor, provider: &Provider, system: &str, 
             Ok(text_of(&turn.content))
         }
         Err(e) => {
-            log_call(st, actor, provider, kind, (0, 0), started, Some(&e)).await;
-            Err(e)
+            log_call(st, actor, provider, kind, (0, 0), started, Some(&e.message)).await;
+            Err(e.message)
         }
     }
 }

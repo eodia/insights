@@ -27,7 +27,7 @@ use tokio_util::sync::CancellationToken;
 use unicode_normalization::UnicodeNormalization;
 
 use crate::attachments::attachment_blocks;
-use crate::providers::{provider_for, utf16_prefix};
+use crate::providers::{provider_for, utf16_prefix, ProviderError};
 
 const MAX_STEPS: usize = 12;
 const ROWS_SHOWN: usize = 40;
@@ -881,14 +881,16 @@ async fn context_text(st: &Shared, actor: &Actor, context: &Value) -> Result<Str
     Ok(parts.join("\n"))
 }
 
-/// `checkQuota`.
+/// `checkQuota`: nothing to check without `AI_HOURLY_QUOTA`.
 pub async fn check_quota(st: &Shared, actor: &Actor, what: &str) -> Result<(), AppError> {
+    let Some(quota) = st.cfg.ai.hourly_quota else {
+        return Ok(());
+    };
     let c = st.db().await?;
     let row = db::one(&c, "SELECT count(*)::int AS n FROM ai_call WHERE user_id = $1 AND at > now() - interval '1 hour'", &params![actor.user_id]).await?;
     let n = row.and_then(|r| r.get("n").and_then(Value::as_f64)).unwrap_or(0.0);
-    let quota = st.cfg.ai.hourly_quota;
-    if n >= quota {
-        return Err(AppError::new("AI_QUOTA", format!("Quota du {what} atteint ({} appels par heure). Réessayez plus tard.", js_to_string(quota))));
+    if n >= f64::from(quota) {
+        return Err(AppError::new("AI_QUOTA", format!("Quota du {what} atteint ({quota} appels par heure). Réessayez plus tard.")));
     }
     Ok(())
 }
@@ -900,6 +902,9 @@ pub struct TurnInput {
     pub message: String,
     pub allow_run: bool,
     pub attachments: Vec<Value>,
+    /// Picks up a conversation where the provider stopped (rate limit, overload): no new message,
+    /// its last one — the question or the tools' results — sent again.
+    pub resume: bool,
 }
 
 /// `copilotTurn`: streams text, tool activity and proposals; persists the exchange. An error
@@ -910,7 +915,7 @@ pub async fn copilot_turn(st: &Shared, actor: &Actor, input: TurnInput, emit: Em
     };
     check_quota(st, actor, "copilot").await?;
     let attached = attachment_blocks(&input.attachments)?;
-    if crate::attachments::js_trim(&input.message).is_empty() && attached.is_empty() {
+    if !input.resume && crate::attachments::js_trim(&input.message).is_empty() && attached.is_empty() {
         return Err(invalid("Message invalide.", None));
     }
     let title = match crate::attachments::js_trim(&input.message) {
@@ -955,9 +960,15 @@ pub async fn copilot_turn(st: &Shared, actor: &Actor, input: TurnInput, emit: Em
     drop(c);
     emit(ev("conversation", json!({ "id": conversation_id })));
 
-    let mut first = vec![json!({ "type": "text", "text": format!("{}\n\n{}", context_text(st, actor, ctx).await?, input.message) })];
-    first.extend(attached);
-    messages.push(json!({ "role": "user", "content": first }));
+    if input.resume {
+        if messages.last().and_then(|m| m.get("role")).and_then(Value::as_str) != Some("user") {
+            return Err(invalid("Rien à reprendre dans cette conversation.", None));
+        }
+    } else {
+        let mut first = vec![json!({ "type": "text", "text": format!("{}\n\n{}", context_text(st, actor, ctx).await?, input.message) })];
+        first.extend(attached);
+        messages.push(json!({ "role": "user", "content": first }));
+    }
 
     let kind = text_of(ctx.get("kind")).unwrap_or("");
     let allow_run = input.allow_run || kind == "assistant";
@@ -975,7 +986,7 @@ pub async fn copilot_turn(st: &Shared, actor: &Actor, input: TurnInput, emit: Em
     let started = Instant::now();
     let (mut usage_in, mut usage_out) = (0i64, 0i64);
     let mut error: Option<String> = None;
-    let run: Result<(), String> = async {
+    let run: Result<(), ProviderError> = async {
         for _ in 0..MAX_STEPS {
             let mut on_text = |delta: &str| emit(ev("text", json!({ "delta": delta })));
             let turn = provider.turn(SYSTEM, &tools, &messages, &mut on_text, cancel).await?;
@@ -1016,9 +1027,15 @@ pub async fn copilot_turn(st: &Shared, actor: &Actor, input: TurnInput, emit: Em
     .await;
     match run {
         Ok(()) => emit(ev("done", json!({}))),
-        Err(message) => {
-            emit(ev("error", json!({ "message": message })));
-            error = Some(message);
+        Err(e) => {
+            let mut payload = json!({ "message": e.message });
+            // Worth another try: the exchange is kept as it stands, a `resume` picks it up there.
+            if let Some(secs) = e.retry_after {
+                payload["code"] = json!("rate_limited");
+                payload["retry_after"] = json!(secs);
+            }
+            emit(ev("error", payload));
+            error = Some(e.message);
         }
     }
     let c = st.db().await?;

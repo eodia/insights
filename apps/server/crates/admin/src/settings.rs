@@ -165,7 +165,7 @@ async fn status(State(st): State<Shared>, actor: Actor) -> ApiResult {
             "provider": ai.provider.as_str(),
             "model": ai.model,
             "configured": ai.api_key.as_deref().is_some_and(|k| !k.is_empty()),
-            "quota": js_number(ai.hourly_quota),
+            "quota": ai.hourly_quota,
         },
         "oidc": st.cfg.oidc.is_some(),
         "smtp": st.cfg.smtp.is_some(),

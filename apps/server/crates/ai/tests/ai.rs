@@ -2,6 +2,7 @@
 //! catalogue et le vrai Trino (ignorés sans catalogue). Les données que lit le modèle passent par
 //! le moteur de requêtes sous l'identité de la personne : l'analyste ne lui livre aucun e-mail.
 
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use axum::extract::State;
@@ -17,6 +18,8 @@ const MODEL: &str = "mock-tests-rust";
 const EMAILS: &str = "SELECT email FROM boutique.public.clients ORDER BY id LIMIT 5";
 
 type Seen = Arc<Mutex<Vec<Value>>>;
+
+static LIMITED: AtomicUsize = AtomicUsize::new(0);
 
 fn sse(event: &str, data: Value) -> String {
     format!("event: {event}\ndata: {data}\n\n")
@@ -69,6 +72,11 @@ async fn messages(State(seen): State<Seen>, headers: HeaderMap, Json(body): Json
         let error = json!({ "type": "error", "error": { "type": "api_error", "message": "panne" } });
         return (StatusCode::INTERNAL_SERVER_ERROR, [("content-type", "application/json")], error.to_string());
     }
+    // Over its rate limit for the three attempts of a turn, then back.
+    if said.contains("#limite") && LIMITED.fetch_add(1, Ordering::SeqCst) < 3 {
+        let error = json!({ "type": "error", "error": { "type": "rate_limit_error", "message": "trop de demandes" } });
+        return (StatusCode::TOO_MANY_REQUESTS, [("content-type", "application/json")], error.to_string());
+    }
     if said.contains("#emails") {
         return events(stream("Je regarde.", &[("run_query", json!({ "sql": EMAILS }))]));
     }
@@ -77,6 +85,11 @@ async fn messages(State(seen): State<Seen>, headers: HeaderMap, Json(body): Json
 
 /// The application, its AI pointed at a provider served here.
 async fn app() -> Option<(TestApp, Seen)> {
+    app_with(None).await
+}
+
+/// [`app`] with a quota of messages per hour.
+async fn app_with(quota: Option<u32>) -> Option<(TestApp, Seen)> {
     let seen: Seen = Arc::default();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.ok()?;
     let port = listener.local_addr().ok()?.port();
@@ -88,7 +101,7 @@ async fn app() -> Option<(TestApp, Seen)> {
     cfg.ai.api_key = Some("cle-factice".into());
     cfg.ai.base_url = Some(format!("http://127.0.0.1:{port}"));
     cfg.ai.model = MODEL.into();
-    cfg.ai.hourly_quota = 1000.0;
+    cfg.ai.hourly_quota = quota;
     let st = AppState::new(cfg).ok()?;
     if tokio::time::timeout(std::time::Duration::from_secs(3), st.pool.get()).await.ok()?.is_err() {
         eprintln!("catalogue injoignable : test ignoré");
@@ -197,6 +210,33 @@ async fn copilot_streams_and_keeps_the_conversation() {
 }
 
 #[tokio::test]
+async fn a_rate_limited_turn_resumes_where_it_stopped() {
+    let Some((app, seen)) = app().await else { return };
+    let mut admin = app.login("admin@eodia.local", "").await;
+    admin.locale = Some("fr".into());
+
+    let (status, body) = app.post("/api/v1/copilot", &json!({ "resume": true }), &admin).await;
+    assert_eq!((status, body["error"]["message"].as_str()), (StatusCode::BAD_REQUEST, Some("Rien à reprendre dans cette conversation.")));
+
+    let (_, events) = turn(&app, &admin, json!({ "message": "#limite" })).await;
+    let created = conversations_of(&events);
+    let error = events.iter().find(|e| e["type"] == "error").expect("an error event");
+    assert_eq!((error["code"].as_str(), error["retry_after"].as_u64()), (Some("rate_limited"), Some(20)), "{error}");
+
+    let id = created[0].clone();
+    let (status, events) = turn(&app, &admin, json!({ "conversation": id, "resume": true })).await;
+    assert_eq!((status, events[0]["id"].as_str()), (StatusCode::OK, Some(id.as_str())));
+    assert_eq!(text_of(&events), "Bonjour !");
+    let history = seen.lock().unwrap().last().unwrap()["body"]["messages"].as_array().unwrap().len();
+    assert_eq!(history, 1, "the question is sent again, not asked twice");
+
+    let (_, events) = turn(&app, &admin, json!({ "conversation": id, "resume": true })).await;
+    cleanup(&app, &[&admin], &created).await;
+    let error = events.iter().find(|e| e["type"] == "error").expect("an error event");
+    assert_eq!(error["message"], "Rien à reprendre dans cette conversation.", "a finished answer has nothing to resume");
+}
+
+#[tokio::test]
 async fn the_model_sees_only_what_the_person_may_see() {
     let Some((app, seen)) = app().await else { return };
     let mut created = vec![];
@@ -245,4 +285,46 @@ async fn advice_and_info() {
     assert!(body["plan"].as_str().is_some_and(|p| !p.is_empty()), "{body}");
     let asked = seen.lock().unwrap().last().cloned().unwrap();
     assert!(asked["body"]["messages"].to_string().contains("SELECT 1"), "{asked}");
+}
+
+/// Calls made an hour ago or less, recorded under a model of each test's own: the other tests'
+/// cleanup leaves them alone.
+async fn spend(app: &TestApp, model: &str, email: &str, calls: usize) {
+    let c = app.st.db().await.unwrap();
+    for _ in 0..calls {
+        db::exec(&c, "INSERT INTO ai_call (user_id, provider, model) SELECT id, 'anthropic', $2 FROM app_user WHERE lower(email) = $1", &params![email, model]).await.unwrap();
+    }
+}
+
+async fn unspend(app: &TestApp, model: &str) {
+    let c = app.st.db().await.unwrap();
+    db::exec(&c, "DELETE FROM ai_call WHERE model = $1", &params![model]).await.unwrap();
+}
+
+#[tokio::test]
+async fn without_a_quota_never_refused() {
+    let Some((app, _)) = app_with(None).await else { return };
+    let admin = app.login("admin@eodia.local", "").await;
+    spend(&app, "mock-tests-no-quota", "admin@eodia.local", 100).await;
+    let (status, events) = turn(&app, &admin, json!({ "message": "Bonjour" })).await;
+    unspend(&app, "mock-tests-no-quota").await;
+    let created = conversations_of(&events);
+    cleanup(&app, &[&admin], &created).await;
+    assert_eq!(status, StatusCode::OK, "{events:?}");
+    assert_eq!(text_of(&events), "Bonjour !");
+}
+
+#[tokio::test]
+async fn with_a_quota_refused_beyond_it() {
+    let Some((app, _)) = app_with(Some(2)).await else { return };
+    let mut admin = app.login("admin@eodia.local", "").await;
+    admin.locale = Some("fr".into());
+    spend(&app, "mock-tests-quota", "admin@eodia.local", 2).await;
+    let (status, events) = turn(&app, &admin, json!({ "message": "Bonjour" })).await;
+    unspend(&app, "mock-tests-quota").await;
+    let created = conversations_of(&events);
+    cleanup(&app, &[&admin], &created).await;
+    assert_eq!(status, StatusCode::OK, "{events:?}");
+    assert!(created.is_empty(), "refused before any conversation: {events:?}");
+    assert_eq!(events, vec![json!({ "type": "error", "message": "Quota du copilot atteint (2 appels par heure). Réessayez plus tard." })]);
 }

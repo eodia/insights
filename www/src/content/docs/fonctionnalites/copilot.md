@@ -131,7 +131,7 @@ Le copilot se configure par les variables d’environnement de l’API et du wor
 | `AI_API_KEY` | `ANTHROPIC_API_KEY`, sinon `OPENAI_API_KEY` | la clé du fournisseur |
 | `AI_MODEL` | `claude-sonnet-5-5` (Anthropic), `mistral-large-latest` (Mistral), `gpt-4.1` (les autres) | le modèle |
 | `AI_BASE_URL` | l’adresse du fournisseur | obligatoire pour `openai-compatible` |
-| `AI_HOURLY_QUOTA` | `60` | messages par personne et par heure |
+| `AI_HOURLY_QUOTA` | — (illimité) | messages par personne et par heure ; sans cette variable, le copilot n’a pas de limite |
 | `AI_PROVIDER_SSL_VERIFY` | `true` | `false` : le certificat du fournisseur n’est pas vérifié |
 
 Quelques exemples :
@@ -170,3 +170,8 @@ réservez-le à un réseau que vous maîtrisez. Le serveur le rappelle au démar
 **Administration › Réglages** montre le fournisseur, le modèle, le quota et si la configuration
 est complète. Quand une personne atteint son quota, le copilot le lui dit et l’invite à
 réessayer plus tard.
+
+Quand c’est le fournisseur qui limite le débit (réponse 429, ou modèle surchargé), la réponse
+n’est pas perdue : le copilot l’explique, compte au moins 20 secondes (davantage si le fournisseur
+l’exige, `retry-after`) puis reprend la réponse là où elle s’est arrêtée, jusqu’à cinq fois. Le
+bouton **Réessayer maintenant** reprend sans attendre.

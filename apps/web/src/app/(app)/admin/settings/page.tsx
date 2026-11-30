@@ -61,7 +61,7 @@ interface Status {
     catalogs: string[]
   }
   readonly cache: { entries: number; bytes: number | string; ttl: number; adaptive: boolean }
-  readonly ai: { provider: string; model: string | null; configured: boolean; quota: number }
+  readonly ai: { provider: string; model: string | null; configured: boolean; quota: number | null }
   readonly oidc: boolean
   readonly smtp: boolean
 }
@@ -545,11 +545,13 @@ function Settings() {
                 {s.ai.model ? <code className="font-mono text-[13px]">{s.ai.model}</code> : '—'}
               </Row>
               <Row label={$t('Quota')}>
-                {$tp(
-                  s.ai.quota,
-                  '{count} message par heure et par personne',
-                  '{count} messages par heure et par personne',
-                )}
+                {s.ai.quota == null
+                  ? $t('Illimité')
+                  : $tp(
+                      s.ai.quota,
+                      '{count} message par heure et par personne',
+                      '{count} messages par heure et par personne',
+                    )}
               </Row>
             </dl>
             {s.ai.provider === 'none' || !s.ai.configured ? (

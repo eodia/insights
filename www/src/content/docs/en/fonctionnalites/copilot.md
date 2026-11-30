@@ -128,7 +128,7 @@ The copilot is configured through the API and worker environment variables:
 | `AI_API_KEY` | `ANTHROPIC_API_KEY`, otherwise `OPENAI_API_KEY` | the provider’s key |
 | `AI_MODEL` | `claude-sonnet-5-5` (Anthropic), `mistral-large-latest` (Mistral), `gpt-4.1` (the others) | the model |
 | `AI_BASE_URL` | the provider’s URL | required for `openai-compatible` |
-| `AI_HOURLY_QUOTA` | `60` | messages per person per hour |
+| `AI_HOURLY_QUOTA` | — (unlimited) | messages per person per hour; without this variable, the copilot has no limit |
 | `AI_PROVIDER_SSL_VERIFY` | `true` | `false`: the provider’s certificate is not checked |
 
 A few examples:
@@ -167,3 +167,8 @@ proven: keep it to a network you control. The server reminds you of it at startu
 **Administration › Settings** shows the provider, the model, the
 quota and whether the configuration is complete. When a person reaches their quota, the copilot
 tells them so and invites them to try again later.
+
+When the provider itself limits the rate (a 429 response, or an overloaded model), the answer is
+not lost: the copilot explains it, counts down at least 20 seconds (longer if the provider asks
+for it, `retry-after`) then resumes the answer where it stopped, up to five times. The
+**Retry now** button resumes without waiting.

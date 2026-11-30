@@ -22,6 +22,7 @@ import { useSearchParams } from 'next/navigation'
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { EngineBadge } from '@/components/app/data/source-look'
+import { type RateLimit, RateLimited, rateLimitOf } from '@/components/app/rate-limited'
 import { VoiceButton } from '@/components/app/voice-button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Hint } from '@/components/ui/tooltip'
@@ -51,7 +52,7 @@ import { AnswerParts, type Part } from './parts'
 
 type Turn =
   | { role: 'user'; text: string; attachments?: AttachmentShown[] }
-  | { role: 'assistant'; parts: Part[]; done: boolean; error?: string }
+  | { role: 'assistant'; parts: Part[]; done: boolean; error?: string; wait?: RateLimit }
 
 const SOURCES_KEY = 'eodia-assistant-sources'
 const HISTORY_KEY = 'eodia-assistant-history'
@@ -380,7 +381,13 @@ const UserBubble = memo(function UserBubble({
 })
 
 /** Memoized: a turn already given does not redraw — its charts do not replay — at each key typed. */
-const Answer = memo(function Answer({ turn }: { turn: Extract<Turn, { role: 'assistant' }> }) {
+const Answer = memo(function Answer({
+  turn,
+  onRetry,
+}: {
+  turn: Extract<Turn, { role: 'assistant' }>
+  onRetry?: () => void
+}) {
   const thinking = !turn.done && turn.parts.length === 0
   const text = turn.parts
     .filter((p) => p.type === 'text')
@@ -392,6 +399,7 @@ const Answer = memo(function Answer({ turn }: { turn: Extract<Turn, { role: 'ass
       <div className="min-w-0 flex-1 space-y-2 pt-0.5">
         {thinking ? <div className="ai-shimmer text-sm font-medium">{$t('Réflexion…')}</div> : null}
         <AnswerParts parts={turn.parts} />
+        {turn.wait && onRetry ? <RateLimited wait={turn.wait} onRetry={onRetry} /> : null}
         {turn.error ? (
           <p className="rounded-xl border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
             {turn.error}
@@ -455,6 +463,8 @@ export function Assistant() {
     readStored<boolean>(HISTORY_KEY, true),
   )
   const streaming = useRef<string | null>(null)
+  // The conversation of the last answer streamed, until the address next changes.
+  const streamed = useRef<string | null>(null)
   const abort = useRef<AbortController | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const [atBottom, setAtBottom] = useState(true)
@@ -469,11 +479,14 @@ export function Assistant() {
 
   // The conversation in the address: opened from the history, or Back and Forward.
   useEffect(() => {
+    // An answer over before its address was written (an error at once): it is on screen already.
+    const shown = current !== null && current === streamed.current
+    streamed.current = null
     if (!current) {
       if (!streaming.current) setTurns([])
       return
     }
-    if (current === streaming.current) return
+    if (current === streaming.current || shown) return
     abort.current?.abort()
     let live = true
     api
@@ -496,46 +509,28 @@ export function Assistant() {
     if (atBottom) scrollDown(false)
   }, [turns])
 
-  const send = async (message: string) => {
-    const m = message.trim()
-    if ((!m && attachments.files.length === 0) || busy) return
-    const files = attachments.payload()
-    const shown = attachments.files.map((f) => ({
-      name: f.name,
-      size: f.size,
-      ...(f.src ? { src: f.src } : {}),
-    }))
-    attachments.clear()
-    setText('')
+  const update = (
+    fn: (a: Extract<Turn, { role: 'assistant' }>) => Extract<Turn, { role: 'assistant' }>,
+  ) =>
+    setTurns((list) => {
+      const copy = [...list]
+      const last = copy[copy.length - 1]
+      if (last?.role === 'assistant') copy[copy.length - 1] = fn(last)
+      return copy
+    })
+  // Rate limits met in a row by the answer under way: the attempt shown in the wait.
+  const attempts = useRef(0)
+
+  /** One exchange with the assistant ? a message, or a resumption ?, streamed into the last answer. */
+  const run = async (body: Record<string, unknown>) => {
     setBusy(true)
     setAtBottom(true)
     const controller = new AbortController()
     abort.current = controller
     streaming.current = current
-    setTurns((t) => [
-      ...t,
-      { role: 'user', text: m, ...(shown.length ? { attachments: shown } : {}) },
-      { role: 'assistant', parts: [], done: false },
-    ])
-    const update = (
-      fn: (a: Extract<Turn, { role: 'assistant' }>) => Extract<Turn, { role: 'assistant' }>,
-    ) =>
-      setTurns((list) => {
-        const copy = [...list]
-        const last = copy[copy.length - 1]
-        if (last?.role === 'assistant') copy[copy.length - 1] = fn(last)
-        return copy
-      })
-    // The answer's last words — after its last tool —, read aloud if the question was spoken.
+    // The answer's last words ? after its last tool ?, read aloud if the question was spoken.
     let said = ''
     try {
-      const body = {
-        ...(current ? { conversation: current } : {}),
-        message: m,
-        allow_run: true,
-        context: { kind: 'assistant', sources: chosen },
-        ...(files.length ? { attachments: files } : {}),
-      }
       for await (const { event, data } of postStream('/v1/copilot', body, controller.signal)) {
         const d = data as Record<string, unknown>
         if (event === 'text') said += String(d.delta)
@@ -577,8 +572,10 @@ export function Assistant() {
             parts: [...a.parts, { type: 'proposal', proposal: d.proposal as never }],
           }))
         } else if (event === 'error') {
-          update((a) => ({ ...a, error: String(d.message) }))
-        }
+          const wait = rateLimitOf(d, attempts.current + 1)
+          if (wait) attempts.current = wait.attempt
+          update((a) => (wait ? { ...a, wait } : { ...a, error: String(d.message) }))
+        } else if (event === 'done') attempts.current = 0
       }
     } catch (err) {
       if (!controller.signal.aborted)
@@ -586,11 +583,54 @@ export function Assistant() {
     } finally {
       update((a) => ({ ...a, done: true }))
       setBusy(false)
+      if (streaming.current !== current) streamed.current = streaming.current
       streaming.current = null
       if (!controller.signal.aborted) speakReply(said)
       await qc.invalidateQueries({ queryKey: CONVERSATIONS_KEY })
     }
   }
+
+  const send = async (message: string) => {
+    const m = message.trim()
+    if ((!m && attachments.files.length === 0) || busy) return
+    const files = attachments.payload()
+    const shown = attachments.files.map((f) => ({
+      name: f.name,
+      size: f.size,
+      ...(f.src ? { src: f.src } : {}),
+    }))
+    attachments.clear()
+    setText('')
+    attempts.current = 0
+    setTurns((t) => [
+      ...t,
+      { role: 'user', text: m, ...(shown.length ? { attachments: shown } : {}) },
+      { role: 'assistant', parts: [], done: false },
+    ])
+    await run({
+      ...(current ? { conversation: current } : {}),
+      message: m,
+      allow_run: true,
+      context: { kind: 'assistant', sources: chosen },
+      ...(files.length ? { attachments: files } : {}),
+    })
+  }
+
+  /** After a rate limit: the same answer goes on where the provider stopped it. */
+  const resume = () => {
+    if (busy || !current) return
+    update((a) => ({ ...a, wait: undefined, error: undefined, done: false }))
+    void run({
+      conversation: current,
+      resume: true,
+      allow_run: true,
+      context: { kind: 'assistant', sources: chosen },
+    })
+  }
+  const resumeLatest = useRef(resume)
+  resumeLatest.current = resume
+  // Stable, so that the memoized answers do not redraw for it.
+  const onRetry = useCallback(() => resumeLatest.current(), [])
 
   // A question asked from elsewhere — the home page: sent once, then taken out of the address.
   const asked = useRef(false)
@@ -695,7 +735,11 @@ export function Assistant() {
                     <UserBubble key={i} text={t.text} attachments={t.attachments} />
                   ) : (
                     // biome-ignore lint/suspicious/noArrayIndexKey: a conversation only grows
-                    <Answer key={i} turn={t} />
+                    <Answer
+                      key={i}
+                      turn={t}
+                      onRetry={i === turns.length - 1 ? onRetry : undefined}
+                    />
                   ),
                 )}
               </div>

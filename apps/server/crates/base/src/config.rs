@@ -86,7 +86,8 @@ pub struct Ai {
     pub api_key: Option<String>,
     pub model: String,
     pub base_url: Option<String>,
-    pub hourly_quota: f64,
+    /// Messages per person and per hour; `None` (the default): no limit.
+    pub hourly_quota: Option<u32>,
     pub ssl_verify: bool,
 }
 
@@ -227,6 +228,16 @@ pub fn secret_key_of(raw: Option<&str>) -> [u8; 32] {
     }
 }
 
+/// `AI_HOURLY_QUOTA`: unset or empty, no limit; a whole number above 0, the limit. Anything else
+/// stops the start rather than falling back on a limit nobody chose.
+fn hourly_quota_of(raw: Option<&str>) -> Option<u32> {
+    let raw = raw.map(str::trim).filter(|v| !v.is_empty())?;
+    match raw.parse::<u32>() {
+        Ok(n) if n > 0 => Some(n),
+        _ => panic!("AI_HOURLY_QUOTA invalide (« {raw} ») : un entier supérieur à 0, ou rien pour aucune limite."),
+    }
+}
+
 /// Reads the configuration from the environment, `.env` and `.env.local`.
 pub fn load() -> Config {
     let mut from_files: HashMap<String, String> = HashMap::new();
@@ -340,7 +351,7 @@ pub fn load_from(get: impl Fn(&str) -> Option<String>, _root: Option<&Path>) -> 
             api_key: env("AI_API_KEY").or_else(|| env("ANTHROPIC_API_KEY")).or_else(|| env("OPENAI_API_KEY")),
             model,
             base_url: env("AI_BASE_URL"),
-            hourly_quota: n("AI_HOURLY_QUOTA", "60").unwrap_or(60.0),
+            hourly_quota: hourly_quota_of(env("AI_HOURLY_QUOTA").as_deref()),
             ssl_verify: !["false", "0", "no", "off"].contains(&or("AI_PROVIDER_SSL_VERIFY", "true").trim().to_lowercase().as_str()),
         },
         demo: or("DEMO", if dev { "1" } else { "0" }) == "1",
@@ -373,7 +384,19 @@ mod tests {
         assert_eq!((c.session_days, c.max_rows, c.sync_concurrency, c.worker_concurrency), (14, 2000, 4, 3));
         assert!(c.demo && c.in_process_worker && c.password_login && !c.cookie_secure);
         assert_eq!(c.ai.provider, AiProvider::None);
+        assert_eq!(c.ai.hourly_quota, None);
         assert!(c.basedb.is_none());
+    }
+
+    #[test]
+    fn hourly_quota_unset_set_or_refused() {
+        assert_eq!(with(&[("AI_HOURLY_QUOTA", "")]).ai.hourly_quota, None);
+        assert_eq!(with(&[("AI_HOURLY_QUOTA", " 60 ")]).ai.hourly_quota, Some(60));
+        for bad in ["0", "-5", "abc", "1.5"] {
+            let r = std::panic::catch_unwind(|| with(&[("AI_HOURLY_QUOTA", bad)]));
+            let message = r.err().and_then(|e| e.downcast::<String>().ok()).unwrap_or_default();
+            assert!(message.starts_with("AI_HOURLY_QUOTA invalide"), "{bad}: {message}");
+        }
     }
 
     #[test]
