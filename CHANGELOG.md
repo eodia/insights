@@ -1,0 +1,27 @@
+# Journal des modifications
+
+## 0.8.1 — 30 novembre 2026
+
+### Changement de comportement
+
+- **Copilot sans quota par défaut.** `AI_HOURLY_QUOTA` n'a plus de valeur par défaut : absente
+  ou vide, le copilot n'a aucune limite de messages. Définie, elle garde son effet (messages par
+  personne et par heure, erreur `AI_QUOTA` au-delà). Une valeur invalide (0, négative, non
+  entière) empêche maintenant le serveur de démarrer au lieu de revenir à 60.
+  **À faire** : les instances qui comptaient sur l'ancienne limite de 60 doivent définir
+  `AI_HOURLY_QUOTA=60` elles-mêmes. Le compose de démonstration garde sa limite de 30.
+
+### Nouveautés
+
+- Tableaux de bord : groupes d'onglets placés n'importe où, imbriqués, avec affichage
+  conditionnel par volet.
+- KPI empilés par glisser-déposer ; zones de couleur avec une couleur au choix.
+- TCD à plusieurs valeurs, une colonne par valeur.
+- « Imprimer la carte » dans le style de la carte : la retirer du PDF et des envois programmés.
+- Filtres : un clic sur n'importe quel graphique filtre en passant ; liste de valeurs
+  redimensionnable, valeurs longues en infobulle ; « Tous » retiré des pastilles.
+- Copilot : attente animée puis reprise automatique après une limite de débit du fournisseur.
+
+### Documentation
+
+- Page « Passer à la 0.7 » retirée.

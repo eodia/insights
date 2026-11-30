@@ -137,4 +137,4 @@ Voir [Copilot](/insights/fonctionnalites/copilot/).
 | Variable | Défaut | Rôle |
 |---|---|---|
 | `ACME_EMAIL` | — | l’adresse de contact pour Let’s Encrypt |
-| `IMAGE` | `eodia-insights:latest` | l’image utilisée pour `server` et `web` (`eodia/insights:0.8.0` pour l’image publiée) |
+| `IMAGE` | `eodia-insights:latest` | l’image utilisée pour `server` et `web` (`eodia/insights:0.8.1` pour l’image publiée) |
