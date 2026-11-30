@@ -2130,6 +2130,13 @@ export function VizSettings({
               )}
             </p>
           </Section>
+          <ColorZones
+            settings={settings}
+            set={set}
+            min={settings.min ?? 0}
+            max={gaugeMax(settings, Number(figureValue) || 0)}
+            empty={$t('Colorez le nombre selon sa valeur : rouge sous un seuil, vert au-delà…')}
+          />
         </>
       ) : null}
 
@@ -2429,7 +2436,7 @@ export function VizSettings({
             label={$t('Valeurs')}
             columns={numeric}
             value={settings.pivot_values ?? []}
-            onChange={(v) => set({ pivot_values: v.slice(-1) })}
+            onChange={(v) => set({ pivot_values: v })}
           />
           {pivot ? (
             <Field label={$t('Tri et filtre à l’ouverture')}>
@@ -2469,7 +2476,7 @@ export function VizSettings({
       ) : null}
 
       {['scalar', 'progress', 'gauge'].includes(type) &&
-      !(type === 'gauge' && settings.gauge_zones?.length) ? (
+      !(['scalar', 'gauge'].includes(type) && settings.gauge_zones?.length) ? (
         <Section title={$t('Couleur')}>
           <div className="flex flex-wrap gap-1.5">
             {schemeColors(settings.scheme, settings.colors, false, 8).map((c) => (
@@ -2709,20 +2716,8 @@ function GaugeSettings({
 }) {
   const num = (v: string) => (v === '' ? null : Number(v))
   const style = settings.gauge_style ?? 'arc'
-  const zones = settings.gauge_zones ?? []
   const min = settings.min ?? 0
   const max = gaugeMax(settings, value)
-  const setZones = (next: GaugeZone[]) => set({ gauge_zones: next.length ? next : undefined })
-  // Thirds of the range, rounded: red, orange, green — or the other way round.
-  const third = (k: number) => Math.round((min + ((max - min) * k) / 3) * 100) / 100
-  const preset = (colors: readonly string[]) =>
-    setZones([
-      { to: third(1), color: colors[0] as string },
-      { to: third(2), color: colors[1] as string },
-      { to: null, color: colors[2] as string },
-    ])
-  const bounded = zones.filter((z) => z.to !== null)
-  const last = zones.find((z) => z.to === null)
   return (
     <>
       <Section title={$t('Jauge')}>
@@ -2789,117 +2784,170 @@ function GaugeSettings({
           onChange={(v) => set({ gauge_label: v || undefined })}
         />
       </Section>
-      <Section title={$t('Zones de couleur')} open={zones.length > 0}>
-        {zones.length ? (
-          <div className="space-y-1.5">
-            {bounded.map((z, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <span className="w-14 shrink-0 text-xs text-muted-foreground">{$t('jusqu’à')}</span>
-                <Input
-                  type="number"
-                  value={z.to ?? ''}
-                  onChange={(e) =>
-                    setZones(
-                      zones.map((x) => (x === z ? { ...x, to: num(e.target.value) ?? 0 } : x)),
-                    )
-                  }
-                  className="h-7 w-20 px-2 text-xs"
-                  aria-label={$t('Borne de la zone')}
-                />
-                <ZoneColor
-                  value={z.color}
-                  onChange={(color) => setZones(zones.map((x) => (x === z ? { ...x, color } : x)))}
-                />
-                <button
-                  type="button"
-                  onClick={() => setZones(zones.filter((x) => x !== z))}
-                  className="ml-auto rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
-                  aria-label={$t('Retirer la zone')}
-                >
-                  <X className="size-3.5" />
-                </button>
-              </div>
-            ))}
-            <div className="flex items-center gap-2">
-              <span className="w-14 shrink-0 text-xs text-muted-foreground">
-                {bounded.length ? $t('au-delà') : $t('partout')}
-              </span>
-              <span className="w-20" />
-              <ZoneColor
-                value={last?.color ?? (LOOK_HEX.green as string)}
-                onChange={(color) => setZones([...bounded, { to: null, color }])}
+      <ColorZones
+        settings={settings}
+        set={set}
+        min={min}
+        max={max}
+        empty={$t('Colorez la jauge selon la valeur : rouge sous un seuil, vert au-delà…')}
+      />
+    </>
+  )
+}
+
+/** The colour zones of a gauge or a number: the value takes the colour of the zone it falls in. */
+function ColorZones({
+  settings,
+  set,
+  min,
+  max,
+  empty,
+}: {
+  settings: VisualizationSettings
+  set: (p: Partial<VisualizationSettings>) => void
+  min: number
+  max: number
+  empty: string
+}) {
+  const num = (v: string) => (v === '' ? null : Number(v))
+  const zones = settings.gauge_zones ?? []
+  const setZones = (next: GaugeZone[]) => set({ gauge_zones: next.length ? next : undefined })
+  // Thirds of the range, rounded: red, orange, green — or the other way round.
+  const third = (k: number) => Math.round((min + ((max - min) * k) / 3) * 100) / 100
+  const preset = (colors: readonly string[]) =>
+    setZones([
+      { to: third(1), color: colors[0] as string },
+      { to: third(2), color: colors[1] as string },
+      { to: null, color: colors[2] as string },
+    ])
+  const bounded = zones.filter((z) => z.to !== null)
+  const last = zones.find((z) => z.to === null)
+  return (
+    <Section title={$t('Zones de couleur')} open={zones.length > 0}>
+      {zones.length ? (
+        <div className="space-y-1.5">
+          {bounded.map((z, i) => (
+            <div key={i} className="flex items-center gap-1.5">
+              <span className="w-11 shrink-0 text-xs text-muted-foreground">{$t('jusqu’à')}</span>
+              <Input
+                type="number"
+                value={z.to ?? ''}
+                onChange={(e) =>
+                  setZones(zones.map((x) => (x === z ? { ...x, to: num(e.target.value) ?? 0 } : x)))
+                }
+                className="h-7 w-18 shrink-0 px-2 text-xs"
+                aria-label={$t('Borne de la zone')}
               />
+              <ZoneColor
+                value={z.color}
+                onChange={(color) => setZones(zones.map((x) => (x === z ? { ...x, color } : x)))}
+              />
+              <button
+                type="button"
+                onClick={() => setZones(zones.filter((x) => x !== z))}
+                className="ml-auto shrink-0 rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+                aria-label={$t('Retirer la zone')}
+              >
+                <X className="size-3.5" />
+              </button>
             </div>
+          ))}
+          <div className="flex items-center gap-1.5">
+            <span className="w-11 shrink-0 text-xs text-muted-foreground">
+              {bounded.length ? $t('au-delà') : $t('partout')}
+            </span>
+            <span className="w-18 shrink-0" />
+            <ZoneColor
+              value={last?.color ?? (LOOK_HEX.green as string)}
+              onChange={(color) => setZones([...bounded, { to: null, color }])}
+            />
           </div>
-        ) : (
-          <p className="text-xs text-muted-foreground">
-            {$t('Colorez la jauge selon la valeur : rouge sous un seuil, vert au-delà…')}
-          </p>
-        )}
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              const top = bounded.at(-1)?.to ?? min
-              const to = Math.round((top + (max - top) / 2) * 100) / 100
-              setZones([
-                ...bounded,
-                { to, color: ZONE_COLORS[bounded.length % ZONE_COLORS.length] as string },
-                ...(last ? [last] : [{ to: null, color: LOOK_HEX.green as string }]),
-              ])
-            }}
-            className="inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs hover:bg-accent"
-          >
-            <Plus className="size-3" />
-            {$t('Ajouter une zone')}
-          </button>
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground">{empty}</p>
+      )}
+      <div className="flex flex-wrap gap-1.5">
+        <button
+          type="button"
+          onClick={() => {
+            const top = bounded.at(-1)?.to ?? min
+            const to = Math.round((top + (max - top) / 2) * 100) / 100
+            setZones([
+              ...bounded,
+              { to, color: ZONE_COLORS[bounded.length % ZONE_COLORS.length] as string },
+              ...(last ? [last] : [{ to: null, color: LOOK_HEX.green as string }]),
+            ])
+          }}
+          className="inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs hover:bg-accent"
+        >
+          <Plus className="size-3" />
+          {$t('Ajouter une zone')}
+        </button>
+        <Hint label={$t('Rouge, orange puis vert, par tiers')}>
           <button
             type="button"
             onClick={() => preset([LOOK_HEX.red, '#f59e0b', LOOK_HEX.green])}
             className="inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-xs hover:bg-accent"
-            title={$t('Rouge, orange puis vert, par tiers')}
+            aria-label={$t('Rouge, orange puis vert, par tiers')}
           >
-            <Swatches colors={[LOOK_HEX.red, '#f59e0b', LOOK_HEX.green]} />
+            <Swatches colors={[LOOK_HEX.red, '#f59e0b', LOOK_HEX.green]} className="w-9" />
           </button>
+        </Hint>
+        <Hint label={$t('Vert, orange puis rouge, par tiers : plus bas est mieux')}>
           <button
             type="button"
             onClick={() => preset([LOOK_HEX.green, '#f59e0b', LOOK_HEX.red])}
             className="inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-xs hover:bg-accent"
-            title={$t('Vert, orange puis rouge, par tiers : plus bas est mieux')}
+            aria-label={$t('Vert, orange puis rouge, par tiers : plus bas est mieux')}
           >
-            <Swatches colors={[LOOK_HEX.green, '#f59e0b', LOOK_HEX.red]} />
+            <Swatches colors={[LOOK_HEX.green, '#f59e0b', LOOK_HEX.red]} className="w-9" />
           </button>
-          {zones.length ? (
-            <button
-              type="button"
-              onClick={() => setZones([])}
-              className="inline-flex h-7 items-center rounded-md px-2 text-xs text-muted-foreground hover:text-foreground hover:underline"
-            >
-              {$t('Sans zones')}
-            </button>
-          ) : null}
-        </div>
-      </Section>
-    </>
+        </Hint>
+        {zones.length ? (
+          <button
+            type="button"
+            onClick={() => setZones([])}
+            className="inline-flex h-7 items-center rounded-md px-2 text-xs text-muted-foreground hover:text-foreground hover:underline"
+          >
+            {$t('Sans zones')}
+          </button>
+        ) : null}
+      </div>
+    </Section>
   )
 }
 
 function ZoneColor({ value, onChange }: { value: string; onChange: (c: string) => void }) {
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex shrink-0 items-center gap-[3px]">
       {ZONE_COLORS.map((c) => (
         <button
           key={c}
           type="button"
           onClick={() => onChange(c)}
           className={cn(
-            'size-4 rounded-full border-2',
+            'size-3.5 rounded-full border-2',
             value === c ? 'border-foreground' : 'border-transparent',
           )}
           style={{ background: c }}
           aria-label={c}
         />
       ))}
+      <span
+        className={cn(
+          'relative size-3.5 overflow-hidden rounded-full border-2',
+          ZONE_COLORS.includes(value) ? 'border-dashed border-border' : 'border-foreground',
+        )}
+        style={ZONE_COLORS.includes(value) ? undefined : { background: value }}
+      >
+        <input
+          type="color"
+          value={/^#[0-9a-f]{6}$/i.test(value) ? value : '#52525b'}
+          onChange={(e) => onChange(e.target.value)}
+          className="absolute inset-0 cursor-pointer opacity-0"
+          aria-label={$t('Autre couleur')}
+        />
+      </span>
     </div>
   )
 }

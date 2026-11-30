@@ -8,6 +8,7 @@ import type {
   CardComment,
   CardMapping,
   ColumnRef,
+  Constraint,
   Dashboard,
   DashboardCard,
   DashboardParameter,
@@ -24,14 +25,21 @@ import type {
 } from '@eodia/contracts'
 import {
   applyConstraints,
+  canNest,
   cardConstraints,
   cardSize,
   DASHBOARD_COLUMNS,
   DASHBOARD_ROW_HEIGHT,
+  GROUP_LIMITS,
+  groupsAround,
   kindOfTrinoType,
+  pageTabOf,
+  paneOwners,
   parameterHasValue,
   periodExpression,
   placedAfter,
+  rowLaid,
+  withNested,
 } from '@eodia/contracts'
 import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -68,9 +76,11 @@ import {
   Minus,
   MousePointerClick,
   Palette,
+  PanelsTopLeft,
   Pencil,
   Pin,
   Plus,
+  Printer,
   Redo2,
   RefreshCw,
   Rows3,
@@ -91,6 +101,7 @@ import Link from 'next/link'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import ReactGridLayout, {
+  getCompactor,
   type Layout,
   useContainerWidth,
   verticalCompactor,
@@ -104,7 +115,7 @@ import { EmptyScene } from '@/components/app/empty-scene'
 import { ErrorState } from '@/components/app/error-state'
 import { ItemTile, LookIcon } from '@/components/app/look'
 import { MoveDialog } from '@/components/app/move-dialog'
-import { openRecords, PointMenu, recordPicks } from '@/components/app/point-menu'
+import { openRecords, PointMenu, recordPicks, valueText } from '@/components/app/point-menu'
 import { VizPicker } from '@/components/app/question/viz-settings'
 import { IconPicker } from '@/components/app/structure/pickers'
 import {
@@ -201,6 +212,17 @@ import {
   timeOf,
 } from './drill'
 import { ExplainDialog, type ExplainRequest } from './explain'
+import {
+  copiedCards,
+  fitted,
+  type GridMoves,
+  GroupRow,
+  GroupTabs,
+  newId,
+  newTabsGroup,
+  PaneGrid,
+  tidyRows,
+} from './groups'
 import {
   FILTER_ICONS,
   FILTER_TYPES,
@@ -306,9 +328,6 @@ const KEPT_SCROLL = new Map<string, { top: number; at: number }>()
 /** Cards whose entrance was played, for the session: shown at once since, drawn without growing. */
 const PLAYED = new Set<string>()
 
-const newId = (p: string) =>
-  `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`
-
 const refKey = (r: { field: string; join?: string }) => `${r.join ?? ''}.${r.field}`
 
 export function substitute(
@@ -328,6 +347,12 @@ interface CardProps {
   card: DashboardCard
   /** Draws a `block` card: the page's own (the home page's lists). */
   renderBlock?: ((card: DashboardCard) => React.ReactNode) | undefined
+  /** Draws a `group` card's panes and what they hold. */
+  renderGroup?: (card: DashboardCard) => React.ReactNode
+  /** In a stack of numbers: no frame of its own, the stack's is. */
+  flat?: boolean
+  /** What a card dragged over it would do: stacked with it. */
+  aimed?: boolean
   dashboardId: string
   parameters: readonly DashboardParameter[]
   values: Values
@@ -350,6 +375,8 @@ interface CardProps {
   publicMode: boolean
   /** Filters chosen by clicks on this card: it is not narrowed by them, it shows them. */
   selection?: { readonly params: readonly string[]; readonly values: readonly string[] }
+  /** Filters set in passing by a click on another card: they narrow this one too. */
+  extra?: readonly Constraint[]
   /** The other tabs it can go to, and where else it can go — when it can move. */
   moveTabs?: readonly DashboardTab[]
   onMoveToTab?: (tab: string) => void
@@ -406,6 +433,32 @@ function fitsParameter(parameter: DashboardParameter, c: ResultColumn): boolean 
     default:
       return (c.type === 'text' || c.type === 'number' || c.type === 'boolean') && !c.unit
   }
+}
+
+/**
+ * A filter set in passing — a click on a chart no filter of the dashboard is tied to —: a column
+ * of a table, kept on screen only. It narrows every card reading that table, but the one clicked.
+ */
+interface PassingFilter {
+  readonly id: string
+  /** The table its column belongs to; none for a SQL result's column, known by its name. */
+  readonly table?: string
+  readonly field: string
+  readonly label: string
+  readonly type: 'category' | 'date'
+  readonly value: ParameterValue
+  /** The values clicked, as the chart holds them, and as it shows them. */
+  readonly raw: readonly string[]
+  readonly shown: readonly string[]
+  /** The card clicked: it keeps all its marks, the chosen ones highlighted. */
+  readonly origin: string
+}
+
+/** Whether a click on this point can filter the dashboard in passing (`sql`: on a SQL card). */
+function passable(p: PointClick, sql: boolean): boolean {
+  if (p.column.bin || p.value === null || p.value === undefined) return false
+  if (p.column.source) return !!p.column.source.table
+  return sql && !p.column.name.includes('.') && !p.column.name.includes('#')
 }
 
 /** A column several cards share: what « Relier toutes les cartes » offers. */
@@ -570,6 +623,12 @@ function CardFrame(props: CardProps) {
     talk,
     selection,
   } = props
+  // Its passing filters, the same list kept while they are: its table's remote calls stay put.
+  const extraKey = JSON.stringify(props.extra ?? [])
+  const extra = useMemo(
+    () => (extraKey === '[]' ? undefined : (JSON.parse(extraKey) as Constraint[])),
+    [extraKey],
+  )
   const isQuestion = card.kind === 'question'
   // The card a selection was clicked on keeps all its categories: one can add to it.
   const own = useMemo(
@@ -637,6 +696,7 @@ function CardFrame(props: CardProps) {
         values,
         format,
         name: title,
+        ...(extra?.length ? { constraints: extra } : {}),
       })
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err))
@@ -651,6 +711,7 @@ function CardFrame(props: CardProps) {
     draft,
     runner,
     enabled: isQuestion && props.near !== false,
+    ...(extra?.length ? { extra } : {}),
   })
   const showing = !!run.data && drawn
   useEffect(() => {
@@ -675,7 +736,13 @@ function CardFrame(props: CardProps) {
     () =>
       isQuestion && !publicMode
         ? {
-            search: (search) => runner(card, values, { fresh: false, draft, search }),
+            search: (search) =>
+              runner(card, values, {
+                fresh: false,
+                draft,
+                search,
+                ...(extra?.length ? { constraints: extra } : {}),
+              }),
             ...(draft
               ? {}
               : {
@@ -685,11 +752,12 @@ function CardFrame(props: CardProps) {
                       format,
                       name: title,
                       ...(search ? { search } : {}),
+                      ...(extra?.length ? { constraints: extra } : {}),
                     }),
                 }),
           }
         : null,
-    [isQuestion, publicMode, runner, card, values, draft, props.dashboardId, title],
+    [isQuestion, publicMode, runner, card, values, draft, props.dashboardId, title, extra],
   )
   const [editingTitle, setEditingTitle] = useState(false)
   const [toolbarSlot, setToolbarSlot] = useState<HTMLDivElement | null>(null)
@@ -904,8 +972,17 @@ function CardFrame(props: CardProps) {
         surface.className,
         played && 'motion-played',
         editing && 'ring-primary/30 hover:ring-2',
+        props.flat &&
+          'rounded-xl border-0 bg-transparent shadow-none hover:shadow-none dark:border-transparent',
+        props.aimed && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+        card.kind === 'group' && editing && 'overflow-visible',
       )}
     >
+      {props.aimed ? (
+        <span className="pointer-events-none absolute top-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-primary px-2.5 py-0.5 text-xs font-medium text-primary-foreground shadow">
+          {$t('Empiler ici')}
+        </span>
+      ) : null}
       {(editing ||
         isQuestion ||
         (title && !['buttons', 'link', 'variable', 'image'].includes(card.kind))) &&
@@ -987,6 +1064,18 @@ function CardFrame(props: CardProps) {
                   <Eye className="size-3" />
                 )}
                 {conditionShown === false ? $t('Masquée') : $t('Conditionnelle')}
+              </button>
+            </Hint>
+          ) : null}
+          {editing && card.print === false ? (
+            <Hint label={$t('Absente du PDF et des envois')}>
+              <button
+                type="button"
+                onClick={() => onChange({ print: undefined })}
+                className="card-still inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+              >
+                <Printer className="size-3" />
+                {$t('Non imprimée')}
               </button>
             </Hint>
           ) : null}
@@ -1117,10 +1206,7 @@ function CardFrame(props: CardProps) {
                 </>
               ) : null}
               {/* While editing: how it behaves. */}
-              {editing &&
-              (isQuestion ||
-                onCondition ||
-                ['buttons', 'link', 'variable', 'image', 'summary'].includes(card.kind)) ? (
+              {editing ? (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel className={MENU_LABEL}>{$t('Réglages')}</DropdownMenuLabel>
@@ -1252,16 +1338,24 @@ function CardFrame(props: CardProps) {
           'card-still relative min-h-0 flex-1',
           isQuestion || card.kind === 'block'
             ? 'px-3 pb-3'
-            : card.kind === 'filter' || card.kind === 'summary'
-              ? 'flex flex-col gap-2 px-3 pb-3'
-              : ['buttons', 'link', 'variable'].includes(card.kind)
-                ? 'flex flex-col px-3 py-2'
-                : card.kind === 'image'
-                  ? 'p-2'
-                  : 'p-4',
+            : card.kind === 'group'
+              ? card.group?.style === 'row'
+                ? 'px-1 pb-1'
+                : 'flex flex-col px-4 pb-3'
+              : card.kind === 'filter' || card.kind === 'summary'
+                ? 'flex flex-col gap-2 px-3 pb-3'
+                : ['buttons', 'link', 'variable'].includes(card.kind)
+                  ? 'flex flex-col px-3 py-2'
+                  : card.kind === 'image'
+                    ? 'p-2'
+                    : 'p-4',
+          // A row's first card under no title: the stack starts at its top.
+          card.kind === 'group' && card.group?.style === 'row' && !title && !editing && 'pt-1',
         )}
       >
-        {card.kind === 'block' ? (
+        {card.kind === 'group' ? (
+          (props.renderGroup?.(card) ?? null)
+        ) : card.kind === 'block' ? (
           (props.renderBlock?.(card) ?? null)
         ) : card.kind === 'buttons' ? (
           <ButtonsView
@@ -2028,43 +2122,114 @@ export function DashboardView({
   const [tabSettings, setTabSettings] = useState<string | null>(null)
   const [draggedTab, setDraggedTab] = useState<string | null>(null)
   const [dropTab, setDropTab] = useState<{ id: string; after: boolean } | null>(null)
+  /** A tab of the page, or a pane of a group: the same settings, the same conditions. */
+  const tabById = (id: string): DashboardTab | undefined =>
+    draft.tabs.find((x) => x.id === id) ?? owners.get(id)?.group?.panes.find((p) => p.id === id)
+  const patchTab = (d: Draft, id: string, patch: (t: DashboardTab) => DashboardTab): Draft =>
+    d.tabs.some((t) => t.id === id)
+      ? { ...d, tabs: d.tabs.map((t) => (t.id === id ? patch(t) : t)) }
+      : {
+          ...d,
+          cards: d.cards.map((c) =>
+            c.group?.panes.some((p) => p.id === id)
+              ? {
+                  ...c,
+                  group: {
+                    ...c.group,
+                    panes: c.group.panes.map((p) => (p.id === id ? patch(p) : p)),
+                  },
+                }
+              : c,
+          ),
+        }
   /**
    * A tab copied just after itself, its cards with it: what they cite of one another (a summary's
-   * cards, a text's variables) points at the copies.
+   * cards, a text's variables) points at the copies. A pane of a group, the same, in its group.
    */
   const duplicateTab = (id: string) => {
     const copyId = newId('t')
+    const page = draft.tabs.some((x) => x.id === id)
     setDraft((d) => {
-      const source = d.tabs.find((x) => x.id === id)
+      const source = page
+        ? d.tabs.find((x) => x.id === id)
+        : paneOwners(d.cards)
+            .get(id)
+            ?.group?.panes.find((p) => p.id === id)
       if (!source) return d
-      const own = d.cards.filter((c) => c.tab === id)
-      const ids = new Map(own.map((c) => [c.id, newId('c')]))
-      const remap = (x: string) => ids.get(x) ?? x
       // Each copy keeps its question's query to itself (when known), so as not to share it.
-      const cards = own.map((c) => ({
-        ...(ownCopy(c) ?? c),
-        id: remap(c.id),
-        tab: copyId,
-        ...(c.summary ? { summary: { ...c.summary, cards: c.summary.cards.map(remap) } } : {}),
-        ...(c.variables
-          ? { variables: c.variables.map((v) => ('card' in v ? { ...v, card: remap(v.card) } : v)) }
-          : {}),
-      }))
-      const at = d.tabs.findIndex((x) => x.id === id) + 1
+      const cards = copiedCards(
+        d.cards,
+        d.cards.filter((c) => c.tab === id),
+        copyId,
+        (c) => ownCopy(c) ?? c,
+      )
       const copy = { ...source, id: copyId, label: $t('{name} (copie)', { name: source.label }) }
+      const after = <T extends { id: string }>(list: readonly T[], item: T) => {
+        const at = list.findIndex((x) => x.id === id) + 1
+        return [...list.slice(0, at), item, ...list.slice(at)]
+      }
+      if (page) return { ...d, tabs: after(d.tabs, copy), cards: [...d.cards, ...cards] }
       return {
         ...d,
-        tabs: [...d.tabs.slice(0, at), copy, ...d.tabs.slice(at)],
-        cards: [...d.cards, ...cards],
+        cards: [
+          ...d.cards.map((c) =>
+            c.group?.panes.some((p) => p.id === id)
+              ? { ...c, group: { ...c.group, panes: after(c.group.panes, copy) } }
+              : c,
+          ),
+          ...cards,
+        ],
       }
     })
-    setTab(copyId)
+    if (page) setTab(copyId)
   }
+  /** A tab, or a pane, and all it holds, at any depth. */
   const removeTab = (id: string) =>
+    setDraft((d) => {
+      const gone = withNested(
+        d.cards,
+        d.cards.filter((c) => c.tab === id).map((c) => c.id),
+      )
+      return {
+        ...d,
+        tabs: d.tabs.filter((x) => x.id !== id),
+        cards: tidyRows(
+          d.cards
+            .filter((c) => !gone.has(c.id))
+            .map((c) =>
+              c.group?.panes.some((p) => p.id === id)
+                ? { ...c, group: { ...c.group, panes: c.group.panes.filter((p) => p.id !== id) } }
+                : c,
+            ),
+        ),
+      }
+    })
+  /** A card and all it holds. */
+  const removeCard = (id: string) =>
+    setDraft((d) => {
+      const gone = withNested(d.cards, [id])
+      return { ...d, cards: tidyRows(d.cards.filter((c) => !gone.has(c.id))) }
+    })
+  const addPane = (groupId: string) =>
     setDraft((d) => ({
       ...d,
-      tabs: d.tabs.filter((x) => x.id !== id),
-      cards: d.cards.filter((c) => c.tab !== id),
+      cards: d.cards.map((c) =>
+        c.id === groupId && c.group
+          ? {
+              ...c,
+              group: {
+                ...c.group,
+                panes: [
+                  ...c.group.panes,
+                  {
+                    id: newId('t'),
+                    label: $t('Onglet {n}', { n: c.group.panes.length + 1 }),
+                  },
+                ],
+              },
+            }
+          : c,
+      ),
     }))
   /** A tab's menu acts on the draft: outside edit mode, it starts it — saving stays a choice. */
   const tabAction = (act: () => void) => {
@@ -2127,6 +2292,7 @@ export function DashboardView({
     (v: Values, t: string | null) => {
       setValues({ ...initialValues, ...v })
       setOrigins({})
+      setPassing([])
       if (t) tabRef.current(t)
     },
     [initialValues],
@@ -2137,6 +2303,8 @@ export function DashboardView({
   const [addingFilter, setAddingFilter] = useState(false)
   // Which card each click-made selection came from, by filter.
   const [origins, setOrigins] = useState<Record<string, string>>({})
+  // Filters set by a click on a chart no filter of the dashboard is tied to: on screen only.
+  const [passing, setPassing] = useState<readonly PassingFilter[]>([])
   const [picker, setPicker] = useState(false)
   const [fullscreenCard, setFullscreenCard] = useState<DashboardCard | null>(null)
   const [saving, setSaving] = useState(false)
@@ -2329,26 +2497,39 @@ export function DashboardView({
     [],
   )
   const [conditionOf, setConditionOf] = useState<{ kind: 'card' | 'tab'; id: string } | null>(null)
-  const visible = (x: { id: string; condition?: { rules: readonly unknown[] } }) =>
-    editing || !x.condition?.rules.length || shown[x.id] === true
+  type Shown = {
+    id: string
+    condition?: { rules: readonly unknown[] }
+    group?: { style: string; panes: readonly Shown[] }
+  }
+  // A group of tabs whose every tab is hidden goes with them.
+  const visible = (x: Shown): boolean =>
+    editing ||
+    ((!x.condition?.rules.length || shown[x.id] === true) &&
+      (x.group?.style !== 'tabs' || x.group.panes.some(visible)))
   const tabs = draft.tabs.filter(visible)
   const currentTab = tabs.length
     ? tabs.some((t) => t.id === tab)
       ? tab
       : (tabs[0]?.id ?? null)
     : null
+  const owners = useMemo(() => paneOwners(draft.cards), [draft.cards])
+  // The page's grid holds the cards of no group: those of a pane are drawn in it.
   const cards = draft.cards
+    .filter((c) => !(c.tab !== null && owners.has(c.tab)))
     .filter((c) => (draft.tabs.length ? c.tab === currentTab : true))
     .filter(visible)
-  const layout: Layout = cards.map((c) => ({
-    i: c.id,
-    x: c.x,
-    y: c.y,
-    w: c.w,
-    h: c.h,
-    minW: 2,
-    minH: c.kind === 'heading' ? 1 : 2,
-  }))
+  const layoutOf = (list: readonly DashboardCard[]): Layout =>
+    list.map((c) => ({
+      i: c.id,
+      x: c.x,
+      y: c.y,
+      w: c.w,
+      h: c.h,
+      minW: 2,
+      minH: c.kind === 'heading' ? 1 : 2,
+    }))
+  const layout = layoutOf(cards)
   const selectedParameter = draft.parameters.find((p) => p.id === selectedParam) ?? null
 
   const onResult = useCallback((id: string, r: RunResult, viz: Viz) => {
@@ -2442,25 +2623,46 @@ export function DashboardView({
   }
   const duplicateCard = async (card: DashboardCard) => {
     try {
+      if (card.kind === 'group') {
+        const copies = copiedCards(draft.cards, [card], card.tab, (c) => ownCopy(c) ?? c)
+        const [top, ...inside] = copies
+        if (top) addCards([top], card.tab, inside)
+        return
+      }
       const copy =
         ownCopy(card) ?? ownCopy(card, await api.get<Question>(`/v1/questions/${card.question}`))
-      if (copy) addCards([{ ...copy, id: newId('c') }])
+      if (copy) addCards([{ ...copy, id: newId('c') }], card.tab)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err))
     }
   }
-  const addCards = (items: Omit<DashboardCard, 'x' | 'y' | 'tab'>[]) => {
-    setDraft((d) => ({
-      ...d,
-      cards: [
-        ...d.cards,
-        ...placedAfter(
-          d.cards,
-          currentTab,
-          items.map((i) => ({ ...i, tab: currentTab })),
-        ),
-      ] as DashboardCard[],
-    }))
+  // Where cards added go: a pane chosen (« Ajouter ici »), or the open tab.
+  const [addInto, setAddInto] = useState<string | null>(null)
+  useEffect(() => {
+    if (!editing || (addInto && !owners.has(addInto))) setAddInto(null)
+  }, [editing, addInto, owners])
+  /** Cards added under the others of `to`; `along`, what they hold, as they are. */
+  const addCards = (
+    items: Omit<DashboardCard, 'x' | 'y' | 'tab'>[],
+    to: string | null = addInto ?? currentTab,
+    along: readonly DashboardCard[] = [],
+  ) => {
+    setDraft((d) => {
+      const placed = placedAfter(
+        d.cards,
+        to,
+        items.map((i) => ({ ...i, tab: to })),
+      ) as DashboardCard[]
+      let next = [...d.cards, ...placed, ...along]
+      // In a stack: after its numbers.
+      if (to && paneOwners(next).get(to)?.group?.style === 'row') {
+        next = rowLaid(
+          next.map((c) => (placed.some((p) => p.id === c.id) ? { ...c, x: DASHBOARD_COLUMNS } : c)),
+          to,
+        )
+      }
+      return { ...d, cards: fitted(next, to) }
+    })
     if (items[0]) setLanding(items[0].id)
   }
   useEffect(() => {
@@ -2565,10 +2767,77 @@ export function DashboardView({
     if (editing) return
     if (card.click?.action === 'dashboard' && card.click.dashboard && !publicMode)
       return drillTo(card, p)
-    if (!p.column.source) return
-    const param = parameterFor(card, p)
+    filterBy(card, p)
+  }
+
+  // The column of a card a passing filter restricts: the table it reads, or one it joins — or,
+  // on a SQL card, its result column of the same name.
+  const passingRef = (card: DashboardCard, f: PassingFilter): ColumnRef | null => {
+    if (isSql(card))
+      return results.current.get(card.id)?.columns.some((c) => !c.source && c.name === f.field)
+        ? { field: f.field }
+        : null
+    if (!f.table) return null
+    const q = builderOf(card)
+    if (q?.source.kind === 'table' && q.source.id === f.table) return { field: f.field }
+    const join = q?.joins?.find((j) => j.source.kind === 'table' && j.source.id === f.table)
+    if (join) return { join: join.alias, field: f.field }
+    const col = results.current
+      .get(card.id)
+      ?.columns.find((c) => c.source?.table === f.table && c.source?.field === f.field)
+    return col?.source
+      ? { field: col.source.field, ...(col.source.join ? { join: col.source.join } : {}) }
+      : null
+  }
+  const passingOf = (card: DashboardCard): Constraint[] =>
+    passing.flatMap((f) => {
+      if (f.origin === card.id || card.kind !== 'question') return []
+      const ref = passingRef(card, f)
+      return ref ? [{ target: { column: ref }, type: f.type, value: f.value }] : []
+    })
+
+  // A click on a chart no filter is tied to: the dashboard filtered in passing, by its column.
+  const passBy = (card: DashboardCard, p: PointClick) => {
+    if (!passable(p, isSql(card))) return
+    const s = p.column.source
+    const field = s ? s.field : p.column.name
+    const id = s ? `${s.table}.${s.field}` : `sql:${field}`
+    const label = p.column.label.replace(/ : .*$/, '')
+    const v = String(p.value)
+    const text = valueText(p.value, p.column)
+    setPassing((cur) => {
+      const had = cur.find((f) => f.id === id)
+      const rest = cur.filter((f) => f.id !== id)
+      const base = { id, ...(s ? { table: s.table } : {}), field, label, origin: card.id }
+      if (p.column.unit && (p.column.type === 'date' || p.column.type === 'datetime')) {
+        const period = periodExpression(v, p.column.unit)
+        if (period === null) return cur
+        if (had?.value === period) return rest
+        return [...rest, { ...base, type: 'date', value: period, raw: [v], shown: [text] }]
+      }
+      const prev = had?.type === 'category' ? had : null
+      const chosen = prev?.raw ?? []
+      const raw = p.additive
+        ? chosen.includes(v)
+          ? chosen.filter((x) => x !== v)
+          : [...chosen, v]
+        : chosen.length === 1 && chosen[0] === v
+          ? []
+          : [v]
+      if (!raw.length) return rest
+      const shown = raw.map((r) => (r === v ? text : (prev?.shown[chosen.indexOf(r)] ?? r)))
+      return [...rest, { ...base, type: 'category', value: raw, raw, shown }]
+    })
+  }
+
+  const filterBy = (card: DashboardCard, p: PointClick) => {
+    const param = p.column.source ? parameterFor(card, p) : undefined
     if (!param) {
-      toast.message($t('Aucun filtre du tableau n’est relié à « {col} ».', { col: p.column.label }))
+      if (!publicMode && passable(p, isSql(card))) return passBy(card, p)
+      if (p.column.source)
+        toast.message(
+          $t('Aucun filtre du tableau n’est relié à « {col} ».', { col: p.column.label }),
+        )
       return
     }
     const current = values[param.id]
@@ -2636,6 +2905,12 @@ export function DashboardView({
       (card.question ? qc.getQueryData<Question>(keys.question(card.question))?.query : undefined)
     return q?.kind === 'builder' ? q : null
   }
+  /** Whether a card's query is SQL: its result's columns are known by their name only. */
+  const isSql = (card: DashboardCard): boolean =>
+    (
+      card.query ??
+      (card.question ? qc.getQueryData<Question>(keys.question(card.question))?.query : undefined)
+    )?.kind === 'sql'
   /** The card as it shows while explored: its question turned into the step's query, its look kept. */
   const drilled = (card: DashboardCard): DashboardCard => {
     const steps = drills[card.id]
@@ -2665,7 +2940,10 @@ export function DashboardView({
     return {
       title: card.title || q?.name || '',
       query,
-      constraints: cardConstraints(card.mappings, draft.parameters, values),
+      constraints: [
+        ...cardConstraints(card.mappings, draft.parameters, values),
+        ...passingOf(card),
+      ],
       time,
       ...periods,
     }
@@ -2681,7 +2959,10 @@ export function DashboardView({
         (card.question ? (await api.get<Question>(`/v1/questions/${card.question}`)).query : null)
       if (!query) throw new Error($t('Carte sans question.'))
       return query.kind === 'builder'
-        ? applyConstraints(query, cardConstraints(card.mappings, draft.parameters, values))
+        ? applyConstraints(query, [
+            ...cardConstraints(card.mappings, draft.parameters, values),
+            ...passingOf(card),
+          ])
         : query
     })
 
@@ -2726,11 +3007,14 @@ export function DashboardView({
     const params = Object.entries(origins)
       .filter(([, c]) => c === cardId)
       .map(([p]) => p)
-    if (!params.length) return {}
-    const chosen = params.flatMap((p) => {
-      const v = values[p]
-      return Array.isArray(v) ? v.map(String) : v ? [String(v)] : []
-    })
+    const chosen = [
+      ...params.flatMap((p) => {
+        const v = values[p]
+        return Array.isArray(v) ? v.map(String) : v ? [String(v)] : []
+      }),
+      ...passing.filter((f) => f.origin === cardId).flatMap((f) => f.raw),
+    ]
+    if (!chosen.length && !params.length) return {}
     return { selection: { params, values: chosen } }
   }
 
@@ -2803,13 +3087,9 @@ export function DashboardView({
       parameters: dashboard.parameters,
     })
   // A card changes tab within the edit in progress; outside it, at once on the server.
-  const moveToTab = async (card: DashboardCard, to: string) => {
+  const moveToTab = async (card: DashboardCard, to: string | null) => {
     if (editing) {
-      setDraft((d) => {
-        const others = d.cards.filter((c) => c.id !== card.id)
-        const [placed] = placedAfter(others, to, [{ ...card, tab: to }])
-        return { ...d, cards: [...others, placed as DashboardCard] }
-      })
+      setDraft((d) => ({ ...d, cards: movedInto(d.cards, card.id, to) }))
       return
     }
     try {
@@ -2819,13 +3099,194 @@ export function DashboardView({
       toast.error(err instanceof Error ? err.message : String(err))
     }
   }
+  /** A card moved into a tab or a pane (`null`: the page without tabs), under what is there. */
+  const movedInto = (all: readonly DashboardCard[], id: string, to: string | null) => {
+    const card = all.find((c) => c.id === id)
+    if (!card) return [...all]
+    const others = all.filter((c) => c.id !== id)
+    const [placed] = placedAfter(others, to, [{ ...card, tab: to }])
+    let next = [...others, placed as DashboardCard]
+    if (to && paneOwners(next).get(to)?.group?.style === 'row')
+      next = rowLaid(
+        next.map((c) => (c.id === id ? { ...c, x: DASHBOARD_COLUMNS } : c)),
+        to,
+      )
+    return fitted(tidyRows(next), to)
+  }
+  /** Two numbers stacked: a `row` group where the one aimed at stood, holding both. */
+  const stacked = (all: readonly DashboardCard[], id: string, onto: string) => {
+    const card = all.find((c) => c.id === id)
+    const target = all.find((c) => c.id === onto)
+    if (!card || !target) return [...all]
+    const pane = newId('t')
+    const group: DashboardCard = {
+      id: newId('c'),
+      kind: 'group',
+      tab: target.tab,
+      x: target.x,
+      y: target.y,
+      w: Math.min(DASHBOARD_COLUMNS, Math.max(target.w, card.w) * 2),
+      h: Math.max(target.h, card.h),
+      group: { style: 'row', panes: [{ id: pane, label: '' }] },
+    }
+    const next = all.map((c) =>
+      c.id === target.id ? { ...c, tab: pane, x: 0 } : c.id === id ? { ...c, tab: pane, x: 1 } : c,
+    )
+    return tidyRows(rowLaid([...next, group], pane))
+  }
+  /** Where a card can go from its menu: the page's tabs, and the panes of groups. */
+  const placesFor = (card: DashboardCard): DashboardTab[] => {
+    const nested = card.tab !== null && owners.has(card.tab)
+    if (!editing) return nested ? [] : tabs.filter((t) => t.id !== currentTab)
+    const page = pageTabOf(draft.cards, card)
+    const panes = draft.cards
+      .filter(
+        (g) =>
+          g.kind === 'group' && g.group?.style === 'tabs' && pageTabOf(draft.cards, g) === page,
+      )
+      .flatMap((g) =>
+        (g.group?.panes ?? []).map((p) => ({
+          ...p,
+          label: `${g.title || $t('Onglets')} › ${p.label}`,
+        })),
+      )
+      .filter((p) => p.id !== card.tab && canNest(draft.cards, card.id, p.id))
+    const out = tabs.filter((t) => t.id !== card.tab)
+    // Out of its group, onto the page.
+    if (nested && !tabs.length) out.unshift({ id: '', label: $t('Hors du groupe') })
+    return [...out, ...panes]
+  }
+
+  // Dragging a card onto a number stacks them; into a pane, it goes in. While a card that may
+  // land so is dragged, the others stay put: they would flee from under it.
+  type Aim = { readonly pane: string | null; readonly onto?: string }
+  const [dragging, setDragging] = useState<string | null>(null)
+  const [aim, setAim] = useState<Aim | null>(null)
+  const letGo = useRef(false)
+  const isNumber = (c: DashboardCard | undefined) =>
+    c?.kind === 'question' &&
+    ['scalar', 'trend', 'progress'].includes(
+      (c.visualization ?? vizs.current.get(c.id))?.type ?? '',
+    )
+  const landable = (c: DashboardCard | undefined) =>
+    !!c && (owners.size > 0 || (isNumber(c) && draft.cards.filter(isNumber).length > 1))
+  const pointOf = (e: Event) =>
+    'changedTouches' in e
+      ? ((e as TouchEvent).changedTouches[0] ?? null)
+      : 'clientX' in e
+        ? (e as MouseEvent)
+        : null
+  const aimAt = (e: Event, id: string): Aim | null => {
+    const dragged = draft.cards.find((c) => c.id === id)
+    const p = pointOf(e)
+    if (!dragged || !p) return null
+    for (const el of document.elementsFromPoint(p.clientX, p.clientY)) {
+      if (el.closest(`[data-card-id="${CSS.escape(id)}"], .react-grid-placeholder`)) continue
+      const cardEl = el.closest<HTMLElement>('[data-card-id]')
+      const paneEl = el.closest<HTMLElement>('[data-drop-pane]')
+      if (cardEl && (!paneEl || paneEl.contains(cardEl)) && isNumber(dragged)) {
+        const target = draft.cards.find((c) => c.id === cardEl.dataset.cardId)
+        const rowPane =
+          target?.kind === 'group' && target.group?.style === 'row'
+            ? target.group.panes[0]?.id
+            : target?.tab && owners.get(target.tab)?.group?.style === 'row'
+              ? target.tab
+              : undefined
+        if (rowPane)
+          return rowPane !== dragged.tab && canNest(draft.cards, id, rowPane)
+            ? { pane: rowPane }
+            : null
+        if (target && isNumber(target))
+          return groupsAround(draft.cards, target).length < GROUP_LIMITS.depth
+            ? { pane: target.tab, onto: target.id }
+            : null
+      }
+      if (!paneEl) return null
+      const pane = paneEl.dataset.dropPane || null
+      const to = pane ?? currentTab
+      if (dragged.tab === to) return null
+      if (pane && !canNest(draft.cards, id, pane)) return null
+      // A stack holds numbers only.
+      if (pane && owners.get(pane)?.group?.style === 'row' && !isNumber(dragged)) return null
+      return { pane: to }
+    }
+    return null
+  }
+  // The grid starts a drag 3 px after the press, and moves the card in that same step: the
+  // overlapping compactor has to be the grid's from the press on, or the others flee already.
+  const armDrag = (e: React.PointerEvent) => {
+    if (!editing || e.button !== 0) return
+    const el = e.target as HTMLElement
+    if (!el.closest('.card-handle') || el.closest('.card-still')) return
+    const id = el.closest<HTMLElement>('[data-card-id]')?.dataset.cardId
+    if (!id) return
+    setDragging(id)
+    window.addEventListener('pointerup', () => setTimeout(() => setDragging(null)), {
+      once: true,
+    })
+  }
+  // Overlapping, and not packed while the card moves: nothing flees from under it.
+  const overlapping = useMemo(() => getCompactor('vertical', true), [])
+  const movesOf = (list: readonly DashboardCard[]): GridMoves => ({
+    compactor:
+      dragging && landable(list.find((c) => c.id === dragging)) ? overlapping : verticalCompactor,
+    onDragStart: (_l, item) => setDragging(item?.i ?? null),
+    onDrag: (_l, _o, item, _p, e) => {
+      const next = item ? aimAt(e, item.i) : null
+      setAim((cur) => (cur?.pane === next?.pane && cur?.onto === next?.onto ? cur : next))
+    },
+    onDragStop: (_l, _o, item, _p, e) => {
+      const landed = item ? aimAt(e, item.i) : null
+      const overlapped = dragging !== null && landable(list.find((c) => c.id === dragging))
+      setDragging(null)
+      setAim(null)
+      if (!item) return
+      // Until it lands, the grid's own say on where things went is not taken: it would push
+      // the card aimed at away from under the one let go.
+      if (landed) letGo.current = true
+      // After the grid has said where the card was let go.
+      setTimeout(() => {
+        letGo.current = false
+        setDraft((d) => {
+          if (landed?.onto) return { ...d, cards: stacked(d.cards, item.i, landed.onto) }
+          if (landed) return { ...d, cards: movedInto(d.cards, item.i, landed.pane) }
+          if (!overlapped) return d
+          // Let go among the others: they make room, as they would have while it moved.
+          const ids = new Set(list.map((c) => c.id))
+          const packed = verticalCompactor.compact(
+            layoutOf(d.cards.filter((c) => ids.has(c.id))),
+            DASHBOARD_COLUMNS,
+          )
+          return {
+            ...d,
+            cards: d.cards.map((c) => {
+              const l = packed.find((x) => x.i === c.id)
+              return l ? { ...c, x: l.x, y: l.y } : c
+            }),
+          }
+        })
+      })
+    },
+    onLayoutChange: (next) => {
+      if (!editing || letGo.current) return
+      setDraft((d) => {
+        const moved = d.cards.map((c) => {
+          const l = next.find((x) => x.i === c.id)
+          return l ? { ...c, x: l.x, y: l.y, w: l.w, h: l.h } : c
+        })
+        const pane = list[0]?.tab ?? null
+        return { ...d, cards: pane && owners.has(pane) ? fitted(moved, pane) : moved }
+      })
+    },
+  })
   // To another dashboard: the edit in progress is saved first.
   const moveElsewhere = async (card: DashboardCard, to: string, toTab: string | null) => {
     if (editing && onSave && draftChanged()) await onSave(named(draft))
     await onMoveCard?.(card.id, to, toTab)
   }
 
-  const activeFilters = Object.values(values).filter((v) => parameterHasValue(v)).length
+  const activeFilters =
+    Object.values(values).filter((v) => parameterHasValue(v)).length + passing.length
 
   // What a card added is: a question, a heading, a text, a page, a filter pane.
   const addFilterPane = () =>
@@ -2839,7 +3300,177 @@ export function DashboardView({
       },
     ])
 
-  const settingsTab = tabSettings ? draft.tabs.find((t) => t.id === tabSettings) : undefined
+  /** A card as drawn anywhere: on the page's grid, in a pane, in a stack (`flat`). */
+  const renderCard = (card: DashboardCard, flat = false) => {
+    const nested = card.tab !== null && owners.has(card.tab)
+    const places = placesFor(card)
+    return (
+      <CardFrame
+        card={drilled(card)}
+        {...(!editing && explainFor(drilled(card))
+          ? { onExplain: () => setExplaining(explainFor(drilled(card))) }
+          : {})}
+        {...(!editing && drills[card.id]?.length
+          ? {
+              trail: {
+                steps: (drills[card.id] ?? []).map((x) => x.label),
+                onGo: (depth: number) =>
+                  setDrills((d) => ({
+                    ...d,
+                    [card.id]: (d[card.id] ?? []).slice(0, depth),
+                  })),
+              },
+            }
+          : {})}
+        renderBlock={blocks?.render}
+        renderGroup={renderGroup}
+        flat={flat}
+        aimed={aim?.onto === card.id}
+        dashboardId={dashboard.id}
+        parameters={draft.parameters}
+        values={values}
+        tick={tick}
+        fresh={fresh}
+        editing={editing}
+        draft={editing}
+        runner={runner}
+        selectedParameter={selectedParameter}
+        onResult={onResult}
+        onColumns={onColumns}
+        onPoint={onPoint}
+        onPointMenu={(c, point, v, title) => setMenu({ card: c, point, values: v, title })}
+        {...(editing || still || publicMode || PLAYED.has(`${dashboard.id}:${card.id}`)
+          ? {}
+          : {
+              revealed: revealed.has(card.id),
+              revealDelay: revealed.get(card.id) ?? 0,
+            })}
+        {...(editing || !near ? {} : { near: near.has(card.id) })}
+        {...(card.question ? { onLeave: () => leaveFor(card.question as string) } : {})}
+        onChange={(patch) => setCard(card.id, patch)}
+        onRemove={() => removeCard(card.id)}
+        onDuplicate={() => void duplicateCard(card)}
+        {...((onMoveCard || editing) && editable && !publicMode && card.kind !== 'heading'
+          ? {
+              moveTabs: places,
+              onMoveToTab: (to: string) => void moveToTab(card, to || null),
+              // A card saved already, on the page: the server moves what it knows.
+              ...(onMoveCard &&
+              !nested &&
+              card.kind !== 'group' &&
+              dashboard.cards.some((c) => c.id === card.id)
+                ? { onMoveElsewhere: () => setMoving(card) }
+                : {}),
+            }
+          : {})}
+        onFullscreen={() => setFullscreenCard(card)}
+        onCondition={() => setConditionOf({ kind: 'card', id: card.id })}
+        {...(card.kind === 'filter' || card.kind === 'buttons' || card.kind === 'variable'
+          ? { pane: paneOf(card) }
+          : {})}
+        {...(card.kind === 'summary'
+          ? { allCards: draft.cards, ...(summarizer ? { summarizer } : {}) }
+          : {})}
+        {...(talkOf(card) ? { talk: talkOf(card) } : {})}
+        conditionShown={card.condition?.rules.length ? shown[card.id] : undefined}
+        publicMode={publicMode}
+        {...(editable &&
+        !publicMode &&
+        !editing &&
+        card.kind === 'question' &&
+        card.query &&
+        !card.question &&
+        dashboard.cards.some((c) => c.id === card.id)
+          ? { onEditQuestion: () => void editQuestion(card) }
+          : {})}
+        {...selectionOf(card.id)}
+        extra={passingOf(card)}
+      />
+    )
+  }
+  /** A card on a grid: its place, and the glow of one just added. */
+  const gridItem = (card: DashboardCard) => (
+    <div
+      key={card.id}
+      data-card-id={card.id}
+      className={cn('rounded-xl', landing === card.id && 'card-landed')}
+    >
+      {renderCard(card)}
+    </div>
+  )
+  /** What a pane of a group holds: its own grid, or a word to fill it. */
+  const renderPane = (pane: DashboardTab) => {
+    const list = draft.cards.filter((c) => c.tab === pane.id).filter(visible)
+    return (
+      <>
+        {list.length ? (
+          <PaneGrid layout={layoutOf(list)} editing={editing} moves={movesOf(list)}>
+            {list.map(gridItem)}
+          </PaneGrid>
+        ) : (
+          <div className="flex min-h-24 items-center justify-center rounded-lg border border-dashed px-4 text-center text-xs text-muted-foreground">
+            {editing
+              ? $t('Glissez des cartes ici, ou ajoutez-en.')
+              : $t('Aucune carte dans cet onglet.')}
+          </div>
+        )}
+        {editing ? (
+          <button
+            type="button"
+            onClick={() => setAddInto(addInto === pane.id ? null : pane.id)}
+            className={cn(
+              'mt-2 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs hover:bg-accent',
+              addInto === pane.id ? 'font-medium text-primary' : 'text-muted-foreground',
+            )}
+          >
+            <Plus className="size-3.5" />
+            {addInto === pane.id ? $t('Les ajouts vont ici') : $t('Ajouter ici')}
+          </button>
+        ) : null}
+      </>
+    )
+  }
+  // On a tab while edited: whether it shows, and on what.
+  const conditionMark = (t: DashboardTab) =>
+    editing && t.condition?.rules.length ? (
+      <Hint label={`${$t('Affiché si')} ${conditionSummary(t.condition, draft.parameters)}`}>
+        <span className="mr-0.5">
+          {shown[t.id] === false ? (
+            <EyeOff className="size-3 text-amber-600" />
+          ) : (
+            <Eye className="size-3 text-violet-600" />
+          )}
+        </span>
+      </Hint>
+    ) : null
+  function renderGroup(card: DashboardCard): React.ReactNode {
+    const g = card.group
+    if (!g) return null
+    if (g.style === 'row') {
+      const pane = g.panes[0]
+      if (!pane) return null
+      return (
+        <GroupRow
+          pane={pane}
+          cards={draft.cards.filter((c) => c.tab === pane.id).filter(visible)}
+          aimed={aim?.pane === pane.id}
+          renderCard={(c) => renderCard(c, true)}
+        />
+      )
+    }
+    return (
+      <GroupTabs
+        panes={g.panes.filter(visible)}
+        editing={editing}
+        aimed={aim && !aim.onto ? aim.pane : null}
+        renderPane={renderPane}
+        mark={conditionMark}
+        onSettings={setTabSettings}
+        onAddPane={() => addPane(card.id)}
+      />
+    )
+  }
+  const settingsTab = tabSettings ? tabById(tabSettings) : undefined
   // The open tab is pictured once nothing loads any more — what its preview shows elsewhere.
   const loading = useIsFetching() > 0
   useEffect(() => {
@@ -2855,7 +3486,8 @@ export function DashboardView({
     return () => clearTimeout(timer)
   }, [currentTab, editing, loading, tick, dashboard.id, containerRef])
   // The filters' band: there are filters, views to apply, or filters to add.
-  const band = draft.parameters.length > 0 || editing || (savedViews && !publicMode)
+  const band =
+    draft.parameters.length > 0 || passing.length > 0 || editing || (savedViews && !publicMode)
   // The dashboard's actions: refresh, the page's own, edit — or, while edited, cancel and save.
   const actions = (
     <div className="flex shrink-0 items-center gap-1.5">
@@ -2955,6 +3587,28 @@ export function DashboardView({
                   }))
                 }
               />
+              {passing.map((f) => (
+                <Hint
+                  key={f.id}
+                  label={$t(
+                    'Filtre posé depuis un graphique, non enregistré avec le tableau de bord',
+                  )}
+                >
+                  <span className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-lg border border-dashed border-primary/50 bg-background px-2.5 text-sm shadow-xs">
+                    <span className="mx-0.5 size-1.5 shrink-0 rounded-full bg-primary" />
+                    <span className="shrink-0 text-muted-foreground">{f.label}</span>
+                    <span className="max-w-60 truncate font-medium">{f.shown.join(', ')}</span>
+                    <button
+                      type="button"
+                      onClick={() => setPassing((cur) => cur.filter((x) => x.id !== f.id))}
+                      aria-label={$t('Retirer le filtre « {label} »', { label: f.label })}
+                      className="-mr-1 inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                    >
+                      <X className="size-3.5" />
+                    </button>
+                  </span>
+                </Hint>
+              ))}
               {editing ? (
                 <Popover open={addingFilter} onOpenChange={setAddingFilter}>
                   <PopoverTrigger asChild>
@@ -3068,6 +3722,7 @@ export function DashboardView({
                     onClick={() => {
                       setValues(initialValues)
                       setOrigins({})
+                      setPassing([])
                     }}
                     aria-label={$t('Réinitialiser les filtres')}
                     className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
@@ -3136,7 +3791,11 @@ export function DashboardView({
 
       {/* What says whether each conditional card and tab shows: no output of its own. */}
       {draft.cards
-        .filter((c) => c.condition?.rules.length && (!draft.tabs.length || c.tab === currentTab))
+        .filter(
+          (c) =>
+            c.condition?.rules.length &&
+            (!draft.tabs.length || pageTabOf(draft.cards, c) === currentTab),
+        )
         .map((c) => (
           <CardCondition
             key={c.id}
@@ -3150,7 +3809,12 @@ export function DashboardView({
             onAnswer={onAnswer}
           />
         ))}
-      {draft.tabs
+      {[
+        ...draft.tabs,
+        ...draft.cards
+          .filter((g) => !draft.tabs.length || pageTabOf(draft.cards, g) === currentTab)
+          .flatMap((g) => g.group?.panes ?? []),
+      ]
         .filter((t) => t.condition?.rules.length)
         .map((t) => (
           <TabCondition
@@ -3312,19 +3976,8 @@ export function DashboardView({
                         ) : null}
                       </ContextMenuContent>
                     </ContextMenu>
-                    {editing && t.condition?.rules.length ? (
-                      <Hint
-                        label={`${$t('Affiché si')} ${conditionSummary(t.condition, draft.parameters)}`}
-                      >
-                        <span className="mr-0.5">
-                          {shown[t.id] === false ? (
-                            <EyeOff className="size-3 text-amber-600" />
-                          ) : (
-                            <Eye className="size-3 text-violet-600" />
-                          )}
-                        </span>
-                      </Hint>
-                    ) : null}
+                    {conditionMark(t)}
+
                     {editing ? (
                       <Hint label={$t('Réglages de l’onglet')}>
                         <button
@@ -3357,7 +4010,10 @@ export function DashboardView({
                           { id: first, label: $t('Vue d’ensemble') },
                           { id, label: $t('Nouvel onglet') },
                         ],
-                        cards: d.cards.map((c) => ({ ...c, tab: first })),
+                        // A group's cards stay in its panes.
+                        cards: d.cards.map((c) =>
+                          c.tab !== null && owners.has(c.tab) ? c : { ...c, tab: first },
+                        ),
                       }
                     }
                     return { ...d, tabs: [...d.tabs, { id, label: $t('Nouvel onglet') }] }
@@ -3381,7 +4037,7 @@ export function DashboardView({
           editing && 'pb-24',
         )}
       >
-        <div className="dash-page">
+        <div className="dash-page" data-drop-pane="" onPointerDownCapture={armDrag}>
           {cards.length === 0 ? (
             <div className="flex min-h-72 flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-8 text-center text-sm text-muted-foreground">
               <EmptyScene variant="dashboard" className="mb-1 w-56" />
@@ -3421,106 +4077,9 @@ export function DashboardView({
                 threshold: 3,
               }}
               resizeConfig={{ enabled: editing, handles: ['se'] }}
-              compactor={verticalCompactor}
-              onLayoutChange={(next) => {
-                if (!editing) return
-                setDraft((d) => ({
-                  ...d,
-                  cards: d.cards.map((c) => {
-                    const l = next.find((x) => x.i === c.id)
-                    return l ? { ...c, x: l.x, y: l.y, w: l.w, h: l.h } : c
-                  }),
-                }))
-              }}
+              {...movesOf(cards)}
             >
-              {cards.map((card) => (
-                <div
-                  key={card.id}
-                  data-card-id={card.id}
-                  className={cn('rounded-xl', landing === card.id && 'card-landed')}
-                >
-                  <CardFrame
-                    card={drilled(card)}
-                    {...(!editing && explainFor(drilled(card))
-                      ? { onExplain: () => setExplaining(explainFor(drilled(card))) }
-                      : {})}
-                    {...(!editing && drills[card.id]?.length
-                      ? {
-                          trail: {
-                            steps: (drills[card.id] ?? []).map((x) => x.label),
-                            onGo: (depth: number) =>
-                              setDrills((d) => ({
-                                ...d,
-                                [card.id]: (d[card.id] ?? []).slice(0, depth),
-                              })),
-                          },
-                        }
-                      : {})}
-                    renderBlock={blocks?.render}
-                    dashboardId={dashboard.id}
-                    parameters={draft.parameters}
-                    values={values}
-                    tick={tick}
-                    fresh={fresh}
-                    editing={editing}
-                    draft={editing}
-                    runner={runner}
-                    selectedParameter={selectedParameter}
-                    onResult={onResult}
-                    onColumns={onColumns}
-                    onPoint={onPoint}
-                    onPointMenu={(c, point, v, title) =>
-                      setMenu({ card: c, point, values: v, title })
-                    }
-                    {...(editing || still || publicMode || PLAYED.has(`${dashboard.id}:${card.id}`)
-                      ? {}
-                      : {
-                          revealed: revealed.has(card.id),
-                          revealDelay: revealed.get(card.id) ?? 0,
-                        })}
-                    {...(editing || !near ? {} : { near: near.has(card.id) })}
-                    {...(card.question ? { onLeave: () => leaveFor(card.question as string) } : {})}
-                    onChange={(patch) => setCard(card.id, patch)}
-                    onRemove={() =>
-                      setDraft((d) => ({ ...d, cards: d.cards.filter((c) => c.id !== card.id) }))
-                    }
-                    onDuplicate={() => void duplicateCard(card)}
-                    {...(onMoveCard && editable && !publicMode && card.kind !== 'heading'
-                      ? {
-                          moveTabs: tabs.filter((t) => t.id !== currentTab),
-                          onMoveToTab: (to: string) => void moveToTab(card, to),
-                          // A card saved already: the server moves what it knows.
-                          ...(dashboard.cards.some((c) => c.id === card.id)
-                            ? { onMoveElsewhere: () => setMoving(card) }
-                            : {}),
-                        }
-                      : {})}
-                    onFullscreen={() => setFullscreenCard(card)}
-                    onCondition={() => setConditionOf({ kind: 'card', id: card.id })}
-                    {...(card.kind === 'filter' ||
-                    card.kind === 'buttons' ||
-                    card.kind === 'variable'
-                      ? { pane: paneOf(card) }
-                      : {})}
-                    {...(card.kind === 'summary'
-                      ? { allCards: draft.cards, ...(summarizer ? { summarizer } : {}) }
-                      : {})}
-                    {...(talkOf(card) ? { talk: talkOf(card) } : {})}
-                    conditionShown={card.condition?.rules.length ? shown[card.id] : undefined}
-                    publicMode={publicMode}
-                    {...(editable &&
-                    !publicMode &&
-                    !editing &&
-                    card.kind === 'question' &&
-                    card.query &&
-                    !card.question &&
-                    dashboard.cards.some((c) => c.id === card.id)
-                      ? { onEditQuestion: () => void editQuestion(card) }
-                      : {})}
-                    {...selectionOf(card.id)}
-                  />
-                </div>
-              ))}
+              {cards.map((card) => gridItem(card))}
             </ReactGridLayout>
           ) : null}
         </div>
@@ -3534,12 +4093,14 @@ export function DashboardView({
               ? conditionSummary(settingsTab.condition, draft.parameters)
               : undefined
           }
-          canRemove={tabs.length > 1}
+          canRemove={
+            owners.has(settingsTab.id)
+              ? (owners.get(settingsTab.id)?.group?.panes.length ?? 0) > 1
+              : tabs.length > 1
+          }
           onSave={(patch) =>
-            setDraft((d) => ({
-              ...d,
-              tabs: d.tabs.map((x) => {
-                if (x.id !== settingsTab.id) return x
+            setDraft((d) =>
+              patchTab(d, settingsTab.id, (x) => {
                 const { icon: _i, color: _c, description: _d, ...rest } = x
                 return {
                   ...rest,
@@ -3549,7 +4110,7 @@ export function DashboardView({
                   ...(patch.description ? { description: patch.description } : {}),
                 }
               }),
-            }))
+            )
           }
           onCondition={() => setConditionOf({ kind: 'tab', id: settingsTab.id })}
           onRemove={() => removeTab(settingsTab.id)}
@@ -3578,13 +4139,13 @@ export function DashboardView({
           title={
             conditionOf.kind === 'tab'
               ? $t('Afficher l’onglet « {name} » si…', {
-                  name: draft.tabs.find((t) => t.id === conditionOf.id)?.label ?? '',
+                  name: tabById(conditionOf.id)?.label ?? '',
                 })
               : $t('Afficher la carte si…')
           }
           condition={
             conditionOf.kind === 'tab'
-              ? draft.tabs.find((t) => t.id === conditionOf.id)?.condition
+              ? tabById(conditionOf.id)?.condition
               : draft.cards.find((c) => c.id === conditionOf.id)?.condition
           }
           parameters={draft.parameters}
@@ -3596,7 +4157,7 @@ export function DashboardView({
             const { id, kind } = conditionOf
             setDraft((d) =>
               kind === 'tab'
-                ? { ...d, tabs: d.tabs.map((t) => (t.id === id ? withCondition(t, condition) : t)) }
+                ? patchTab(d, id, (t) => withCondition(t, condition))
                 : {
                     ...d,
                     cards: d.cards.map((c) => (c.id === id ? withCondition(c, condition) : c)),
@@ -3617,6 +4178,21 @@ export function DashboardView({
             <span className="px-2.5 text-xs font-medium text-primary-foreground/75">
               {$t('Ajouter')}
             </span>
+            {addInto ? (
+              <span className="mr-1 inline-flex max-w-48 items-center gap-1 rounded-full bg-primary-foreground/15 py-1 pr-1 pl-2.5 text-xs">
+                <span className="truncate">
+                  {$t('dans « {name} »', { name: tabById(addInto)?.label ?? '' })}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAddInto(null)}
+                  aria-label={$t('Ajouter à l’onglet ouvert')}
+                  className="rounded-full p-0.5 hover:bg-primary-foreground/20"
+                >
+                  <X className="size-3" />
+                </button>
+              </span>
+            ) : null}
             <AddPill
               icon={BarChart3}
               label={$t('Question')}
@@ -3769,6 +4345,10 @@ export function DashboardView({
                 >
                   <Link2 /> {$t('Intégration')}
                 </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => addCards([newTabsGroup(newId('c'))])}>
+                  <PanelsTopLeft /> {$t('Onglets')}
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             {blocks ? (
@@ -3885,9 +4465,10 @@ export function DashboardView({
               <Rows3 /> {$t('Voir les enregistrements')}
             </DropdownMenuItem>
           ) : null}
-          {parameterFor(menu.card, menu.point) ? (
+          {parameterFor(menu.card, menu.point) ||
+          (!publicMode && passable(menu.point, isSql(menu.card))) ? (
             <DropdownMenuItem
-              onSelect={() => onPoint(menu.card, { ...menu.point, additive: false })}
+              onSelect={() => filterBy(menu.card, { ...menu.point, additive: false })}
             >
               <FilterIcon /> {$t('Filtrer le tableau de bord sur cette valeur')}
             </DropdownMenuItem>
@@ -3924,7 +4505,7 @@ export function DashboardView({
           ) : null}
           {!editing &&
           canDrillBy(builderOf(menu.card), menu.point.column) &&
-          menu.point.column.source ? (
+          menu.point.column.source?.table ? (
             <DrillByMenu
               table={menu.point.column.source.table}
               exclude={menu.point.column.source.field}

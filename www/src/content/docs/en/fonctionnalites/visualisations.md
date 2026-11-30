@@ -19,7 +19,14 @@ result; a type that doesn't suit it is dimmed, and its tooltip explains why.
 | **Trend** | Line, Area, Combo, **Candlestick**, **Bar race**, **Line race**, **Calendar** | tracking over time — and [forecasting](/insights/en/fonctionnalites/previsions/); races replay history period by period |
 | **Distribution** | Pie (on several rings), **Treemap**, Funnel, **Flows (Sankey)** | shares, shares of shares, stages, paths |
 | **Relationship** | Scatter, **Bubble** | two measures against each other |
-| **Detail** | Table, Pivot table, Map | rows, a cross-tabulated measure, values by region |
+| **Detail** | Table, Pivot table, Map | rows, cross-tabulated measures, values by region |
+
+### The pivot table
+
+One dimension down, one across, one or **several values** in the cells. With several values, as
+in Excel, each column splits in two or more: one sub-column per value, in the order they were
+picked, up to the totals. Sorting by total follows the first value; the heat map shades each
+value on its own scale.
 
 ### Shares on several levels
 

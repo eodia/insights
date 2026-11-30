@@ -108,6 +108,7 @@ static CARD_RUN: LazyLock<Schema> = LazyLock::new(|| {
         ("fresh", boolean().optional()),
         ("stale", boolean().optional()),
         ("search", TABLE_SEARCH.clone().optional()),
+        ("constraints", array(any()).max(20).optional()),
     ])
 });
 static CARD_EXPORT: LazyLock<Schema> =
@@ -382,7 +383,8 @@ pub async fn card_run(State(st): State<Shared>, Path((id, card)): Path<(String, 
     let body = body!(req, CARD_RUN);
     let actor = actor.required()?;
     let search = search_of(&body);
-    let opts = CardRun { fresh: flag(&body, "fresh"), stale: flag(&body, "stale"), search, ..Default::default() };
+    let constraints = filters_of(&body).constraints;
+    let opts = CardRun { fresh: flag(&body, "fresh"), stale: flag(&body, "stale"), search, constraints, ..Default::default() };
     answer(engine::run_card(&st, &actor, &id, &card, &card_values(&body), opts).await)
 }
 
@@ -391,7 +393,8 @@ pub async fn card_export(State(st): State<Shared>, Path((id, card)): Path<(Strin
     let body = body!(req, CARD_EXPORT);
     let actor = actor.required()?;
     let search = search_of(&body);
-    let opts = CardRun { limit: Some(100_000), search, ..Default::default() };
+    let constraints = filters_of(&body).constraints;
+    let opts = CardRun { limit: Some(100_000), search, constraints, ..Default::default() };
     downloaded(engine::run_card(&st, &actor, &id, &card, &card_values(&body), opts).await, str_of(&body, "format"), str_of(&body, "name"))
 }
 

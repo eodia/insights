@@ -97,6 +97,7 @@ import {
   VIZ_LABELS,
   withAnnotations,
   withTemporalUnits,
+  zoneColor,
 } from '@/lib/viz'
 
 export interface PointClick {
@@ -541,7 +542,9 @@ function Scalar({
       undefined,
       value,
       operandIn(result.columns, result.rows[0], variables),
-    ) ?? settings.color
+    ) ??
+    zoneColor(settings, value) ??
+    settings.color
   const figure = figureFormat(m.col, settings, typeof value === 'number' && Math.abs(value) >= 1e7)
   const shown = formatValue(counted, figure.col, figure.opts)
   if (compact) {
@@ -1727,18 +1730,31 @@ function Pivot({ result, settings }: { result: Result; settings: VisualizationSe
         {$t('Il faut deux dimensions et une mesure.')}
       </div>
     )
-  const { rowDim, colDim, metric, rows, columns, max } = model
+  const { rowDim, colDim, metrics, rows, columns } = model
   const totals = settings.totals !== false
-  const heat = (v: number | undefined) =>
+  // Several measures: each column value spans one column per measure, named on a second row.
+  const many = metrics.length > 1
+  const ms = metrics.map((_, m) => m)
+  const heat = (v: number | undefined, m: number) =>
     settings.heatmap !== false && v !== undefined
-      ? { background: `color-mix(in oklch, #2a78d6 ${Math.round((v / max) * 38)}%, transparent)` }
+      ? {
+          background: `color-mix(in oklch, #2a78d6 ${Math.round((v / model.max(m)) * 38)}%, transparent)`,
+        }
       : undefined
+  // The first measure of each group opens it with a line, so the groups read apart.
+  const edge = (m: number) => (many && m === 0 ? 'border-l' : '')
+  const num = (v: number, m: number) =>
+    formatValue(v, metrics[m] as ResultColumn, { compact: true })
+  const head = 'border-b px-3 py-2 text-right text-xs font-medium whitespace-nowrap'
   return (
     <div className="h-full overflow-auto text-sm">
       <table className="w-max min-w-full border-separate border-spacing-0">
         <thead className="sticky top-0 z-10 bg-background">
           <tr>
-            <th className="sticky left-0 z-10 border-b bg-background px-3 py-2 text-left text-xs font-medium whitespace-nowrap text-muted-foreground">
+            <th
+              rowSpan={many ? 2 : 1}
+              className="sticky left-0 z-10 border-b bg-background px-3 py-2 text-left text-xs font-medium whitespace-nowrap text-muted-foreground"
+            >
               <PivotAxisHeader
                 column={rowDim}
                 values={model.allRows}
@@ -1756,15 +1772,40 @@ function Pivot({ result, settings }: { result: Result; settings: VisualizationSe
             {columns.map((k) => (
               <th
                 key={String(k)}
-                className="border-b px-3 py-2 text-right text-xs font-medium whitespace-nowrap text-muted-foreground"
+                colSpan={metrics.length}
+                className={cn(head, 'text-muted-foreground', many && 'border-l text-center')}
               >
                 {formatValue(k, colDim) || '∅'}
               </th>
             ))}
             {totals ? (
-              <th className="border-b px-3 py-2 text-right text-xs font-semibold">{$t('Total')}</th>
+              <th
+                colSpan={metrics.length}
+                className={cn(head, 'font-semibold', many && 'border-l text-center')}
+              >
+                {$t('Total')}
+              </th>
             ) : null}
           </tr>
+          {many ? (
+            <tr>
+              {[...columns, ...(totals ? [null] : [])].flatMap((k, i) =>
+                metrics.map((metric, m) => (
+                  <th
+                    key={`${i}:${metric.name}`}
+                    className={cn(
+                      head,
+                      'font-normal text-muted-foreground',
+                      edge(m),
+                      k === null && 'font-semibold text-foreground',
+                    )}
+                  >
+                    {metric.label}
+                  </th>
+                )),
+              )}
+            </tr>
+          ) : null}
         </thead>
         <tbody>
           {rows.map((rk) => (
@@ -1772,29 +1813,39 @@ function Pivot({ result, settings }: { result: Result; settings: VisualizationSe
               <td className="sticky left-0 border-b bg-background px-3 py-1.5 font-medium whitespace-nowrap">
                 {formatValue(rk, rowDim) || '∅'}
               </td>
-              {columns.map((ck) => {
-                const v = model.cell(rk, ck)
-                return (
-                  <td
-                    key={String(ck)}
-                    className="border-b px-3 py-1.5 text-right tabular-nums"
-                    style={heat(v)}
-                  >
-                    {v === undefined ? '' : formatValue(v, metric, { compact: true })}
-                  </td>
-                )
-              })}
-              {totals ? (
-                <td className="border-b px-3 py-1.5 text-right font-semibold tabular-nums">
-                  {formatValue(model.rowTotal(rk), metric, { compact: true })}
-                </td>
-              ) : null}
+              {columns.flatMap((ck) =>
+                ms.map((m) => {
+                  const v = model.cell(rk, ck, m)
+                  return (
+                    <td
+                      key={`${String(ck)}:${m}`}
+                      className={cn('border-b px-3 py-1.5 text-right tabular-nums', edge(m))}
+                      style={heat(v, m)}
+                    >
+                      {v === undefined ? '' : num(v, m)}
+                    </td>
+                  )
+                }),
+              )}
+              {totals
+                ? ms.map((m) => (
+                    <td
+                      key={`total:${m}`}
+                      className={cn(
+                        'border-b px-3 py-1.5 text-right font-semibold tabular-nums',
+                        edge(m),
+                      )}
+                    >
+                      {num(model.rowTotal(rk, m), m)}
+                    </td>
+                  ))
+                : null}
             </tr>
           ))}
           {rows.length === 0 ? (
             <tr>
               <td
-                colSpan={columns.length + 2}
+                colSpan={(columns.length + 1) * metrics.length + 1}
                 className="px-3 py-6 text-center text-xs text-muted-foreground"
               >
                 {$t('Aucune valeur retenue : le filtre écarte tout.')}
@@ -1808,17 +1859,30 @@ function Pivot({ result, settings }: { result: Result; settings: VisualizationSe
               <td className="sticky left-0 border-t bg-background px-3 py-1.5 font-semibold">
                 {$t('Total')}
               </td>
-              {columns.map((ck) => (
+              {columns.flatMap((ck) =>
+                ms.map((m) => (
+                  <td
+                    key={`${String(ck)}:${m}`}
+                    className={cn(
+                      'border-t px-3 py-1.5 text-right font-semibold tabular-nums',
+                      edge(m),
+                    )}
+                  >
+                    {num(model.columnTotal(ck, m), m)}
+                  </td>
+                )),
+              )}
+              {ms.map((m) => (
                 <td
-                  key={String(ck)}
-                  className="border-t px-3 py-1.5 text-right font-semibold tabular-nums"
+                  key={`total:${m}`}
+                  className={cn(
+                    'border-t px-3 py-1.5 text-right font-semibold tabular-nums',
+                    edge(m),
+                  )}
                 >
-                  {formatValue(model.columnTotal(ck), metric, { compact: true })}
+                  {num(model.total(m), m)}
                 </td>
               ))}
-              <td className="border-t px-3 py-1.5 text-right font-semibold tabular-nums">
-                {formatValue(model.total, metric, { compact: true })}
-              </td>
             </tr>
           </tfoot>
         ) : null}

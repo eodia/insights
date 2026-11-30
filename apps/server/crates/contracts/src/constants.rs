@@ -10,7 +10,7 @@ pub const ALERT_OPS: &[&str] = &["lt", "lte", "gt", "gte", "eq", "ne"];
 pub const ALERT_READS: &[&str] = &["first", "last", "sum", "min", "max"];
 pub const BAR_FILLS: &[&str] = &["solid", "hatched", "gradient"];
 pub const BUILTIN_ATTRIBUTES: &[&str] = &["id", "email", "name"];
-pub const CARD_KINDS: &[&str] = &["question", "heading", "text", "embed", "filter", "buttons", "link", "variable", "image", "separator", "summary", "block"];
+pub const CARD_KINDS: &[&str] = &["question", "heading", "text", "embed", "filter", "buttons", "link", "variable", "image", "separator", "summary", "block", "group"];
 /// `/^[a-z][a-z0-9_-]{0,62}$/`
 pub const CATALOG_NAME_RE: &str = "^[a-z][a-z0-9_-]{0,62}$";
 pub const CATEGORY_TYPES: &[&str] = &["category", "status", "business_boolean", "country", "region", "city", "zip"];

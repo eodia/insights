@@ -782,6 +782,9 @@ pub struct CardRun {
     /// An export's rows, rather than the card's own.
     pub limit: Option<usize>,
     pub search: Option<TableSearch>,
+    /// Filters a person sets in passing (a click on a chart no dashboard filter is tied to):
+    /// they narrow the card further, over those the dashboard ties to it.
+    pub constraints: Vec<Value>,
 }
 
 /// Values as a request carries them (`record(any)`), `null` dropped: what is neither a text nor
@@ -791,7 +794,8 @@ pub fn values_of(values: &Map<String, Value>) -> HashMap<String, ParameterValue>
 }
 
 /// `runCard`: a card of a dashboard with the filters' values — the filters it is tied to read
-/// from the dashboard itself: a caller never chooses what a card filters.
+/// from the dashboard itself: a caller never lifts what a card filters, it may only narrow it
+/// (`opts.constraints`).
 pub async fn run_card(st: &Shared, actor: &Actor, dashboard_id: &str, card_id: &str, values: &Map<String, Value>, opts: CardRun) -> Outcome<Map<String, Value>> {
     let d = get_dashboard(st, actor, dashboard_id).await?;
     let empty = vec![];
@@ -803,7 +807,12 @@ pub async fn run_card(st: &Shared, actor: &Actor, dashboard_id: &str, card_id: &
         Some((owner, index)) => {
             let condition = by_id(cards, &owner)
                 .and_then(|c| c.get("condition").filter(|v| !v.is_null()).cloned())
-                .or_else(|| by_id(tabs, &owner).and_then(|t| t.get("condition").filter(|v| !v.is_null()).cloned()));
+                .or_else(|| by_id(tabs, &owner).and_then(|t| t.get("condition").filter(|v| !v.is_null()).cloned()))
+                .or_else(|| {
+                    // A pane of a group of cards, conditioned as a tab is.
+                    let panes: Vec<Value> = cards.iter().filter_map(|c| c.get("group")?.get("panes")?.as_array()).flatten().cloned().collect();
+                    by_id(&panes, &owner).and_then(|p| p.get("condition").filter(|v| !v.is_null()).cloned())
+                });
             let rule = condition.as_ref().and_then(|c| c.get("rules")).and_then(|r| r.get(index)).cloned();
             match rule {
                 Some(rule) if rule.get("kind").and_then(Value::as_str) == Some("query") => {
@@ -842,21 +851,23 @@ pub async fn run_card(st: &Shared, actor: &Actor, dashboard_id: &str, card_id: &
     let constraints = card_constraints(&mappings, &parameters, &merged).map_err(type_error)?;
     let dashboard_ttl = d.get("cache_ttl").and_then(Value::as_f64);
     let card_viz = card.get("visualization").filter(|v| !v.is_null());
-    let common = |query: QuestionQuery, viz: &Value| {
+    let common = |query: QuestionQuery, viz: &Value| -> Outcome<RunInput> {
+        let mut all = constraints.clone();
+        all.extend(constraints_for(&opts.constraints, &query)?);
         let mut input = RunInput::new(query, opts.origin.unwrap_or("card"), false);
         input.dashboard_id = Some(dashboard_id.to_string());
-        input.constraints = constraints.clone();
+        input.constraints = all;
         input.fresh = opts.fresh;
         input.stale = !opts.fresh && opts.stale;
         input.search = opts.search.clone();
         input.limit = opts.limit.or_else(|| row_limit_of(viz)).filter(|l| *l > 0);
         input.compare = compare_of(viz);
-        input
+        Ok(input)
     };
     if let Some(qid) = card.get("question").filter(|v| truthy(Some(v))).and_then(Value::as_str) {
         let q = get_question(st, actor, qid).await?;
         let viz = card_viz.unwrap_or(&q["visualization"]);
-        let mut input = common(query_of(&q["query"])?, viz);
+        let mut input = common(query_of(&q["query"])?, viz)?;
         input.question_id = text(&q["id"]);
         input.cache_ttl = q.get("cache_ttl").and_then(Value::as_f64).or(dashboard_ttl);
         input.columns_meta = q.get("columns_meta").and_then(Value::as_object).cloned();
@@ -865,7 +876,7 @@ pub async fn run_card(st: &Shared, actor: &Actor, dashboard_id: &str, card_id: &
     let Some(query) = card.get("query").filter(|v| truthy(Some(v))) else {
         return Err(AppError::new("NOT_FOUND", "Carte sans question.").into());
     };
-    let mut input = common(query_of(query)?, card_viz.unwrap_or(&Value::Null));
+    let mut input = common(query_of(query)?, card_viz.unwrap_or(&Value::Null))?;
     input.cache_ttl = dashboard_ttl;
     run_query(st, actor, &input).await
 }

@@ -6,6 +6,7 @@ import { Check, Loader2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { LookIcon } from '@/components/app/look'
 import { SearchBox } from '@/components/app/question/pickers'
+import { FullText } from '@/components/ui/full-text'
 import { Hint } from '@/components/ui/tooltip'
 import { api } from '@/lib/api'
 import { LOOK_HEX } from '@/lib/format'
@@ -36,6 +37,17 @@ const pct = (n: number) =>
     style: 'percent',
     maximumFractionDigits: n < 0.1 ? 1 : 0,
   }).format(n)
+
+/** The width the person gave the list by its corner, kept for the next ones. */
+const WIDTH_KEY = 'eodia-value-list-width'
+const storedWidth = (): number | undefined => {
+  try {
+    const w = Number(localStorage.getItem(WIDTH_KEY))
+    return w >= 320 ? w : undefined
+  } catch {
+    return undefined
+  }
+}
 
 /**
  * A dashboard filter's values, the associative way (as Qlik): the chosen ones in green, the
@@ -258,9 +270,31 @@ export function ValueList({
     },
   ]
 
+  // In the bar's list, the person widens it by its corner: the width is kept for the next ones.
+  const root = useRef<HTMLDivElement>(null)
+  const [width] = useState(() => (fill ? undefined : storedWidth()))
+  useEffect(() => {
+    const el = root.current
+    if (fill || !el) return
+    const seen = new ResizeObserver(() => {
+      try {
+        localStorage.setItem(WIDTH_KEY, String(Math.round(el.getBoundingClientRect().width)))
+      } catch {}
+    })
+    seen.observe(el)
+    return () => seen.disconnect()
+  }, [fill])
+
   return (
     <div
-      className={cn('flex flex-col gap-2', fill ? 'h-full min-h-0 w-full' : 'w-80 p-3')}
+      ref={root}
+      className={cn(
+        'flex flex-col gap-2',
+        fill
+          ? 'h-full min-h-0 w-full'
+          : 'w-80 max-w-[min(56rem,90vw)] min-w-80 resize-x overflow-hidden p-3',
+      )}
+      style={width ? { width } : undefined}
       onKeyDown={onKey}
     >
       <SearchBox
@@ -397,14 +431,13 @@ export function ValueList({
                   style={{ background: LOOK_HEX[r.color] }}
                 />
               ) : null}
-              <span
+              <FullText
+                text={r.label || r.value}
                 className={cn(
                   'relative flex-1 truncate',
                   r.state === 'excluded' && 'line-through decoration-muted-foreground/40',
                 )}
-              >
-                {r.label || r.value}
-              </span>
+              />
               <span
                 className={cn(
                   'relative text-[11px] tabular-nums',

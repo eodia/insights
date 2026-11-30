@@ -2,6 +2,7 @@
 
 import { Check, ChevronDownIcon, LoaderCircle, Search } from 'lucide-react'
 import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { FullText } from '@/components/ui/full-text'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { $t } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -177,7 +178,7 @@ export function Combobox({
       </PopoverTrigger>
 
       <PopoverContent
-        className="w-[max(var(--radix-popover-trigger-width),16rem)] overflow-hidden p-0"
+        className="w-max max-w-[min(28rem,calc(100vw-2rem))] min-w-[max(var(--radix-popover-trigger-width),16rem)] overflow-hidden p-0"
         // React events cross portals. Without this, a click in the list would reach the
         // grid cell that hosts the trigger and start a selection there.
         onMouseDown={(e) => e.stopPropagation()}
@@ -253,7 +254,7 @@ export function Combobox({
                   {entry === null ? (
                     <span className="text-muted-foreground">{clearLabel}</span>
                   ) : (
-                    (entry.render ?? <span className="truncate">{entry.label}</span>)
+                    (entry.render ?? <FullText text={entry.label} className="min-w-0 truncate" />)
                   )}
                   {selected && <Check className="absolute right-2 size-4" />}
                 </div>

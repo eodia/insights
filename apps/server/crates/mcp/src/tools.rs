@@ -761,16 +761,38 @@ async fn get_dashboard(ctx: &Ctx, args: &Value) -> Out {
     let tabs_given = len(get(&d, "tabs")) > 0;
     let fallback = vec![json!({ "id": null, "label": "Cartes" })];
     let tabs = if tabs_given { items(get(&d, "tabs")) } else { fallback.as_slice() };
+    let pane_ids: std::collections::HashSet<&str> =
+        cards.iter().filter_map(|c| get(c, "group").and_then(|g| get(g, "panes"))).flat_map(|p| items(Some(p)).iter()).filter_map(|p| get(p, "id").and_then(Value::as_str)).collect();
     for tab in tabs {
-        let mut on_tab: Vec<&Value> = cards.iter().filter(|c| !tabs_given || strict_eq(get(c, "tab"), get(tab, "id"))).collect();
-        on_tab.sort_by(|a, b| {
-            let dy = num(get(a, "y")) - num(get(b, "y"));
-            let r = if dy != 0.0 && !dy.is_nan() { dy } else { num(get(a, "x")) - num(get(b, "x")) };
-            r.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
-        });
-        let rows: Vec<Vec<Option<Value>>> = on_tab
+        let on_tab: Vec<&Value> = cards
             .iter()
-            .map(|c| {
+            .filter(|c| if tabs_given { strict_eq(get(c, "tab"), get(tab, "id")) } else { !get(c, "tab").and_then(Value::as_str).is_some_and(|t| pane_ids.contains(t)) })
+            .collect();
+        // A group's cards follow it, named after their pane.
+        let mut placed: Vec<(&Value, String)> = vec![];
+        fn lay<'a>(list: Vec<&'a Value>, all: &'a [Value], prefix: &str, out: &mut Vec<(&'a Value, String)>, depth: usize) {
+            let mut list = list;
+            list.sort_by(|a, b| {
+                let dy = num(get(a, "y")) - num(get(b, "y"));
+                let r = if dy != 0.0 && !dy.is_nan() { dy } else { num(get(a, "x")) - num(get(b, "x")) };
+                r.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+            });
+            for c in list {
+                out.push((c, prefix.to_string()));
+                if depth >= 4 {
+                    continue;
+                }
+                for pane in items(get(c, "group").and_then(|g| get(g, "panes"))) {
+                    let inside: Vec<&Value> = all.iter().filter(|x| strict_eq(get(x, "tab"), get(pane, "id"))).collect();
+                    lay(inside, all, &format!("{prefix}{} › ", s(get(pane, "label"))), out, depth + 1);
+                }
+            }
+        }
+        lay(on_tab, cards, "", &mut placed, 0);
+        let rows: Vec<Vec<Option<Value>>> = placed
+            .iter()
+            .map(|(c, prefix)| {
+                let c = *c;
                 let q = if truthy(get(c, "question")) { names.get(&s(get(c, "question"))) } else { None };
                 let kind = get(c, "kind");
                 let title = if truthy(get(c, "title")) {
@@ -791,7 +813,7 @@ async fn get_dashboard(ctx: &Ctx, args: &Value) -> Out {
                 } else {
                     kind.cloned()
                 };
-                vec![title, what, or_empty_value(get(c, "question"))]
+                vec![title.map(|t| if prefix.is_empty() { t } else { json!(format!("{prefix}{}", s(Some(&t)))) }), what, or_empty_value(get(c, "question"))]
             })
             .collect();
         let body = if rows.is_empty() { "_Aucune carte._".to_string() } else { table(&["Carte", "Nature", "Question"], &rows, MAX_ROWS) };

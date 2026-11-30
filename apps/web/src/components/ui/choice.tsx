@@ -2,6 +2,7 @@
 
 import { Fragment, type ReactNode } from 'react'
 import { Combobox } from '@/components/ui/combobox'
+import { FullText } from '@/components/ui/full-text'
 import {
   Select,
   SelectContent,
@@ -96,7 +97,9 @@ export function Choice({
           <span className="truncate text-muted-foreground">{placeholder}</span>
         ) : (
           <span className="flex min-w-0 items-center truncate">
-            {chosen.render ?? chosen.label}
+            {chosen.render ?? (
+              <FullText text={chosen.label} side="top" className="min-w-0 truncate" />
+            )}
           </span>
         )}
       </Combobox>

@@ -517,7 +517,7 @@ export interface VisualizationSettings {
   readonly gauge_width?: 'thin' | 'normal' | 'thick'
   /**
    * Coloured zones, from the minimum up: each up to `to`, the last (`to` null) up to the maximum.
-   * The value takes its zone's colour; a dial draws them along its band.
+   * The value takes its zone's colour — on a gauge as on a number; a dial draws them along its band.
    */
   readonly gauge_zones?: readonly GaugeZone[]
   /** Ticks and figures along the band — on a dial by default. */
@@ -743,8 +743,8 @@ export interface ResultColumn {
   readonly bin?: number
   /** Where the column comes from, to format it and to drill into it. */
   readonly source?: {
-    /** db_table identifier. */
-    readonly table: string
+    /** db_table identifier — absent for a column read off a model: `field` is then the model's. */
+    readonly table?: string
     /** db_column identifier, when known. */
     readonly column?: string
     readonly field: string
@@ -1192,7 +1192,8 @@ export function savedConditionCard(
   if (!ref) return false
   const condition =
     dashboard.cards.find((c) => c.id === ref.owner)?.condition ??
-    dashboard.tabs.find((t) => t.id === ref.owner)?.condition
+    dashboard.tabs.find((t) => t.id === ref.owner)?.condition ??
+    paneOf(dashboard.cards, ref.owner)?.condition
   const rule = condition?.rules[ref.index]
   return (
     rule?.kind === 'query' &&
@@ -1281,6 +1282,7 @@ export const CARD_KINDS = [
   'separator',
   'summary',
   'block',
+  'group',
 ] as const
 
 /** The home page's own blocks, laid among its cards: its lists, drawn by the page itself. */
@@ -1421,6 +1423,116 @@ export interface DashboardCard {
   readonly buttons?: { readonly style?: 'pills' | 'segmented'; readonly all?: boolean }
   /** Shown only when it holds: hidden otherwise, its query not even run when a filter says no. */
   readonly condition?: DisplayCondition
+  /** `false`: left out of the PDF and of the pictures sent — with what it holds, for a group. */
+  readonly print?: boolean
+  /** A `group` card: the cards laid inside it. */
+  readonly group?: CardGroup
+}
+
+/**
+ * Cards laid inside a card, anywhere on the page: tabs of their own — a group in a pane of
+ * another nests —, or numbers side by side, framed as one. A card inside has its pane's id for
+ * `tab`; the dashboard's cards stay one flat list.
+ */
+export interface CardGroup {
+  /** `tabs`: a row of names, one pane open at a time; `row`: its one pane's cards side by side. */
+  readonly style: 'tabs' | 'row'
+  /** Named, pictured, shown on a condition, as the page's tabs are. */
+  readonly panes: readonly DashboardTab[]
+}
+
+export const GROUP_LIMITS = { panes: 12, depth: 4 } as const
+
+/** The group card each pane belongs to, by the pane's id. */
+export function paneOwners(cards: readonly DashboardCard[]): Map<string, DashboardCard> {
+  const out = new Map<string, DashboardCard>()
+  for (const c of cards)
+    if (c.kind === 'group') for (const p of c.group?.panes ?? []) out.set(p.id, c)
+  return out
+}
+
+/** A pane, by its id, among the groups of the dashboard. */
+export function paneOf(cards: readonly DashboardCard[], id: string): DashboardTab | undefined {
+  return paneOwners(cards)
+    .get(id)
+    ?.group?.panes.find((p) => p.id === id)
+}
+
+/** The groups holding a card, from the nearest out — an endless loop cut short. */
+export function groupsAround(
+  cards: readonly DashboardCard[],
+  card: DashboardCard,
+): DashboardCard[] {
+  const owners = paneOwners(cards)
+  const out: DashboardCard[] = []
+  let at = card.tab === null ? undefined : owners.get(card.tab)
+  while (at && !out.includes(at) && at.id !== card.id) {
+    out.push(at)
+    at = at.tab === null ? undefined : owners.get(at.tab)
+  }
+  return out
+}
+
+/** The page's tab a card is on, through the groups that hold it. */
+export function pageTabOf(cards: readonly DashboardCard[], card: DashboardCard): string | null {
+  return groupsAround(cards, card).at(-1)?.tab ?? card.tab
+}
+
+/** These cards and every card inside them, at any depth. */
+export function withNested(cards: readonly DashboardCard[], ids: Iterable<string>): Set<string> {
+  const out = new Set(ids)
+  const owners = paneOwners(cards)
+  for (let grew = true; grew; ) {
+    grew = false
+    for (const c of cards) {
+      if (out.has(c.id) || c.tab === null) continue
+      const owner = owners.get(c.tab)
+      if (owner && out.has(owner.id)) {
+        out.add(c.id)
+        grew = true
+      }
+    }
+  }
+  return out
+}
+
+/** Whether a card may go into a pane: not into itself or what it holds, nor deeper than allowed. */
+export function canNest(cards: readonly DashboardCard[], cardId: string, paneId: string): boolean {
+  const owner = paneOwners(cards).get(paneId)
+  if (!owner || withNested(cards, [cardId]).has(owner.id)) return false
+  const depth = groupsAround(cards, owner).length + 1
+  // How many groups deep the card itself goes: a group holding a group counts two.
+  const own = (id: string, seen: Set<string>): number => {
+    const c = cards.find((x) => x.id === id)
+    if (c?.kind !== 'group' || seen.has(id)) return 0
+    seen.add(id)
+    const panes = new Set((c.group?.panes ?? []).map((p) => p.id))
+    return (
+      1 +
+      Math.max(
+        0,
+        ...cards.filter((x) => x.tab !== null && panes.has(x.tab)).map((x) => own(x.id, seen)),
+      )
+    )
+  }
+  return depth + own(cardId, new Set()) <= GROUP_LIMITS.depth
+}
+
+/**
+ * A `row` group's cards, side by side in the order they stand: the width shared, the last
+ * taking what is left.
+ */
+export function rowLaid(cards: readonly DashboardCard[], paneId: string): DashboardCard[] {
+  const inside = cards.filter((c) => c.tab === paneId).sort((a, b) => a.x - b.x)
+  const n = Math.max(1, inside.length)
+  const w = Math.max(1, Math.floor(DASHBOARD_COLUMNS / n))
+  const placed = new Map(
+    inside.map((c, i) => [
+      c.id,
+      { ...c, x: i * w, y: 0, h: 1, w: i === n - 1 ? DASHBOARD_COLUMNS - i * w : w },
+    ]),
+  )
+  return cards.map((c) => placed.get(c.id) ?? c)
 }
 
 /**
@@ -1756,6 +1868,7 @@ export function cardSize(
   if (kind === 'separator') return { w: DASHBOARD_COLUMNS, h: 1 }
   if (kind === 'summary') return { w: 12, h: 6 }
   if (kind === 'block') return { w: 12, h: 7 }
+  if (kind === 'group') return { w: DASHBOARD_COLUMNS, h: 10 }
   switch (viz) {
     case 'scalar':
     case 'trend':

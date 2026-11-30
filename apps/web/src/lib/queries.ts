@@ -95,7 +95,7 @@ const publicPage = () =>
   typeof window !== 'undefined' && /^\/(q|d|embed)\//.test(appPath(window.location.pathname))
 
 export function useColumnDescriptions(
-  columns: readonly { name: string; source?: { table: string; column?: string; field: string } }[],
+  columns: readonly { name: string; source?: { table?: string; column?: string; field: string } }[],
 ): Map<string, string> {
   const tables = [...new Set(columns.flatMap((c) => (c.source?.table ? [c.source.table] : [])))]
   const metas = useQueries({

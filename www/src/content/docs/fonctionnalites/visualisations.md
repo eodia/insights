@@ -19,7 +19,14 @@ résultat ; une forme qui ne lui convient pas est atténuée, et son info-bulle 
 | **Évolution** | Lignes, Aires, Combiné, **Chandeliers**, **Course de barres**, **Course de courbes**, **Calendrier** | suivre dans le temps — et [prévoir](/insights/fonctionnalites/previsions/) ; les courses rejouent l’histoire période après période |
 | **Répartition** | Camembert (sur plusieurs anneaux), **Mosaïque**, Entonnoir, **Flux (Sankey)** | des parts, des parts de parts, des étapes, des parcours |
 | **Relation** | Nuage de points, **Bulles** | deux mesures l’une contre l’autre |
-| **Détail** | Tableau, Tableau croisé, Carte | des lignes, une mesure croisée, des valeurs par région |
+| **Détail** | Tableau, Tableau croisé, Carte | des lignes, des mesures croisées, des valeurs par région |
+
+### Le tableau croisé
+
+Une dimension en lignes, une en colonnes, une ou **plusieurs valeurs** dans les cellules. Avec
+plusieurs valeurs, comme dans Excel, chaque colonne se dédouble : une sous-colonne par valeur,
+dans l’ordre où on les a choisies, jusqu’aux totaux. Le tri par total suit la première valeur ;
+la carte de chaleur colore chaque valeur sur sa propre échelle.
 
 ### Des parts sur plusieurs niveaux
 

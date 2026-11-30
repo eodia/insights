@@ -424,10 +424,15 @@ function DashboardPreview({ id }: { id: string }) {
   const { data: d, error } = useDashboard(id)
   if (error) return <p className="p-8 text-sm text-destructive">{(error as Error).message}</p>
   if (!d) return <Loader2 className="m-auto size-5 animate-spin text-muted-foreground" />
-  const runner: Runner = (card, values, { fresh, signal, stale }) =>
+  const runner: Runner = (card, values, { fresh, signal, stale, constraints }) =>
     api.post<RunResult>(
       `/v1/dashboards/${d.id}/cards/${card.id}/run`,
-      { values, fresh, ...(stale ? { stale } : {}) },
+      {
+        values,
+        fresh,
+        ...(stale ? { stale } : {}),
+        ...(constraints?.length ? { constraints } : {}),
+      },
       signal ? { signal } : undefined,
     )
   // Dressed in its theme, as on its own page: its colours, fonts and cards.

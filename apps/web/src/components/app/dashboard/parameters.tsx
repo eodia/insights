@@ -400,11 +400,7 @@ export function ParameterBar({
                     <Icon className="size-3.5 text-muted-foreground" />
                   )}
                   <span className="text-muted-foreground">{filterName(p)}</span>
-                  {has ? (
-                    <span className="font-medium">{valueLabel(p, v)}</span>
-                  ) : (
-                    <span className="text-muted-foreground/60">{$t('Tous')}</span>
-                  )}
+                  {has ? <span className="font-medium">{valueLabel(p, v)}</span> : null}
                   {/* The share of the rows the selection keeps: a gauge along the button's bottom edge. */}
                   {has && p.type === 'category' && typeof shares[p.id] === 'number' ? (
                     <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-primary/12">

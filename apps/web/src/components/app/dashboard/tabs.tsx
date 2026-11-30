@@ -14,6 +14,7 @@ import {
   type LucideIcon,
   Minus,
   MousePointerClick,
+  PanelsTopLeft,
   SlidersHorizontal,
   Smile,
   Sparkles,
@@ -193,6 +194,7 @@ const KIND_ICONS: Record<DashboardCard['kind'], LucideIcon> = {
   separator: Minus,
   summary: Sparkles,
   block: LayoutGrid,
+  group: PanelsTopLeft,
 }
 
 /**

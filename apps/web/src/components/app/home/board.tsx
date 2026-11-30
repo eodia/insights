@@ -69,9 +69,12 @@ export function HomeBoard() {
   }, [saved])
 
   // Each card runs as its own question, under the home page's filters if it has any.
-  const runner: Runner = async (card, values, { fresh, signal, stale }) => {
+  const runner: Runner = async (card, values, { fresh, signal, stale, constraints: extra }) => {
     const init = signal ? { signal } : undefined
-    const constraints = cardConstraints(card.mappings, dashboard?.parameters ?? [], values)
+    const constraints = [
+      ...cardConstraints(card.mappings, dashboard?.parameters ?? [], values),
+      ...(extra ?? []),
+    ]
     if (card.question)
       return api.post<RunResult>(
         `/v1/questions/${card.question}/run`,

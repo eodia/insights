@@ -595,12 +595,19 @@ impl<'a> Compilation<'a> {
         Ok((expr, Some(r), label))
     }
 
+    /// A column read off a model keeps the catalog column it comes from, without its table: its
+    /// field is the model's, not the table's.
     fn source_of(r: &Resolved) -> Option<Value> {
-        let table = r.table.as_ref()?;
+        let column = r.info.id.as_ref().filter(|i| !i.is_empty());
+        if r.table.is_none() && column.is_none() {
+            return None;
+        }
         let mut s = Map::new();
-        s.insert("table".into(), json!(table));
+        if let Some(table) = &r.table {
+            s.insert("table".into(), json!(table));
+        }
         s.insert("field".into(), json!(r.info.name));
-        if let Some(id) = r.info.id.as_ref().filter(|i| !i.is_empty()) {
+        if let Some(id) = column {
             s.insert("column".into(), json!(id));
         }
         if let Some(j) = &r.join {

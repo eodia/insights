@@ -1,7 +1,7 @@
 'use client'
 
 import type { DashboardCard } from '@eodia/contracts'
-import { Check } from 'lucide-react'
+import { Check, Printer } from 'lucide-react'
 import { type CSSProperties, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
@@ -13,11 +13,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
 import { LOOK_HEX } from '@/lib/format'
 import { $t, intlLocale, msg } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
-type Style = Pick<DashboardCard, 'look' | 'background'>
+type Style = Pick<DashboardCard, 'look' | 'background' | 'print'>
 
 /** Whether a colour (`#rrggbb`) is dark: the card's words, and its charts, are then drawn light. */
 function isDark(hex: string): boolean {
@@ -115,6 +116,7 @@ export function CardStyleDialog({
 }) {
   const [look, setLook] = useState<DashboardCard['look']>(card.background ? undefined : card.look)
   const [background, setBackground] = useState<string | undefined>(card.background)
+  const [print, setPrint] = useState(card.print !== false)
   const pickLook = (l: DashboardCard['look']) => {
     setLook(l)
     setBackground(undefined)
@@ -238,6 +240,18 @@ export function CardStyleDialog({
               </div>
             </div>
           </div>
+          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
+            <span className="flex items-center gap-2.5">
+              <Printer className="size-4 text-muted-foreground" />
+              <span>
+                <span className="block text-sm font-medium">{$t('Imprimer la carte')}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {$t('Dans le PDF et les envois programmés')}
+                </span>
+              </span>
+            </span>
+            <Switch checked={print} onCheckedChange={setPrint} />
+          </label>
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
@@ -245,7 +259,7 @@ export function CardStyleDialog({
           </Button>
           <Button
             onClick={() => {
-              onSave({ look, background })
+              onSave({ look, background, print: print ? undefined : false })
               onClose()
             }}
           >

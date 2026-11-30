@@ -461,5 +461,8 @@
   "Lien expiré ou déjà utilisé.": "Link expired or already used.",
   "Lire un lien de réinitialisation du mot de passe": "Get a password reset link",
   "Recevoir par e-mail un lien de réinitialisation du mot de passe": "Receive a password reset link by e-mail",
-  "Réactivez d’abord ce compte.": "Reactivate this account first."
+  "Réactivez d’abord ce compte.": "Reactivate this account first.",
+  "Rien à reprendre dans cette conversation.": "Nothing to resume in this conversation.",
+  "Groupe de cartes invalide.": "Invalid card group.",
+  "Groupes de cartes trop imbriqués.": "Card groups are nested too deeply."
 }

@@ -244,6 +244,24 @@ tab, its cards with it — each an independent copy —, or delete it.
 Hovering a tab shows a **tooltip** with its description and a preview of what it holds: a
 picture of the tab as last seen, or else the map of its cards.
 
+### Tabs inside the page
+
+**Add › ⋯ › Tabs** puts a **tab group** anywhere in the grid, at the size you want. Each tab of
+the group has its own grid: drag cards into it (the targeted area lights up), or **Add here**
+sends the next additions there. A group goes inside another, up to 4 levels and 12 tabs per
+group. Its tabs have the same settings as the page's — name, pictogram, colour, description and
+**display condition** — and a card's **Move** menu offers the groups' tabs too. Deleting a group
+deletes its cards; duplicating it copies them.
+
+### Stacking numbers
+
+A number card (number, trend, progress) dragged onto another shows **Stack here**: on release,
+both sit **side by side in one card**. Stack more the same way; a card taken out of the stack
+(**Move** menu) lets it close up, and a stack of one card becomes that card again.
+
+In PDF, groups unfold: their tabs one after the other, under their names, and stacks side by
+side.
+
 In edit mode too, a **floating pill** at the bottom of the screen adds cards (question, title,
 text, filter pane, buttons…); **Undo** and **Redo** (Ctrl + Z, Ctrl + Shift + Z) take back and
 redo each change of the draft. A card added is brought into view and glows a moment.
@@ -296,6 +314,10 @@ A question card's ⋯ menu offers, besides refresh and expand:
 and a note, then opens the preview. Each page carries the theme's logo and its number at the
 foot. **⋯ › Subscriptions…** sends the dashboard at set times: see
 [Subscriptions and alerts](/insights/en/fonctionnalites/abonnements/).
+
+To leave a card out of the PDF and the deliveries, turn off **Print the card** in
+**⋯ › Card style…**, in edit mode: it then carries a **Not printed** badge. For a group, everything
+it holds is left out with it.
 
 ## A home page of your own
 

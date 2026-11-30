@@ -181,6 +181,43 @@ fn text_of(v: &Value, k: &str) -> String {
     v.get(k).and_then(Value::as_str).unwrap_or("").to_string()
 }
 
+enum Unfolded<'a> {
+    Pane(&'a Value),
+    Card(&'a Value),
+}
+
+/// The cards of a tab (`at`, or the page's own when `root`) in reading order, a group's cards
+/// in its place, pane after pane.
+fn unfold<'a>(cards: &'a [Value], at: Option<&Value>, root: bool, interactive: bool, out: &mut Vec<Unfolded<'a>>, depth: usize) {
+    let panes: std::collections::HashSet<&str> =
+        cards.iter().filter_map(|c| c.get("group")?.get("panes")?.as_array()).flatten().filter_map(|p| p.get("id")?.as_str()).collect();
+    let mut list: Vec<&Value> = cards
+        .iter()
+        .filter(|c| if root { !c.get("tab").and_then(Value::as_str).is_some_and(|t| panes.contains(t)) } else { c.get("tab") == at })
+        .filter(|c| interactive || !INTERACTIVE.contains(&c.get("kind").and_then(Value::as_str).unwrap_or("")))
+        .filter(|c| c.get("print") != Some(&Value::Bool(false)))
+        .collect();
+    list.sort_by(|a, b| (num(a, "y") - num(b, "y")).partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal).then((num(a, "x") - num(b, "x")).partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)));
+    for card in list {
+        let group = card.get("group").filter(|_| card.get("kind").and_then(Value::as_str) == Some("group"));
+        let Some(group) = group else {
+            out.push(Unfolded::Card(card));
+            continue;
+        };
+        if depth >= 4 {
+            continue;
+        }
+        let own = group.get("panes").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+        let named = own.len() > 1 && group.get("style").and_then(Value::as_str) == Some("tabs");
+        for pane in own {
+            if named {
+                out.push(Unfolded::Pane(pane));
+            }
+            unfold(cards, pane.get("id"), false, interactive, out, depth + 1);
+        }
+    }
+}
+
 /// `digestDashboard`: the cards of the tabs printed, in reading order, each written out.
 pub async fn digest_dashboard(st: &Shared, actor: &Actor, dashboard: &Value, values: &Map<String, Value>, options: &Value, locale: &str) -> Vec<DigestCard> {
     let empty = vec![];
@@ -199,16 +236,20 @@ pub async fn digest_dashboard(st: &Shared, actor: &Actor, dashboard: &Value, val
         if let (Some(tab), true) = (tab, tabs.len() > 1) {
             out.push(DigestCard { title: text_of(tab, "label"), heading: true, ..Default::default() });
         }
-        let mut list: Vec<&Value> = cards
-            .iter()
-            .filter(|c| tab.is_none_or(|t| c.get("tab") == t.get("id")))
-            .filter(|c| interactive || !INTERACTIVE.contains(&c.get("kind").and_then(Value::as_str).unwrap_or("")))
-            .collect();
-        list.sort_by(|a, b| (num(a, "y") - num(b, "y")).partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal).then((num(a, "x") - num(b, "x")).partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)));
-        for card in list {
+        let mut list = vec![];
+        unfold(cards, tab.and_then(|t| t.get("id")), tab.is_none(), interactive, &mut list, 0);
+        for entry in list {
             if out.len() >= MAX_CARDS {
                 return out;
             }
+            let card = match entry {
+                // A pane of a group: its name, as a heading.
+                Unfolded::Pane(pane) => {
+                    out.push(DigestCard { title: text_of(pane, "label"), heading: true, ..Default::default() });
+                    continue;
+                }
+                Unfolded::Card(card) => card,
+            };
             match card.get("kind").and_then(Value::as_str).unwrap_or("") {
                 "heading" => out.push(DigestCard { title: text_of(card, "text"), heading: true, ..Default::default() }),
                 "text" if !text_of(card, "text").is_empty() => {

@@ -51,6 +51,7 @@ pub fn card_size(kind: &str, viz: Option<&str>) -> (f64, f64) {
         "separator" => (COLUMNS, 1.0),
         "summary" => (12.0, 6.0),
         "block" => (12.0, 7.0),
+        "group" => (COLUMNS, 10.0),
         _ => match viz {
             Some("scalar" | "trend" | "progress") => (6.0, 4.0),
             Some("gauge") => (8.0, 6.0),

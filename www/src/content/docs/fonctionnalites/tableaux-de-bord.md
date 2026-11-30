@@ -252,6 +252,25 @@ Au survol d’un onglet, une **infobulle** montre sa description et un aperçu d
 contient : une capture de l’onglet tel qu’on l’a vu la dernière fois, ou à défaut le plan de ses
 cartes.
 
+### Des onglets dans la page
+
+**Ajouter › ⋯ › Onglets** pose un **groupe d’onglets** n’importe où dans la grille, à la taille
+voulue. Chaque onglet du groupe a sa propre grille : on y glisse des cartes (la zone visée
+s’éclaire), ou **Ajouter ici** y envoie les prochains ajouts. Un groupe se place dans un autre,
+jusqu’à 4 niveaux et 12 onglets par groupe. Ses onglets ont les mêmes réglages que ceux de la page
+— nom, pictogramme, couleur, description et **condition d’affichage** — et le menu **Déplacer**
+d’une carte propose aussi les onglets des groupes. Supprimer un groupe supprime ses cartes ; le
+dupliquer les copie.
+
+### Empiler des chiffres
+
+Une carte chiffre (nombre, tendance, progression) glissée sur une autre carte chiffre affiche
+**Empiler ici** : au lâcher, les deux se rangent **côte à côte dans une même carte**. On en
+empile d’autres de la même façon ; une carte retirée de la pile (menu **Déplacer**) laisse la
+pile se refermer, et une pile d’une seule carte redevient cette carte.
+
+En PDF, les groupes se déplient : les onglets à la suite, sous leur nom, et les piles côte à côte.
+
 En mode modification aussi, une **pilule flottante** en bas de l’écran ajoute des cartes
 (question, titre, texte, volet de filtre, boutons…) ; **Annuler** et **Rétablir** (Ctrl + Z,
 Ctrl + Maj + Z) défont et refont chaque changement du brouillon. Une carte ajoutée est amenée
@@ -307,6 +326,10 @@ Le menu ⋯ d’une carte de question propose, en plus de rafraîchir et agrandi
 de garde, un titre et une note, puis ouvre l’aperçu. Chaque page porte en pied le logo du thème
 et son numéro. **⋯ › Abonnements…** envoie le tableau à heure fixe : voir
 [Abonnements et alertes](/insights/fonctionnalites/abonnements/).
+
+Pour garder une carte hors du PDF et des envois, désactivez **Imprimer la carte** dans
+**⋯ › Style de la carte…**, en modification : elle porte alors la pastille **Non imprimée**. Pour un
+groupe, tout ce qu’il contient est écarté avec lui.
 
 ## Un accueil à soi
 

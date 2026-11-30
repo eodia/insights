@@ -906,6 +906,20 @@ export function gaugeMax(settings: VisualizationSettings, value: number): number
   )
 }
 
+/** The colour zones in order, from the minimum up; the last (`to` null) runs to the maximum. */
+export function colorZones(settings: VisualizationSettings) {
+  return (settings.gauge_zones ?? [])
+    .filter((z) => z.to === null || Number.isFinite(z.to))
+    .sort((a, b) => (a.to ?? Number.POSITIVE_INFINITY) - (b.to ?? Number.POSITIVE_INFINITY))
+}
+
+/** The colour of the zone a value falls in, if any. */
+export function zoneColor(settings: VisualizationSettings, value: unknown): string | undefined {
+  const v = typeof value === 'number' ? value : Number(value)
+  if (value === null || value === undefined || value === '' || !Number.isFinite(v)) return undefined
+  return colorZones(settings).find((z) => z.to === null || v <= z.to)?.color
+}
+
 /**
  * A legend where the settings put it — or where the chart would (`own`): its placement and its
  * marks over the chart's own look, and the room, in pixels, it takes on its side. Beside the
@@ -2343,17 +2357,11 @@ function drawn(
     const width = { thin: 8, normal: 14, thick: 24 }[settings.gauge_width ?? 'normal']
     const span = max - min || 1
     const share = (v: number) => Math.min(1, Math.max(0, (v - min) / span))
-    // Zones in order; the last runs to the maximum.
-    const zones = (settings.gauge_zones ?? [])
-      .filter((z) => z.to === null || Number.isFinite(z.to))
-      .sort((a, b) => (a.to ?? Number.POSITIVE_INFINITY) - (b.to ?? Number.POSITIVE_INFINITY))
+    const zones = colorZones(settings)
     const bands: [number, string][] = zones.map((z) => [z.to === null ? 1 : share(z.to), z.color])
     if (bands.length && (bands[bands.length - 1] as [number, string])[0] < 1)
       bands.push([1, c.grid])
-    const color =
-      zones.find((z) => z.to === null || value <= z.to)?.color ??
-      settings.color ??
-      paletteOf(settings, theme, 1)(0)
+    const color = zoneColor(settings, value) ?? settings.color ?? paletteOf(settings, theme, 1)(0)
     const needle = style === 'needle'
     const scale = settings.gauge_scale ?? needle
     const geometry = {

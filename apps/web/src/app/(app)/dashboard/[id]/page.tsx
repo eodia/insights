@@ -327,7 +327,11 @@ function DashboardScreen({ id }: { id: string }) {
   if (!dashboard)
     return <Loader2 className="m-auto mt-20 size-5 animate-spin text-muted-foreground" />
 
-  const runner: Runner = async (card, values, { fresh, draft, search, signal, stale }) => {
+  const runner: Runner = async (
+    card,
+    values,
+    { fresh, draft, search, signal, stale, constraints: extra },
+  ) => {
     const init = signal ? { signal } : undefined
     // A display condition's query, as saved: the server finds it in the dashboard, and ties it.
     const saved = parseConditionCardId(card.id)
@@ -335,11 +339,14 @@ function DashboardScreen({ id }: { id: string }) {
       : dashboard.cards.some((c) => c.id === card.id && JSON.stringify(c) === JSON.stringify(card))
     if (draft || !saved) {
       // A card not saved yet runs as its own question, under the same filters.
-      const constraints = cardConstraints(
-        card.mappings,
-        dashboard.parameters.length ? dashboard.parameters : [],
-        values,
-      )
+      const constraints = [
+        ...cardConstraints(
+          card.mappings,
+          dashboard.parameters.length ? dashboard.parameters : [],
+          values,
+        ),
+        ...(extra ?? []),
+      ]
       if (card.question)
         return api.post<RunResult>(
           `/v1/questions/${card.question}/run`,
@@ -366,6 +373,7 @@ function DashboardScreen({ id }: { id: string }) {
         fresh,
         ...(stale ? { stale } : {}),
         ...(search ? { search } : {}),
+        ...(extra?.length ? { constraints: extra } : {}),
       },
       init,
     )

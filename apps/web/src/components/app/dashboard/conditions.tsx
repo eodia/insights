@@ -2,6 +2,7 @@
 
 import {
   CONDITION_LIMITS,
+  type Constraint,
   conditionAllowsRun,
   conditionCard,
   conditionHolds,
@@ -56,6 +57,8 @@ export type Runner = (
     search?: TableSearch
     signal?: AbortSignal
     stale?: boolean
+    /** Filters set in passing, over those the dashboard ties to the card: they only narrow it. */
+    constraints?: readonly Constraint[]
   },
 ) => Promise<RunResult>
 
@@ -95,8 +98,9 @@ export function useCardRun(opts: {
   draft: boolean
   runner: Runner
   enabled: boolean
+  extra?: readonly Constraint[]
 }) {
-  const { card, dashboardId, values, tick, fresh, draft, runner, enabled } = opts
+  const { card, dashboardId, values, tick, fresh, draft, runner, enabled, extra } = opts
   const relevant = useMemo(() => relevantValues(card, values), [card, values])
   const qc = useQueryClient()
   return useQuery({
@@ -107,6 +111,7 @@ export function useCardRun(opts: {
       JSON.stringify({ q: card.question, query: card.query, m: card.mappings, draft }),
       JSON.stringify(relevant),
       tick,
+      ...(extra?.length ? [JSON.stringify(extra)] : []),
     ],
     // The signal read, the run is cancelled when its last card leaves the screen: it no longer
     // holds one of the browser's few connections, nor Trino.
@@ -114,7 +119,14 @@ export function useCardRun(opts: {
       runStaleFirst(
         qc,
         queryKey,
-        (stale) => runner(card, values, { fresh, draft, signal, ...(stale ? { stale } : {}) }),
+        (stale) =>
+          runner(card, values, {
+            fresh,
+            draft,
+            signal,
+            ...(stale ? { stale } : {}),
+            ...(extra?.length ? { constraints: extra } : {}),
+          }),
         !fresh && !draft,
       ),
     enabled,

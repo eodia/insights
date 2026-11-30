@@ -6,7 +6,9 @@ import {
   type Dashboard,
   type DashboardCard,
   type ExportOptions,
+  groupsAround,
   type PaperSize,
+  pageTabOf,
   type ThemeSettings,
   type Visualization as Viz,
 } from '@eodia/contracts'
@@ -17,6 +19,7 @@ import { useSearchParams } from 'next/navigation'
 import { Suspense, use, useEffect, useMemo, useRef, useState } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { unfolded } from '@/components/app/dashboard/groups'
 import { valueLabel } from '@/components/app/dashboard/parameters'
 import { substitute } from '@/components/app/dashboard/view'
 import { LookIcon } from '@/components/app/look'
@@ -200,9 +203,16 @@ function PrintScreen({ id }: { id: string }) {
     }
   }, [params])
   const chosenTabs = options.tabs?.length ? new Set(options.tabs) : null
-  const inTabs = (c: DashboardCard) =>
-    !chosenTabs || !dashboard?.tabs.length || (c.tab !== null && chosenTabs.has(c.tab))
-  const shown = (c: DashboardCard) => inTabs(c) && (options.interactive || !INTERACTIVE.has(c.kind))
+  const inTabs = (c: DashboardCard) => {
+    const tab = dashboard ? pageTabOf(dashboard.cards, c) : c.tab
+    return !chosenTabs || !dashboard?.tabs.length || (tab !== null && chosenTabs.has(tab))
+  }
+  // Left out of print with what it holds, for a group.
+  const printable = (c: DashboardCard) =>
+    c.print !== false &&
+    (!dashboard || groupsAround(dashboard.cards, c).every((g) => g.print !== false))
+  const shown = (c: DashboardCard) =>
+    inTabs(c) && (options.interactive || !INTERACTIVE.has(c.kind)) && printable(c)
   // Opened by the renderer: no toolbar, and for a picture, the pages as a screen shows them.
   const rendering = params.has('render')
   const screen = params.get('screen') === '1'
@@ -280,6 +290,7 @@ function PrintScreen({ id }: { id: string }) {
         .filter((t) => !chosenTabs || chosenTabs.has(t.id))
         .map((t) => (tabTitles ? t : { ...t, label: '' }))
     : [{ id: null as string | null, label: '' }]
+  const flat = unfolded(dashboard.cards.filter(printable))
   const resultOf = new Map(questionCards.map((c, i) => [c.id, runs[i]]))
   const date = new Intl.DateTimeFormat(intlLocale(), {
     dateStyle: 'long',
@@ -291,7 +302,7 @@ function PrintScreen({ id }: { id: string }) {
     .map((p) => `${p.label || p.id} : ${valueLabel(p, values[p.id] as never)}`)
   // Every page, counted before any is drawn: its number, and how many there are.
   const sheets = tabs.flatMap((tab, ti) => {
-    const cards = dashboard.cards.filter((c) => (tab.id ? c.tab === tab.id : true) && shown(c))
+    const cards = flat.filter((c) => (tab.id ? c.tab === tab.id : true) && shown(c))
     return pages(bands(cards), rowPx, page.h - (tab.label ? 44 : 0)).map((group, pi) => ({
       tab,
       ti,

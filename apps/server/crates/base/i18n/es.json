@@ -461,5 +461,8 @@
   "Lien expiré ou déjà utilisé.": "Enlace caducado o ya utilizado.",
   "Lire un lien de réinitialisation du mot de passe": "Obtener un enlace de restablecimiento de contraseña",
   "Recevoir par e-mail un lien de réinitialisation du mot de passe": "Recibir por correo un enlace de restablecimiento de contraseña",
-  "Réactivez d’abord ce compte.": "Reactive primero esta cuenta."
+  "Réactivez d’abord ce compte.": "Reactive primero esta cuenta.",
+  "Rien à reprendre dans cette conversation.": "No hay nada que reanudar en esta conversación.",
+  "Groupe de cartes invalide.": "Grupo de tarjetas no válido.",
+  "Groupes de cartes trop imbriqués.": "Grupos de tarjetas demasiado anidados."
 }

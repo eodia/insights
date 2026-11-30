@@ -544,6 +544,55 @@ pub fn check_cards(cards: Option<&Value>) -> Result<(), AppError> {
             }
         }
     }
+    check_groups(arr(present(cards)))
+}
+
+/// Groups of cards (`CardGroup`): named panes, each its own, nested without a loop nor too deep.
+fn check_groups(cards: &[Value]) -> Result<(), AppError> {
+    const PANES: usize = 12;
+    const DEPTH: usize = 4;
+    let bad = || invalid("Groupe de cartes invalide.", None);
+    // The group each pane belongs to, by the pane's id.
+    let mut owner: std::collections::HashMap<&str, &str> = std::collections::HashMap::new();
+    for card in cards.iter().filter(|c| c["kind"] == "group") {
+        let group = card.get("group").ok_or_else(bad)?;
+        if !matches!(group.get("style").and_then(Value::as_str), Some("tabs" | "row")) {
+            return Err(bad());
+        }
+        let panes = group.get("panes").and_then(Value::as_array).ok_or_else(bad)?;
+        if panes.is_empty() || panes.len() > PANES {
+            return Err(bad());
+        }
+        for pane in panes {
+            let id = pane.get("id").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or_else(bad)?;
+            if !pane.get("label").is_some_and(Value::is_string) {
+                return Err(bad());
+            }
+            if let Some(c) = pane.get("condition") {
+                if DISPLAY_CONDITION.parse(c).is_err() {
+                    return Err(invalid("Condition d’affichage invalide.", None));
+                }
+            }
+            let card_id = card["id"].as_str().unwrap_or_default();
+            if owner.insert(id, card_id).is_some() {
+                return Err(bad());
+            }
+        }
+    }
+    // Each group, climbed to the page: a loop, or more than `DEPTH` groups, is refused.
+    let by_id: std::collections::HashMap<&str, &Value> = cards.iter().filter_map(|c| Some((c["id"].as_str()?, c))).collect();
+    for card in cards {
+        // A group counts as a level of its own.
+        let mut depth = usize::from(card["kind"] == "group");
+        let mut at = card.get("tab").and_then(Value::as_str).and_then(|t| owner.get(t)).copied();
+        while let Some(group) = at {
+            depth += 1;
+            if depth > DEPTH || group == card["id"] {
+                return Err(invalid("Groupes de cartes trop imbriqués.", None));
+            }
+            at = by_id.get(group).and_then(|g| g.get("tab")).and_then(Value::as_str).and_then(|t| owner.get(t)).copied();
+        }
+    }
     Ok(())
 }
 
@@ -754,4 +803,37 @@ pub async fn delete_dashboard(st: &AppState, actor: &Actor, id: &str) -> Result<
     exec(st, "DELETE FROM dashboard WHERE id = $1", &params![id]).await?;
     audit(st, Some(&Audited::from(actor)), "dashboard.delete", Some(("dashboard", Some(id))), json!({})).await;
     Ok(())
+}
+
+#[cfg(test)]
+mod group_tests {
+    use super::check_cards;
+    use serde_json::json;
+
+    fn group(id: &str, tab: Option<&str>, panes: &[&str]) -> serde_json::Value {
+        let panes: Vec<_> = panes.iter().map(|p| json!({ "id": p, "label": p })).collect();
+        json!({ "id": id, "kind": "group", "tab": tab, "x": 0, "y": 0, "w": 24, "h": 10, "group": { "style": "tabs", "panes": panes } })
+    }
+
+    #[test]
+    fn groups_nest_without_loop_nor_excess() {
+        let ok = json!([group("g1", None, &["p1", "p2"]), group("g2", Some("p1"), &["q1"]), { "id": "c", "kind": "text", "tab": "q1" }]);
+        assert!(check_cards(Some(&ok)).is_ok());
+        let looped = json!([group("g1", Some("q1"), &["p1"]), group("g2", Some("p1"), &["q1"])]);
+        assert!(check_cards(Some(&looped)).is_err());
+        let twice = json!([group("g1", None, &["p1"]), group("g2", None, &["p1"])]);
+        assert!(check_cards(Some(&twice)).is_err());
+        let deep = json!([
+            group("g1", None, &["a"]), group("g2", Some("a"), &["b"]), group("g3", Some("b"), &["c"]),
+            group("g4", Some("c"), &["d"]), { "id": "x", "kind": "text", "tab": "d" }
+        ]);
+        assert!(check_cards(Some(&deep)).is_ok());
+        let deeper = json!([
+            group("g1", None, &["a"]), group("g2", Some("a"), &["b"]), group("g3", Some("b"), &["c"]),
+            group("g4", Some("c"), &["d"]), group("g5", Some("d"), &["e"])
+        ]);
+        assert!(check_cards(Some(&deeper)).is_err());
+        let no_panes = json!([{ "id": "g", "kind": "group", "group": { "style": "row", "panes": [] } }]);
+        assert!(check_cards(Some(&no_panes)).is_err());
+    }
 }
