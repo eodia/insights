@@ -10,11 +10,6 @@ l’interface ; l’argument donné au conteneur choisit ce qu’il fait tourner
 `docker-compose.prod.yml` assemble cette image avec PostgreSQL, Trino et Caddy. Toute la
 configuration passe par des [variables d’environnement](/insights/hebergement/variables/).
 
-:::tip[Vous venez d’une version antérieure ?]
-Depuis la 0.7, un seul serveur, sur le port 4100 comme l’ancienne API, remplace l’API, le worker
-et le serveur MCP : voir [Passer à la 0.7](/insights/hebergement/passer-a-la-0-7/).
-:::
-
 ## L’image
 
 ```bash

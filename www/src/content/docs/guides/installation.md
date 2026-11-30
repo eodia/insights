@@ -56,11 +56,6 @@ Une **image unique**, construite par le `Dockerfile` du dépôt (ou publiée sur
 seul binaire Rust — et l’interface. `docker-compose.prod.yml` l’assemble avec PostgreSQL, Trino
 et [Caddy](https://caddyserver.com/), qui obtient le certificat HTTPS.
 
-:::tip[Vous venez d’une version antérieure ?]
-Depuis la 0.7, le serveur remplace l’API, le worker et le serveur MCP, sur le même port 4100 :
-voir [Passer à la 0.7](/insights/hebergement/passer-a-la-0-7/).
-:::
-
 Prérequis : un serveur avec Docker et Compose v2, un nom de domaine qui pointe vers lui, et les
 ports 80 et 443 ouverts. Trino demande à lui seul quelques gigaoctets de mémoire (2 Go de tas dans
 la configuration fournie).

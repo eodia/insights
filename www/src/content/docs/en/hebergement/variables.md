@@ -114,7 +114,7 @@ reads one dashboard, as one person, for five minutes.
 | `AI_API_KEY` | `ANTHROPIC_API_KEY`, otherwise `OPENAI_API_KEY` | the provider key |
 | `AI_MODEL` | `claude-sonnet-5-5` (Anthropic), `mistral-large-latest` (Mistral), `gpt-4.1` (the others) | the model |
 | `AI_BASE_URL` | the provider's address | required for `openai-compatible` |
-| `AI_HOURLY_QUOTA` | `60` | copilot messages per person per hour |
+| `AI_HOURLY_QUOTA` | — (unlimited) | copilot messages per person per hour; without this variable, no limit. A whole number above 0, or the server refuses to start |
 | `AI_PROVIDER_SSL_VERIFY` | `true` | `false`: the provider’s certificate is not checked — its calls only |
 
 See [Copilot](/insights/en/fonctionnalites/copilot/).
@@ -130,9 +130,6 @@ See [Copilot](/insights/en/fonctionnalites/copilot/).
 | `CATALOG_MIGRATIONS_DIR` | — (migrations embedded in the binary) | the server | a migrations folder to apply instead of the binary's own |
 | `MCP_PORT`, `MCP_HOST` | `4200`, `0.0.0.0` | `eodia-mcp` (`mcp` role) | where the standalone MCP server listens, over HTTP; not needed for the server's `/mcp` |
 | `EODIA_URL`, `EODIA_TOKEN` | `http://localhost:4100`, — | `eodia-mcp --stdio` | the application address and the token |
-
-The `WITH_MCP` variable of earlier versions is no longer read: in `all` mode, MCP is served on
-`/mcp` by the server. See [Upgrading to 0.7](/insights/en/hebergement/passer-a-la-0-7/).
 
 ## Production compose
 

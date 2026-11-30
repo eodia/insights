@@ -85,7 +85,6 @@ export default defineConfig({
 						{ slug: 'hebergement/docker' },
 						{ slug: 'hebergement/variables' },
 						{ slug: 'hebergement/sso' },
-						{ slug: 'hebergement/passer-a-la-0-7', badge: { text: { fr: 'Nouveau', en: 'New' }, variant: 'success' } },
 					],
 				},
 				{

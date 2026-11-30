@@ -10,11 +10,6 @@ interface; the argument given to the container chooses what it runs. `docker-com
 puts this image together with PostgreSQL, Trino and Caddy. All configuration goes through
 [environment variables](/insights/en/hebergement/variables/).
 
-:::tip[Coming from an earlier version?]
-Since 0.7, a single server, on port 4100 like the former API, replaces the API, the worker and
-the MCP server: see [Upgrading to 0.7](/insights/en/hebergement/passer-a-la-0-7/).
-:::
-
 ## The image
 
 ```bash

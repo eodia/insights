@@ -115,7 +115,7 @@ avec un jeton qui ne lit qu’un tableau de bord, sous l’identité d’une per
 | `AI_API_KEY` | `ANTHROPIC_API_KEY`, sinon `OPENAI_API_KEY` | la clé du fournisseur |
 | `AI_MODEL` | `claude-sonnet-5-5` (Anthropic), `mistral-large-latest` (Mistral), `gpt-4.1` (les autres) | le modèle |
 | `AI_BASE_URL` | l’adresse du fournisseur | obligatoire pour `openai-compatible` |
-| `AI_HOURLY_QUOTA` | `60` | messages du copilot par personne et par heure |
+| `AI_HOURLY_QUOTA` | — (illimité) | messages du copilot par personne et par heure ; sans cette variable, aucune limite. Un entier supérieur à 0, sinon le serveur refuse de démarrer |
 | `AI_PROVIDER_SSL_VERIFY` | `true` | `false` : le certificat du fournisseur n’est pas vérifié — ses appels seulement |
 
 Voir [Copilot](/insights/fonctionnalites/copilot/).
@@ -131,9 +131,6 @@ Voir [Copilot](/insights/fonctionnalites/copilot/).
 | `CATALOG_MIGRATIONS_DIR` | — (migrations intégrées au binaire) | le serveur | un dossier de migrations à appliquer à la place de celles du binaire |
 | `MCP_PORT`, `MCP_HOST` | `4200`, `0.0.0.0` | `eodia-mcp` (rôle `mcp`) | l’écoute du serveur MCP autonome, en HTTP ; inutile pour `/mcp` du serveur |
 | `EODIA_URL`, `EODIA_TOKEN` | `http://localhost:4100`, — | `eodia-mcp --stdio` | l’adresse de l’application et le jeton |
-
-La variable `WITH_MCP` des versions antérieures n’est plus lue : en mode `all`, le MCP est servi
-sur `/mcp` par le serveur. Voir [Passer à la 0.7](/insights/hebergement/passer-a-la-0-7/).
 
 ## Compose de production
 
