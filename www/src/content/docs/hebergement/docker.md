@@ -80,7 +80,7 @@ docker compose -f docker-compose.prod.yml down             # arrêter (les volum
 ```
 
 `IMAGE` choisit l’image utilisée (défaut `eodia-insights:latest`) ; pour l’image publiée,
-`IMAGE=eodia/insights:0.8.1` par exemple. En production, épinglez une version exacte plutôt que
+`IMAGE=eodia/insights:0.8.2` par exemple. En production, épinglez une version exacte plutôt que
 `latest`.
 
 ### Trino

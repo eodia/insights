@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## 0.8.2 — 1er décembre 2026
+
+### Corrections
+
+- Filtres de tableau de bord reliés à une colonne d'un modèle avec jointure (`clients.ville`) :
+  la colonne était mal enregistrée et la carte n'était pas filtrée. Les cartes déjà reliées
+  doivent être reliées à nouveau.
+- Liens de partage : les cartes gardent leur titre et leur visualisation (elles s'affichaient
+  en tableau, sans titre).
+- Colonnes calculées : elles peuvent lire les colonnes des jointures (`jointure.colonne`).
+- Bandeau de limite de débit : une seule icône, bouton « Réessayer ».
+
 ## 0.8.1 — 30 novembre 2026
 
 ### Changement de comportement
