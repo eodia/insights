@@ -803,9 +803,18 @@ export function Notebook({
   ].filter((t) => t.options.length > 0)
   // A computed column's name must not hide one of the source's.
   // What an expression may cite: the source's own columns (not those of a join, nor another expression).
+  const joinAliases = new Set((query.joins ?? []).map((j) => j.alias))
+  // A joined table's columns are cited `alias.colonne`: the calculated column is then computed on
+  // the joined rows.
   const expressionColumns = options
-    .filter((o) => !o.ref.join && !o.join && !expressionNames.has(o.ref.field))
-    .map((o) => ({ name: o.ref.field, label: o.label, type: o.type }))
+    .filter((o) =>
+      o.ref.join ? joinAliases.has(o.ref.join) : !o.join && !expressionNames.has(o.ref.field),
+    )
+    .map((o) => ({
+      name: o.ref.join ? `${o.ref.join}.${o.ref.field}` : o.ref.field,
+      label: o.label,
+      type: o.type,
+    }))
   const takenNames = (except?: string) =>
     new Set(
       options
@@ -842,7 +851,6 @@ export function Notebook({
     setExprOpen(null)
   }
   // What a custom measure may cite: the source's columns, its computed ones, and `alias.colonne` of its joins.
-  const joinAliases = new Set((query.joins ?? []).map((j) => j.alias))
   const measureColumns = options
     .filter((o) => !o.ref.join || joinAliases.has(o.ref.join))
     .map((o) => ({

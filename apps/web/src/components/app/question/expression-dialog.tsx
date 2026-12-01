@@ -373,7 +373,7 @@ function Body({
                 'Une expression qui résume les lignes de chaque groupe (sum, count, avg, max…) ; elle sert ensuite comme les autres mesures : tri, graphique, format.',
               )
             : $t(
-                'Calculée pour chaque ligne à partir des colonnes de la source, elle sert ensuite comme les autres : filtre, mesure, regroupement.',
+                'Calculée pour chaque ligne à partir des colonnes de la source et de ses jointures (jointure.colonne), elle sert ensuite comme les autres : filtre, mesure, regroupement.',
               )}
         </DialogDescription>
       </DialogHeader>

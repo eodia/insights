@@ -177,12 +177,37 @@ fn matches(cited: (&str, bool), name: &str) -> bool {
     }
 }
 
+/// Whether `expression` cites a column of one of `aliases` (`clients.ville`): a calculated column
+/// that reads a join is computed once the tables are joined.
+pub fn cites_a_join(expression: &str, aliases: &[&str]) -> bool {
+    let Ok(toks) = tokenize(expression) else { return false };
+    let sig: Vec<&Tok> = toks.iter().filter(|t| !matches!(t, Tok::Space(_))).collect();
+    sig.windows(2).enumerate().any(|(k, w)| {
+        let after_dot = k > 0 && *sig[k - 1] == Tok::Punct('.');
+        !after_dot && *w[1] == Tok::Punct('.') && name_of(w[0]).is_some_and(|n| aliases.iter().any(|a| matches(n, a)))
+    })
+}
+
 /// `expression`, checked and its columns qualified, between parentheses: what the `SELECT`
 /// of a grouped question measures.
 pub fn custom_measure(expression: &str, scope: &Scope) -> Result<String, Error> {
+    qualify(expression, scope, true)
+}
+
+/// A calculated column that reads a join, checked and its columns qualified, between parentheses:
+/// computed on each row of the joined tables.
+pub fn joined_column(expression: &str, scope: &Scope) -> Result<String, Error> {
+    qualify(expression, scope, false)
+}
+
+fn qualify(expression: &str, scope: &Scope, measure: bool) -> Result<String, Error> {
     let text = expression.trim();
     if text.is_empty() {
-        return Err(Error::compile("La mesure personnalisée demande une expression."));
+        return Err(Error::compile(if measure {
+            "La mesure personnalisée demande une expression."
+        } else {
+            "La colonne calculée demande une expression."
+        }));
     }
     let mut toks = tokenize(text)?;
     let sig: Vec<usize> = (0..toks.len()).filter(|&i| !matches!(toks[i], Tok::Space(_))).collect();
@@ -200,7 +225,7 @@ pub fn custom_measure(expression: &str, scope: &Scope) -> Result<String, Error> 
         let after_aggregate = std::mem::take(&mut pending);
         let inside = parens.iter().any(|a| *a);
         let cite = |shown: &str| -> Result<(), Error> {
-            if inside {
+            if inside || !measure {
                 Ok(())
             } else {
                 Err(Error::compile(format!("« {shown} » doit être dans une agrégation (sum, max, count…) : une mesure résume les lignes de chaque groupe.")))
@@ -282,7 +307,7 @@ pub fn custom_measure(expression: &str, scope: &Scope) -> Result<String, Error> 
     if !parens.is_empty() {
         return Err(Error::compile("Parenthèses non fermées dans l'expression."));
     }
-    if !aggregated {
+    if measure && !aggregated {
         return Err(Error::compile("Une mesure personnalisée doit agréger les lignes : sum(…), count(…), avg(…), max(…)…"));
     }
     for (from, to, text) in rewrites.into_iter().rev() {

@@ -6,12 +6,12 @@
   },
   ": par tranches": {
     "where": [
-      "components/app/question/notebook.tsx:1279"
+      "components/app/question/notebook.tsx:1287"
     ]
   },
   ": valeurs": {
     "where": [
-      "components/app/question/notebook.tsx:1279"
+      "components/app/question/notebook.tsx:1287"
     ]
   },
   "… et {count} dans d’autres espaces.": {
@@ -2363,7 +2363,7 @@
   },
   "aucune": {
     "where": [
-      "components/app/question/notebook.tsx:1471"
+      "components/app/question/notebook.tsx:1479"
     ]
   },
   "Aucune": {
@@ -3083,14 +3083,14 @@
       "components/app/data/views.tsx:494"
     ]
   },
-  "Calculée pour chaque ligne à partir des colonnes de la source, elle sert ensuite comme les autres : filtre, mesure, regroupement.": {
+  "Calculée pour chaque ligne à partir des colonnes de la source et de ses jointures (jointure.colonne), elle sert ensuite comme les autres : filtre, mesure, regroupement.": {
     "where": [
       "components/app/question/expression-dialog.tsx:375"
     ]
   },
   "Calculées": {
     "where": [
-      "components/app/question/notebook.tsx:1323"
+      "components/app/question/notebook.tsx:1331"
     ]
   },
   "Calculs": {
@@ -4063,7 +4063,7 @@
   },
   "Colonne calculée": {
     "where": [
-      "components/app/question/notebook.tsx:1346"
+      "components/app/question/notebook.tsx:1354"
     ]
   },
   "Colonne calculée « {name} »": {
@@ -7887,7 +7887,7 @@
   },
   "Joindre des données": {
     "where": [
-      "components/app/question/notebook.tsx:996"
+      "components/app/question/notebook.tsx:1004"
     ]
   },
   "Joindre des fichiers": {
@@ -8471,7 +8471,7 @@
   },
   "Le fournisseur d'IA reprend son souffle": {
     "where": [
-      "components/app/rate-limited.tsx:108"
+      "components/app/rate-limited.tsx:106"
     ]
   },
   "Le lien d’une invitation n’est montré qu’une fois. « Relancer » en crée un nouveau, valable 7 jours, et l’envoie par e-mail quand c’est possible : l’ancien ne fonctionne plus.": {
@@ -8563,7 +8563,7 @@
   },
   "Le résumé décide des colonnes du résultat.": {
     "where": [
-      "components/app/question/notebook.tsx:1318"
+      "components/app/question/notebook.tsx:1326"
     ]
   },
   "Le résumé demande l’assistant IA, absent ici.": {
@@ -9194,7 +9194,7 @@
   },
   "Limite": {
     "where": [
-      "components/app/question/notebook.tsx:1463"
+      "components/app/question/notebook.tsx:1471"
     ]
   },
   "Limite de lignes": {
@@ -9498,7 +9498,7 @@
   },
   "Mesure": {
     "where": [
-      "components/app/question/notebook.tsx:1133",
+      "components/app/question/notebook.tsx:1141",
       "components/app/structure/column-bits.tsx:46",
       "packages/contracts/src/metadata.ts:37"
     ]
@@ -9516,7 +9516,7 @@
   },
   "Mesure personnalisée…": {
     "where": [
-      "components/app/question/notebook.tsx:1167"
+      "components/app/question/notebook.tsx:1175"
     ]
   },
   "Mesures": {
@@ -10408,7 +10408,7 @@
   },
   "Nouvelle tentative dans {n} s · essai {attempt} sur {max}": {
     "where": [
-      "components/app/rate-limited.tsx:118"
+      "components/app/rate-limited.tsx:115"
     ]
   },
   "Nuage de points": {
@@ -10798,7 +10798,7 @@
   "par": {
     "where": [
       "components/app/login-stage.tsx:389",
-      "components/app/question/notebook.tsx:1216"
+      "components/app/question/notebook.tsx:1224"
     ]
   },
   "Par": {
@@ -12006,11 +12006,6 @@
       "components/app/performance.tsx:87"
     ]
   },
-  "Réessayer maintenant": {
-    "where": [
-      "components/app/rate-limited.tsx:133"
-    ]
-  },
   "Référence": {
     "where": [
       "components/app/docs/docs-viewer.tsx:48"
@@ -12129,7 +12124,7 @@
   },
   "Regroupement": {
     "where": [
-      "components/app/question/notebook.tsx:1296"
+      "components/app/question/notebook.tsx:1304"
     ]
   },
   "Regroupement par période.": {
@@ -12513,7 +12508,7 @@
     "where": [
       "components/app/illustrations.tsx:28",
       "components/app/login-stage.tsx:386",
-      "components/app/question/notebook.tsx:1067"
+      "components/app/question/notebook.tsx:1075"
     ]
   },
   "Rétablir": {
@@ -14017,7 +14012,7 @@
   },
   "Toujours saturé après {max} essais : réessayez dans un moment.": {
     "where": [
-      "components/app/rate-limited.tsx:125"
+      "components/app/rate-limited.tsx:122"
     ]
   },
   "Tous les chiffres, l’administration et les droits, en lecture.": {
@@ -14359,7 +14354,7 @@
   },
   "Tri": {
     "where": [
-      "components/app/question/notebook.tsx:1405"
+      "components/app/question/notebook.tsx:1413"
     ]
   },
   "Tri et filtre à l’ouverture": {
@@ -14379,7 +14374,7 @@
   },
   "Trier et limiter": {
     "where": [
-      "components/app/question/notebook.tsx:1374"
+      "components/app/question/notebook.tsx:1382"
     ]
   },
   "Trimestre": {
@@ -14429,7 +14424,7 @@
   },
   "Trop de demandes en peu de temps : il demande de patienter un instant. Rien n’est perdu, la réponse reprendra là où elle s’est arrêtée.": {
     "where": [
-      "components/app/rate-limited.tsx:111"
+      "components/app/rate-limited.tsx:108"
     ]
   },
   "Tuile": {

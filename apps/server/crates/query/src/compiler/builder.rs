@@ -4,7 +4,7 @@
 
 use super::analytics::{column_name, distinct_labels, ref_name, result_names, ResultNames};
 use super::dates::{add_days, resolve_date_expression};
-use super::expression::{custom_measure, Scope};
+use super::expression::{cites_a_join, custom_measure, joined_column, Scope};
 use super::Error;
 use crate::run::humanize;
 use eodia_base::jsnum::{js_json_number, js_number, js_to_string};
@@ -262,6 +262,8 @@ struct Compilation<'a> {
     ctx: &'a CompileContext,
     base: Relation,
     joins: Vec<(String, Relation)>,
+    /// The calculated columns that read a join: their qualified expression.
+    joined: Vec<(ColumnInfo, String)>,
     depth: usize,
 }
 
@@ -269,15 +271,8 @@ impl<'a> Compilation<'a> {
     fn new(query: &'a BuilderQuery, ctx: &'a CompileContext) -> Result<Self, Error> {
         let mut base = relation_of(&query.source, ctx)?;
         let expressions = query.expressions.clone().unwrap_or_default();
-        if !expressions.is_empty() {
-            if !ctx.allow_sql {
-                return Err(Error::compile("Les colonnes personnalisées demandent le droit SQL."));
-            }
-            let extra: Vec<String> = expressions.iter().map(|e| format!("({}) AS {}", e.expression, ident(&e.name))).collect();
-            base.from = format!("(SELECT {}.*, {} FROM {} AS {})", ident(BASE), extra.join(", "), base.from, ident(BASE));
-            for e in &expressions {
-                base.columns.push(ColumnInfo { name: e.name.clone(), data_type: "unknown".into(), label: Some(e.name.clone()), ..Default::default() });
-            }
+        if !expressions.is_empty() && !ctx.allow_sql {
+            return Err(Error::compile("Les colonnes personnalisées demandent le droit SQL."));
         }
         let mut joins: Vec<(String, Relation)> = vec![];
         for join in query.joins.iter().flatten() {
@@ -286,7 +281,26 @@ impl<'a> Compilation<'a> {
             }
             joins.push((join.alias.clone(), relation_of(&join.source, ctx)?));
         }
-        Ok(Compilation { query, ctx, base, joins, depth: 0 })
+        // Those that read a join are computed on the joined rows; the others, on the source's.
+        let aliases: Vec<&str> = joins.iter().map(|(a, _)| a.as_str()).collect();
+        let (late, early): (Vec<_>, Vec<_>) = expressions.iter().partition(|e| cites_a_join(&e.expression, &aliases));
+        if !early.is_empty() {
+            let extra: Vec<String> = early.iter().map(|e| format!("({}) AS {}", e.expression, ident(&e.name))).collect();
+            base.from = format!("(SELECT {}.*, {} FROM {} AS {})", ident(BASE), extra.join(", "), base.from, ident(BASE));
+            for e in &early {
+                base.columns.push(ColumnInfo { name: e.name.clone(), data_type: "unknown".into(), label: Some(e.name.clone()), ..Default::default() });
+            }
+        }
+        let mut joined = vec![];
+        for e in late {
+            let scope = Scope {
+                base: (BASE, base.columns.iter().map(|c| c.name.as_str()).collect()),
+                joins: joins.iter().map(|(alias, r)| (alias.as_str(), r.columns.iter().map(|c| c.name.as_str()).collect())).collect(),
+            };
+            let sql = joined_column(&e.expression, &scope)?;
+            joined.push((ColumnInfo { name: e.name.clone(), data_type: "unknown".into(), label: Some(e.name.clone()), ..Default::default() }, sql));
+        }
+        Ok(Compilation { query, ctx, base, joins, joined, depth: 0 })
     }
 
     fn join(&self, alias: &str) -> Option<&Relation> {
@@ -295,6 +309,11 @@ impl<'a> Compilation<'a> {
 
     fn resolve(&self, r: &ColumnRef) -> Result<Resolved, Error> {
         let join = r.join.as_deref().filter(|j| !j.is_empty());
+        if join.is_none() {
+            if let Some((info, sql)) = self.joined.iter().find(|(c, _)| c.name == r.field) {
+                return Ok(Resolved { expr: sql.clone(), info: info.clone(), kind: "text", table: None, join: None });
+            }
+        }
         let rel = match join {
             Some(j) => self.join(j).ok_or_else(|| Error::compile(format!("Jointure inconnue : {j}")))?,
             None => &self.base,
@@ -701,6 +720,7 @@ impl<'a> Compilation<'a> {
                 Some(f) => f.clone(),
                 None => {
                     let mut out: Vec<ColumnRef> = self.base.columns.iter().map(|c| ColumnRef { join: None, field: c.name.clone(), extra: Map::new() }).collect();
+                    out.extend(self.joined.iter().map(|(c, _)| ColumnRef { join: None, field: c.name.clone(), extra: Map::new() }));
                     for j in q.joins.iter().flatten().filter(|j| j.explicit == Some(true)) {
                         for c in self.join(&j.alias).map(|r| r.columns.clone()).unwrap_or_default() {
                             out.push(ColumnRef { join: Some(j.alias.clone()), field: c.name.clone(), extra: Map::new() });
@@ -1059,6 +1079,39 @@ mod tests {
         assert_eq!(c.columns[1].kind, "number");
         assert_eq!(c.columns[1].extra["format"], json!({ "decimals": 1 }));
         assert!(c.columns[1].extra.get("semantic").is_none());
+    }
+
+    #[test]
+    fn computes_a_calculated_column_that_reads_a_join_on_the_joined_rows() {
+        let c = compile_builder(
+            &q(json!({
+                "source": { "kind": "table", "id": "t-orders" },
+                "expressions": [
+                    { "name": "double", "expression": "montant_total * 2" },
+                    { "name": "lieu", "expression": "concat(clients.ville, ' / ', statut, ' ', CAST(double AS varchar))" }
+                ],
+                "joins": [{ "alias": "clients", "source": { "kind": "table", "id": "t-clients" }, "kind": "left", "left": { "field": "client_id" }, "right": "id", "explicit": true }],
+                "filters": [{ "op": "not_empty", "values": [], "column": { "field": "lieu" } }],
+                "aggregations": [{ "fn": "count" }],
+                "breakouts": [{ "field": "lieu" }]
+            })),
+            &sql_ctx(),
+        )
+        .unwrap();
+        let lieu = r#"(concat("clients"."ville", ' / ', "s"."statut", ' ', CAST("s"."double" AS varchar)))"#;
+        assert!(c.sql.contains(&format!("{lieu} AS \"lieu\"")), "{}", c.sql);
+        assert!(c.sql.contains(r#"(montant_total * 2) AS "double""#), "{}", c.sql);
+        assert!(!c.sql.contains(r#"AS "lieu" FROM"#), "{}", c.sql);
+        assert_eq!(names(&c), ["lieu", "count"]);
+        let unknown = compile_builder(
+            &q(json!({
+                "source": { "kind": "table", "id": "t-orders" },
+                "expressions": [{ "name": "x", "expression": "clients.secret" }],
+                "joins": [{ "alias": "clients", "source": { "kind": "table", "id": "t-clients" }, "kind": "left", "left": { "field": "client_id" }, "right": "id" }]
+            })),
+            &sql_ctx(),
+        );
+        assert_eq!(unknown.unwrap_err().to_string(), "Colonne inconnue ou inaccessible : clients.secret");
     }
 
     #[test]

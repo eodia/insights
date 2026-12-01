@@ -195,12 +195,41 @@ pub fn for_viewing(mut d: Value, locked: &HashSet<String>) -> Value {
     d
 }
 
+/// Its question cards given their question's name and chart: a public page cannot read the
+/// questions themselves, and would show each card untitled, as a table.
+pub async fn with_questions(st: &Shared, actor: &Actor, mut d: Value) -> Value {
+    let Some(Value::Array(cards)) = d.get_mut("cards") else { return d };
+    let mut read: HashMap<String, Option<Value>> = HashMap::new();
+    for card in cards.iter_mut() {
+        if card.get("kind").and_then(Value::as_str) != Some("question") {
+            continue;
+        }
+        let Some(qid) = card.get("question").and_then(Value::as_str).map(str::to_owned) else { continue };
+        if !read.contains_key(&qid) {
+            let q = get_question(st, actor, &qid).await.ok();
+            read.insert(qid.clone(), q);
+        }
+        let (Some(Some(q)), Some(c)) = (read.get(&qid), card.as_object_mut()) else { continue };
+        if c.get("title").and_then(Value::as_str).is_none_or(str::is_empty) {
+            if let Some(name) = q.get("name").filter(|n| n.is_string()) {
+                c.insert("title".into(), name.clone());
+            }
+        }
+        if c.get("visualization").is_none_or(Value::is_null) {
+            if let Some(viz) = q.get("visualization").filter(|v| v.is_object()) {
+                c.insert("visualization".into(), viz.clone());
+            }
+        }
+    }
+    d
+}
+
 /// `sharedContent`.
 pub async fn shared_content(st: &Shared, token: &str, viewer: Option<&Actor>) -> Result<Value, AppError> {
     let link = open_share_link(st, token, viewer).await?;
     let said = json!({ "can_embed": link.can_embed, "kind": link.kind });
     if link.kind == "dashboard" {
-        let d = get_dashboard(st, &link.actor, &link.item_id).await?;
+        let d = with_questions(st, &link.actor, get_dashboard(st, &link.actor, &link.item_id).await?).await;
         let locked: HashSet<String> = link.locked.keys().cloned().collect();
         return Ok(json!({ "link": said, "dashboard": for_viewing(d, &locked) }));
     }

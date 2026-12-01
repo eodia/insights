@@ -320,6 +320,7 @@ async fn embed(State(st): State<Shared>, ValidQuery(q): ValidQuery<EmbedQuery>) 
     if let Some(d) = resource(&opened.claims, "dashboard")? {
         let locked: HashSet<String> = object_of(&Value::Object(opened.claims.clone()), "params").keys().cloned().collect();
         let d = eodia_content::get_dashboard(&st, &opened.actor, &d).await?;
+        let d = links::with_questions(&st, &opened.actor, d).await;
         return Ok(json(&json!({ "dashboard": links::for_viewing(d, &locked) })));
     }
     if let Some(qid) = resource(&opened.claims, "question")? {

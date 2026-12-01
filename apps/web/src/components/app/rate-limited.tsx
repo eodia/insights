@@ -103,10 +103,7 @@ export function RateLimited({
           </div>
         </div>
         <div className="min-w-0 flex-1 space-y-0.5">
-          <p className="flex items-center gap-1.5 text-sm font-medium">
-            <Hourglass className="size-3.5 animate-[ai-breathe_2.4s_ease-in-out_infinite] text-primary" />
-            {$t("Le fournisseur d'IA reprend son souffle")}
-          </p>
+          <p className="text-sm font-medium">{$t("Le fournisseur d'IA reprend son souffle")}</p>
           <p className="text-[13px] leading-snug text-muted-foreground">
             {$t(
               'Trop de demandes en peu de temps : il demande de patienter un instant. Rien n’est perdu, la réponse reprendra là où elle s’est arrêtée.',
@@ -130,7 +127,7 @@ export function RateLimited({
         </div>
         <Button size="sm" variant="outline" onClick={() => retry.current()} className="shrink-0">
           <RefreshCw className="size-3.5" />
-          {$t('Réessayer maintenant')}
+          {$t('Réessayer')}
         </Button>
       </div>
     </div>

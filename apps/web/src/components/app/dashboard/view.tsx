@@ -573,7 +573,11 @@ function MappingSelect({
                 ...others,
                 { parameter: parameter.id, target: { variable: v.slice(2) } },
               ])
-            const [join, field] = v.slice(2).split('.') as [string, string]
+            // Only the first dot: a model's column can be named `jointure.champ`.
+            const key = v.slice(2)
+            const dot = key.indexOf('.')
+            const join = key.slice(0, dot)
+            const field = key.slice(dot + 1)
             const column: ColumnRef = join ? { join, field } : { field }
             onChange([...others, { parameter: parameter.id, target: { column } }])
           }}

@@ -126,6 +126,12 @@ async fn share_links_open_and_revoke() {
     assert_eq!(shared["dashboard"]["id"], dashboard.as_str());
     let locked = shared["dashboard"]["parameters"].as_array().unwrap();
     assert!(!locked.iter().any(|p| p["id"] == "canal"), "le paramètre verrouillé est caché");
+    let cards: Vec<&Value> = shared["dashboard"]["cards"].as_array().unwrap().iter().filter(|c| c["kind"] == "question").collect();
+    assert!(!cards.is_empty());
+    for c in cards {
+        assert!(c["title"].as_str().is_some_and(|t| !t.is_empty()), "titre de la question : {c}");
+        assert!(c["visualization"]["type"].is_string(), "graphique de la question : {c}");
+    }
 
     let (status, body) = app.post(&format!("/api/public/links/{token}/run"), &json!({}), &Caller::nobody()).await;
     assert_eq!(status, StatusCode::NOT_FOUND, "{body}");
