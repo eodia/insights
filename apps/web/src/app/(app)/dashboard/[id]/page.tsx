@@ -25,6 +25,7 @@ import { Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from
 import { toast } from 'sonner'
 import type { SummaryText } from '@/components/app/dashboard/cards'
 import { Presentation } from '@/components/app/dashboard/presentation'
+import { StatusBadge, StatusPicker } from '@/components/app/dashboard/status'
 import { VersionsDialog } from '@/components/app/dashboard/versions'
 import { DashboardView, type Runner } from '@/components/app/dashboard/view'
 import { ExportDialog } from '@/components/app/delivery/export'
@@ -87,6 +88,7 @@ function SettingsDialog({
     preload: dashboard.preload,
     theme: dashboard.theme,
     width: dashboard.width,
+    status: dashboard.status?.value ?? null,
   })
   useEffect(() => {
     if (open)
@@ -98,6 +100,7 @@ function SettingsDialog({
         preload: dashboard.preload,
         theme: dashboard.theme,
         width: dashboard.width,
+        status: dashboard.status?.value ?? null,
       })
   }, [open, dashboard])
   return (
@@ -122,6 +125,10 @@ function SettingsDialog({
           <div className="space-y-1.5">
             <Label>{$t('Dossier')}</Label>
             <FolderPicker value={form.folder} onChange={(folder) => setForm({ ...form, folder })} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>{$t('Statut')}</Label>
+            <StatusPicker value={form.status} onChange={(status) => setForm({ ...form, status })} />
           </div>
           <div className="space-y-1.5">
             <Label>{$t('Largeur')}</Label>
@@ -217,9 +224,12 @@ function SettingsDialog({
         <DialogFooter>
           <Button
             onClick={async () => {
+              const { status, ...rest } = form
               await api.patch(`/v1/dashboards/${dashboard.id}`, {
-                ...form,
+                ...rest,
                 description: form.description || null,
+                // Sent only when changed: it is signed by who sets it.
+                ...(status !== (dashboard.status?.value ?? null) ? { status } : {}),
               })
               await qc.invalidateQueries({ queryKey: keys.dashboard(dashboard.id) })
               onOpenChange(false)
@@ -449,6 +459,7 @@ function DashboardScreen({ id }: { id: string }) {
                   <FavoriteIcon active={starred} className="size-[18px]" />
                 </button>
               </Hint>
+              <StatusBadge status={dashboard.status} />
             </div>
             <p
               className={cn(

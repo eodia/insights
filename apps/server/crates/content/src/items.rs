@@ -495,7 +495,7 @@ pub async fn get_dashboard(st: &AppState, actor: &Actor, id: &str) -> Result<Val
     if access == Access::None {
         return Err(not_here(st, actor, "dashboard", id, Some("Tableau de bord introuvable.")).await);
     }
-    let users = summary_of(st, &[text(&r, "created_by")]).await?;
+    let users = summary_of(st, &[text(&r, "created_by"), text(&r, "status_by")]).await?;
     let theme = resolve_theme(
         st,
         text(&r, "folder_id"),
@@ -521,6 +521,11 @@ pub async fn get_dashboard(st: &AppState, actor: &Actor, id: &str) -> Result<Val
     m.insert("theme".into(), val(&r, "theme_id"));
     m.insert("resolved_theme".into(), theme);
     m.insert("width".into(), Value::from(if text(&r, "width") == Some("a4") { "a4" } else { "full" }));
+    let status = match text(&r, "status") {
+        Some(s) => json!({ "value": s, "by": person(&users, text(&r, "status_by")), "at": val(&r, "status_at") }),
+        None => Value::Null,
+    };
+    m.insert("status".into(), status);
     Ok(Value::Object(m))
 }
 
@@ -740,6 +745,18 @@ pub(crate) async fn update_dashboard_fields(st: &AppState, actor: &Actor, id: &s
         ],
     )
     .await?;
+    // A status changed is signed: who set it, and when (« Validé par Marc »).
+    if let Some(status) = input.get("status") {
+        if current["status"].get("value").unwrap_or(&Value::Null) != status {
+            exec(
+                st,
+                "UPDATE dashboard SET status = $2, status_by = CASE WHEN $2::text IS NULL THEN NULL ELSE $3::uuid END,
+       status_at = CASE WHEN $2::text IS NULL THEN NULL ELSE now() END WHERE id = $1",
+                &params![id, status, actor.user_id],
+            )
+            .await?;
+        }
+    }
     // Its own questions follow its cards: one no card cites any more is archived, and comes back with it.
     if let Some(cards) = present(input.get("cards")) {
         exec(
@@ -749,7 +766,7 @@ pub(crate) async fn update_dashboard_fields(st: &AppState, actor: &Actor, id: &s
         )
         .await?;
     }
-    let versioned = fields.iter().any(|k| k != "archived" && k != "auto_refresh");
+    let versioned = fields.iter().any(|k| k != "archived" && k != "auto_refresh" && k != "status");
     audit(st, Some(&Audited::from(actor)), "dashboard.update", Some(("dashboard", Some(id))), json!({ "fields": fields })).await;
     let saved = get_dashboard(st, actor, id).await?;
     // Its state kept as a version — but not for a mere archiving, or a refresh's period.

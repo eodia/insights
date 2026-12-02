@@ -3254,5 +3254,20 @@
   "xy12345.eu-west-1": "xy12345.eu-west-1",
   "Zéro à la place d’une valeur vide": "Cero en lugar de un valor vacío",
   "Zone sensible": "Zona de riesgo",
-  "Zones de couleur": "Zonas de color"
+  "Zones de couleur": "Zonas de color",
+  "{status} par {name}": "{status} por {name}",
+  "{status} par {name}, le {day}": "{status} por {name} el {day}",
+  "Brouillon": "Borrador",
+  "En construction, à ne pas encore diffuser": "En construcción, aún no se debe difundir",
+  "En cours": "En curso",
+  "Les chiffres font foi : signé de votre nom": "Las cifras son fiables: firmado con su nombre",
+  "Pas de statut affiché": "Sin estado visible",
+  "Utilisable, encore en relecture": "Utilizable, aún en revisión",
+  "Validé": "Validado",
+  "Validé par {name}": "Validado por {name}",
+  "Celles de la colonne des cartes": "Los de la columna de las tarjetas",
+  "Aucune : valeurs saisies": "Ninguna: valores escritos",
+  "Valeurs proposées": "Valores propuestos",
+  "La liste du filtre montre les valeurs de cette colonne.": "La lista del filtro muestra los valores de esta columna.",
+  "Aucune carte ne relie ce filtre à une colonne (une carte SQL le relie par variable) : choisissez celle où lire ses valeurs.": "Ninguna tarjeta vincula este filtro a una columna (una tarjeta SQL lo vincula mediante una variable): elija aquella de la que leer sus valores."
 }

@@ -24,7 +24,8 @@ const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLo
 
 /**
  * The options a typed text keeps, best matches first: those that START with it, then
- * those that merely contain it. Otherwise the order is the input's, because it means
+ * those that merely contain it, then those that hold each of its words — `commandes canal`
+ * finds `Commandes › Canal`. Otherwise the order is the input's, because it means
  * something — a declared order for a list of choices, the target's sort for a link.
  */
 export function filterOptions(
@@ -33,16 +34,19 @@ export function filterOptions(
 ): readonly ComboboxOption[] {
   const needle = fold(query.trim())
   if (needle === '') return options
+  const words = needle.split(/\s+/)
 
   const starting: ComboboxOption[] = []
   const containing: ComboboxOption[] = []
+  const worded: ComboboxOption[] = []
   for (const option of options) {
-    if (fold(option.label).startsWith(needle)) starting.push(option)
-    else if (fold(option.label).includes(needle) || fold(option.value).includes(needle)) {
+    const label = fold(option.label)
+    if (label.startsWith(needle)) starting.push(option)
+    else if (label.includes(needle) || fold(option.value).includes(needle)) {
       containing.push(option)
-    }
+    } else if (words.length > 1 && words.every((w) => label.includes(w))) worded.push(option)
   }
-  return [...starting, ...containing]
+  return [...starting, ...containing, ...worded]
 }
 
 interface ComboboxProps {

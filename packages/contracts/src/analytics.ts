@@ -868,6 +868,11 @@ export interface DashboardParameter {
   readonly operator?: NumberOperator
   /** A period: those offered. */
   readonly units?: readonly TemporalTruncation[]
+  /**
+   * A category or a text: the catalog column whose values the list offers. Without it, the
+   * column a card ties the filter to — which a SQL card's variable does not give.
+   */
+  readonly values_column?: string
 }
 
 /** What a filter is tied to on a card: a column of its question, or a SQL variable. */

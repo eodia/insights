@@ -40,7 +40,12 @@ static BOOKMARK: LazyLock<Schema> = LazyLock::new(|| {
 });
 static FOLDER_PATCH: LazyLock<Schema> = LazyLock::new(|| FOLDER_INPUT.clone().partial().extend(vec![("archived", boolean().optional())]));
 static QUESTION_PATCH: LazyLock<Schema> = LazyLock::new(|| QUESTION_INPUT.clone().partial().extend(vec![("archived", boolean().optional())]));
-static DASHBOARD_PATCH: LazyLock<Schema> = LazyLock::new(|| DASHBOARD_INPUT.clone().partial().extend(vec![("archived", boolean().optional())]));
+static DASHBOARD_PATCH: LazyLock<Schema> = LazyLock::new(|| {
+    DASHBOARD_INPUT.clone().partial().extend(vec![
+        ("archived", boolean().optional()),
+        ("status", enumeration(&["draft", "in_progress", "validated"]).nullable().optional()),
+    ])
+});
 static COPY: LazyLock<Schema> = LazyLock::new(|| object(vec![("folder", string().nullable().optional())]));
 static THEME_PATCH: LazyLock<Schema> = LazyLock::new(|| THEME_INPUT.clone().partial());
 static SEARCH_QUERY: LazyLock<Schema> =

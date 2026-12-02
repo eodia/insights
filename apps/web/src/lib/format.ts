@@ -300,6 +300,11 @@ export function formatAgo(iso: string): string {
   return relative(d)
 }
 
+/** A day in full: `2 décembre 2026`. */
+export function formatDay(iso: string): string {
+  return dateFormat({ day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso))
+}
+
 // ── Couleurs nommées ─────────────────────────────────────────────────────────
 
 /** Badge classes for a named colour: soft background, readable text, in both themes. */

@@ -365,6 +365,9 @@ pub struct DashboardParameter {
     pub operator: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub units: Option<Vec<String>>,
+    /// A category or a text: the catalog column whose values the list offers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub values_column: Option<String>,
     #[serde(flatten)]
     pub extra: Extra,
 }

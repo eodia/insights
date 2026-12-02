@@ -3163,5 +3163,20 @@
   "xy12345.eu-west-1": "xy12345.eu-west-1",
   "Zéro à la place d’une valeur vide": "Zero instead of an empty value",
   "Zone sensible": "Danger zone",
-  "Zones de couleur": "Colour zones"
+  "Zones de couleur": "Colour zones",
+  "{status} par {name}": "{status} by {name}",
+  "{status} par {name}, le {day}": "{status} by {name} on {day}",
+  "Brouillon": "Draft",
+  "En construction, à ne pas encore diffuser": "Being built, not to be shared yet",
+  "En cours": "In progress",
+  "Les chiffres font foi : signé de votre nom": "The figures can be trusted: signed with your name",
+  "Pas de statut affiché": "No status shown",
+  "Utilisable, encore en relecture": "Usable, still under review",
+  "Validé": "Validated",
+  "Validé par {name}": "Validated by {name}",
+  "Celles de la colonne des cartes": "Those of the cards’ column",
+  "Aucune : valeurs saisies": "None: values typed in",
+  "Valeurs proposées": "Values offered",
+  "La liste du filtre montre les valeurs de cette colonne.": "The filter’s list shows this column’s values.",
+  "Aucune carte ne relie ce filtre à une colonne (une carte SQL le relie par variable) : choisissez celle où lire ses valeurs.": "No card ties this filter to a column (a SQL card ties it through a variable): choose the one to read its values from."
 }

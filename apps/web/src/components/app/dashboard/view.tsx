@@ -1691,6 +1691,7 @@ function FilterSettings({
   current,
   cards,
   results,
+  cardColumn,
   onPatch,
   onMap,
   onRemove,
@@ -1700,6 +1701,8 @@ function FilterSettings({
   current: ParameterValue | null
   cards: readonly DashboardCard[]
   results: ReadonlyMap<string, RunResult>
+  /** The catalog column a card ties the filter to, which lists its values by default. */
+  cardColumn: string | undefined
   onPatch: (patch: Partial<DashboardParameter>) => void
   /** Ties (a column) or unties (`null`) the filter on each card given. */
   onMap: (byCard: Map<string, ColumnRef | null>) => void
@@ -1760,6 +1763,13 @@ function FilterSettings({
               />
               {$t('Plusieurs valeurs à la fois')}
             </label>
+          ) : null}
+          {parameter.type === 'category' || parameter.type === 'text' ? (
+            <ValuesColumn
+              value={parameter.values_column ?? ''}
+              fromCards={!!cardColumn}
+              onChange={(v) => onPatch({ values_column: v || undefined })}
+            />
           ) : null}
         </section>
 
@@ -1895,6 +1905,67 @@ function StepTitle({ n, title, optional }: { n: number; title: string; optional?
       {optional ? (
         <span className="font-normal text-muted-foreground">{$t('facultatif')}</span>
       ) : null}
+    </div>
+  )
+}
+
+/**
+ * Where a list filter reads its values: a column of the catalog, chosen once. A SQL card's
+ * variable names no column, and the filter would otherwise ask for its values typed.
+ */
+function ValuesColumn({
+  value,
+  fromCards,
+  onChange,
+}: {
+  value: string
+  /** A card already gives a column: the default lists its values. */
+  fromCards: boolean
+  onChange: (columnId: string) => void
+}) {
+  const { data: tables = [] } = useTables(undefined, true)
+  const options = useMemo(
+    () => [
+      {
+        value: '',
+        label: fromCards ? $t('Celles de la colonne des cartes') : $t('Aucune : valeurs saisies'),
+        divider: true,
+      },
+      ...tables.flatMap((t) =>
+        (t.columns ?? []).map((c) => ({
+          value: c.id,
+          label: `${t.label} › ${c.label} (${t.name}.${c.name})`,
+          render: (
+            <span className="flex min-w-0 items-center gap-1.5">
+              <span className="truncate text-muted-foreground">{t.label}</span>
+              <ArrowRight className="size-3 shrink-0 text-muted-foreground" />
+              <span className="truncate font-medium">{c.label}</span>
+            </span>
+          ),
+        })),
+      ),
+    ],
+    [tables, fromCards],
+  )
+  return (
+    <div className="space-y-1 pt-1">
+      <div className="text-xs font-medium">{$t('Valeurs proposées')}</div>
+      <Choice
+        value={value}
+        onValueChange={onChange}
+        options={options}
+        aria-label={$t('Valeurs proposées')}
+        searchable
+        searchPlaceholder={$t('Rechercher une colonne…')}
+        className="w-full"
+      />
+      <p className="text-xs text-muted-foreground">
+        {value || fromCards
+          ? $t('La liste du filtre montre les valeurs de cette colonne.')
+          : $t(
+              'Aucune carte ne relie ce filtre à une colonne (une carte SQL le relie par variable) : choisissez celle où lire ses valeurs.',
+            )}
+      </p>
     </div>
   )
 }
@@ -2584,6 +2655,11 @@ export function DashboardView({
     return () => useUi.getState().setDashboardFilters(null)
   }, [copilotHere, dashboard.id])
   function columnFor(paramId: string) {
+    const chosen = draft.parameters.find((p) => p.id === paramId)?.values_column
+    return chosen || columnFromCards(paramId)
+  }
+  /** The column a card ties the filter to: none for a SQL card's variable. */
+  function columnFromCards(paramId: string) {
     for (const c of draft.cards) {
       const known = columnIds.current.get(c.id)?.[paramId]
       if (known && (c.mappings ?? []).some((m) => m.parameter === paramId)) return known
@@ -3752,6 +3828,7 @@ export function DashboardView({
           current={values[selectedParameter.id] ?? null}
           cards={draft.cards}
           results={results.current}
+          cardColumn={columnFromCards(selectedParameter.id)}
           onPatch={(patch) =>
             setDraft((d) => ({
               ...d,

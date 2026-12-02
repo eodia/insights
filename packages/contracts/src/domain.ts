@@ -847,6 +847,16 @@ export interface Dashboard {
   readonly resolved_theme: ResolvedTheme | null
   /** All the screen's width (`full`), or an A4 page in landscape, centred (`a4`). */
   readonly width: DashboardWidth
+  /** Where it stands — draft, in progress, validated —, signed by who set it; null: none. */
+  readonly status: DashboardStatus | null
+}
+
+export type DashboardStatusValue = 'draft' | 'in_progress' | 'validated'
+
+export interface DashboardStatus {
+  readonly value: DashboardStatusValue
+  readonly by: UserSummary | null
+  readonly at: string | null
 }
 
 /** How wide a dashboard is drawn. */

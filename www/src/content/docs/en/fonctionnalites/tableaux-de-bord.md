@@ -107,6 +107,10 @@ its table or of a related table — or, for a SQL question, one of its
 number of cards that have each one, and suggests the one bearing the filter’s name. **Unlink
 all** removes the links. A card that is not connected ignores the filter.
 
+**Values offered.** A category filter’s list shows the values of the column the cards tie it
+to. A SQL question tied through a variable gives none: choose then, in the filter’s panel, the
+catalog column to read its values from (otherwise, the filter asks for typed values).
+
 ### Associative filters
 
 A category filter’s list reads at a glance:
@@ -231,6 +235,8 @@ the other cards are not filtered.
   themselves, the time in a corner. The arrows change tab, **Space** pauses, **Escape** leaves.
 - **Width**, in the dashboard's **Settings**: **Full width** (the whole screen) or **A4 page**,
   centred at the width of a landscape page — it reads as it prints.
+- **Status**, in the dashboard's **Settings**: **Draft**, **In progress** or **Validated**,
+  shown as a pill next to the title (“Validated by Marc”), with its author and date on hover.
 - **Duplicate**, **Add to favorites**, **Share** (see
   [Sharing](/insights/en/fonctionnalites/partage/)).
 

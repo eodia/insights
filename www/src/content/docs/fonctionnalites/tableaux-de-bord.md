@@ -109,6 +109,11 @@ fait tout d’un coup : il liste les colonnes que les cartes ont en commun, avec
 cartes qui l’ont, et suggère celle qui porte le nom du filtre. **Délier toutes** défait les
 liens. Une carte non reliée ignore le filtre.
 
+**Valeurs proposées.** La liste d’un filtre de catégorie montre les valeurs de la colonne que
+les cartes lui relient. Une question SQL reliée par variable n’en donne aucune : choisissez
+alors, dans le panneau du filtre, la colonne du catalogue où lire ses valeurs (sinon, le
+filtre demande des valeurs saisies).
+
 ### Des filtres associatifs
 
 La liste d’un filtre de catégorie se lit d’un coup d’œil :
@@ -237,6 +242,8 @@ modifiée, et les autres cartes ne sont pas filtrées.
   pause, **Échap** en sort.
 - **Largeur**, dans les **Réglages** du tableau : **Pleine largeur** (tout l’écran) ou **Page A4**,
   centré à la largeur d’une page à l’italienne — il se lit comme il s’imprime.
+- **Statut**, dans les **Réglages** du tableau : **Brouillon**, **En cours** ou **Validé**,
+  affiché en pastille à côté du titre (« Validé par Marc »), avec son auteur et sa date au survol.
 - **Dupliquer**, **Ajouter aux favoris**, **Partager** (voir
   [Partage](/insights/fonctionnalites/partage/)).
 
