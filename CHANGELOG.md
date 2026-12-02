@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## 0.8.3 — 2 décembre 2026
+
+### Nouveautés
+
+- Statut des tableaux de bord (Brouillon, En cours, Validé), choisi dans les Réglages et affiché
+  en pastille à côté du titre : « Validé par Marc », avec l'auteur et la date au survol.
+  Migration `0013_statut_tableau`.
+- Filtres de catégorie : « Valeurs proposées » choisit la colonne du catalogue qui fournit la
+  liste. Utile quand les cartes sont des questions SQL reliées par variable, qui ne donnaient
+  qu'une saisie libre.
+- Listes à recherche : la recherche trouve aussi les mots dans le désordre (« commandes canal »).
+
 ## 0.8.2 — 1er décembre 2026
 
 ### Corrections

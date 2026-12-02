@@ -22,5 +22,8 @@
   },
   "0.8.0": {
     "0012_reinitialisation_mot_de_passe.sql": "32539d26440ed2ee4ec221940addac59a05b9086223c6eca63f522f61c844607"
+  },
+  "0.8.3": {
+    "0013_statut_tableau.sql": "2f4bda511220b045398370d5569e606ade7cdfef7578531551bf9d93c7e76823"
   }
 }
