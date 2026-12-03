@@ -261,9 +261,11 @@ deletes its cards; duplicating it copies them.
 
 ### Stacking numbers
 
-A number card (number, trend, progress) dragged onto another shows **Stack here**: on release,
-both sit **side by side in one card**. Stack more the same way; a card taken out of the stack
-(**Move** menu) lets it close up, and a stack of one card becomes that card again.
+A number card (number, trend, progress) dragged onto **the middle** of another shows **Stack
+here**: on release, both sit **side by side in one card**. Stack more the same way; a card taken
+out of the stack (**Move** menu) lets it close up, and a stack of one card becomes that card
+again. Dragged onto the **edge** of a card, a bar shows it: the card goes before or after it in
+its row.
 
 In PDF, groups unfold: their tabs one after the other, under their names, and stacks side by
 side.

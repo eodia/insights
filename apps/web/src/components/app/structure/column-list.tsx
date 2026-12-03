@@ -128,7 +128,7 @@ function ColumnRow({
         <span className="truncate font-mono text-xs text-muted-foreground">{column.type}</span>
         <KeyBadge column={column} />
         {column.fk && target ? (
-          <span className="hidden min-w-0 items-center gap-1 truncate text-xs text-muted-foreground md:inline-flex">
+          <span className="hidden min-w-0 items-center gap-1 truncate text-xs text-muted-foreground @md:inline-flex">
             <ArrowRight className="size-3 shrink-0" />
             <span className="truncate">
               {target.label}.{targetCol?.label ?? column.fk.name}
@@ -150,7 +150,7 @@ function ColumnRow({
         ) : null}
         <span className="flex-1" />
         {column.fingerprint ? (
-          <span className="hidden truncate text-[11px] text-muted-foreground xl:inline">
+          <span className="hidden truncate text-[11px] text-muted-foreground @xl:inline">
             {fingerprintLine(column.fingerprint)}
           </span>
         ) : null}
@@ -215,7 +215,7 @@ export function ColumnList({
   const active = columns.filter((c) => c.status !== 'removed')
   const removed = columns.filter((c) => c.status === 'removed')
   return (
-    <div className="space-y-2">
+    <div className="@container space-y-2">
       {active.map((c) => (
         <ColumnRow
           key={c.id}

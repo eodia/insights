@@ -67,6 +67,9 @@ rather than each month's value, and **Start the race on open**.
   **packed**: one bubble per category, as large as its value, showing its share, value or name.
 - **Trend**: the figure, its **sparkline** (area, line or bars, green when it goes the right way,
   red otherwise) and its change from the previous period.
+- **Picto** of a number or a trend: an icon, an emoji or an image, **large beside the figure** —
+  on a tinted tile, in a circle or bare, on the left or the right. Its colour is chosen in the
+  same place; otherwise it is the figure's (colour zones included).
 - **Funnel as columns**: columns joined by bands showing each step's conversion.
 - **Bar fill**: solid, hatched or gradient — for one chart, or for all of them through the
   [theme](/insights/en/fonctionnalites/themes/), along with the bar radius.

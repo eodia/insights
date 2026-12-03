@@ -222,8 +222,10 @@ tabs:
 
 ### Data
 
-Under the table, **Columns** / **Data** switches to its first rows (100, 1,000 or 10,000), read
-like a question: under **your** identity, your row filters and masks applied. The table can be
+A table opens on its data: its first rows in the middle (100, 1,000 or 10,000, chosen at the
+bottom), and its **Documentation** in a pane on the right — description, entity, visibility,
+then its columns; clicking a column opens its details, format and values there. The pane is
+resized by its edge and can be closed; the page remembers it. The rows are read like a question: under **your** identity, your row filters and masks applied. The table can be
 searched, filtered, sorted and exported there; **Explore in a question** opens the visual editor
 on it.
 

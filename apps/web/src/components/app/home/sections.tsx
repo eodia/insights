@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Database } from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { StatusBadge } from '@/components/app/dashboard/status'
 import { EmptyScene } from '@/components/app/empty-scene'
 import { DashboardArt, QuestionArt, SqlArt } from '@/components/app/illustrations'
 import { ItemTile, KIND_LABELS, LookIcon } from '@/components/app/look'
@@ -137,9 +138,12 @@ export function Favorite({ item }: { item: ItemSummary }) {
         </div>
         <div>
           <div className="text-2xl font-semibold tracking-tight">{item.name}</div>
-          <div className="mt-1 text-[13.5px] text-muted-foreground">
-            {$t(KIND_LABELS[item.kind])}
-            {item.updated_by ? ` · ${item.updated_by.name}` : ''}
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-[13.5px] text-muted-foreground">
+            <span>
+              {$t(KIND_LABELS[item.kind])}
+              {item.updated_by ? ` · ${item.updated_by.name}` : ''}
+            </span>
+            <StatusBadge status={item.status} compact />
           </div>
           {item.description ? (
             <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{item.description}</p>
@@ -213,6 +217,7 @@ export function Recent({ items }: { items: readonly ItemSummary[] }) {
                 {i.updated_by ? ` · ${i.updated_by.name}` : ''}
               </span>
             </span>
+            <StatusBadge status={i.status} compact />
             {i.bookmarked ? <FavoriteIcon active className="size-3.5" /> : null}
           </Link>
         ))}

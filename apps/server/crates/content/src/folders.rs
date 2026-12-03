@@ -267,10 +267,12 @@ pub async fn items_where(st: &AppState, actor: &Actor, idx: &ContentIndex, r#whe
     let sql = format!(
         "SELECT * FROM (
        SELECT CASE type WHEN 'question' THEN 'question' ELSE type END AS kind, id, name, description, folder_id,
-              visualization->>'type' AS viz, updated_at, updated_by, created_by, archived, workspace_id
+              visualization->>'type' AS viz, updated_at, updated_by, created_by, archived, workspace_id,
+              NULL::text AS status, NULL::uuid AS status_by, NULL::timestamptz AS status_at
        FROM question WHERE dashboard_id IS NULL -- a dashboard's own questions live in it, not in a folder
        UNION ALL
-       SELECT 'dashboard', id, name, description, folder_id, NULL, updated_at, updated_by, created_by, archived, workspace_id FROM dashboard
+       SELECT 'dashboard', id, name, description, folder_id, NULL, updated_at, updated_by, created_by, archived, workspace_id,
+              status, status_by, status_at FROM dashboard
      ) i
      CROSS JOIN LATERAL (SELECT EXISTS (SELECT 1 FROM bookmark b WHERE b.user_id = ${} AND b.item_id = i.id) AS bookmarked) bm
      WHERE NOT archived AND workspace_id = ${} AND {where} ORDER BY name",
@@ -285,7 +287,7 @@ pub async fn items_where(st: &AppState, actor: &Actor, idx: &ContentIndex, r#whe
         .iter()
         .filter(|r| idx.item(text(r, "kind").unwrap_or_default(), text(r, "id").unwrap_or_default(), text(r, "folder_id"), text(r, "created_by")) != Access::None)
         .collect();
-    let ids: Vec<Option<&str>> = visible.iter().map(|r| text(r, "updated_by")).collect();
+    let ids: Vec<Option<&str>> = visible.iter().flat_map(|r| [text(r, "updated_by"), text(r, "status_by")]).collect();
     let users = summary_of(st, &ids).await?;
     Ok(visible
         .iter()
@@ -302,6 +304,9 @@ pub async fn items_where(st: &AppState, actor: &Actor, idx: &ContentIndex, r#whe
             m.insert("updated_at".into(), val(r, "updated_at"));
             m.insert("updated_by".into(), person(&users, text(r, "updated_by")));
             m.insert("bookmarked".into(), val(r, "bookmarked"));
+            if let Some(s) = text(r, "status") {
+                m.insert("status".into(), json!({ "value": s, "by": person(&users, text(r, "status_by")), "at": val(r, "status_at") }));
+            }
             Value::Object(m)
         })
         .collect())

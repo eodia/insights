@@ -1,7 +1,15 @@
 'use client'
 
 import type { ColumnPatch } from '@eodia/contracts'
-import { ArrowUpRight, Database, Loader2, Lock, TableProperties } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Database,
+  Loader2,
+  Lock,
+  PanelRightOpen,
+  TableProperties,
+  X,
+} from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { Suspense, use, useCallback, useEffect, useState } from 'react'
@@ -24,6 +32,7 @@ import { TableEditor } from '@/components/app/structure/table-editor'
 import { TableGlyph } from '@/components/app/structure/tree'
 import { usePatchColumn, usePatchTable } from '@/components/app/structure/use-metadata'
 import { Button } from '@/components/ui/button'
+import { Pane } from '@/components/ui/pane'
 import { TabRow } from '@/components/ui/tab-row'
 import { formatCount } from '@/lib/format'
 import { $t, $tp } from '@/lib/i18n'
@@ -32,7 +41,30 @@ import { useRouter } from '@/lib/router'
 import { useCrumbs } from '@/lib/store'
 import { cn } from '@/lib/utils'
 
-type Tab = 'tables' | 'data' | 'relations' | 'views' | 'connection'
+type Tab = 'tables' | 'relations' | 'views' | 'connection'
+
+const DOCS_KEY = 'eodia:data:docs'
+
+/** Whether a table's documentation pane is open, remembered in the browser (open at first). */
+function useDocsOpen(): [boolean, (open: boolean) => void] {
+  const [open, setOpen] = useState(true)
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(DOCS_KEY) === 'closed') setOpen(false)
+    } catch {
+      // Storage unavailable: the pane opens each visit.
+    }
+  }, [])
+  const set = useCallback((next: boolean) => {
+    setOpen(next)
+    try {
+      localStorage.setItem(DOCS_KEY, next ? 'open' : 'closed')
+    } catch {
+      // Not remembered.
+    }
+  }, [])
+  return [open, set]
+}
 
 /**
  * A data source, all in one place: its tables — each one with its columns, described for the
@@ -69,14 +101,13 @@ function SourceWorkspace({ segments }: { segments: string[] }) {
         `/data/${byCatalog.id}${schemaShown ? `?schema=${encodeURIComponent(schemaShown)}` : ''}`,
       )
   }, [byCatalog, schemaShown, router])
-  // A table's rows have their own tab (`?tab=data`, a link to share; `?view=data` from before).
+  // A table shows its rows, its documentation beside them (`?tab=data` links from before land here).
   const tab: Tab = tableId
-    ? asked === 'data' || params.get('view') === 'data'
-      ? 'data'
-      : 'tables'
+    ? 'tables'
     : asked === 'relations' || asked === 'connection' || asked === 'views'
       ? asked
       : 'tables'
+  const [docsOpen, setDocsOpen] = useDocsOpen()
   const [column, setColumn] = useState<string | null>(null)
   const patchTable = usePatchTable(tableId ?? '')
   const patchColumnRaw = usePatchColumn(tableId ?? '')
@@ -128,57 +159,73 @@ function SourceWorkspace({ segments }: { segments: string[] }) {
         </section>
       ) : (
         <section className="flex min-w-0 flex-1 flex-col">
-          <TabRow className="h-12 shrink-0 items-center gap-6 border-b px-6 text-[15px]">
-            {(tableId
-              ? (['tables', 'data'] as const)
-              : ([
+          {tableId ? (
+            <div className="flex h-12 shrink-0 items-center gap-3 border-b px-6">
+              {table ? <TableGlyph table={table} className="size-7 rounded-lg" /> : null}
+              <span className="truncate text-[15px] font-semibold">{table?.label ?? '…'}</span>
+              {table?.row_count != null ? (
+                <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                  {$tp(table.row_count, '≈ {n} ligne', '≈ {n} lignes', {
+                    n: formatCount(table.row_count),
+                  })}
+                </span>
+              ) : null}
+              <span className="flex-1" />
+              {readOnly ? (
+                <Chip color="amber" className="gap-1">
+                  <Lock className="size-3" /> {$t('Lecture seule')}
+                </Chip>
+              ) : null}
+              {!docsOpen ? (
+                <Button variant="outline" size="sm" onClick={() => setDocsOpen(true)}>
+                  <PanelRightOpen /> {$t('Documentation')}
+                </Button>
+              ) : null}
+            </div>
+          ) : (
+            <TabRow className="h-12 shrink-0 items-center gap-6 border-b px-6 text-[15px]">
+              {(
+                [
                   'tables',
                   'relations',
                   ...(source && VIEW_ENGINES.has(source.engine) && canManage && !source.shared
                     ? (['views'] as const)
                     : []),
                   'connection',
-                ] as const)
-            ).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setTab(t)}
-                className={cn(
-                  'relative py-3',
-                  tab === t
-                    ? 'font-semibold after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-primary'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {t === 'tables'
-                  ? tableId
-                    ? $t('Colonnes')
-                    : $t('Tables')
-                  : t === 'data'
-                    ? $t('Données')
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTab(t)}
+                  className={cn(
+                    'relative py-3',
+                    tab === t
+                      ? 'font-semibold after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-primary'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {t === 'tables'
+                    ? $t('Tables')
                     : t === 'relations'
                       ? $t('Relations')
                       : t === 'views'
                         ? $t('Vues')
                         : $t('Connexion')}
-              </button>
-            ))}
-            <span className="flex-1" />
-            {readOnly ? (
-              <Chip color="amber" className="gap-1">
-                <Lock className="size-3" /> {$t('Lecture seule')}
-              </Chip>
-            ) : null}
-          </TabRow>
+                </button>
+              ))}
+              <span className="flex-1" />
+              {readOnly ? (
+                <Chip color="amber" className="gap-1">
+                  <Lock className="size-3" /> {$t('Lecture seule')}
+                </Chip>
+              ) : null}
+            </TabRow>
+          )}
 
           {tab === 'views' && source ? (
             <div className="min-h-0 flex-1 overflow-y-auto">
               <SourceViews source={source} />
-            </div>
-          ) : tab === 'data' && table ? (
-            <div className="flex min-h-0 flex-1 flex-col px-6 py-5">
-              <TablePreview table={table} fill />
             </div>
           ) : tab === 'connection' ? (
             <div className="min-h-0 flex-1 overflow-y-auto">
@@ -201,45 +248,15 @@ function SourceWorkspace({ segments }: { segments: string[] }) {
               )}
             </div>
           ) : tableId ? (
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="flex min-h-0 flex-1 flex-col px-4 pt-3 pb-2">
               {tableError ? (
-                <p className="m-6 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+                <p className="m-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
                   {(tableError as Error).message}
                 </p>
               ) : !table ? (
                 <Loader2 className="mx-auto mt-16 size-5 animate-spin text-muted-foreground" />
               ) : (
-                <div className="space-y-6 px-6 py-6">
-                  <TableEditor
-                    table={table}
-                    source={source}
-                    readOnly={readOnly}
-                    aiEnabled={!!me?.ai_enabled}
-                    onPatch={patchTable}
-                  />
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-3 px-1">
-                      <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                        {$t('Colonnes')}{' '}
-                        <span className="ml-1 font-normal">
-                          {table.columns.filter((c) => c.status === 'active').length}
-                        </span>
-                      </span>
-                      <span className="flex-1" />
-                      <span className="text-xs text-muted-foreground">
-                        {$t('Cliquez une colonne pour sa description, son format et ses valeurs.')}
-                      </span>
-                    </div>
-                    <ColumnList
-                      columns={table.columns}
-                      tables={sourceTables}
-                      selected={column}
-                      readOnly={readOnly}
-                      onSelect={setColumn}
-                      onPatch={(id, p) => void patchColumn(id, p)}
-                    />
-                  </div>
-                </div>
+                <TablePreview table={table} fill />
               )}
             </div>
           ) : (
@@ -332,14 +349,72 @@ function SourceWorkspace({ segments }: { segments: string[] }) {
         </section>
       )}
 
-      {tab === 'tables' && selected && table ? (
-        <ColumnPanel
-          column={selected}
-          tables={sourceTables}
-          readOnly={readOnly}
-          onClose={() => setColumn(null)}
-          onPatch={patchColumn}
-        />
+      {tableId && table && docsOpen ? (
+        <Pane
+          as="aside"
+          id="data.docs"
+          side="right"
+          defaultSize={460}
+          min={320}
+          max={960}
+          className="flex flex-col border-l"
+        >
+          {selected ? (
+            <ColumnPanel
+              column={selected}
+              tables={sourceTables}
+              readOnly={readOnly}
+              onClose={() => setColumn(null)}
+              onPatch={patchColumn}
+            />
+          ) : (
+            <>
+              <div className="flex h-12 shrink-0 items-center gap-2 border-b pr-3 pl-5">
+                <span className="text-[15px] font-semibold">{$t('Documentation')}</span>
+                <span className="flex-1" />
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setDocsOpen(false)}
+                  aria-label={$t('Fermer le volet')}
+                  title={$t('Fermer le volet')}
+                >
+                  <X />
+                </Button>
+              </div>
+              <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-5">
+                <TableEditor
+                  table={table}
+                  source={source}
+                  readOnly={readOnly}
+                  aiEnabled={!!me?.ai_enabled}
+                  onPatch={patchTable}
+                />
+                <div className="space-y-3">
+                  <div className="px-1">
+                    <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                      {$t('Colonnes')}{' '}
+                      <span className="ml-1 font-normal">
+                        {table.columns.filter((c) => c.status === 'active').length}
+                      </span>
+                    </span>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {$t('Cliquez une colonne pour sa description, son format et ses valeurs.')}
+                    </p>
+                  </div>
+                  <ColumnList
+                    columns={table.columns}
+                    tables={sourceTables}
+                    selected={column}
+                    readOnly={readOnly}
+                    onSelect={setColumn}
+                    onPatch={(id, p) => void patchColumn(id, p)}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+        </Pane>
       ) : null}
     </div>
   )

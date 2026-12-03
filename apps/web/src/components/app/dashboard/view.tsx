@@ -353,6 +353,8 @@ interface CardProps {
   flat?: boolean
   /** What a card dragged over it would do: stacked with it. */
   aimed?: boolean
+  /** What a card dragged over it would do: put before it, or after it. */
+  beside?: 'before' | 'after'
   dashboardId: string
   parameters: readonly DashboardParameter[]
   values: Values
@@ -986,6 +988,14 @@ function CardFrame(props: CardProps) {
         <span className="pointer-events-none absolute top-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-primary px-2.5 py-0.5 text-xs font-medium text-primary-foreground shadow">
           {$t('Empiler ici')}
         </span>
+      ) : null}
+      {props.beside ? (
+        <span
+          className={cn(
+            'pointer-events-none absolute inset-y-3 z-10 w-1 rounded-full bg-primary shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_25%,transparent)]',
+            props.beside === 'before' ? 'left-1' : 'right-1',
+          )}
+        />
       ) : null}
       {(editing ||
         isQuestion ||
@@ -3237,9 +3247,15 @@ export function DashboardView({
     return [...out, ...panes]
   }
 
-  // Dragging a card onto a number stacks them; into a pane, it goes in. While a card that may
-  // land so is dragged, the others stay put: they would flee from under it.
-  type Aim = { readonly pane: string | null; readonly onto?: string }
+  // Dragging a card onto the middle of a number stacks them; into a pane, it goes in; onto the
+  // edge of a card beside it, it goes before or after it in its row. While a card that may land
+  // so is dragged, the others stay put: they would flee from under it.
+  type Aim = {
+    readonly pane: string | null
+    readonly onto?: string
+    readonly beside?: string
+    readonly after?: boolean
+  }
   const [dragging, setDragging] = useState<string | null>(null)
   const [aim, setAim] = useState<Aim | null>(null)
   const letGo = useRef(false)
@@ -3256,6 +3272,19 @@ export function DashboardView({
       : 'clientX' in e
         ? (e as MouseEvent)
         : null
+  /** The card beside which the pointer is, among the dragged one's neighbours: which side. */
+  const besideAt = (el: Element, dragged: DashboardCard, p: { clientX: number }): Aim | null => {
+    let cardEl = el.closest<HTMLElement>('[data-card-id]')
+    while (cardEl) {
+      const c = draft.cards.find((x) => x.id === cardEl?.dataset.cardId)
+      if (c && c.id !== dragged.id && c.tab === dragged.tab) {
+        const r = cardEl.getBoundingClientRect()
+        return { pane: dragged.tab, beside: c.id, after: p.clientX > r.left + r.width / 2 }
+      }
+      cardEl = cardEl.parentElement?.closest<HTMLElement>('[data-card-id]') ?? null
+    }
+    return null
+  }
   const aimAt = (e: Event, id: string): Aim | null => {
     const dragged = draft.cards.find((c) => c.id === id)
     const p = pointOf(e)
@@ -3264,7 +3293,10 @@ export function DashboardView({
       if (el.closest(`[data-card-id="${CSS.escape(id)}"], .react-grid-placeholder`)) continue
       const cardEl = el.closest<HTMLElement>('[data-card-id]')
       const paneEl = el.closest<HTMLElement>('[data-drop-pane]')
-      if (cardEl && (!paneEl || paneEl.contains(cardEl)) && isNumber(dragged)) {
+      const r = cardEl?.getBoundingClientRect()
+      // Stacked only from its middle: its edges are for putting the card beside it.
+      const middle = !!r && Math.abs(p.clientX - (r.left + r.width / 2)) < r.width * 0.2
+      if (cardEl && middle && (!paneEl || paneEl.contains(cardEl)) && isNumber(dragged)) {
         const target = draft.cards.find((c) => c.id === cardEl.dataset.cardId)
         const rowPane =
           target?.kind === 'group' && target.group?.style === 'row'
@@ -3272,23 +3304,24 @@ export function DashboardView({
             : target?.tab && owners.get(target.tab)?.group?.style === 'row'
               ? target.tab
               : undefined
-        if (rowPane)
-          return rowPane !== dragged.tab && canNest(draft.cards, id, rowPane)
-            ? { pane: rowPane }
-            : null
-        if (target && isNumber(target))
-          return groupsAround(draft.cards, target).length < GROUP_LIMITS.depth
-            ? { pane: target.tab, onto: target.id }
-            : null
+        if (rowPane) {
+          if (rowPane !== dragged.tab && canNest(draft.cards, id, rowPane)) return { pane: rowPane }
+        } else if (
+          target &&
+          isNumber(target) &&
+          groupsAround(draft.cards, target).length < GROUP_LIMITS.depth
+        )
+          return { pane: target.tab, onto: target.id }
       }
-      if (!paneEl) return null
+      if (!paneEl) return besideAt(el, dragged, p)
       const pane = paneEl.dataset.dropPane || null
       const to = pane ?? currentTab
-      if (dragged.tab === to) return null
-      if (pane && !canNest(draft.cards, id, pane)) return null
-      // A stack holds numbers only.
-      if (pane && owners.get(pane)?.group?.style === 'row' && !isNumber(dragged)) return null
-      return { pane: to }
+      const into =
+        dragged.tab !== to &&
+        (!pane || canNest(draft.cards, id, pane)) &&
+        // A stack holds numbers only.
+        !(pane && owners.get(pane)?.group?.style === 'row' && !isNumber(dragged))
+      return into ? { pane: to } : besideAt(el, dragged, p)
     }
     return null
   }
@@ -3307,58 +3340,121 @@ export function DashboardView({
   }
   // Overlapping, and not packed while the card moves: nothing flees from under it.
   const overlapping = useMemo(() => getCompactor('vertical', true), [])
-  const movesOf = (list: readonly DashboardCard[]): GridMoves => ({
-    compactor:
-      dragging && landable(list.find((c) => c.id === dragging)) ? overlapping : verticalCompactor,
-    onDragStart: (_l, item) => setDragging(item?.i ?? null),
-    onDrag: (_l, _o, item, _p, e) => {
-      const next = item ? aimAt(e, item.i) : null
-      setAim((cur) => (cur?.pane === next?.pane && cur?.onto === next?.onto ? cur : next))
-    },
-    onDragStop: (_l, _o, item, _p, e) => {
-      const landed = item ? aimAt(e, item.i) : null
-      const overlapped = dragging !== null && landable(list.find((c) => c.id === dragging))
-      setDragging(null)
-      setAim(null)
-      if (!item) return
-      // Until it lands, the grid's own say on where things went is not taken: it would push
-      // the card aimed at away from under the one let go.
-      if (landed) letGo.current = true
-      // After the grid has said where the card was let go.
-      setTimeout(() => {
-        letGo.current = false
+  const movesOf = (list: readonly DashboardCard[]): GridMoves => {
+    const overlapped = dragging !== null && landable(list.find((c) => c.id === dragging))
+    // Beside a card: only while the others stay put; otherwise the grid makes room itself.
+    const aimed = (e: Event, id: string) => {
+      const a = aimAt(e, id)
+      return a?.beside && !overlapped ? null : a
+    }
+    return {
+      compactor: overlapped ? overlapping : verticalCompactor,
+      onDragStart: (_l, item) => setDragging(item?.i ?? null),
+      onDrag: (_l, _o, item, _p, e) => {
+        const next = item ? aimed(e, item.i) : null
+        setAim((cur) =>
+          cur?.pane === next?.pane &&
+          cur?.onto === next?.onto &&
+          cur?.beside === next?.beside &&
+          cur?.after === next?.after
+            ? cur
+            : next,
+        )
+      },
+      onDragStop: (_l, _o, item, _p, e) => {
+        const landed = item ? aimed(e, item.i) : null
+        setDragging(null)
+        setAim(null)
+        if (!item) return
+        // Until it lands, the grid's own say on where things went is not taken: it would push
+        // the card aimed at away from under the one let go.
+        if (landed) letGo.current = true
+        // After the grid has said where the card was let go.
+        setTimeout(() => {
+          letGo.current = false
+          setDraft((d) => {
+            if (landed?.onto) return { ...d, cards: stacked(d.cards, item.i, landed.onto) }
+            if (landed?.beside)
+              return {
+                ...d,
+                cards: placedBeside(d.cards, list, item.i, landed.beside, !!landed.after),
+              }
+            if (landed) return { ...d, cards: movedInto(d.cards, item.i, landed.pane) }
+            if (!overlapped) return d
+            return { ...d, cards: packed(d.cards, list) }
+          })
+        })
+      },
+      onLayoutChange: (next) => {
+        if (!editing || letGo.current) return
         setDraft((d) => {
-          if (landed?.onto) return { ...d, cards: stacked(d.cards, item.i, landed.onto) }
-          if (landed) return { ...d, cards: movedInto(d.cards, item.i, landed.pane) }
-          if (!overlapped) return d
-          // Let go among the others: they make room, as they would have while it moved.
-          const ids = new Set(list.map((c) => c.id))
-          const packed = verticalCompactor.compact(
-            layoutOf(d.cards.filter((c) => ids.has(c.id))),
-            DASHBOARD_COLUMNS,
-          )
-          return {
-            ...d,
-            cards: d.cards.map((c) => {
-              const l = packed.find((x) => x.i === c.id)
-              return l ? { ...c, x: l.x, y: l.y } : c
-            }),
-          }
+          const moved = d.cards.map((c) => {
+            const l = next.find((x) => x.i === c.id)
+            return l ? { ...c, x: l.x, y: l.y, w: l.w, h: l.h } : c
+          })
+          const pane = list[0]?.tab ?? null
+          return { ...d, cards: pane && owners.has(pane) ? fitted(moved, pane) : moved }
         })
-      })
-    },
-    onLayoutChange: (next) => {
-      if (!editing || letGo.current) return
-      setDraft((d) => {
-        const moved = d.cards.map((c) => {
-          const l = next.find((x) => x.i === c.id)
-          return l ? { ...c, x: l.x, y: l.y, w: l.w, h: l.h } : c
-        })
-        const pane = list[0]?.tab ?? null
-        return { ...d, cards: pane && owners.has(pane) ? fitted(moved, pane) : moved }
-      })
-    },
-  })
+      },
+    }
+  }
+  /** The cards of a grid let go among each other: they make room, as they would while moving. */
+  const packed = (all: readonly DashboardCard[], list: readonly DashboardCard[]) => {
+    const ids = new Set(list.map((c) => c.id))
+    const laid = verticalCompactor.compact(
+      layoutOf(all.filter((c) => ids.has(c.id))),
+      DASHBOARD_COLUMNS,
+    )
+    const next = all.map((c) => {
+      const l = laid.find((x) => x.i === c.id)
+      return l ? { ...c, x: l.x, y: l.y } : c
+    })
+    const pane = list[0]?.tab ?? null
+    return pane && owners.has(pane) ? fitted(next, pane) : next
+  }
+  /**
+   * A card put before or after another, in its row: the row's cards side by side again, in their
+   * new order — where they fit; otherwise it takes the place and the others make room beneath.
+   */
+  const placedBeside = (
+    all: readonly DashboardCard[],
+    list: readonly DashboardCard[],
+    id: string,
+    near: string,
+    after: boolean,
+  ) => {
+    const card = all.find((c) => c.id === id)
+    const target = all.find((c) => c.id === near)
+    if (!card || !target) return [...all]
+    const row = all
+      .filter((c) => c.id !== id && c.tab === target.tab && c.y === target.y)
+      .sort((a, b) => a.x - b.x)
+    row.splice(row.indexOf(target) + (after ? 1 : 0), 0, card)
+    const width = row.reduce((s, c) => s + c.w, 0)
+    const start = Math.min(...row.filter((c) => c.id !== id).map((c) => c.x))
+    const from = start + width <= DASHBOARD_COLUMNS ? start : width <= DASHBOARD_COLUMNS ? 0 : null
+    const xs = new Map<string, number>()
+    if (from !== null) {
+      let x = from
+      for (const c of row) {
+        xs.set(c.id, x)
+        x += c.w
+      }
+    } else xs.set(id, Math.min(after ? target.x + target.w : target.x, DASHBOARD_COLUMNS - card.w))
+    const next = all.map((c) =>
+      c.id === id
+        ? { ...c, x: xs.get(c.id) ?? c.x, y: target.y }
+        : xs.has(c.id)
+          ? { ...c, x: xs.get(c.id) ?? c.x }
+          : c,
+    )
+    // First among equals: where it overlaps another, that one makes room beneath.
+    const moved = next.find((c) => c.id === id) as DashboardCard
+    const laid = new Map(
+      packed([moved, ...next.filter((c) => c.id !== id)], list).map((c) => [c.id, c]),
+    )
+    return next.map((c) => laid.get(c.id) ?? c)
+  }
   // To another dashboard: the edit in progress is saved first.
   const moveElsewhere = async (card: DashboardCard, to: string, toTab: string | null) => {
     if (editing && onSave && draftChanged()) await onSave(named(draft))
@@ -3406,6 +3502,7 @@ export function DashboardView({
         renderGroup={renderGroup}
         flat={flat}
         aimed={aim?.onto === card.id}
+        beside={aim?.beside === card.id ? (aim.after ? 'after' : 'before') : undefined}
         dashboardId={dashboard.id}
         parameters={draft.parameters}
         values={values}

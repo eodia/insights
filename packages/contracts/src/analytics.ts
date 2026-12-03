@@ -542,6 +542,14 @@ export interface VisualizationSettings {
   readonly invert?: boolean
   /** A line under a number. */
   readonly caption?: string
+  /** A large pictogram beside a number: a lucide name, `emoji:…` or `img:…`. */
+  readonly icon?: string
+  /** Its colour — the number's by default. */
+  readonly icon_color?: LookColor
+  /** On a soft tile of its colour (by default), in a circle, or bare. */
+  readonly icon_style?: 'tile' | 'circle' | 'plain'
+  /** Left of the number (by default) or right of it. */
+  readonly icon_side?: 'left' | 'right'
 
   // ── Tables ──
   /** The columns renamed, by result name. */

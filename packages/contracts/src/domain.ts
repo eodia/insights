@@ -872,6 +872,8 @@ export interface ItemSummary {
   readonly updated_at: string
   readonly updated_by: UserSummary | null
   readonly bookmarked?: boolean
+  /** A dashboard's status, when it has one. */
+  readonly status?: DashboardStatus
 }
 
 export interface Snippet {

@@ -61,7 +61,26 @@ export function TablePreview({
         fill ? 'min-h-0 flex-1' : 'h-[min(70vh,720px)] min-h-80',
       )}
     >
-      <div className="flex items-center gap-2 px-1">
+      <div className={cn('min-h-0 flex-1', !fill && 'rounded-xl border p-2')}>
+        {run.error ? (
+          <p className="m-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+            {(run.error as Error).message}
+          </p>
+        ) : run.data ? (
+          <TableRemote.Provider value={remote}>
+            <DataTable
+              result={run.data}
+              looks={run.data.looks}
+              settings={{ row_numbers: true, density: 'compact' }}
+              exportName={table.label}
+              persistKey={`table:${table.id}`}
+            />
+          </TableRemote.Provider>
+        ) : (
+          <Loader2 className="mx-auto mt-16 size-5 animate-spin text-muted-foreground" />
+        )}
+      </div>
+      <div className={cn('flex shrink-0 items-center gap-2 px-1', fill && 'border-t pt-2')}>
         <Segmented
           value={String(limit)}
           onValueChange={(v) => setLimit(Number(v) as (typeof LIMITS)[number])}
@@ -82,25 +101,6 @@ export function TablePreview({
             <ExternalLink /> {$t('Explorer dans une question')}
           </Link>
         </Button>
-      </div>
-      <div className="min-h-0 flex-1 rounded-xl border p-2">
-        {run.error ? (
-          <p className="m-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-            {(run.error as Error).message}
-          </p>
-        ) : run.data ? (
-          <TableRemote.Provider value={remote}>
-            <DataTable
-              result={run.data}
-              looks={run.data.looks}
-              settings={{ row_numbers: true, density: 'compact' }}
-              exportName={table.label}
-              persistKey={`table:${table.id}`}
-            />
-          </TableRemote.Provider>
-        ) : (
-          <Loader2 className="mx-auto mt-16 size-5 animate-spin text-muted-foreground" />
-        )}
       </div>
     </div>
   )

@@ -47,10 +47,10 @@ export function TableEditor({
 }) {
   const active = table.columns.filter((c) => c.status === 'active')
   return (
-    <div className="space-y-5">
-      <div className="flex items-start gap-4">
+    <div className="@container space-y-5">
+      <div className="flex flex-wrap items-start gap-4">
         <TableGlyph table={table} className="size-12 rounded-xl [&>svg]:size-5" />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-56 flex-1">
           <InlineText
             value={table.label}
             onCommit={(label) => void onPatch({ label: label.trim() || table.name })}
@@ -98,8 +98,8 @@ export function TableEditor({
         </div>
       </div>
 
-      <div className="grid gap-4 rounded-xl border p-4 md:grid-cols-6">
-        <Field label={$t('Description')} className="md:col-span-6">
+      <div className="grid gap-4 rounded-xl border p-4 @lg:grid-cols-6">
+        <Field label={$t('Description')} className="@lg:col-span-6">
           <InlineText
             multiline
             value={table.description ?? ''}
@@ -112,7 +112,7 @@ export function TableEditor({
             aria-label={$t('Description de la table')}
           />
         </Field>
-        <Field label={$t('Entité')} className="md:col-span-2">
+        <Field label={$t('Entité')} className="@lg:col-span-2">
           <InlineText
             value={table.entity ?? ''}
             onCommit={(e) => void onPatch({ entity: e.trim() || null })}
@@ -121,7 +121,7 @@ export function TableEditor({
             aria-label={$t('Entité')}
           />
         </Field>
-        <Field label={$t('Visibilité')} className="md:col-span-2">
+        <Field label={$t('Visibilité')} className="@lg:col-span-2">
           <VisibilitySelect
             value={table.visibility}
             onChange={(visibility) => void onPatch({ visibility })}
@@ -129,7 +129,7 @@ export function TableEditor({
             className="h-9 w-full"
           />
         </Field>
-        <Field label={$t('Colonne d’affichage')} className="md:col-span-2">
+        <Field label={$t('Colonne d’affichage')} className="@lg:col-span-2">
           <Choice
             value={table.display_column ?? ''}
             onValueChange={(v) => void onPatch({ display_column: v || null })}
@@ -143,7 +143,7 @@ export function TableEditor({
             disabled={readOnly}
           />
         </Field>
-        <Field label={$t('Apparence')} className="md:col-span-6">
+        <Field label={$t('Apparence')} className="@lg:col-span-6">
           <div className="flex flex-wrap items-center gap-2">
             <ColorPicker
               value={table.color}

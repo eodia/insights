@@ -69,6 +69,9 @@ une course au total plutôt qu’à la valeur du mois, et le départ à l’ouve
   part, sa valeur ou son nom.
 - **Tendance** : le chiffre, sa **courbe miniature** (aire, ligne ou barres, verte quand ça monte
   bien, rouge sinon) et sa variation par rapport à la période précédente.
+- **Picto** d’un nombre ou d’une tendance : une icône, un emoji ou une image, **en grand à côté du
+  chiffre** — sur une tuile teintée, dans un rond ou seule, à gauche ou à droite. Sa couleur se
+  choisit au même endroit ; sinon c’est celle du chiffre (ses zones de couleur comprises).
 - **Entonnoir en colonnes** : des colonnes reliées par des bandes qui disent la conversion de
   chaque étape.
 - **Remplissage des barres** : plein, hachuré ou en dégradé — pour un graphique, ou pour tous

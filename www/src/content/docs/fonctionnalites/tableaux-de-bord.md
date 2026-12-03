@@ -271,10 +271,11 @@ dupliquer les copie.
 
 ### Empiler des chiffres
 
-Une carte chiffre (nombre, tendance, progression) glissée sur une autre carte chiffre affiche
-**Empiler ici** : au lâcher, les deux se rangent **côte à côte dans une même carte**. On en
+Une carte chiffre (nombre, tendance, progression) glissée **au milieu** d’une autre carte chiffre
+affiche **Empiler ici** : au lâcher, les deux se rangent **côte à côte dans une même carte**. On en
 empile d’autres de la même façon ; une carte retirée de la pile (menu **Déplacer**) laisse la
-pile se refermer, et une pile d’une seule carte redevient cette carte.
+pile se refermer, et une pile d’une seule carte redevient cette carte. Glissée sur le **bord** d’une
+carte, une barre l’indique : la carte se range avant ou après elle dans sa rangée.
 
 En PDF, les groupes se déplient : les onglets à la suite, sous leur nom, et les piles côte à côte.
 

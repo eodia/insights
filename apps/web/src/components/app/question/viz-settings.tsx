@@ -93,6 +93,7 @@ import {
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { PivotAxisSetting } from '@/components/app/pivot-axis'
 import { NumberFormatPicker } from '@/components/app/structure/format-editor'
+import { IconPicker } from '@/components/app/structure/pickers'
 import { Choice } from '@/components/ui/choice'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -2137,6 +2138,7 @@ export function VizSettings({
             max={gaugeMax(settings, Number(figureValue) || 0)}
             empty={$t('Colorez le nombre selon sa valeur : rouge sous un seuil, vert au-delà…')}
           />
+          <NumberIcon settings={settings} set={set} />
         </>
       ) : null}
 
@@ -2190,6 +2192,7 @@ export function VizSettings({
           </p>
         </Section>
       ) : null}
+      {type === 'trend' ? <NumberIcon settings={settings} set={set} /> : null}
 
       {type === 'funnel' ? (
         <Section title={$t('Entonnoir')}>
@@ -2796,6 +2799,58 @@ function GaugeSettings({
 }
 
 /** The colour zones of a gauge or a number: the value takes the colour of the zone it falls in. */
+/** A number's large pictogram: which, its colour, its shape, its side. */
+function NumberIcon({
+  settings,
+  set,
+}: {
+  settings: VisualizationSettings
+  set: (p: Partial<VisualizationSettings>) => void
+}) {
+  return (
+    <Section title={$t('Picto')} open={!!settings.icon} changed={!!settings.icon}>
+      <div className="flex items-center gap-2">
+        <IconPicker
+          value={settings.icon}
+          onChange={(icon) => set({ icon: icon ?? undefined })}
+          color={settings.icon_color ?? null}
+          onColorChange={(c) => set({ icon_color: c ?? undefined })}
+        />
+        <span className="text-xs text-muted-foreground">
+          {$t('Affiché en grand à côté du nombre.')}
+        </span>
+      </div>
+      {settings.icon ? (
+        <>
+          <Field label={$t('Forme')}>
+            <Segmented
+              value={settings.icon_style ?? 'tile'}
+              onValueChange={(v) => set({ icon_style: v })}
+              options={[
+                { value: 'tile', label: $t('Tuile') },
+                { value: 'circle', label: $t('Rond') },
+                { value: 'plain', label: $t('Seul') },
+              ]}
+              aria-label={$t('Forme')}
+            />
+          </Field>
+          <Field label={$t('Côté')}>
+            <Segmented
+              value={settings.icon_side ?? 'left'}
+              onValueChange={(v) => set({ icon_side: v })}
+              options={[
+                { value: 'left', label: $t('À gauche') },
+                { value: 'right', label: $t('À droite') },
+              ]}
+              aria-label={$t('Côté')}
+            />
+          </Field>
+        </>
+      ) : null}
+    </Section>
+  )
+}
+
 function ColorZones({
   settings,
   set,

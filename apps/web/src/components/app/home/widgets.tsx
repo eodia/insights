@@ -12,6 +12,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, BellRing, Plus, Search, TrendingDown, TrendingUp } from 'lucide-react'
 import Link from 'next/link'
 import { type ReactNode, useState } from 'react'
+import { StatusBadge } from '@/components/app/dashboard/status'
 import { FavoriteIcon } from '@/components/app/favorite-icon'
 import { DashboardArt, QuestionArt, SqlArt } from '@/components/app/illustrations'
 import { ItemTile, KIND_LABELS } from '@/components/app/look'
@@ -185,6 +186,11 @@ function Favorites({ items }: { items: readonly ItemSummary[] }) {
                 <FavoriteChart id={i.id} />
               )}
             </div>
+            <StatusBadge
+              status={i.status}
+              compact
+              className="absolute top-2 left-2 bg-background/90 shadow-sm backdrop-blur"
+            />
             <div className="border-t px-3.5 py-2.5">
               <div className="truncate text-[14px] font-semibold">{i.name}</div>
               <div className="truncate text-xs text-muted-foreground">
@@ -412,6 +418,7 @@ function ItemList({ items, when }: { items: readonly ItemSummary[]; when?: boole
                   : ''}
             </span>
           </span>
+          <StatusBadge status={i.status} compact />
         </Link>
       ))}
     </div>

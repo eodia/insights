@@ -3269,5 +3269,11 @@
   "Aucune : valeurs saisies": "Ninguna: valores escritos",
   "Valeurs proposées": "Valores propuestos",
   "La liste du filtre montre les valeurs de cette colonne.": "La lista del filtro muestra los valores de esta columna.",
-  "Aucune carte ne relie ce filtre à une colonne (une carte SQL le relie par variable) : choisissez celle où lire ses valeurs.": "Ninguna tarjeta vincula este filtro a una columna (una tarjeta SQL lo vincula mediante una variable): elija aquella de la que leer sus valores."
+  "Aucune carte ne relie ce filtre à une colonne (une carte SQL le relie par variable) : choisissez celle où lire ses valeurs.": "Ninguna tarjeta vincula este filtro a una columna (una tarjeta SQL lo vincula mediante una variable): elija aquella de la que leer sus valores.",
+  "Affiché en grand à côté du nombre.": "Se muestra en grande junto al número.",
+  "Seul": "Solo",
+  "Côté": "Lado",
+  "Documentation": "Documentación",
+  "Fermer le volet": "Cerrar el panel",
+  "Retour aux colonnes": "Volver a las columnas"
 }

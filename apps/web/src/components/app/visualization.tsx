@@ -33,6 +33,7 @@ import {
 import {
   createContext,
   type MouseEvent,
+  type ReactNode,
   useContext,
   useDeferredValue,
   useEffect,
@@ -80,7 +81,7 @@ import { Input } from '@/components/ui/input'
 import { Hint } from '@/components/ui/tooltip'
 import type { RunResult } from '@/lib/api'
 import { appPath } from '@/lib/base-path'
-import { figureFormat, formatCount, formatValue, LOOK_CLASSES } from '@/lib/format'
+import { figureFormat, formatCount, formatValue, LOOK_CLASSES, LOOK_HEX } from '@/lib/format'
 import { $t, $tp, intlLocale } from '@/lib/i18n'
 import { axesOf, type PivotAxes, pivotModel } from '@/lib/pivot'
 import { useColumnDescriptions } from '@/lib/queries'
@@ -522,6 +523,61 @@ function GoalMeter({
   )
 }
 
+/**
+ * A number with its pictogram beside it, large: on a soft tile of its colour, in a circle, or
+ * bare. Sized by the card, its height as much as its width.
+ */
+function Pictured({
+  settings,
+  color,
+  center,
+  children,
+}: {
+  settings: VisualizationSettings
+  color?: string | null
+  /** The pair centred, as a number alone on a page; otherwise the number takes the rest. */
+  center?: boolean
+  children: ReactNode
+}) {
+  if (!settings.icon) return children
+  const hex = settings.icon_color ? LOOK_HEX[settings.icon_color] : color || 'var(--primary)'
+  const style = settings.icon_style ?? 'tile'
+  const plain = style === 'plain'
+  return (
+    <div
+      className={cn(
+        'flex h-full min-w-0 items-center gap-[min(16px,5cqw)]',
+        settings.icon_side === 'right' && 'flex-row-reverse',
+        center && 'justify-center',
+      )}
+      style={{ containerType: 'size' }}
+    >
+      <span
+        className={cn(
+          'flex aspect-square shrink-0 items-center justify-center',
+          plain ? 'size-[min(64px,22cqw,80cqh)]' : 'size-[min(72px,24cqw,80cqh)]',
+          style === 'tile' && 'rounded-[24%]',
+          style === 'circle' && 'rounded-full',
+        )}
+        style={{
+          color: hex,
+          background: plain ? undefined : `color-mix(in srgb, ${hex} 14%, transparent)`,
+          fontSize: plain ? 'min(52px,18cqw,64cqh)' : 'min(36px,12cqw,40cqh)',
+        }}
+      >
+        <LookIcon
+          name={settings.icon}
+          className={cn(
+            plain ? 'size-full' : 'size-[54%]',
+            settings.icon.startsWith('img:') && !plain && 'rounded-[18%]',
+          )}
+        />
+      </span>
+      <div className={cn('h-full min-w-0', center ? 'flex-initial' : 'flex-1')}>{children}</div>
+    </div>
+  )
+}
+
 function Scalar({
   result,
   settings,
@@ -558,71 +614,75 @@ function Scalar({
         : null
     const good = change === null ? null : settings.invert ? change < 0 : change > 0
     return (
-      <div className="@container flex h-full flex-col justify-center gap-1.5 px-1">
-        <div
-          className="truncate text-[min(34px,13cqw)] leading-none font-bold tracking-[-0.035em] tabular-nums"
-          style={color ? { color } : undefined}
-          title={formatValue(value, figure.col)}
-        >
-          {shown}
-        </div>
-        {change !== null ? (
-          <div className="flex min-w-0 items-center gap-1.5 text-xs">
-            <span
-              className={cn(
-                'inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold',
-                change === 0
-                  ? 'bg-muted text-muted-foreground'
-                  : good
-                    ? 'bg-green-500/12 text-green-700 dark:text-green-400'
-                    : 'bg-red-500/12 text-red-700 dark:text-red-400',
-              )}
-            >
-              {change > 0 ? (
-                <ArrowUp className="size-3" />
-              ) : change < 0 ? (
-                <ArrowDown className="size-3" />
-              ) : (
-                <Minus className="size-3" />
-              )}
-              {new Intl.NumberFormat(intlLocale(), {
-                style: 'percent',
-                maximumFractionDigits: 1,
-              }).format(Math.abs(change))}
-            </span>
-            <span className="truncate text-muted-foreground">
-              {result.columns[pastIndex]?.label ?? ''}
-            </span>
+      <Pictured settings={settings} color={color}>
+        <div className="@container flex h-full flex-col justify-center gap-1.5 px-1">
+          <div
+            className="truncate text-[min(34px,13cqw)] leading-none font-bold tracking-[-0.035em] tabular-nums"
+            style={color ? { color } : undefined}
+            title={formatValue(value, figure.col)}
+          >
+            {shown}
           </div>
-        ) : settings.caption ? (
-          <div className="truncate text-xs text-muted-foreground">{settings.caption}</div>
-        ) : null}
-        <GoalMeter value={now} settings={settings} col={figure.col} className="mt-1" />
-      </div>
+          {change !== null ? (
+            <div className="flex min-w-0 items-center gap-1.5 text-xs">
+              <span
+                className={cn(
+                  'inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold',
+                  change === 0
+                    ? 'bg-muted text-muted-foreground'
+                    : good
+                      ? 'bg-green-500/12 text-green-700 dark:text-green-400'
+                      : 'bg-red-500/12 text-red-700 dark:text-red-400',
+                )}
+              >
+                {change > 0 ? (
+                  <ArrowUp className="size-3" />
+                ) : change < 0 ? (
+                  <ArrowDown className="size-3" />
+                ) : (
+                  <Minus className="size-3" />
+                )}
+                {new Intl.NumberFormat(intlLocale(), {
+                  style: 'percent',
+                  maximumFractionDigits: 1,
+                }).format(Math.abs(change))}
+              </span>
+              <span className="truncate text-muted-foreground">
+                {result.columns[pastIndex]?.label ?? ''}
+              </span>
+            </div>
+          ) : settings.caption ? (
+            <div className="truncate text-xs text-muted-foreground">{settings.caption}</div>
+          ) : null}
+          <GoalMeter value={now} settings={settings} col={figure.col} className="mt-1" />
+        </div>
+      </Pictured>
     )
   }
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-1 px-3 text-center">
-      <div
-        className={cn(
-          'font-semibold tracking-tight tabular-nums',
-          compact ? 'text-3xl' : 'text-5xl',
-        )}
-        style={color ? { color } : undefined}
-        title={formatValue(value, figure.col)}
-      >
-        {formatValue(value, figure.col, figure.opts)}
+    <Pictured settings={settings} color={color} center>
+      <div className="flex h-full flex-col items-center justify-center gap-1 px-3 text-center">
+        <div
+          className={cn(
+            'font-semibold tracking-tight tabular-nums',
+            compact ? 'text-3xl' : 'text-5xl',
+          )}
+          style={color ? { color } : undefined}
+          title={formatValue(value, figure.col)}
+        >
+          {formatValue(value, figure.col, figure.opts)}
+        </div>
+        {settings.caption ? (
+          <div className="text-sm text-muted-foreground">{settings.caption}</div>
+        ) : null}
+        <GoalMeter
+          value={Number(value)}
+          settings={settings}
+          col={figure.col}
+          className="mt-2 w-full max-w-72"
+        />
       </div>
-      {settings.caption ? (
-        <div className="text-sm text-muted-foreground">{settings.caption}</div>
-      ) : null}
-      <GoalMeter
-        value={Number(value)}
-        settings={settings}
-        col={figure.col}
-        className="mt-2 w-full max-w-72"
-      />
-    </div>
+    </Pictured>
   )
 }
 
@@ -816,58 +876,62 @@ function Trend({ result, settings }: { result: Result; settings: VisualizationSe
     ) : null
   if (!spark) {
     return (
-      <div className="@container flex h-full flex-col justify-center gap-1.5 px-1">
-        <div className="truncate text-[min(34px,13cqw)] leading-none font-bold tracking-[-0.035em] tabular-nums">
-          {formatValue(lastShown, m.col, { compact: Math.abs(last) >= 1e6 })}
+      <Pictured settings={settings}>
+        <div className="@container flex h-full flex-col justify-center gap-1.5 px-1">
+          <div className="truncate text-[min(34px,13cqw)] leading-none font-bold tracking-[-0.035em] tabular-nums">
+            {formatValue(lastShown, m.col, { compact: Math.abs(last) >= 1e6 })}
+          </div>
+          {delta}
+          {period ? <div className="text-xs text-muted-foreground">{period}</div> : null}
+          <GoalMeter value={last} settings={settings} col={m.col} className="mt-1" />
         </div>
-        {delta}
-        {period ? <div className="text-xs text-muted-foreground">{period}</div> : null}
-        <GoalMeter value={last} settings={settings} col={m.col} className="mt-1" />
-      </div>
+      </Pictured>
     )
   }
   // The number on the left, its curve on the right, the change beneath — a key-figure card.
   return (
-    <div className="@container flex h-full flex-col justify-center gap-1 px-1">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0 truncate text-2xl font-bold tracking-[-0.03em] tabular-nums @[16rem]:text-[32px]">
-          {formatValue(lastShown, m.col, { compact: Math.abs(last) >= 1e4 })}
+    <Pictured settings={settings}>
+      <div className="@container flex h-full flex-col justify-center gap-1 px-1">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0 truncate text-2xl font-bold tracking-[-0.03em] tabular-nums @[16rem]:text-[32px]">
+            {formatValue(lastShown, m.col, { compact: Math.abs(last) >= 1e4 })}
+          </div>
+          <Spark values={series} kind={kind} className={cn('h-10 w-2/5 max-w-40 shrink-0', tone)} />
         </div>
-        <Spark values={series} kind={kind} className={cn('h-10 w-2/5 max-w-40 shrink-0', tone)} />
+        {change !== null ? (
+          <div className="flex min-w-0 items-center gap-1 text-xs">
+            <span
+              className={cn(
+                'inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold',
+                change === 0
+                  ? 'bg-muted text-muted-foreground'
+                  : good
+                    ? 'bg-green-500/12 text-green-700 dark:text-green-400'
+                    : 'bg-red-500/12 text-red-700 dark:text-red-400',
+              )}
+            >
+              {change > 0 ? (
+                <ArrowUp className="size-3" />
+              ) : change < 0 ? (
+                <ArrowDown className="size-3" />
+              ) : (
+                <Minus className="size-3" />
+              )}
+              {new Intl.NumberFormat(intlLocale(), {
+                style: 'percent',
+                maximumFractionDigits: 1,
+              }).format(Math.abs(change))}
+            </span>
+            <span className="truncate text-muted-foreground">
+              {$t('vs {period}', { period: prevPeriod })}
+            </span>
+          </div>
+        ) : period ? (
+          <div className="text-xs text-muted-foreground">{period}</div>
+        ) : null}
+        <GoalMeter value={last} settings={settings} col={m.col} className="mt-1" />
       </div>
-      {change !== null ? (
-        <div className="flex min-w-0 items-center gap-1 text-xs">
-          <span
-            className={cn(
-              'inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold',
-              change === 0
-                ? 'bg-muted text-muted-foreground'
-                : good
-                  ? 'bg-green-500/12 text-green-700 dark:text-green-400'
-                  : 'bg-red-500/12 text-red-700 dark:text-red-400',
-            )}
-          >
-            {change > 0 ? (
-              <ArrowUp className="size-3" />
-            ) : change < 0 ? (
-              <ArrowDown className="size-3" />
-            ) : (
-              <Minus className="size-3" />
-            )}
-            {new Intl.NumberFormat(intlLocale(), {
-              style: 'percent',
-              maximumFractionDigits: 1,
-            }).format(Math.abs(change))}
-          </span>
-          <span className="truncate text-muted-foreground">
-            {$t('vs {period}', { period: prevPeriod })}
-          </span>
-        </div>
-      ) : period ? (
-        <div className="text-xs text-muted-foreground">{period}</div>
-      ) : null}
-      <GoalMeter value={last} settings={settings} col={m.col} className="mt-1" />
-    </div>
+    </Pictured>
   )
 }
 

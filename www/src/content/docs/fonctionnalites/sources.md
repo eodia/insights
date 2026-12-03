@@ -223,8 +223,11 @@ onglets :
 
 ### Les données
 
-Sous la table, **Colonnes** / **Données** bascule vers ses premières lignes (100, 1 000 ou
-10 000), lues comme une question : sous **votre** identité, vos filtres de lignes et vos masques
+Une table s’ouvre sur ses données : ses premières lignes au centre (100, 1 000 ou 10 000, à
+choisir en bas), et sa **Documentation** dans un volet à droite — description, entité,
+visibilité, puis ses colonnes ; un clic sur une colonne y ouvre ses détails, son format et ses
+valeurs. Le volet se redimensionne par son bord et se referme ; la page s’en souvient. Les
+lignes sont lues comme une question : sous **votre** identité, vos filtres de lignes et vos masques
 appliqués. La table s’y cherche, s’y filtre, s’y trie et s’exporte ; **Explorer dans une
 question** ouvre l’éditeur visuel sur elle.
 

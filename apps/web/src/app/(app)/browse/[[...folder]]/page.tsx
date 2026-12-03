@@ -21,6 +21,7 @@ import {
 import Link from 'next/link'
 import { use, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
+import { StatusBadge } from '@/components/app/dashboard/status'
 import { DashboardView, type Runner } from '@/components/app/dashboard/view'
 import { SaveDialog } from '@/components/app/dialogs'
 import { EmptyScene } from '@/components/app/empty-scene'
@@ -187,6 +188,7 @@ function Row({
             <Chip>{$t(VIZ_LABELS[item.viz as keyof typeof VIZ_LABELS] ?? item.viz)}</Chip>
           ) : null}
           {item.bookmarked ? <FavoriteBadge /> : null}
+          <StatusBadge status={item.status} compact />
           <span className="flex-1" />
           {item.updated_by ? (
             <Avatar name={item.updated_by.name} color={item.updated_by.color} size="sm" />
@@ -495,7 +497,10 @@ function Details({
           <ItemTile kind={item.kind} className="size-12" />
           <div className="min-w-0">
             <div className="truncate font-semibold">{item.name}</div>
-            <Chip className="mt-1">{$t(KIND_LABELS[item.kind])}</Chip>
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              <Chip>{$t(KIND_LABELS[item.kind])}</Chip>
+              <StatusBadge status={item.status} compact />
+            </div>
           </div>
         </div>
         <dl className="space-y-3 text-sm">

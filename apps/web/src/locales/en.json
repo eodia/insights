@@ -3178,5 +3178,11 @@
   "Aucune : valeurs saisies": "None: values typed in",
   "Valeurs proposées": "Values offered",
   "La liste du filtre montre les valeurs de cette colonne.": "The filter’s list shows this column’s values.",
-  "Aucune carte ne relie ce filtre à une colonne (une carte SQL le relie par variable) : choisissez celle où lire ses valeurs.": "No card ties this filter to a column (a SQL card ties it through a variable): choose the one to read its values from."
+  "Aucune carte ne relie ce filtre à une colonne (une carte SQL le relie par variable) : choisissez celle où lire ses valeurs.": "No card ties this filter to a column (a SQL card ties it through a variable): choose the one to read its values from.",
+  "Affiché en grand à côté du nombre.": "Shown large beside the number.",
+  "Seul": "Bare",
+  "Côté": "Side",
+  "Documentation": "Documentation",
+  "Fermer le volet": "Close the pane",
+  "Retour aux colonnes": "Back to columns"
 }

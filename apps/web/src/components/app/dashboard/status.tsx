@@ -39,9 +39,12 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name
 /** Beside a dashboard's name: where it stands, and — validated — who signed it. */
 export function StatusBadge({
   status,
+  compact = false,
   className,
 }: {
-  status: DashboardStatus | null
+  status: DashboardStatus | null | undefined
+  /** In a list: smaller, without the time. */
+  compact?: boolean
   className?: string
 }) {
   if (!status) return null
@@ -65,14 +68,15 @@ export function StatusBadge({
     <Hint label={detail}>
       <span
         className={cn(
-          'inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-medium ring-1 ring-inset',
+          'inline-flex shrink-0 items-center gap-1 rounded-full font-medium whitespace-nowrap ring-1 ring-inset',
+          compact ? 'h-5 px-1.5 text-[11px] [&>svg]:size-3' : 'h-6 px-2 text-xs [&>svg]:size-3.5',
           s.tone,
           className,
         )}
       >
-        <Icon className="size-3.5" />
+        <Icon />
         {label}
-        {status.at && status.value !== 'validated' ? (
+        {!compact && status.at && status.value !== 'validated' ? (
           <span className="font-normal opacity-70">· {formatAgo(status.at)}</span>
         ) : null}
       </span>
