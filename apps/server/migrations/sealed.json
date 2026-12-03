@@ -25,5 +25,8 @@
   },
   "0.8.3": {
     "0013_statut_tableau.sql": "2f4bda511220b045398370d5569e606ade7cdfef7578531551bf9d93c7e76823"
+  },
+  "0.8.5": {
+    "0014_grille_fixe.sql": "56044760d5b18ce6ecc5df8fe752492669cd5fdc1249df869cb1b72f469a082d"
   }
 }

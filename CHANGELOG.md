@@ -1,5 +1,28 @@
 # Journal des modifications
 
+## 0.8.5 — 3 décembre 2026
+
+### Nouveautés
+
+- Tableau croisé hiérarchique : plusieurs niveaux en lignes et en colonnes (région › rayon,
+  année › semestre), un sous-total par groupe, repli et dépli d'un clic ou en entier. Dans les
+  réglages, les niveaux se réordonnent par glisser-déposer, passent des lignes aux colonnes, et
+  chacun se trie et se filtre dans son groupe. Les sous-totaux se masquent.
+- Tableaux de bord : grille fixe en option dans les Réglages, les cartes ne se tassent plus et
+  la grille montre où les poser.
+- Piles de KPI : un titre, une disposition en colonne ou côte à côte, des KPI réordonnés dans la
+  pile ou sortis de celle-ci.
+- Pendant un glisser, une carte tenue un instant au-dessus ou au-dessous d'une autre lui fait de
+  la place.
+- Barre de progression : min et max réglables, objectif en curseur, couleurs conditionnelles et
+  fond de carte conditionnel.
+- Graphiques : valeurs affichées sur toutes les marques, au choix.
+
+### Corrections
+
+- Les Réglages d'un tableau de bord défilent quand ils sont longs.
+- La liste des mentions ne déborde plus dans les commentaires.
+
 ## 0.8.4 — 3 décembre 2026
 
 ### Nouveautés

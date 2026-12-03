@@ -136,4 +136,4 @@ See [Copilot](/insights/en/fonctionnalites/copilot/).
 | Variable | Default | Role |
 |---|---|---|
 | `ACME_EMAIL` | — | the contact address for Let’s Encrypt |
-| `IMAGE` | `eodia-insights:latest` | the image used for `server` and `web` (`eodia/insights:0.8.4` for the published image) |
+| `IMAGE` | `eodia-insights:latest` | the image used for `server` and `web` (`eodia/insights:0.8.5` for the published image) |
