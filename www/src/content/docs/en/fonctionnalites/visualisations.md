@@ -23,10 +23,18 @@ result; a type that doesn't suit it is dimmed, and its tooltip explains why.
 
 ### The pivot table
 
-One dimension down, one across, one or **several values** in the cells. With several values, as
-in Excel, each column splits in two or more: one sub-column per value, in the order they were
-picked, up to the totals. Sorting by total follows the first value; the heat map shades each
-value on its own scale.
+Dimensions down, others across, one or **several values** in the cells. Each side takes
+**several levels** — say region then department down, year then half across: each group carries
+its **subtotal** (on its row, or in a “2025 total” column), folds and unfolds with a click on its
+chevron, and the corner button folds or unfolds everything. In the settings, the **Data** section
+lists the dimensions by level: drag them to reorder the levels or to move them between rows and
+columns; each one's menu sorts and filters its values, and the sort applies within each group.
+With no dimension across, the table simply groups the rows. Subtotals can be hidden with their
+toggle.
+
+With several values, as in Excel, each column splits in two or more: one sub-column per value,
+in the order they were picked, up to the totals. Sorting by total follows the first value; the
+heat map shades each value on its own scale, between the innermost levels.
 
 ### Shares on several levels
 
@@ -70,6 +78,11 @@ rather than each month's value, and **Start the race on open**.
 - **Picto** of a number or a trend: an icon, an emoji or an image, **large beside the figure** —
   on a tinted tile, in a circle or bare, on the left or the right. Its colour is chosen in the
   same place; otherwise it is the figure's (colour zones included).
+- **Progress**: a bar between a **minimum** and a **maximum** (0 and the goal by default), the
+  **goal** shown by a marker on the bar, with its label. Its **colour zones**, like a number's or
+  a gauge's, colour the bar by its value and show faintly behind it.
+- **Card background**: under the colour zones of a number, a progress bar or a gauge, **Also
+  colour the card's background** tints the dashboard card with the zone's colour.
 - **Funnel as columns**: columns joined by bands showing each step's conversion.
 - **Bar fill**: solid, hatched or gradient — for one chart, or for all of them through the
   [theme](/insights/en/fonctionnalites/themes/), along with the bar radius.
@@ -152,8 +165,8 @@ red, in every chart), then the palette. "Other" stays gray.
   thin line, and only the end of the stack is rounded. **Total above stacks**.
 - Line **style**: straight, smooth or stepped; **points** depending on their number, always or
   never; **gradient area**.
-- **Values on marks**: all of them when there are few, otherwise only the extremes and the
-  latest.
+- **Values on marks**: none, auto — all of them when there are few, otherwise only the extremes
+  and the latest — or all, however many.
 - Two to four lines are **labeled at the end of their path**.
 - **Axes**: linear or logarithmic scale, minimum and maximum, labels horizontal, slanted or
   vertical, axes and grid shown or not.

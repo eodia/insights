@@ -2749,7 +2749,7 @@ function drawn(
     const hi = Math.max(...finite)
     const lo = Math.min(...finite)
     const lastIndex = values.length - 1 - [...values].reverse().findIndex((v) => v !== null)
-    const fewEnough = categories.length <= 16
+    const fewEnough = categories.length <= 16 || !!settings.values_all
     // A stacked line or area names each value inside its band — under its top edge — and is silent
     // where the band is too thin to hold it: their edges meet, their labels would pile up.
     const inBand = !!stack && display !== 'bar'
@@ -2765,7 +2765,8 @@ function drawn(
             formatter: (p: { value: unknown; dataIndex: number }) => {
               const v = (Array.isArray(p.value) ? p.value[1] : p.value) as number | null
               if (v === null || v === undefined) return ''
-              if (inBand && Math.abs(v) < fullHeight * 0.08) return ''
+              if (inBand && Math.abs(v) < fullHeight * (settings.values_all ? 0.04 : 0.08))
+                return ''
               const shown =
                 spot >= 0 && !settings.values
                   ? p.dataIndex === spot
@@ -2837,6 +2838,9 @@ function drawn(
       } as SeriesOption
     }
     const smooth = settings.line_style === 'smooth'
+    const pointsSeen =
+      settings.markers === 'always' || (settings.markers !== 'never' && categories.length <= 24)
+    const labelled = settings.values || spot >= 0
     return {
       type: 'line',
       name: s.name,
@@ -2845,9 +2849,11 @@ function drawn(
       smooth,
       step: settings.line_style === 'step' ? 'middle' : undefined,
       connectNulls: true,
-      showSymbol:
-        settings.markers === 'always' || (settings.markers !== 'never' && categories.length <= 24),
-      symbolSize: 7,
+      // A line's labels hang on its points, which ECharts thins out when dense: with values shown,
+      // every point is kept — unseen where points would not be drawn.
+      showSymbol: pointsSeen || !!labelled,
+      showAllSymbol: labelled ? true : 'auto',
+      symbolSize: pointsSeen ? 7 : 0,
       lineStyle: { width: 2, color },
       itemStyle: { color, borderColor: c.surface, borderWidth: 2 },
       areaStyle:
@@ -2870,7 +2876,9 @@ function drawn(
           : undefined,
       emphasis: { focus: 'series' },
       label: label(inBand ? 'bottom' : 'top'),
-      ...(inBand && !endLabels ? { labelLayout: { hideOverlap: true } } : {}),
+      ...(inBand && !endLabels && !settings.values_all
+        ? { labelLayout: { hideOverlap: true } }
+        : {}),
       // The highlighted point, ringed and labelled.
       ...(spot >= 0
         ? {

@@ -35,7 +35,7 @@
     "one": "« {label} » relié à {count} carte.",
     "other": "« {label} » relié à {count} cartes.",
     "where": [
-      "components/app/dashboard/view.tsx:1820"
+      "components/app/dashboard/view.tsx:1867"
     ]
   },
   "« {name} » est archivé": {
@@ -95,7 +95,7 @@
   },
   "(tout)": {
     "where": [
-      "components/app/dashboard/view.tsx:342"
+      "components/app/dashboard/view.tsx:348"
     ]
   },
   "(vide)": {
@@ -154,7 +154,7 @@
     "other": "{count} cartes",
     "where": [
       "components/app/dashboard/tabs.tsx:293",
-      "components/app/dashboard/view.tsx:1840"
+      "components/app/dashboard/view.tsx:1887"
     ]
   },
   "{count} cartes ajoutées : enregistrez le tableau de bord pour les garder.": {
@@ -175,7 +175,7 @@
     "one": "{count} carte d’un autre onglet : ouvrez-le pour la relier.",
     "other": "{count} cartes d’autres onglets : ouvrez-les pour les relier.",
     "where": [
-      "components/app/dashboard/view.tsx:1862"
+      "components/app/dashboard/view.tsx:1909"
     ]
   },
   "{count} cartes déplacées ou redimensionnées": {
@@ -205,7 +205,7 @@
     "where": [
       "components/app/admin/permission-matrix.tsx:291",
       "components/app/structure/table-editor.tsx:69",
-      "components/app/visualization.tsx:1720"
+      "components/app/visualization.tsx:1824"
     ]
   },
   "{count} colonnes affichées": {
@@ -219,7 +219,7 @@
     "one": "{count} colonne de plus n’est pas affichée : filtrez-les pour les voir.",
     "other": "{count} colonnes de plus ne sont pas affichées : filtrez-les pour les voir.",
     "where": [
-      "components/app/visualization.tsx:1956"
+      "components/app/visualization.tsx:2144"
     ]
   },
   "{count} commentaires": {
@@ -396,7 +396,7 @@
     "one": "{count} j",
     "other": "{count} j",
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:99"
+      "app/(app)/browse/[[...folder]]/page.tsx:100"
     ]
   },
   "{count} jours": {
@@ -420,7 +420,7 @@
     "one": "{count} ligne (tronqué)",
     "other": "{count} lignes (tronqué)",
     "where": [
-      "components/app/visualization.tsx:1756"
+      "components/app/visualization.tsx:1860"
     ]
   },
   "{count} membres": {
@@ -474,7 +474,7 @@
   },
   "{count} premières trouvées dans tout le résultat": {
     "where": [
-      "components/app/visualization.tsx:1412"
+      "components/app/visualization.tsx:1516"
     ]
   },
   "{count} prochaines années": {
@@ -605,7 +605,7 @@
   },
   "{count} sur {total}": {
     "where": [
-      "components/app/dashboard/view.tsx:1796",
+      "components/app/dashboard/view.tsx:1843",
       "components/app/question/notebook.tsx:646"
     ]
   },
@@ -627,7 +627,7 @@
   },
   "{count} trouvées dans tout le résultat": {
     "where": [
-      "components/app/visualization.tsx:1415"
+      "components/app/visualization.tsx:1519"
     ]
   },
   "{count} types changés": {
@@ -661,7 +661,7 @@
   },
   "{duration} ms": {
     "where": [
-      "components/app/visualization.tsx:1758"
+      "components/app/visualization.tsx:1862"
     ]
   },
   "{email} perd tout accès, ses sessions et ses jetons sont fermés, son dossier personnel est effacé. Cette action est définitive.": {
@@ -688,15 +688,8 @@
   "{kept} sur {all}": {
     "where": [
       "components/app/data/schemas-panel.tsx:217",
-      "components/app/pivot-axis.tsx:95",
-      "components/app/visualization.tsx:1416"
-    ]
-  },
-  "{kept} valeurs sur {count}": {
-    "one": "{kept} valeur sur {count}",
-    "other": "{kept} valeurs sur {count}",
-    "where": [
-      "components/app/pivot-axis.tsx:217"
+      "components/app/pivot-axis.tsx:105",
+      "components/app/visualization.tsx:1520"
     ]
   },
   "{min}–{max} car.": {
@@ -741,7 +734,7 @@
   },
   "{name} (copie)": {
     "where": [
-      "components/app/dashboard/view.tsx:2251"
+      "components/app/dashboard/view.tsx:2298"
     ]
   },
   "{name} (groupe)": {
@@ -791,7 +784,8 @@
   },
   "{share} de l’objectif": {
     "where": [
-      "components/app/visualization.tsx:515"
+      "components/app/visualization.tsx:527",
+      "components/app/visualization.tsx:1021"
     ]
   },
   "{share} des lignes": {
@@ -801,12 +795,12 @@
   },
   "{status} par {name}": {
     "where": [
-      "components/app/dashboard/status.tsx:62"
+      "components/app/dashboard/status.tsx:65"
     ]
   },
   "{status} par {name}, le {day}": {
     "where": [
-      "components/app/dashboard/status.tsx:57"
+      "components/app/dashboard/status.tsx:60"
     ]
   },
   "@ mentionne · Ctrl + Entrée envoie": {
@@ -861,7 +855,7 @@
   },
   "0,42 signifie 42 % ; désactivé : 42 signifie 42 %.": {
     "where": [
-      "components/app/question/viz-settings.tsx:792",
+      "components/app/question/viz-settings.tsx:814",
       "components/app/structure/format-editor.tsx:234"
     ]
   },
@@ -878,7 +872,7 @@
   },
   "1 heure": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:203"
+      "app/(app)/dashboard/[id]/page.tsx:259"
     ]
   },
   "1 min": {
@@ -903,7 +897,7 @@
   },
   "100 %": {
     "where": [
-      "components/app/question/viz-settings.tsx:1719"
+      "components/app/question/viz-settings.tsx:1749"
     ]
   },
   "12 derniers mois": {
@@ -934,7 +928,7 @@
   },
   "24 heures": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:204",
+      "app/(app)/dashboard/[id]/page.tsx:260",
       "components/app/performance.tsx:246"
     ]
   },
@@ -988,7 +982,7 @@
   },
   "5 minutes": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:202"
+      "app/(app)/dashboard/[id]/page.tsx:258"
     ]
   },
   "5 pièces jointes au plus par message.": {
@@ -1135,7 +1129,7 @@
   },
   "À quelle colonne relier « {label} » sur chaque carte qui l’a ?": {
     "where": [
-      "components/app/dashboard/view.tsx:1808"
+      "components/app/dashboard/view.tsx:1855"
     ]
   },
   "À qui": {
@@ -1197,12 +1191,12 @@
   },
   "Abonnements…": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:593"
+      "app/(app)/dashboard/[id]/page.tsx:649"
     ]
   },
   "Absente du PDF et des envois": {
     "where": [
-      "components/app/dashboard/view.tsx:1085"
+      "components/app/dashboard/view.tsx:1138"
     ]
   },
   "Accent": {
@@ -1213,7 +1207,7 @@
   "Accès": {
     "where": [
       "app/(app)/account/page.tsx:412",
-      "app/(app)/browse/[[...folder]]/page.tsx:527",
+      "app/(app)/browse/[[...folder]]/page.tsx:532",
       "components/app/question/editor.tsx:1154"
     ]
   },
@@ -1294,12 +1288,12 @@
   },
   "Actions de la carte": {
     "where": [
-      "components/app/dashboard/view.tsx:1115"
+      "components/app/dashboard/view.tsx:1168"
     ]
   },
   "Actions du dossier": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:292"
+      "app/(app)/browse/[[...folder]]/page.tsx:294"
     ]
   },
   "Active": {
@@ -1339,7 +1333,7 @@
   },
   "Actuelle": {
     "where": [
-      "components/app/dashboard/versions.tsx:247"
+      "components/app/dashboard/versions.tsx:249"
     ]
   },
   "administrateur": {
@@ -1407,29 +1401,29 @@
   },
   "Aérée": {
     "where": [
-      "components/app/question/viz-settings.tsx:2398"
+      "components/app/question/viz-settings.tsx:2495"
     ]
   },
   "Affichage": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:569"
+      "app/(app)/dashboard/[id]/page.tsx:625"
     ]
   },
   "Affichage des lignes": {
     "where": [
-      "components/app/question/viz-settings.tsx:2319",
-      "components/app/question/viz-settings.tsx:2327"
+      "components/app/question/viz-settings.tsx:2416",
+      "components/app/question/viz-settings.tsx:2424"
     ]
   },
   "Affiché en grand à côté du nombre.": {
     "where": [
-      "components/app/question/viz-settings.tsx:2820"
+      "components/app/question/viz-settings.tsx:2899"
     ]
   },
   "Affiché si": {
     "where": [
       "components/app/dashboard/tabs.tsx:410",
-      "components/app/dashboard/view.tsx:3613"
+      "components/app/dashboard/view.tsx:3839"
     ]
   },
   "Affiche un graphique dans la conversation (MCP Apps : Claude, ChatGPT, VS Code…), dessiné comme dans l’application, d’une question enregistrée ou d’une requête SQL. Un client sans MCP Apps reçoit le résultat en texte.": {
@@ -1439,7 +1433,7 @@
   },
   "Affichée si": {
     "where": [
-      "components/app/dashboard/view.tsx:1064"
+      "components/app/dashboard/view.tsx:1117"
     ]
   },
   "Afficher « {column} »": {
@@ -1454,23 +1448,23 @@
   },
   "Afficher l’onglet « {name} » si…": {
     "where": [
-      "components/app/dashboard/view.tsx:4319"
+      "components/app/dashboard/view.tsx:4560"
     ]
   },
   "Afficher la carte si…": {
     "where": [
-      "components/app/dashboard/view.tsx:4322"
+      "components/app/dashboard/view.tsx:4563"
     ]
   },
   "Afficher la légende": {
     "where": [
-      "components/app/question/viz-settings.tsx:2623"
+      "components/app/question/viz-settings.tsx:2702"
     ]
   },
   "Afficher ou masquer le détail": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:385",
-      "app/(app)/browse/[[...folder]]/page.tsx:390"
+      "app/(app)/browse/[[...folder]]/page.tsx:387",
+      "app/(app)/browse/[[...folder]]/page.tsx:392"
     ]
   },
   "Afficher ou masquer le menu": {
@@ -1490,7 +1484,7 @@
   },
   "Agrandir": {
     "where": [
-      "components/app/dashboard/view.tsx:1133"
+      "components/app/dashboard/view.tsx:1186"
     ]
   },
   "Agrégations": {
@@ -1500,12 +1494,12 @@
   },
   "Aire": {
     "where": [
-      "components/app/question/viz-settings.tsx:2152"
+      "components/app/question/viz-settings.tsx:2198"
     ]
   },
   "Aire en dégradé": {
     "where": [
-      "components/app/question/viz-settings.tsx:1776"
+      "components/app/question/viz-settings.tsx:1806"
     ]
   },
   "Aires": {
@@ -1530,7 +1524,7 @@
   },
   "Ajouté aux favoris.": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:616"
+      "app/(app)/dashboard/[id]/page.tsx:672"
     ]
   },
   "Ajoute une carte du chiffre d’affaires par mois": {
@@ -1552,7 +1546,7 @@
     "where": [
       "app/(app)/admin/workspace/page.tsx:209",
       "components/app/dashboard/tabs.tsx:422",
-      "components/app/dashboard/view.tsx:4357"
+      "components/app/dashboard/view.tsx:4598"
     ]
   },
   "Ajouter « {name} » à un tableau de bord": {
@@ -1563,7 +1557,7 @@
   },
   "Ajouter à l’onglet ouvert": {
     "where": [
-      "components/app/dashboard/view.tsx:4367"
+      "components/app/dashboard/view.tsx:4608"
     ]
   },
   "Ajouter à un tableau de bord": {
@@ -1579,19 +1573,19 @@
   },
   "Ajouter au tableau de bord": {
     "where": [
-      "components/app/dashboard/view.tsx:4353"
+      "components/app/dashboard/view.tsx:4594"
     ]
   },
   "Ajouter aux favoris": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:445",
-      "app/(app)/dashboard/[id]/page.tsx:457",
-      "app/(app)/dashboard/[id]/page.tsx:621"
+      "app/(app)/dashboard/[id]/page.tsx:501",
+      "app/(app)/dashboard/[id]/page.tsx:513",
+      "app/(app)/dashboard/[id]/page.tsx:677"
     ]
   },
   "Ajouter des cartes": {
     "where": [
-      "components/app/dashboard/view.tsx:4232"
+      "components/app/dashboard/view.tsx:4470"
     ]
   },
   "Ajouter des destinataires": {
@@ -1611,7 +1605,7 @@
   },
   "Ajouter ici": {
     "where": [
-      "components/app/dashboard/view.tsx:3604"
+      "components/app/dashboard/view.tsx:3830"
     ]
   },
   "Ajouter le filtre": {
@@ -1626,13 +1620,28 @@
   },
   "Ajouter un favori": {
     "where": [
-      "components/app/home/widgets.tsx:218",
-      "components/app/home/widgets.tsx:249"
+      "components/app/home/widgets.tsx:224",
+      "components/app/home/widgets.tsx:255"
     ]
   },
   "Ajouter un filtre": {
     "where": [
-      "components/app/dashboard/view.tsx:3802"
+      "components/app/dashboard/view.tsx:4040"
+    ]
+  },
+  "Ajouter un niveau de colonnes": {
+    "where": [
+      "components/app/pivot-axis.tsx:380"
+    ]
+  },
+  "Ajouter un niveau de lignes": {
+    "where": [
+      "components/app/pivot-axis.tsx:379"
+    ]
+  },
+  "Ajouter un titre": {
+    "where": [
+      "components/app/dashboard/view.tsx:1082"
     ]
   },
   "Ajouter une condition": {
@@ -1643,12 +1652,17 @@
   "Ajouter une couleur": {
     "where": [
       "app/(app)/admin/themes/page.tsx:597",
-      "components/app/question/viz-settings.tsx:983"
+      "components/app/question/viz-settings.tsx:1005"
+    ]
+  },
+  "Ajouter une mesure": {
+    "where": [
+      "components/app/pivot-axis.tsx:381"
     ]
   },
   "Ajouter une période": {
     "where": [
-      "components/app/question/viz-settings.tsx:1269"
+      "components/app/question/viz-settings.tsx:1291"
     ]
   },
   "Ajouter une personne": {
@@ -1678,8 +1692,8 @@
   },
   "Ajouter une question": {
     "where": [
-      "components/app/dashboard/view.tsx:1637",
-      "components/app/dashboard/view.tsx:4236"
+      "components/app/dashboard/view.tsx:1684",
+      "components/app/dashboard/view.tsx:4474"
     ]
   },
   "Ajouter une règle de lignes": {
@@ -1700,18 +1714,18 @@
   },
   "Ajouter une zone": {
     "where": [
-      "components/app/question/viz-settings.tsx:2939"
+      "components/app/question/viz-settings.tsx:3019"
     ]
   },
   "Ajoutez d’abord un filtre au tableau de bord.": {
     "where": [
-      "components/app/dashboard/view.tsx:1421",
-      "components/app/dashboard/view.tsx:4410"
+      "components/app/dashboard/view.tsx:1474",
+      "components/app/dashboard/view.tsx:4651"
     ]
   },
   "Ajoutez d’abord un filtre de catégorie.": {
     "where": [
-      "components/app/dashboard/view.tsx:4430"
+      "components/app/dashboard/view.tsx:4671"
     ]
   },
   "Ajoutez-y des personnes, puis donnez-lui des droits dans « Permissions ».": {
@@ -1721,7 +1735,7 @@
   },
   "Ajoutez-y des questions : chacune devient une carte, que vous placez et redimensionnez sur la grille.": {
     "where": [
-      "components/app/dashboard/view.tsx:4225"
+      "components/app/dashboard/view.tsx:4463"
     ]
   },
   "Alerte": {
@@ -1741,7 +1755,7 @@
   },
   "Alerte déclenchée": {
     "where": [
-      "components/app/home/widgets.tsx:328"
+      "components/app/home/widgets.tsx:334"
     ]
   },
   "Alerte modifiée.": {
@@ -1766,7 +1780,7 @@
   },
   "Alertes…": {
     "where": [
-      "components/app/dashboard/view.tsx:1209",
+      "components/app/dashboard/view.tsx:1262",
       "components/app/question/editor.tsx:778"
     ]
   },
@@ -1784,7 +1798,7 @@
     "where": [
       "components/app/dashboard/cards.tsx:268",
       "components/app/dashboard/cards.tsx:272",
-      "components/app/question/viz-settings.tsx:2645"
+      "components/app/question/viz-settings.tsx:2724"
     ]
   },
   "Alignement de « {column} » : {align}": {
@@ -1794,7 +1808,7 @@
   },
   "Alignement de la légende": {
     "where": [
-      "components/app/question/viz-settings.tsx:2662"
+      "components/app/question/viz-settings.tsx:2741"
     ]
   },
   "Aller à": {
@@ -1847,7 +1861,7 @@
   "Ancien membre": {
     "where": [
       "components/app/dashboard/comments.tsx:98",
-      "components/app/dashboard/versions.tsx:243"
+      "components/app/dashboard/versions.tsx:245"
     ]
   },
   "Ancienneté en années": {
@@ -1857,8 +1871,8 @@
   },
   "Anneau": {
     "where": [
-      "components/app/question/viz-settings.tsx:2023",
-      "components/app/question/viz-settings.tsx:2740"
+      "components/app/question/viz-settings.tsx:2069",
+      "components/app/question/viz-settings.tsx:2819"
     ]
   },
   "Anneau 2": {
@@ -1897,7 +1911,7 @@
   },
   "Annotation ajoutée.": {
     "where": [
-      "components/app/dashboard/view.tsx:4309"
+      "components/app/dashboard/view.tsx:4550"
     ]
   },
   "Annotations du graphique": {
@@ -1912,7 +1926,7 @@
   },
   "Annoter ce point…": {
     "where": [
-      "components/app/dashboard/view.tsx:4658"
+      "components/app/dashboard/view.tsx:4899"
     ]
   },
   "Annoter le graphique": {
@@ -1940,7 +1954,7 @@
   },
   "Annuler la dernière modification": {
     "where": [
-      "components/app/dashboard/view.tsx:4583"
+      "components/app/dashboard/view.tsx:4824"
     ]
   },
   "Annuler la sélection": {
@@ -1969,7 +1983,7 @@
   },
   "Aperçu : {value}": {
     "where": [
-      "components/app/question/viz-settings.tsx:831"
+      "components/app/question/viz-settings.tsx:853"
     ]
   },
   "Aperçu : un tableau de bord dans ce thème": {
@@ -2055,7 +2069,7 @@
   },
   "Arc": {
     "where": [
-      "components/app/question/viz-settings.tsx:2732"
+      "components/app/question/viz-settings.tsx:2811"
     ]
   },
   "Archivé": {
@@ -2141,7 +2155,7 @@
   },
   "Au": {
     "where": [
-      "components/app/question/viz-settings.tsx:1219"
+      "components/app/question/viz-settings.tsx:1241"
     ]
   },
   "Au calme — vérifiée {when}": {
@@ -2151,7 +2165,7 @@
   },
   "Au centre": {
     "where": [
-      "components/app/question/viz-settings.tsx:2658"
+      "components/app/question/viz-settings.tsx:2737"
     ]
   },
   "Au clic sur un point": {
@@ -2161,12 +2175,12 @@
   },
   "Au clic sur un point…": {
     "where": [
-      "components/app/dashboard/view.tsx:1235"
+      "components/app/dashboard/view.tsx:1288"
     ]
   },
   "Au milieu": {
     "where": [
-      "components/app/question/viz-settings.tsx:2653"
+      "components/app/question/viz-settings.tsx:2732"
     ]
   },
   "au moins": {
@@ -2201,14 +2215,14 @@
   },
   "au-delà": {
     "where": [
-      "components/app/question/viz-settings.tsx:2912"
+      "components/app/question/viz-settings.tsx:2992"
     ]
   },
   "Aucun": {
     "where": [
       "app/(app)/admin/settings/page.tsx:542",
       "components/app/admin/common.tsx:92",
-      "components/app/dashboard/status.tsx:100"
+      "components/app/dashboard/status.tsx:104"
     ]
   },
   "Aucun abonnement": {
@@ -2244,7 +2258,7 @@
   },
   "Aucun changement visible": {
     "where": [
-      "components/app/dashboard/versions.tsx:134"
+      "components/app/dashboard/versions.tsx:136"
     ]
   },
   "Aucun commentaire. Expliquez un chiffre, une baisse, une anomalie : tous ceux qui ouvrent le tableau le liront.": {
@@ -2269,7 +2283,7 @@
   },
   "Aucun filtre du tableau n’est relié à « {col} ».": {
     "where": [
-      "components/app/dashboard/view.tsx:2929"
+      "components/app/dashboard/view.tsx:2976"
     ]
   },
   "Aucun groupe": {
@@ -2318,7 +2332,7 @@
     "where": [
       "components/app/dashboard-picker.tsx:283",
       "components/app/palette.tsx:72",
-      "components/app/visualization.tsx:343"
+      "components/app/visualization.tsx:355"
     ]
   },
   "Aucun schéma": {
@@ -2391,12 +2405,12 @@
   },
   "Aucune : tout est affiché": {
     "where": [
-      "components/app/dashboard/view.tsx:1876"
+      "components/app/dashboard/view.tsx:1923"
     ]
   },
   "Aucune : valeurs saisies": {
     "where": [
-      "components/app/dashboard/view.tsx:1941"
+      "components/app/dashboard/view.tsx:1988"
     ]
   },
   "Aucune alerte": {
@@ -2411,7 +2425,7 @@
   },
   "Aucune carte dans cet onglet.": {
     "where": [
-      "components/app/dashboard/view.tsx:3591"
+      "components/app/dashboard/view.tsx:3817"
     ]
   },
   "Aucune carte de question dans ce tableau.": {
@@ -2421,7 +2435,7 @@
   },
   "Aucune carte ne relie ce filtre à une colonne (une carte SQL le relie par variable) : choisissez celle où lire ses valeurs.": {
     "where": [
-      "components/app/dashboard/view.tsx:1975"
+      "components/app/dashboard/view.tsx:2022"
     ]
   },
   "Aucune cible": {
@@ -2447,7 +2461,7 @@
   },
   "Aucune colonne commune : choisissez-la sur chaque carte, ci-dessous.": {
     "where": [
-      "components/app/dashboard/view.tsx:1859"
+      "components/app/dashboard/view.tsx:1906"
     ]
   },
   "Aucune colonne de catégories à décomposer dans cette table.": {
@@ -2463,7 +2477,7 @@
   },
   "Aucune comparaison": {
     "where": [
-      "components/app/question/viz-settings.tsx:1816"
+      "components/app/question/viz-settings.tsx:1862"
     ]
   },
   "Aucune conversation ne correspond.": {
@@ -2514,7 +2528,7 @@
   },
   "Aucune ligne ne correspond à la recherche ou aux filtres.": {
     "where": [
-      "components/app/visualization.tsx:1675"
+      "components/app/visualization.tsx:1779"
     ]
   },
   "Aucune méthode": {
@@ -2565,7 +2579,7 @@
   },
   "Aucune source connectée.": {
     "where": [
-      "components/app/home/widgets.tsx:504"
+      "components/app/home/widgets.tsx:511"
     ]
   },
   "Aucune source de données connectée.": {
@@ -2591,8 +2605,8 @@
   },
   "Aucune table accessible pour l’instant.": {
     "where": [
-      "components/app/home/sections.tsx:314",
-      "components/app/home/widgets.tsx:474"
+      "components/app/home/sections.tsx:319",
+      "components/app/home/widgets.tsx:481"
     ]
   },
   "Aucune table avec une date et une mesure à suivre pour l’instant.": {
@@ -2609,7 +2623,7 @@
   "Aucune valeur": {
     "where": [
       "components/app/dashboard/value-list.tsx:456",
-      "components/app/pivot-axis.tsx:137"
+      "components/app/pivot-axis.tsx:147"
     ]
   },
   "Aucune valeur (Suppr)": {
@@ -2624,7 +2638,7 @@
   },
   "Aucune valeur retenue : le filtre écarte tout.": {
     "where": [
-      "components/app/visualization.tsx:1915"
+      "components/app/visualization.tsx:2114"
     ]
   },
   "Aucune vue dans les schémas de cette source.": {
@@ -2645,7 +2659,7 @@
   },
   "Aujourd'hui": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:87",
+      "app/(app)/browse/[[...folder]]/page.tsx:88",
       "lib/periods.ts:35"
     ]
   },
@@ -2685,16 +2699,16 @@
   },
   "auto": {
     "where": [
-      "components/app/question/viz-settings.tsx:1891",
-      "components/app/question/viz-settings.tsx:1900",
-      "components/app/question/viz-settings.tsx:2771"
+      "components/app/question/viz-settings.tsx:1937",
+      "components/app/question/viz-settings.tsx:1946",
+      "components/app/question/viz-settings.tsx:2850"
     ]
   },
   "Auto": {
     "where": [
       "components/app/login-stage.tsx:741",
-      "components/app/question/viz-settings.tsx:776",
-      "components/app/question/viz-settings.tsx:1607"
+      "components/app/question/viz-settings.tsx:798",
+      "components/app/question/viz-settings.tsx:1637"
     ]
   },
   "Automatique": {
@@ -2738,7 +2752,7 @@
     "where": [
       "components/app/dashboard/card-style.tsx:219",
       "components/app/dashboard/cards.tsx:119",
-      "components/app/question/viz-settings.tsx:1061"
+      "components/app/question/viz-settings.tsx:1083"
     ]
   },
   "Autres": {
@@ -2849,26 +2863,26 @@
   },
   "Axe du temps continu": {
     "where": [
-      "components/app/question/viz-settings.tsx:1858"
+      "components/app/question/viz-settings.tsx:1904"
     ]
   },
   "Axe horizontal": {
     "where": [
       "components/app/question/data-roles.tsx:42",
       "components/app/question/data-roles.tsx:43",
-      "components/app/question/viz-settings.tsx:1919"
+      "components/app/question/viz-settings.tsx:1965"
     ]
   },
   "Axe vertical": {
     "where": [
       "components/app/question/data-roles.tsx:42",
       "components/app/question/data-roles.tsx:43",
-      "components/app/question/viz-settings.tsx:1924"
+      "components/app/question/viz-settings.tsx:1970"
     ]
   },
   "Axes": {
     "where": [
-      "components/app/question/viz-settings.tsx:1840"
+      "components/app/question/viz-settings.tsx:1886"
     ]
   },
   "Baisse due à la grève du 12… — @ pour mentionner quelqu’un": {
@@ -2891,26 +2905,31 @@
       "components/app/dashboard/cards.tsx:319"
     ]
   },
+  "Barre de progression": {
+    "where": [
+      "components/app/question/viz-settings.tsx:2342"
+    ]
+  },
   "Barre de recherche, filtres et export": {
     "where": [
-      "components/app/question/viz-settings.tsx:2362"
+      "components/app/question/viz-settings.tsx:2459"
     ]
   },
   "Barres": {
     "where": [
-      "components/app/question/viz-settings.tsx:2154",
+      "components/app/question/viz-settings.tsx:2200",
       "lib/viz.ts:290"
     ]
   },
   "Barres affichées": {
     "where": [
-      "components/app/question/viz-settings.tsx:1445",
-      "components/app/question/viz-settings.tsx:1454"
+      "components/app/question/viz-settings.tsx:1475",
+      "components/app/question/viz-settings.tsx:1484"
     ]
   },
   "Barres dans les cellules": {
     "where": [
-      "components/app/question/viz-settings.tsx:2404"
+      "components/app/question/viz-settings.tsx:2501"
     ]
   },
   "Barres horizontales": {
@@ -2920,7 +2939,7 @@
   },
   "Barres polaires": {
     "where": [
-      "components/app/question/viz-settings.tsx:1950",
+      "components/app/question/viz-settings.tsx:1996",
       "lib/viz.ts:300"
     ]
   },
@@ -2954,7 +2973,7 @@
   },
   "Blocs": {
     "where": [
-      "components/app/dashboard/view.tsx:4539"
+      "components/app/dashboard/view.tsx:4780"
     ]
   },
   "Bon à savoir": {
@@ -3005,7 +3024,7 @@
   },
   "Borne de la zone": {
     "where": [
-      "components/app/question/viz-settings.tsx:2894"
+      "components/app/question/viz-settings.tsx:2974"
     ]
   },
   "Boutique, Entrepôt…": {
@@ -3025,7 +3044,7 @@
   },
   "Boutons": {
     "where": [
-      "components/app/dashboard/view.tsx:4415"
+      "components/app/dashboard/view.tsx:4656"
     ]
   },
   "Boutons de sélection": {
@@ -3061,7 +3080,7 @@
   "Bulles": {
     "where": [
       "components/app/question/data-roles.tsx:38",
-      "components/app/question/viz-settings.tsx:2240",
+      "components/app/question/viz-settings.tsx:2286",
       "lib/viz.ts:297"
     ]
   },
@@ -3072,7 +3091,7 @@
   },
   "Cache": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:206",
+      "app/(app)/dashboard/[id]/page.tsx:262",
       "app/(app)/history/page.tsx:119"
     ]
   },
@@ -3131,13 +3150,13 @@
   },
   "Calendrier": {
     "where": [
-      "components/app/question/viz-settings.tsx:1992",
+      "components/app/question/viz-settings.tsx:2038",
       "lib/viz.ts:306"
     ]
   },
   "Camembert": {
     "where": [
-      "components/app/question/viz-settings.tsx:2021",
+      "components/app/question/viz-settings.tsx:2067",
       "lib/viz.ts:295"
     ]
   },
@@ -3164,44 +3183,44 @@
   },
   "Carré": {
     "where": [
-      "components/app/question/viz-settings.tsx:2672"
+      "components/app/question/viz-settings.tsx:2751"
     ]
   },
   "Carte": {
     "where": [
       "app/(app)/history/page.tsx:37",
-      "components/app/dashboard/view.tsx:1125",
-      "components/app/dashboard/view.tsx:4623"
+      "components/app/dashboard/view.tsx:1178",
+      "components/app/dashboard/view.tsx:4864"
     ]
   },
   "Carte copiée en image : collez-la où vous voulez.": {
     "where": [
-      "components/app/dashboard/view.tsx:689"
+      "components/app/dashboard/view.tsx:697"
     ]
   },
   "Carte de chaleur": {
     "where": [
-      "components/app/question/viz-settings.tsx:2474"
+      "components/app/question/viz-settings.tsx:2554"
     ]
   },
   "Carte déplacée dans « {name} ».": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:538"
+      "app/(app)/dashboard/[id]/page.tsx:594"
     ]
   },
   "Carte déplacée.": {
     "where": [
-      "components/app/dashboard/view.tsx:3187"
+      "components/app/dashboard/view.tsx:3234"
     ]
   },
   "Carte sans question.": {
     "where": [
-      "components/app/dashboard/view.tsx:3050"
+      "components/app/dashboard/view.tsx:3097"
     ]
   },
   "Carte sans titre": {
     "where": [
-      "components/app/dashboard/view.tsx:1581"
+      "components/app/dashboard/view.tsx:1628"
     ]
   },
   "Carte||type de graphique : une carte géographique": {
@@ -3226,7 +3245,7 @@
   },
   "Cases colorées": {
     "where": [
-      "components/app/question/viz-settings.tsx:2006"
+      "components/app/question/viz-settings.tsx:2052"
     ]
   },
   "Casse des titres": {
@@ -3302,7 +3321,7 @@
   },
   "Ce dossier est vide.": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:823"
+      "app/(app)/browse/[[...folder]]/page.tsx:828"
     ]
   },
   "Ce fichier n’est pas une image.": {
@@ -3317,7 +3336,7 @@
   },
   "Ce mois-ci": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:90",
+      "app/(app)/browse/[[...folder]]/page.tsx:91",
       "lib/periods.ts:54"
     ]
   },
@@ -3348,7 +3367,7 @@
   },
   "Ce que lit la personne dans la barre des filtres.": {
     "where": [
-      "components/app/dashboard/view.tsx:1765"
+      "components/app/dashboard/view.tsx:1812"
     ]
   },
   "Ce que montre l’image": {
@@ -3388,12 +3407,12 @@
   },
   "Ce résultat ne se prête pas à cette visualisation : il faut au moins une dimension et une mesure.": {
     "where": [
-      "components/app/visualization.tsx:380"
+      "components/app/visualization.tsx:392"
     ]
   },
   "Ce tableau de bord est vide.": {
     "where": [
-      "components/app/dashboard/view.tsx:4222"
+      "components/app/dashboard/view.tsx:4460"
     ]
   },
   "Ce texte n’est pas du JSON valide.": {
@@ -3403,7 +3422,7 @@
   },
   "Ce texte n’est pas du JSON.": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:708"
+      "app/(app)/dashboard/[id]/page.tsx:764"
     ]
   },
   "ce trimestre": {
@@ -3430,18 +3449,18 @@
   },
   "Celle de l'instance": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:200"
+      "app/(app)/dashboard/[id]/page.tsx:256"
     ]
   },
   "Celle du thème": {
     "where": [
       "components/app/dashboard/cards.tsx:289",
-      "components/app/question/viz-settings.tsx:3045"
+      "components/app/question/viz-settings.tsx:3132"
     ]
   },
   "Celles de la colonne des cartes": {
     "where": [
-      "components/app/dashboard/view.tsx:1941"
+      "components/app/dashboard/view.tsx:1988"
     ]
   },
   "Celui de la source (Europe/Paris…)": {
@@ -3451,7 +3470,7 @@
   },
   "Celui du graphique": {
     "where": [
-      "components/app/question/viz-settings.tsx:2670"
+      "components/app/question/viz-settings.tsx:2749"
     ]
   },
   "celui-ci": {
@@ -3468,7 +3487,7 @@
   },
   "Centré, à la largeur d’une page à l’italienne : il se lit comme il s’imprime": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:142"
+      "app/(app)/dashboard/[id]/page.tsx:144"
     ]
   },
   "Cet écran a rencontré un problème": {
@@ -3520,7 +3539,7 @@
   },
   "Cette semaine": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:89",
+      "app/(app)/browse/[[...folder]]/page.tsx:90",
       "lib/periods.ts:45"
     ]
   },
@@ -3577,7 +3596,7 @@
   },
   "Changer la couleur": {
     "where": [
-      "components/app/question/viz-settings.tsx:1032"
+      "components/app/question/viz-settings.tsx:1054"
     ]
   },
   "Changer le mot de passe": {
@@ -3587,7 +3606,7 @@
   },
   "Changer le picto et la couleur": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:278"
+      "app/(app)/browse/[[...folder]]/page.tsx:280"
     ]
   },
   "Changer le pictogramme et la couleur": {
@@ -3605,14 +3624,19 @@
       "app/(app)/admin/audit/page.tsx:100"
     ]
   },
+  "Chaque carte reste où on la pose ; une carte masquée laisse sa place": {
+    "where": [
+      "app/(app)/dashboard/[id]/page.tsx:188"
+    ]
+  },
   "Chaque case teintée selon la valeur, avec sa légende": {
     "where": [
-      "components/app/question/viz-settings.tsx:2008"
+      "components/app/question/viz-settings.tsx:2054"
     ]
   },
   "Chaque enregistrement est gardé : qui a changé quoi, et quand. Une version restaurée devient la plus récente — rien ne se perd.": {
     "where": [
-      "components/app/dashboard/versions.tsx:194"
+      "components/app/dashboard/versions.tsx:196"
     ]
   },
   "Chaque espace a ses sources, ses dossiers, ses groupes et ses droits ; une personne peut appartenir à plusieurs. Les administrateurs de l’instance les voient tous.": {
@@ -3645,18 +3669,18 @@
   },
   "Chaque jour, dessiner": {
     "where": [
-      "components/app/question/viz-settings.tsx:1993",
-      "components/app/question/viz-settings.tsx:2011"
+      "components/app/question/viz-settings.tsx:2039",
+      "components/app/question/viz-settings.tsx:2057"
     ]
   },
   "Chaque mesure gagne sa valeur sur la période précédente, de même durée — il faut un filtre de dates, de la question ou du tableau de bord. Questions construites avec l’éditeur visuel.": {
     "where": [
-      "components/app/question/viz-settings.tsx:1827"
+      "components/app/question/viz-settings.tsx:1873"
     ]
   },
   "Chaque mesure gagne sa valeur un an plus tôt, en pointillés. Questions construites avec l’éditeur visuel.": {
     "where": [
-      "components/app/question/viz-settings.tsx:1830"
+      "components/app/question/viz-settings.tsx:1876"
     ]
   },
   "Chaque mois": {
@@ -3666,7 +3690,7 @@
   },
   "Chaque période s’ajoute aux précédentes : un total qui grandit.": {
     "where": [
-      "components/app/question/viz-settings.tsx:1479"
+      "components/app/question/viz-settings.tsx:1509"
     ]
   },
   "Chaque personne de l’instance en fait partie": {
@@ -3735,7 +3759,7 @@
   },
   "Chercher dans": {
     "where": [
-      "components/app/visualization.tsx:1390"
+      "components/app/visualization.tsx:1494"
     ]
   },
   "Chercher parmi {n} pictos…": {
@@ -3820,17 +3844,17 @@
   "Chiffres clés": {
     "where": [
       "components/app/home/exploration.tsx:147",
-      "components/app/question/viz-settings.tsx:549"
+      "components/app/question/viz-settings.tsx:571"
     ]
   },
   "Choisi ici pour cette visualisation, il passe avant celui de la colonne.": {
     "where": [
-      "components/app/question/viz-settings.tsx:2595"
+      "components/app/question/viz-settings.tsx:2674"
     ]
   },
   "Choisie selon la série : la saison si elle en couvre deux, sinon une tendance lissée": {
     "where": [
-      "components/app/question/viz-settings.tsx:1609"
+      "components/app/question/viz-settings.tsx:1639"
     ]
   },
   "Choisir et renommer": {
@@ -3842,7 +3866,7 @@
     "where": [
       "components/app/dashboard/conditions.tsx:296",
       "components/app/dashboard/conditions.tsx:443",
-      "components/app/dashboard/view.tsx:1412"
+      "components/app/dashboard/view.tsx:1465"
     ]
   },
   "Choisir un nouveau mot de passe": {
@@ -3892,7 +3916,7 @@
   },
   "Choisissez le filtre que ce volet montre.": {
     "where": [
-      "components/app/dashboard/view.tsx:1420"
+      "components/app/dashboard/view.tsx:1473"
     ]
   },
   "Choisissez le filtre que ces boutons règlent.": {
@@ -3912,7 +3936,7 @@
   },
   "Choisissez un dossier.": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:823"
+      "app/(app)/browse/[[...folder]]/page.tsx:828"
     ]
   },
   "Choisissez un groupe pour régler ses droits.": {
@@ -3927,7 +3951,7 @@
   },
   "Choisissez une valeur dans le filtre, en haut, puis gardez-la ici.": {
     "where": [
-      "components/app/dashboard/view.tsx:1899"
+      "components/app/dashboard/view.tsx:1946"
     ]
   },
   "Cible": {
@@ -4076,7 +4100,7 @@
   },
   "Coller un JSON…": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:656"
+      "app/(app)/dashboard/[id]/page.tsx:712"
     ]
   },
   "Coller une configuration": {
@@ -4087,13 +4111,13 @@
   },
   "Collez un tableau de bord copié avec « Copier en JSON » : il est créé à côté de celui-ci, dans le même dossier.": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:684"
+      "app/(app)/dashboard/[id]/page.tsx:740"
     ]
   },
   "Colonne": {
     "where": [
       "components/app/admin/row-rule-editor.tsx:315",
-      "components/app/dashboard/view.tsx:587",
+      "components/app/dashboard/view.tsx:595",
       "components/app/delivery/alerts.tsx:512"
     ]
   },
@@ -4142,7 +4166,7 @@
   },
   "Colonne où chercher": {
     "where": [
-      "components/app/visualization.tsx:1383"
+      "components/app/visualization.tsx:1487"
     ]
   },
   "colonne SQL": {
@@ -4157,11 +4181,6 @@
       "components/app/data/source-settings.tsx:291"
     ]
   },
-  "Colonnes : {column}": {
-    "where": [
-      "components/app/question/viz-settings.tsx:2457"
-    ]
-  },
   "Colonnes personnalisées": {
     "where": [
       "lib/builder.ts:125"
@@ -4172,20 +4191,30 @@
       "components/app/structure/column-list.tsx:233"
     ]
   },
+  "Colorer aussi le fond de la carte": {
+    "where": [
+      "components/app/question/viz-settings.tsx:3053"
+    ]
+  },
   "Colorer le texte": {
     "where": [
       "components/app/question/conditional-formats.tsx:216",
       "components/app/question/conditional-formats.tsx:224"
     ]
   },
+  "Colorez la barre selon la valeur : rouge sous un seuil, vert au-delà…": {
+    "where": [
+      "components/app/question/viz-settings.tsx:2397"
+    ]
+  },
   "Colorez la jauge selon la valeur : rouge sous un seuil, vert au-delà…": {
     "where": [
-      "components/app/question/viz-settings.tsx:2795"
+      "components/app/question/viz-settings.tsx:2874"
     ]
   },
   "Colorez le nombre selon sa valeur : rouge sous un seuil, vert au-delà…": {
     "where": [
-      "components/app/question/viz-settings.tsx:2139"
+      "components/app/question/viz-settings.tsx:2185"
     ]
   },
   "Combinaison des conditions": {
@@ -4265,7 +4294,7 @@
   },
   "Compacte": {
     "where": [
-      "components/app/question/viz-settings.tsx:2396"
+      "components/app/question/viz-settings.tsx:2493"
     ]
   },
   "Comparaison": {
@@ -4286,9 +4315,9 @@
   },
   "Comparer": {
     "where": [
-      "components/app/question/viz-settings.tsx:554",
-      "components/app/question/viz-settings.tsx:1809",
-      "components/app/question/viz-settings.tsx:1820"
+      "components/app/question/viz-settings.tsx:576",
+      "components/app/question/viz-settings.tsx:1855",
+      "components/app/question/viz-settings.tsx:1866"
     ]
   },
   "Complète": {
@@ -4326,7 +4355,7 @@
   },
   "Compteur": {
     "where": [
-      "components/app/question/viz-settings.tsx:2735"
+      "components/app/question/viz-settings.tsx:2814"
     ]
   },
   "Conclusion rédigée par l’IA à partir des chiffres ci-dessous.": {
@@ -4357,12 +4386,12 @@
   },
   "Condition d’affichage…": {
     "where": [
-      "components/app/dashboard/view.tsx:1240"
+      "components/app/dashboard/view.tsx:1293"
     ]
   },
   "Conditionnelle": {
     "where": [
-      "components/app/dashboard/view.tsx:1080"
+      "components/app/dashboard/view.tsx:1133"
     ]
   },
   "Conditions": {
@@ -4415,8 +4444,8 @@
   },
   "Connectée": {
     "where": [
-      "components/app/home/sections.tsx:374",
-      "components/app/home/widgets.tsx:530"
+      "components/app/home/sections.tsx:379",
+      "components/app/home/widgets.tsx:537"
     ]
   },
   "Connecter {engine}": {
@@ -4449,7 +4478,7 @@
   },
   "Connectez une source, ou demandez à un administrateur de vous ouvrir ses tables.": {
     "where": [
-      "components/app/home/sections.tsx:317"
+      "components/app/home/sections.tsx:322"
     ]
   },
   "Connexion": {
@@ -4492,12 +4521,12 @@
   },
   "Conseillé": {
     "where": [
-      "components/app/question/viz-settings.tsx:649"
+      "components/app/question/viz-settings.tsx:671"
     ]
   },
   "Conseillé pour ce résultat": {
     "where": [
-      "components/app/question/viz-settings.tsx:662"
+      "components/app/question/viz-settings.tsx:684"
     ]
   },
   "Conseils de l’IA": {
@@ -4517,7 +4546,7 @@
   },
   "Consultés récemment": {
     "where": [
-      "components/app/home/sections.tsx:200",
+      "components/app/home/sections.tsx:204",
       "lib/home.ts:42"
     ]
   },
@@ -4589,12 +4618,12 @@
   },
   "Copier en image": {
     "where": [
-      "components/app/dashboard/view.tsx:1143"
+      "components/app/dashboard/view.tsx:1196"
     ]
   },
   "Copier en JSON": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:653",
+      "app/(app)/dashboard/[id]/page.tsx:709",
       "components/app/data/source-form.tsx:640"
     ]
   },
@@ -4606,7 +4635,7 @@
   "Copier la ligne": {
     "where": [
       "components/app/point-menu.tsx:236",
-      "components/app/visualization.tsx:1740"
+      "components/app/visualization.tsx:1844"
     ]
   },
   "Copier la réponse": {
@@ -4628,7 +4657,7 @@
   },
   "Copier le lien de cette vue": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:590"
+      "app/(app)/dashboard/[id]/page.tsx:646"
     ]
   },
   "Copier le SQL": {
@@ -4691,26 +4720,26 @@
   },
   "Côté": {
     "where": [
-      "components/app/question/viz-settings.tsx:2837",
-      "components/app/question/viz-settings.tsx:2845"
+      "components/app/question/viz-settings.tsx:2916",
+      "components/app/question/viz-settings.tsx:2924"
     ]
   },
   "Côte à côte": {
     "where": [
-      "components/app/question/viz-settings.tsx:1715",
-      "components/app/question/viz-settings.tsx:1977"
+      "components/app/question/viz-settings.tsx:1745",
+      "components/app/question/viz-settings.tsx:2023"
     ]
   },
   "Couleur": {
     "where": [
       "components/app/dashboard/cards.tsx:407",
-      "components/app/question/viz-settings.tsx:2483",
-      "components/app/question/viz-settings.tsx:3064"
+      "components/app/question/viz-settings.tsx:2562",
+      "components/app/question/viz-settings.tsx:3151"
     ]
   },
   "Couleur {i}": {
     "where": [
-      "components/app/question/viz-settings.tsx:961"
+      "components/app/question/viz-settings.tsx:983"
     ]
   },
   "Couleur {n}": {
@@ -4720,7 +4749,7 @@
   },
   "Couleur de chaque élément": {
     "where": [
-      "components/app/question/viz-settings.tsx:1118"
+      "components/app/question/viz-settings.tsx:1140"
     ]
   },
   "Couleur de la mise en valeur": {
@@ -4740,24 +4769,24 @@
   },
   "Couleur unique": {
     "where": [
-      "components/app/question/viz-settings.tsx:1394"
+      "components/app/question/viz-settings.tsx:1424"
     ]
   },
   "Couleurs": {
     "where": [
       "app/(app)/admin/themes/page.tsx:427",
-      "components/app/question/viz-settings.tsx:1378"
+      "components/app/question/viz-settings.tsx:1408"
     ]
   },
   "Courbe miniature": {
     "where": [
-      "components/app/question/viz-settings.tsx:2147",
-      "components/app/question/viz-settings.tsx:2157"
+      "components/app/question/viz-settings.tsx:2193",
+      "components/app/question/viz-settings.tsx:2203"
     ]
   },
   "Course": {
     "where": [
-      "components/app/question/viz-settings.tsx:1416"
+      "components/app/question/viz-settings.tsx:1446"
     ]
   },
   "Course de barres": {
@@ -4803,14 +4832,14 @@
   },
   "Créée dans ce tableau de bord, sans passer par un dossier": {
     "where": [
-      "components/app/dashboard/view.tsx:1662"
+      "components/app/dashboard/view.tsx:1709"
     ]
   },
   "Créer": {
     "where": [
       "app/(app)/admin/groups/page.tsx:471",
       "app/(app)/admin/people/page.tsx:683",
-      "app/(app)/browse/[[...folder]]/page.tsx:890"
+      "app/(app)/browse/[[...folder]]/page.tsx:895"
     ]
   },
   "Créer l’abonnement": {
@@ -4846,7 +4875,7 @@
   },
   "Créer le tableau de bord": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:724"
+      "app/(app)/dashboard/[id]/page.tsx:780"
     ]
   },
   "Créer le thème": {
@@ -4910,13 +4939,13 @@
   },
   "Croissant": {
     "where": [
-      "components/app/question/viz-settings.tsx:1678"
+      "components/app/question/viz-settings.tsx:1708"
     ]
   },
   "CSV": {
     "where": [
       "components/app/point-menu.tsx:253",
-      "components/app/visualization.tsx:1477"
+      "components/app/visualization.tsx:1581"
     ]
   },
   "Ctrl+Espace pour compléter · Tab pour le champ suivant · Ctrl+Entrée pour appliquer": {
@@ -4926,7 +4955,7 @@
   },
   "Cumuler les périodes": {
     "where": [
-      "components/app/question/viz-settings.tsx:1460"
+      "components/app/question/viz-settings.tsx:1490"
     ]
   },
   "Curateur": {
@@ -4947,7 +4976,7 @@
   },
   "dans « {name} »": {
     "where": [
-      "components/app/dashboard/view.tsx:4362"
+      "components/app/dashboard/view.tsx:4603"
     ]
   },
   "Dans cette table": {
@@ -4957,8 +4986,8 @@
   },
   "Dans chaque bulle": {
     "where": [
-      "components/app/question/viz-settings.tsx:2269",
-      "components/app/question/viz-settings.tsx:2278"
+      "components/app/question/viz-settings.tsx:2315",
+      "components/app/question/viz-settings.tsx:2324"
     ]
   },
   "Dans le PDF et les envois programmés": {
@@ -5033,12 +5062,12 @@
   },
   "De A à Z": {
     "where": [
-      "components/app/pivot-axis.tsx:28"
+      "components/app/pivot-axis.tsx:38"
     ]
   },
   "De Z à A": {
     "where": [
-      "components/app/pivot-axis.tsx:29"
+      "components/app/pivot-axis.tsx:39"
     ]
   },
   "Début": {
@@ -5058,7 +5087,7 @@
   },
   "Décimales": {
     "where": [
-      "components/app/question/viz-settings.tsx:812",
+      "components/app/question/viz-settings.tsx:834",
       "components/app/structure/format-editor.tsx:146"
     ]
   },
@@ -5104,7 +5133,7 @@
   },
   "Décroissant": {
     "where": [
-      "components/app/question/viz-settings.tsx:1672"
+      "components/app/question/viz-settings.tsx:1702"
     ]
   },
   "défaut {value}": {
@@ -5114,24 +5143,24 @@
   },
   "Défilement continu": {
     "where": [
-      "components/app/question/viz-settings.tsx:2325"
+      "components/app/question/viz-settings.tsx:2422"
     ]
   },
   "Dégradé": {
     "where": [
       "app/(app)/admin/themes/page.tsx:554",
-      "components/app/question/viz-settings.tsx:2232",
+      "components/app/question/viz-settings.tsx:2278",
       "lib/palettes.ts:48"
     ]
   },
   "Déjà sur la page": {
     "where": [
-      "components/app/dashboard/view.tsx:4567"
+      "components/app/dashboard/view.tsx:4808"
     ]
   },
   "Délier toutes": {
     "where": [
-      "components/app/dashboard/view.tsx:1853"
+      "components/app/dashboard/view.tsx:1900"
     ]
   },
   "Delta Lake": {
@@ -5181,8 +5210,8 @@
   },
   "Demi-cercle": {
     "where": [
-      "components/app/question/viz-settings.tsx:2045",
-      "components/app/question/viz-settings.tsx:2739"
+      "components/app/question/viz-settings.tsx:2091",
+      "components/app/question/viz-settings.tsx:2818"
     ]
   },
   "Demi-grasse": {
@@ -5197,8 +5226,8 @@
   },
   "Densité": {
     "where": [
-      "components/app/question/viz-settings.tsx:2391",
-      "components/app/question/viz-settings.tsx:2400"
+      "components/app/question/viz-settings.tsx:2488",
+      "components/app/question/viz-settings.tsx:2497"
     ]
   },
   "dépasse": {
@@ -5208,8 +5237,8 @@
   },
   "Déplacer": {
     "where": [
-      "components/app/dashboard/view.tsx:1253",
-      "components/app/dashboard/view.tsx:1465",
+      "components/app/dashboard/view.tsx:1306",
+      "components/app/dashboard/view.tsx:1518",
       "components/app/move-dialog.tsx:169"
     ]
   },
@@ -5283,7 +5312,7 @@
   },
   "Dernière": {
     "where": [
-      "components/app/question/viz-settings.tsx:1514"
+      "components/app/question/viz-settings.tsx:1544"
     ]
   },
   "dernière {when}": {
@@ -5328,7 +5357,7 @@
   },
   "Des colonnes reliées par des bandes qui disent la conversion de chaque étape": {
     "where": [
-      "components/app/question/viz-settings.tsx:2209"
+      "components/app/question/viz-settings.tsx:2255"
     ]
   },
   "Des jours précis sur le calendrier": {
@@ -5372,7 +5401,7 @@
   "Description": {
     "where": [
       "app/(app)/admin/workspace/page.tsx:107",
-      "app/(app)/dashboard/[id]/page.tsx:118",
+      "app/(app)/dashboard/[id]/page.tsx:120",
       "components/app/admin/row-rule-editor.tsx:384"
     ]
   },
@@ -5410,7 +5439,7 @@
   "Détail": {
     "where": [
       "app/(app)/admin/themes/page.tsx:262",
-      "components/app/question/viz-settings.tsx:574"
+      "components/app/question/viz-settings.tsx:596"
     ]
   },
   "Détailler par {unit}": {
@@ -5420,14 +5449,14 @@
   },
   "Détailler par…": {
     "where": [
-      "components/app/dashboard/view.tsx:4775"
+      "components/app/dashboard/view.tsx:5016"
     ]
   },
   "Détails": {
     "where": [
       "app/(app)/admin/audit/page.tsx:158",
       "app/(app)/admin/people/page.tsx:292",
-      "app/(app)/browse/[[...folder]]/page.tsx:490"
+      "app/(app)/browse/[[...folder]]/page.tsx:492"
     ]
   },
   "Détectée": {
@@ -5437,7 +5466,7 @@
   },
   "Deux secondes par période": {
     "where": [
-      "components/app/question/viz-settings.tsx:1426"
+      "components/app/question/viz-settings.tsx:1456"
     ]
   },
   "Deux textes séparés par une espace": {
@@ -5487,11 +5516,23 @@
       "components/app/structure/column-list.tsx:236"
     ]
   },
+  "Disposer côte à côte": {
+    "where": [
+      "components/app/dashboard/view.tsx:1091",
+      "components/app/dashboard/view.tsx:1098"
+    ]
+  },
+  "Disposer en colonne": {
+    "where": [
+      "components/app/dashboard/view.tsx:1091",
+      "components/app/dashboard/view.tsx:1098"
+    ]
+  },
   "Disposition": {
     "where": [
-      "components/app/question/viz-settings.tsx:1951",
-      "components/app/question/viz-settings.tsx:1969",
-      "components/app/question/viz-settings.tsx:2241"
+      "components/app/question/viz-settings.tsx:1997",
+      "components/app/question/viz-settings.tsx:2015",
+      "components/app/question/viz-settings.tsx:2287"
     ]
   },
   "Division sans erreur": {
@@ -5529,7 +5570,7 @@
   },
   "Données du {when}, en cours d’actualisation": {
     "where": [
-      "components/app/dashboard/view.tsx:301"
+      "components/app/dashboard/view.tsx:307"
     ]
   },
   "Donnez l’adresse d’une image (https://…).": {
@@ -5544,8 +5585,8 @@
   },
   "Dossier": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:503",
-      "app/(app)/dashboard/[id]/page.tsx:126",
+      "app/(app)/browse/[[...folder]]/page.tsx:508",
+      "app/(app)/dashboard/[id]/page.tsx:128",
       "components/app/admin/permission-matrix.tsx:622"
     ]
   },
@@ -5563,7 +5604,7 @@
     "where": [
       "app/(app)/admin/audit/page.tsx:52",
       "app/(app)/admin/permissions/page.tsx:187",
-      "app/(app)/browse/[[...folder]]/page.tsx:575"
+      "app/(app)/browse/[[...folder]]/page.tsx:580"
     ]
   },
   "Douce": {
@@ -5573,7 +5614,7 @@
   },
   "Droit": {
     "where": [
-      "components/app/question/viz-settings.tsx:1734"
+      "components/app/question/viz-settings.tsx:1764"
     ]
   },
   "Droit accordé à {group}": {
@@ -5589,17 +5630,17 @@
   "Droite": {
     "where": [
       "components/app/login-stage.tsx:742",
-      "components/app/question/viz-settings.tsx:1615"
+      "components/app/question/viz-settings.tsx:1645"
     ]
   },
   "Droite de tendance (moindres carrés)": {
     "where": [
-      "components/app/question/viz-settings.tsx:1617"
+      "components/app/question/viz-settings.tsx:1647"
     ]
   },
   "Droits": {
     "where": [
-      "components/app/question/viz-settings.tsx:1911"
+      "components/app/question/viz-settings.tsx:1957"
     ]
   },
   "Droits d’administration": {
@@ -5609,7 +5650,7 @@
   },
   "Du": {
     "where": [
-      "components/app/question/viz-settings.tsx:1212"
+      "components/app/question/viz-settings.tsx:1234"
     ]
   },
   "du {from} au {to}": {
@@ -5630,21 +5671,21 @@
   "Du thème": {
     "where": [
       "components/app/delivery/editors.tsx:457",
-      "components/app/question/viz-settings.tsx:2229"
+      "components/app/question/viz-settings.tsx:2275"
     ]
   },
   "Dupliquer": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:629",
-      "components/app/dashboard/view.tsx:895",
-      "components/app/dashboard/view.tsx:900"
+      "app/(app)/dashboard/[id]/page.tsx:685",
+      "components/app/dashboard/view.tsx:913",
+      "components/app/dashboard/view.tsx:918"
     ]
   },
   "Dupliquer l’onglet": {
     "where": [
       "components/app/dashboard/tabs.tsx:427",
       "components/app/dashboard/tabs.tsx:432",
-      "components/app/dashboard/view.tsx:4142"
+      "components/app/dashboard/view.tsx:4380"
     ]
   },
   "Durée": {
@@ -5667,7 +5708,7 @@
   },
   "Durée de cache des résultats": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:193"
+      "app/(app)/dashboard/[id]/page.tsx:249"
     ]
   },
   "Durée de conservation (secondes)": {
@@ -5731,8 +5772,8 @@
   },
   "Échelle": {
     "where": [
-      "components/app/question/viz-settings.tsx:1870",
-      "components/app/question/viz-settings.tsx:1883"
+      "components/app/question/viz-settings.tsx:1916",
+      "components/app/question/viz-settings.tsx:1929"
     ]
   },
   "Échelle de couleur": {
@@ -5771,7 +5812,7 @@
   },
   "Éditeur visuel": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:517",
+      "app/(app)/browse/[[...folder]]/page.tsx:522",
       "components/app/admin/common.tsx:80",
       "components/app/question/editor.tsx:663"
     ]
@@ -5799,9 +5840,9 @@
   },
   "Effacer les filtres": {
     "where": [
-      "components/app/visualization.tsx:1422",
-      "components/app/visualization.tsx:1430",
-      "components/app/visualization.tsx:1444"
+      "components/app/visualization.tsx:1526",
+      "components/app/visualization.tsx:1534",
+      "components/app/visualization.tsx:1548"
     ]
   },
   "égal à": {
@@ -5856,29 +5897,29 @@
   },
   "Empilé": {
     "where": [
-      "components/app/question/viz-settings.tsx:1716"
+      "components/app/question/viz-settings.tsx:1746"
     ]
   },
   "Empilé à 100 % : la part de chaque série": {
     "where": [
-      "components/app/question/viz-settings.tsx:1721"
+      "components/app/question/viz-settings.tsx:1751"
     ]
   },
   "Empilées": {
     "where": [
-      "components/app/question/viz-settings.tsx:1978"
+      "components/app/question/viz-settings.tsx:2024"
     ]
   },
   "Empilement": {
     "where": [
-      "components/app/question/viz-settings.tsx:1710",
-      "components/app/question/viz-settings.tsx:1724",
-      "components/app/question/viz-settings.tsx:1972"
+      "components/app/question/viz-settings.tsx:1740",
+      "components/app/question/viz-settings.tsx:1754",
+      "components/app/question/viz-settings.tsx:2018"
     ]
   },
   "Empiler ici": {
     "where": [
-      "components/app/dashboard/view.tsx:989"
+      "components/app/dashboard/view.tsx:1014"
     ]
   },
   "Emporter aussi les autres filtres choisis": {
@@ -5910,7 +5951,7 @@
   },
   "En anneaux": {
     "where": [
-      "components/app/question/viz-settings.tsx:1958"
+      "components/app/question/viz-settings.tsx:2004"
     ]
   },
   "En attente": {
@@ -5920,13 +5961,13 @@
   },
   "En bas": {
     "where": [
-      "components/app/question/viz-settings.tsx:2638",
-      "components/app/question/viz-settings.tsx:2654"
+      "components/app/question/viz-settings.tsx:2717",
+      "components/app/question/viz-settings.tsx:2733"
     ]
   },
   "En bref": {
     "where": [
-      "components/app/dashboard/view.tsx:4449"
+      "components/app/dashboard/view.tsx:4690"
     ]
   },
   "En construction, à ne pas encore diffuser": {
@@ -5946,8 +5987,8 @@
   },
   "En erreur": {
     "where": [
-      "components/app/home/sections.tsx:376",
-      "components/app/home/widgets.tsx:532"
+      "components/app/home/sections.tsx:381",
+      "components/app/home/widgets.tsx:539"
     ]
   },
   "En file d’attente": {
@@ -5962,13 +6003,13 @@
   },
   "En grappe": {
     "where": [
-      "components/app/question/viz-settings.tsx:2260"
+      "components/app/question/viz-settings.tsx:2306"
     ]
   },
   "En haut": {
     "where": [
-      "components/app/question/viz-settings.tsx:2637",
-      "components/app/question/viz-settings.tsx:2652"
+      "components/app/question/viz-settings.tsx:2716",
+      "components/app/question/viz-settings.tsx:2731"
     ]
   },
   "En HTTP avec l’en-tête Authorization, ou en stdio : le client lance alors {command} avec EODIA_URL et EODIA_TOKEN dans son environnement. Les configurations sont à droite.": {
@@ -6004,7 +6045,7 @@
   },
   "En pétales": {
     "where": [
-      "components/app/question/viz-settings.tsx:1964"
+      "components/app/question/viz-settings.tsx:2010"
     ]
   },
   "En SQL": {
@@ -6144,8 +6185,8 @@
   },
   "Entonnoir": {
     "where": [
-      "components/app/question/viz-settings.tsx:2198",
-      "components/app/question/viz-settings.tsx:2204",
+      "components/app/question/viz-settings.tsx:2244",
+      "components/app/question/viz-settings.tsx:2250",
       "lib/viz.ts:298"
     ]
   },
@@ -6244,29 +6285,29 @@
   },
   "Épaisse": {
     "where": [
-      "components/app/question/viz-settings.tsx:2752"
+      "components/app/question/viz-settings.tsx:2831"
     ]
   },
   "Épaisseur": {
     "where": [
       "components/app/dashboard/cards.tsx:399",
       "components/app/dashboard/cards.tsx:403",
-      "components/app/question/viz-settings.tsx:2745"
+      "components/app/question/viz-settings.tsx:2824"
     ]
   },
   "Épaisseur de l’anneau": {
     "where": [
-      "components/app/question/viz-settings.tsx:2028"
+      "components/app/question/viz-settings.tsx:2074"
     ]
   },
   "Épaisseur de la jauge": {
     "where": [
-      "components/app/question/viz-settings.tsx:2754"
+      "components/app/question/viz-settings.tsx:2833"
     ]
   },
   "Épingler à l’accueil": {
     "where": [
-      "components/app/dashboard/view.tsx:1171"
+      "components/app/dashboard/view.tsx:1224"
     ]
   },
   "Épingler un indicateur": {
@@ -6425,7 +6466,7 @@
   },
   "et {count} autre(s)": {
     "where": [
-      "components/app/dashboard/versions.tsx:265"
+      "components/app/dashboard/versions.tsx:267"
     ]
   },
   "et {count} autre(s) valeur(s)": {
@@ -6470,12 +6511,12 @@
   },
   "Étiquettes": {
     "where": [
-      "components/app/question/viz-settings.tsx:1785"
+      "components/app/question/viz-settings.tsx:1815"
     ]
   },
   "Étiquettes à l’extérieur": {
     "where": [
-      "components/app/question/viz-settings.tsx:2073"
+      "components/app/question/viz-settings.tsx:2119"
     ]
   },
   "Être prévenu quand « {name} » dit ce que vous attendez : un seuil franchi, des lignes qui reviennent.": {
@@ -6495,7 +6536,7 @@
   },
   "Évolution": {
     "where": [
-      "components/app/question/viz-settings.tsx:559"
+      "components/app/question/viz-settings.tsx:581"
     ]
   },
   "Évolution de « {title} »": {
@@ -6510,7 +6551,7 @@
   },
   "Ex. {example}": {
     "where": [
-      "components/app/dashboard/view.tsx:1759"
+      "components/app/dashboard/view.tsx:1806"
     ]
   },
   "Exactement celui que citent les vues, « iceberg-raw » par exemple.": {
@@ -6525,7 +6566,7 @@
   },
   "Excel (XLSX)": {
     "where": [
-      "components/app/visualization.tsx:1479"
+      "components/app/visualization.tsx:1583"
     ]
   },
   "Exclues": {
@@ -6643,7 +6684,7 @@
   },
   "Exploration": {
     "where": [
-      "components/app/dashboard/view.tsx:1320"
+      "components/app/dashboard/view.tsx:1373"
     ]
   },
   "Exploration automatique": {
@@ -6653,7 +6694,7 @@
   },
   "Explorer cette période": {
     "where": [
-      "components/app/dashboard/view.tsx:4681"
+      "components/app/dashboard/view.tsx:4922"
     ]
   },
   "Explorer dans une question": {
@@ -6663,13 +6704,13 @@
   },
   "Explorer une table": {
     "where": [
-      "components/app/home/sections.tsx:263"
+      "components/app/home/sections.tsx:268"
     ]
   },
   "Explorer une table sans écrire de SQL": {
     "where": [
-      "components/app/home/sections.tsx:80",
-      "components/app/home/widgets.tsx:427",
+      "components/app/home/sections.tsx:81",
+      "components/app/home/widgets.tsx:434",
       "components/app/topbar.tsx:103"
     ]
   },
@@ -6687,7 +6728,7 @@
     "where": [
       "components/app/point-menu.tsx:245",
       "components/app/question/editor.tsx:730",
-      "components/app/visualization.tsx:1463"
+      "components/app/visualization.tsx:1567"
     ]
   },
   "Exporter en PDF": {
@@ -6697,22 +6738,22 @@
   },
   "Exporter en PDF…": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:575"
+      "app/(app)/dashboard/[id]/page.tsx:631"
     ]
   },
   "Exporter le tableau": {
     "where": [
-      "components/app/visualization.tsx:1456"
+      "components/app/visualization.tsx:1560"
     ]
   },
   "Exporter les données": {
     "where": [
-      "components/app/dashboard/view.tsx:1177"
+      "components/app/dashboard/view.tsx:1230"
     ]
   },
   "Exporter tout le résultat": {
     "where": [
-      "components/app/visualization.tsx:1455"
+      "components/app/visualization.tsx:1559"
     ]
   },
   "Expression": {
@@ -6742,7 +6783,7 @@
   },
   "facultatif": {
     "where": [
-      "components/app/dashboard/view.tsx:1916",
+      "components/app/dashboard/view.tsx:1963",
       "components/app/docs/endpoint.tsx:116"
     ]
   },
@@ -6793,13 +6834,13 @@
   },
   "Faire ressortir": {
     "where": [
-      "components/app/question/viz-settings.tsx:1494",
-      "components/app/question/viz-settings.tsx:1519"
+      "components/app/question/viz-settings.tsx:1524",
+      "components/app/question/viz-settings.tsx:1549"
     ]
   },
   "Favori": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:544",
+      "app/(app)/browse/[[...folder]]/page.tsx:549",
       "components/app/favorite-icon.tsx:36"
     ]
   },
@@ -6833,7 +6874,7 @@
   },
   "Figer la première colonne": {
     "where": [
-      "components/app/question/viz-settings.tsx:2382"
+      "components/app/question/viz-settings.tsx:2479"
     ]
   },
   "Fil d'Ariane": {
@@ -6850,29 +6891,29 @@
   },
   "Filtré : {label} = {value}": {
     "where": [
-      "components/app/dashboard/view.tsx:2970"
+      "components/app/dashboard/view.tsx:3017"
     ]
   },
   "Filtre « {label} » retiré.": {
     "where": [
-      "components/app/dashboard/view.tsx:2967"
+      "components/app/dashboard/view.tsx:3014"
     ]
   },
   "Filtre « {name} »": {
     "where": [
-      "components/app/dashboard/view.tsx:1743"
+      "components/app/dashboard/view.tsx:1790"
     ]
   },
   "Filtre posé depuis un graphique, non enregistré avec le tableau de bord": {
     "where": [
-      "components/app/dashboard/view.tsx:3770"
+      "components/app/dashboard/view.tsx:4008"
     ]
   },
   "Filtrer": {
     "where": [
       "components/app/illustrations.tsx:25",
       "components/app/login-stage.tsx:382",
-      "components/app/pivot-axis.tsx:92"
+      "components/app/pivot-axis.tsx:102"
     ]
   },
   "Filtrer « {column} »": {
@@ -6887,7 +6928,7 @@
   },
   "Filtrer le tableau de bord sur cette valeur": {
     "where": [
-      "components/app/dashboard/view.tsx:4651"
+      "components/app/dashboard/view.tsx:4892"
     ]
   },
   "Filtrer les membres…": {
@@ -6957,13 +6998,18 @@
   },
   "Fine": {
     "where": [
-      "components/app/question/viz-settings.tsx:1766",
-      "components/app/question/viz-settings.tsx:2750"
+      "components/app/question/viz-settings.tsx:1796",
+      "components/app/question/viz-settings.tsx:2829"
     ]
   },
   "finit par": {
     "where": [
       "lib/builder.ts:230"
+    ]
+  },
+  "Fixe": {
+    "where": [
+      "app/(app)/dashboard/[id]/page.tsx:187"
     ]
   },
   "Flux (Sankey)": {
@@ -6984,13 +7030,13 @@
   "Format": {
     "where": [
       "components/app/delivery/subscriptions.tsx:436",
-      "components/app/question/viz-settings.tsx:765",
+      "components/app/question/viz-settings.tsx:787",
       "components/app/structure/column-panel.tsx:69"
     ]
   },
   "Format compact (1,2 k)": {
     "where": [
-      "components/app/question/viz-settings.tsx:824"
+      "components/app/question/viz-settings.tsx:846"
     ]
   },
   "Format de la mesure": {
@@ -7000,7 +7046,7 @@
   },
   "Format des nombres": {
     "where": [
-      "components/app/question/viz-settings.tsx:2539"
+      "components/app/question/viz-settings.tsx:2618"
     ]
   },
   "Format du papier": {
@@ -7011,7 +7057,7 @@
   },
   "Format modifié": {
     "where": [
-      "components/app/question/viz-settings.tsx:2567"
+      "components/app/question/viz-settings.tsx:2646"
     ]
   },
   "Formater": {
@@ -7021,14 +7067,14 @@
   },
   "Forme": {
     "where": [
-      "components/app/question/viz-settings.tsx:1709",
-      "components/app/question/viz-settings.tsx:2199",
-      "components/app/question/viz-settings.tsx:2214"
+      "components/app/question/viz-settings.tsx:1739",
+      "components/app/question/viz-settings.tsx:2245",
+      "components/app/question/viz-settings.tsx:2260"
     ]
   },
   "Forme de la jauge": {
     "where": [
-      "components/app/question/viz-settings.tsx:2742"
+      "components/app/question/viz-settings.tsx:2821"
     ]
   },
   "Fournisseur": {
@@ -7095,7 +7141,7 @@
   },
   "Gérer les alertes": {
     "where": [
-      "components/app/home/widgets.tsx:385"
+      "components/app/home/widgets.tsx:391"
     ]
   },
   "Gérer les groupes et leurs membres": {
@@ -7125,7 +7171,7 @@
   },
   "Gestion": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:528",
+      "app/(app)/browse/[[...folder]]/page.tsx:533",
       "components/app/admin/common.tsx:95",
       "components/app/question/editor.tsx:1157"
     ]
@@ -7152,23 +7198,28 @@
   },
   "Glissez des cartes ici, ou ajoutez-en.": {
     "where": [
-      "components/app/dashboard/view.tsx:3590"
+      "components/app/dashboard/view.tsx:3816"
+    ]
+  },
+  "Glissez pour changer l’ordre des niveaux ou passer des lignes aux colonnes.": {
+    "where": [
+      "components/app/pivot-axis.tsx:383"
     ]
   },
   "Glissez pour déplacer": {
     "where": [
-      "components/app/home/widgets.tsx:175"
+      "components/app/home/widgets.tsx:176"
     ]
   },
   "Glissez pour déplacer (ou Alt + flèches)": {
     "where": [
       "components/app/dashboard/parameters.tsx:377",
-      "components/app/dashboard/view.tsx:4066"
+      "components/app/dashboard/view.tsx:4304"
     ]
   },
   "Glissez un élément ou un dossier sur un dossier pour l’y ranger.": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:767"
+      "app/(app)/browse/[[...folder]]/page.tsx:772"
     ]
   },
   "Glissez une colonne à sa place, ou cliquez pour l’ajouter.": {
@@ -7183,7 +7234,7 @@
   },
   "Graduations": {
     "where": [
-      "components/app/question/viz-settings.tsx:2779"
+      "components/app/question/viz-settings.tsx:2858"
     ]
   },
   "Graisse": {
@@ -7236,7 +7287,8 @@
   },
   "Grille": {
     "where": [
-      "components/app/question/viz-settings.tsx:1929"
+      "app/(app)/dashboard/[id]/page.tsx:180",
+      "components/app/question/viz-settings.tsx:1975"
     ]
   },
   "Gris": {
@@ -7286,7 +7338,7 @@
   "Hachuré": {
     "where": [
       "app/(app)/admin/themes/page.tsx:553",
-      "components/app/question/viz-settings.tsx:2231"
+      "components/app/question/viz-settings.tsx:2277"
     ]
   },
   "Haut": {
@@ -7365,8 +7417,8 @@
   },
   "Hier": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:88",
-      "app/(app)/browse/[[...folder]]/page.tsx:98",
+      "app/(app)/browse/[[...folder]]/page.tsx:89",
+      "app/(app)/browse/[[...folder]]/page.tsx:99",
       "components/app/assistant/history.tsx:28"
     ]
   },
@@ -7384,8 +7436,8 @@
   },
   "Historique des versions": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:578",
-      "components/app/dashboard/versions.tsx:191"
+      "app/(app)/dashboard/[id]/page.tsx:634",
+      "components/app/dashboard/versions.tsx:193"
     ]
   },
   "Hive": {
@@ -7405,7 +7457,7 @@
   },
   "Hors du groupe": {
     "where": [
-      "components/app/dashboard/view.tsx:3246"
+      "components/app/dashboard/view.tsx:3345"
     ]
   },
   "Hôte": {
@@ -7515,56 +7567,60 @@
   },
   "Il faut au moins deux dimensions (les étapes) et une mesure.": {
     "where": [
-      "components/app/question/viz-settings.tsx:591"
+      "components/app/question/viz-settings.tsx:613"
     ]
   },
   "Il faut au moins une dimension et une mesure.": {
     "where": [
-      "components/app/question/viz-settings.tsx:660"
+      "components/app/question/viz-settings.tsx:682"
     ]
   },
   "Il faut de 3 à 30 catégories et une mesure.": {
     "where": [
-      "components/app/question/viz-settings.tsx:585"
+      "components/app/question/viz-settings.tsx:607"
     ]
   },
   "Il faut deux dimensions et une mesure.": {
     "where": [
-      "components/app/question/viz-settings.tsx:583",
-      "components/app/visualization.tsx:1794"
+      "components/app/question/viz-settings.tsx:605"
     ]
   },
   "Il faut deux mesures, ou une dimension et une mesure.": {
     "where": [
-      "components/app/question/viz-settings.tsx:586",
-      "components/app/question/viz-settings.tsx:587"
+      "components/app/question/viz-settings.tsx:608",
+      "components/app/question/viz-settings.tsx:609"
     ]
   },
   "Il faut une date et quatre mesures : ouverture, haut, bas, clôture.": {
     "where": [
-      "components/app/question/viz-settings.tsx:592"
+      "components/app/question/viz-settings.tsx:614"
     ]
   },
   "Il faut une date et une mesure.": {
     "where": [
-      "components/app/question/viz-settings.tsx:582",
-      "components/app/question/viz-settings.tsx:589",
-      "components/app/question/viz-settings.tsx:590"
+      "components/app/question/viz-settings.tsx:604",
+      "components/app/question/viz-settings.tsx:611",
+      "components/app/question/viz-settings.tsx:612"
     ]
   },
   "Il faut une date, une mesure, et une seconde dimension ou plusieurs mesures.": {
     "where": [
-      "components/app/question/viz-settings.tsx:588"
+      "components/app/question/viz-settings.tsx:610"
+    ]
+  },
+  "Il faut une dimension et une mesure.": {
+    "where": [
+      "components/app/visualization.tsx:1904"
     ]
   },
   "Il faut une latitude et une longitude.": {
     "where": [
-      "components/app/question/viz-settings.tsx:584"
+      "components/app/question/viz-settings.tsx:606"
     ]
   },
   "Il s’affiche en haut du tableau de bord et restreint, d’un coup, toutes les cartes que vous lui reliez.": {
     "where": [
-      "components/app/dashboard/view.tsx:3804"
+      "components/app/dashboard/view.tsx:4042"
     ]
   },
   "Il y a": {
@@ -7626,7 +7682,7 @@
   "Image": {
     "where": [
       "components/app/dashboard/cards.tsx:975",
-      "components/app/dashboard/view.tsx:4495",
+      "components/app/dashboard/view.tsx:4736",
       "components/app/delivery/subscriptions.tsx:447"
     ]
   },
@@ -7662,7 +7718,7 @@
   },
   "Inclinés": {
     "where": [
-      "components/app/question/viz-settings.tsx:1912"
+      "components/app/question/viz-settings.tsx:1958"
     ]
   },
   "Inclure la période en cours": {
@@ -7672,7 +7728,7 @@
   },
   "Indicateur épinglé à l’accueil.": {
     "where": [
-      "components/app/dashboard/view.tsx:1162"
+      "components/app/dashboard/view.tsx:1215"
     ]
   },
   "Indigo": {
@@ -7744,7 +7800,7 @@
   },
   "Intégration": {
     "where": [
-      "components/app/dashboard/view.tsx:4524"
+      "components/app/dashboard/view.tsx:4765"
     ]
   },
   "Intégration signée": {
@@ -7776,7 +7832,7 @@
   "Intervalle de confiance (80 %)": {
     "where": [
       "components/app/login-stage.tsx:757",
-      "components/app/question/viz-settings.tsx:1637"
+      "components/app/question/viz-settings.tsx:1667"
     ]
   },
   "Invalide": {
@@ -7891,7 +7947,7 @@
   },
   "Jauge": {
     "where": [
-      "components/app/question/viz-settings.tsx:2726",
+      "components/app/question/viz-settings.tsx:2805",
       "lib/viz.ts:289"
     ]
   },
@@ -8030,7 +8086,7 @@
   },
   "jusqu’à": {
     "where": [
-      "components/app/question/viz-settings.tsx:2886"
+      "components/app/question/viz-settings.tsx:2966"
     ]
   },
   "Jusqu’à": {
@@ -8167,12 +8223,12 @@
   },
   "L’ordre compte : deux couleurs voisines doivent bien se distinguer. En thème sombre, chaque couleur est ajustée pour rester lisible.": {
     "where": [
-      "components/app/question/viz-settings.tsx:1002"
+      "components/app/question/viz-settings.tsx:1024"
     ]
   },
   "L’ordre du résultat": {
     "where": [
-      "components/app/question/viz-settings.tsx:1668"
+      "components/app/question/viz-settings.tsx:1698"
     ]
   },
   "La colonne d’affichage nomme une ligne quand une autre table y fait référence.": {
@@ -8197,12 +8253,12 @@
   },
   "La couleur {i} est trop pâle, trop sombre ou trop grise pour un graphique.": {
     "where": [
-      "components/app/question/viz-settings.tsx:941"
+      "components/app/question/viz-settings.tsx:963"
     ]
   },
   "La date fait avancer la course ; la seconde dimension, ou chaque mesure, est un concurrent.": {
     "where": [
-      "components/app/question/viz-settings.tsx:1480"
+      "components/app/question/viz-settings.tsx:1510"
     ]
   },
   "la dernière ligne": {
@@ -8212,7 +8268,7 @@
   },
   "La dernière valeur ressort, les autres s’estompent": {
     "where": [
-      "components/app/question/viz-settings.tsx:1516"
+      "components/app/question/viz-settings.tsx:1546"
     ]
   },
   "La dictée s’est interrompue ({reason}).": {
@@ -8232,17 +8288,17 @@
   },
   "La ligne": {
     "where": [
-      "components/app/visualization.tsx:1718"
+      "components/app/visualization.tsx:1822"
     ]
   },
   "La limite fixe les lignes lues par la requête, 100 000 au plus ; elle s’applique à la prochaine exécution.": {
     "where": [
-      "components/app/question/viz-settings.tsx:2357"
+      "components/app/question/viz-settings.tsx:2454"
     ]
   },
   "La liste du filtre montre les valeurs de cette colonne.": {
     "where": [
-      "components/app/dashboard/view.tsx:1974"
+      "components/app/dashboard/view.tsx:2021"
     ]
   },
   "La part d’un total, en pourcentage": {
@@ -8257,7 +8313,7 @@
   },
   "La partie prévue est dessinée en pointillés verts. Automatique choisit la saison quand la série en couvre deux (12 mois, 4 trimestres, 7 jours), sinon une tendance lissée.": {
     "where": [
-      "components/app/question/viz-settings.tsx:1644"
+      "components/app/question/viz-settings.tsx:1674"
     ]
   },
   "La période en cours": {
@@ -8277,7 +8333,7 @@
   },
   "La plus basse valeur ressort, les autres s’estompent": {
     "where": [
-      "components/app/question/viz-settings.tsx:1510"
+      "components/app/question/viz-settings.tsx:1540"
     ]
   },
   "la plus grande valeur": {
@@ -8287,12 +8343,12 @@
   },
   "La plus grande valeur d’abord": {
     "where": [
-      "components/app/question/viz-settings.tsx:1674"
+      "components/app/question/viz-settings.tsx:1704"
     ]
   },
   "La plus haute valeur ressort, les autres s’estompent": {
     "where": [
-      "components/app/question/viz-settings.tsx:1504"
+      "components/app/question/viz-settings.tsx:1534"
     ]
   },
   "la plus petite valeur": {
@@ -8302,7 +8358,7 @@
   },
   "La plus petite valeur d’abord": {
     "where": [
-      "components/app/question/viz-settings.tsx:1680"
+      "components/app/question/viz-settings.tsx:1710"
     ]
   },
   "la première ligne": {
@@ -8333,7 +8389,7 @@
   },
   "La requête n’a trouvé aucune ligne : un filtre est peut-être trop étroit.": {
     "where": [
-      "components/app/visualization.tsx:346"
+      "components/app/visualization.tsx:358"
     ]
   },
   "La requête répond oui": {
@@ -8396,7 +8452,7 @@
   },
   "Lancer la course à l’ouverture": {
     "where": [
-      "components/app/question/viz-settings.tsx:1466"
+      "components/app/question/viz-settings.tsx:1496"
     ]
   },
   "Langue": {
@@ -8411,23 +8467,23 @@
   },
   "Large": {
     "where": [
-      "components/app/question/viz-settings.tsx:1768"
+      "components/app/question/viz-settings.tsx:1798"
     ]
   },
   "Largeur": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:134",
-      "components/app/question/viz-settings.tsx:1770"
+      "app/(app)/dashboard/[id]/page.tsx:136",
+      "components/app/question/viz-settings.tsx:1800"
     ]
   },
   "Largeur des barres": {
     "where": [
-      "components/app/question/viz-settings.tsx:1761"
+      "components/app/question/viz-settings.tsx:1791"
     ]
   },
   "Largeurs et ordre des colonnes d’origine": {
     "where": [
-      "components/app/visualization.tsx:1484"
+      "components/app/visualization.tsx:1588"
     ]
   },
   "Latitude": {
@@ -8534,8 +8590,8 @@
   },
   "Le format de la colonne": {
     "where": [
-      "components/app/question/viz-settings.tsx:776",
-      "components/app/question/viz-settings.tsx:2586"
+      "components/app/question/viz-settings.tsx:798",
+      "components/app/question/viz-settings.tsx:2665"
     ]
   },
   "Le fournisseur d'IA reprend son souffle": {
@@ -8612,7 +8668,7 @@
   },
   "Le résultat compte plus de lignes. « Limite de lignes », dans les réglages du tableau, en lit jusqu’à 100 000 ; la recherche et l’export du tableau portent déjà sur toutes.": {
     "where": [
-      "components/app/visualization.tsx:1772"
+      "components/app/visualization.tsx:1876"
     ]
   },
   "Le résultat de la carte": {
@@ -8622,7 +8678,7 @@
   },
   "Le résultat de la carte se charge…": {
     "where": [
-      "components/app/dashboard/view.tsx:593"
+      "components/app/dashboard/view.tsx:601"
     ]
   },
   "Le résultat est calculé une fois et gardé : un calcul lourd, lu vite. Il se rafraîchit à la main ou à intervalle.": {
@@ -8684,12 +8740,12 @@
   },
   "Le worker garde ses résultats au chaud, sous les droits de son auteur.": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:215"
+      "app/(app)/dashboard/[id]/page.tsx:271"
     ]
   },
   "Lecture": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:528",
+      "app/(app)/browse/[[...folder]]/page.tsx:533",
       "components/app/admin/common.tsx:74",
       "components/app/admin/common.tsx:93"
     ]
@@ -8735,12 +8791,12 @@
   },
   "Légende": {
     "where": [
-      "components/app/question/viz-settings.tsx:2621"
+      "components/app/question/viz-settings.tsx:2700"
     ]
   },
   "Légende sous le nombre": {
     "where": [
-      "components/app/question/viz-settings.tsx:2091"
+      "components/app/question/viz-settings.tsx:2137"
     ]
   },
   "Légère": {
@@ -8750,7 +8806,7 @@
   },
   "Lente": {
     "where": [
-      "components/app/question/viz-settings.tsx:1424"
+      "components/app/question/viz-settings.tsx:1454"
     ]
   },
   "Lentes": {
@@ -8780,7 +8836,7 @@
   },
   "Les ajouts vont ici": {
     "where": [
-      "components/app/dashboard/view.tsx:3604"
+      "components/app/dashboard/view.tsx:3830"
     ]
   },
   "Les années écoulées jusqu’à aujourd’hui": {
@@ -8805,7 +8861,12 @@
   },
   "Les cartes qu’il filtre": {
     "where": [
-      "components/app/dashboard/view.tsx:1787"
+      "components/app/dashboard/view.tsx:1834"
+    ]
+  },
+  "Les cartes remontent combler les vides": {
+    "where": [
+      "app/(app)/dashboard/[id]/page.tsx:184"
     ]
   },
   "Les catalogues que lisent les vues de cette source, sans être exposés : créés dans Trino, jamais synchronisés ni montrés, lus seulement par ces vues sous le nom de leurs propriétaires.": {
@@ -8830,17 +8891,17 @@
   },
   "Les couleurs {a} et {b} se confondent pour un daltonien.": {
     "where": [
-      "components/app/question/viz-settings.tsx:935"
+      "components/app/question/viz-settings.tsx:957"
     ]
   },
   "Les couleurs {a} et {b} sont trop proches.": {
     "where": [
-      "components/app/question/viz-settings.tsx:939"
+      "components/app/question/viz-settings.tsx:961"
     ]
   },
   "Les dates s’espacent selon le temps réel qui les sépare : un trou dans les données se voit.": {
     "where": [
-      "components/app/question/viz-settings.tsx:1864"
+      "components/app/question/viz-settings.tsx:1910"
     ]
   },
   "Les deux mots de passe ne correspondent pas.": {
@@ -8940,7 +9001,7 @@
   },
   "Les lignes du tableau, filtres et tri compris": {
     "where": [
-      "components/app/visualization.tsx:1475"
+      "components/app/visualization.tsx:1579"
     ]
   },
   "Les lignes qui remplissent une condition": {
@@ -9005,7 +9066,7 @@
   },
   "Les questions créées dans ce tableau de bord sont supprimées avec lui ; celles rangées dans un dossier restent.": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:767",
+      "app/(app)/dashboard/[id]/page.tsx:823",
       "components/app/item-selection.tsx:117"
     ]
   },
@@ -9053,7 +9114,7 @@
   },
   "Les trois années les plus récentes du résultat, une ligne par année.": {
     "where": [
-      "components/app/question/viz-settings.tsx:2015"
+      "components/app/question/viz-settings.tsx:2061"
     ]
   },
   "Les valeurs par défaut du tableau de bord.": {
@@ -9108,9 +9169,9 @@
   },
   "Libellé": {
     "where": [
-      "components/app/question/viz-settings.tsx:1544",
-      "components/app/question/viz-settings.tsx:1684",
-      "components/app/question/viz-settings.tsx:2114"
+      "components/app/question/viz-settings.tsx:1574",
+      "components/app/question/viz-settings.tsx:1714",
+      "components/app/question/viz-settings.tsx:2160"
     ]
   },
   "Libellé de {name}": {
@@ -9135,12 +9196,12 @@
   },
   "Libellés": {
     "where": [
-      "components/app/question/viz-settings.tsx:1915"
+      "components/app/question/viz-settings.tsx:1961"
     ]
   },
   "Libellés de l’axe horizontal": {
     "where": [
-      "components/app/question/viz-settings.tsx:1906"
+      "components/app/question/viz-settings.tsx:1952"
     ]
   },
   "Libellés, descriptions, types sémantiques, formats et valeurs ; les colonnes sont rapprochées par leur nom, les absentes restent inchangées.": {
@@ -9160,7 +9221,7 @@
   },
   "Lien copié : il ouvre le tableau de bord avec ces filtres et cet onglet.": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:584"
+      "app/(app)/dashboard/[id]/page.tsx:640"
     ]
   },
   "Lien d’accès créé : copiez-le pour la personne.": {
@@ -9186,7 +9247,7 @@
   "Lien vers un tableau de bord": {
     "where": [
       "components/app/dashboard/cards.tsx:973",
-      "components/app/dashboard/view.tsx:4485"
+      "components/app/dashboard/view.tsx:4726"
     ]
   },
   "Liens et intégration": {
@@ -9206,40 +9267,35 @@
   },
   "Ligne": {
     "where": [
-      "components/app/question/viz-settings.tsx:2153"
+      "components/app/question/viz-settings.tsx:2199"
     ]
   },
   "Ligne de la médiane": {
     "where": [
-      "components/app/question/viz-settings.tsx:1530"
+      "components/app/question/viz-settings.tsx:1560"
     ]
   },
   "Ligne de la moyenne": {
     "where": [
-      "components/app/question/viz-settings.tsx:1525"
+      "components/app/question/viz-settings.tsx:1555"
     ]
   },
   "Ligne de totaux": {
     "where": [
-      "components/app/question/viz-settings.tsx:2367"
+      "components/app/question/viz-settings.tsx:2464"
     ]
   },
   "lignes": {
     "where": [
       "components/app/dashboard/conditions.tsx:345",
-      "components/app/home/sections.tsx:267"
+      "components/app/home/sections.tsx:272"
     ]
   },
   "Lignes": {
     "where": [
       "components/app/admin/permission-matrix.tsx:353",
       "components/app/delivery/alerts.tsx:556",
-      "components/app/question/viz-settings.tsx:2427"
-    ]
-  },
-  "Lignes : {column}": {
-    "where": [
-      "components/app/question/viz-settings.tsx:2448"
+      "components/app/pivot-axis.tsx:379"
     ]
   },
   "Lignes filtrées": {
@@ -9249,7 +9305,7 @@
   },
   "Lignes par page": {
     "where": [
-      "components/app/question/viz-settings.tsx:2332"
+      "components/app/question/viz-settings.tsx:2429"
     ]
   },
   "Lignes reliées quand": {
@@ -9259,7 +9315,7 @@
   },
   "Lignes zébrées": {
     "where": [
-      "components/app/question/viz-settings.tsx:2372"
+      "components/app/question/viz-settings.tsx:2469"
     ]
   },
   "Lignes||type de graphique : des courbes": {
@@ -9274,12 +9330,12 @@
   },
   "Limite de lignes": {
     "where": [
-      "components/app/question/viz-settings.tsx:2344"
+      "components/app/question/viz-settings.tsx:2441"
     ]
   },
   "Linéaire": {
     "where": [
-      "components/app/question/viz-settings.tsx:1875"
+      "components/app/question/viz-settings.tsx:1921"
     ]
   },
   "Lisible": {
@@ -9290,18 +9346,18 @@
   },
   "Lisible, y compris pour les daltoniens.": {
     "where": [
-      "components/app/question/viz-settings.tsx:998"
+      "components/app/question/viz-settings.tsx:1020"
     ]
   },
   "Lissé": {
     "where": [
-      "components/app/question/viz-settings.tsx:1735"
+      "components/app/question/viz-settings.tsx:1765"
     ]
   },
   "Lissée": {
     "where": [
       "components/app/login-stage.tsx:743",
-      "components/app/question/viz-settings.tsx:1621"
+      "components/app/question/viz-settings.tsx:1651"
     ]
   },
   "Liste les métriques enregistrées : des agrégats définis une fois (chiffre d'affaires, panier moyen…).": {
@@ -9321,7 +9377,7 @@
   },
   "Logarithmique": {
     "where": [
-      "components/app/question/viz-settings.tsx:1878"
+      "components/app/question/viz-settings.tsx:1924"
     ]
   },
   "Logo": {
@@ -9368,7 +9424,7 @@
   },
   "Maj + clic pour ajouter d’autres catégories.": {
     "where": [
-      "components/app/dashboard/view.tsx:2976"
+      "components/app/dashboard/view.tsx:3023"
     ]
   },
   "Majuscules": {
@@ -9390,7 +9446,7 @@
   },
   "Marches": {
     "where": [
-      "components/app/question/viz-settings.tsx:1736"
+      "components/app/question/viz-settings.tsx:1766"
     ]
   },
   "Marge": {
@@ -9420,7 +9476,7 @@
   },
   "Masquée": {
     "where": [
-      "components/app/dashboard/view.tsx:1080",
+      "components/app/dashboard/view.tsx:1133",
       "components/app/structure/column-bits.tsx:90",
       "components/app/structure/format-editor.tsx:402"
     ]
@@ -9472,7 +9528,7 @@
   },
   "Masquer une série d’un clic": {
     "where": [
-      "components/app/question/viz-settings.tsx:2681"
+      "components/app/question/viz-settings.tsx:2760"
     ]
   },
   "Matérialisée": {
@@ -9489,7 +9545,7 @@
     "where": [
       "components/app/dashboard/cards.tsx:1048",
       "components/app/performance.tsx:194",
-      "components/app/question/viz-settings.tsx:1896"
+      "components/app/question/viz-settings.tsx:1942"
     ]
   },
   "MCP": {
@@ -9501,7 +9557,7 @@
     "where": [
       "components/app/question/expression-dialog.tsx:205",
       "lib/builder.ts:200",
-      "lib/viz.ts:3071"
+      "lib/viz.ts:3079"
     ]
   },
   "Membre": {
@@ -9533,7 +9589,7 @@
   },
   "Même période l’an dernier": {
     "where": [
-      "components/app/question/viz-settings.tsx:1817"
+      "components/app/question/viz-settings.tsx:1863"
     ]
   },
   "Mène à un autre tableau de bord ; les filtres choisis ici y vont aux filtres du même nom.": {
@@ -9613,8 +9669,8 @@
   "Méthode": {
     "where": [
       "components/app/login-stage.tsx:737",
-      "components/app/question/viz-settings.tsx:1600",
-      "components/app/question/viz-settings.tsx:1632"
+      "components/app/question/viz-settings.tsx:1630",
+      "components/app/question/viz-settings.tsx:1662"
     ]
   },
   "Métrique": {
@@ -9626,7 +9682,7 @@
   },
   "Métriques": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:683",
+      "app/(app)/browse/[[...folder]]/page.tsx:688",
       "components/app/docs/mcp-tools.ts:65",
       "components/app/question/editor.tsx:278"
     ]
@@ -9654,8 +9710,8 @@
   "Minimum": {
     "where": [
       "components/app/dashboard/cards.tsx:1048",
-      "components/app/question/viz-settings.tsx:1887",
-      "components/app/question/viz-settings.tsx:2758"
+      "components/app/question/viz-settings.tsx:1933",
+      "components/app/question/viz-settings.tsx:2344"
     ]
   },
   "Minuscules, chiffres, _ et - ; commence par une lettre.": {
@@ -9675,23 +9731,23 @@
   },
   "Mis à jour {when}": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:480",
-      "components/app/home/widgets.tsx:191"
+      "app/(app)/dashboard/[id]/page.tsx:536",
+      "components/app/home/widgets.tsx:197"
     ]
   },
   "Mis à jour {when} · {name}": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:476"
+      "app/(app)/dashboard/[id]/page.tsx:532"
     ]
   },
   "Mise en avant": {
     "where": [
-      "components/app/question/viz-settings.tsx:1489"
+      "components/app/question/viz-settings.tsx:1519"
     ]
   },
   "Mise en forme conditionnelle": {
     "where": [
-      "components/app/question/viz-settings.tsx:2409"
+      "components/app/question/viz-settings.tsx:2506"
     ]
   },
   "Mise en page : onglets, orientation, page de garde…": {
@@ -9708,31 +9764,31 @@
   },
   "Mode modification": {
     "where": [
-      "components/app/dashboard/view.tsx:3674"
+      "components/app/dashboard/view.tsx:3912"
     ]
   },
   "Mode présentation": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:572"
+      "app/(app)/dashboard/[id]/page.tsx:628"
     ]
   },
   "Modèle": {
     "where": [
       "app/(app)/admin/settings/page.tsx:544",
-      "components/app/dashboard/view.tsx:807",
+      "components/app/dashboard/view.tsx:825",
       "components/app/look.tsx:80"
     ]
   },
   "Modèles": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:682",
+      "app/(app)/browse/[[...folder]]/page.tsx:687",
       "components/app/question/editor.tsx:276",
       "components/app/question/expression-dialog.tsx:442"
     ]
   },
   "Modification": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:528",
+      "app/(app)/browse/[[...folder]]/page.tsx:533",
       "components/app/admin/common.tsx:94",
       "components/app/question/editor.tsx:1157"
     ]
@@ -9749,20 +9805,20 @@
   },
   "Modifié": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:505",
+      "app/(app)/browse/[[...folder]]/page.tsx:510",
       "components/app/dashboard/versions.tsx:98"
     ]
   },
   "Modifié par {name}": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:170"
+      "app/(app)/browse/[[...folder]]/page.tsx:171"
     ]
   },
   "Modifier": {
     "where": [
       "components/app/admin/row-rule-editor.tsx:241",
       "components/app/dashboard/tabs.tsx:422",
-      "components/app/dashboard/view.tsx:3716"
+      "components/app/dashboard/view.tsx:3954"
     ]
   },
   "Modifier « {name} »": {
@@ -9787,8 +9843,8 @@
   },
   "Modifier la question": {
     "where": [
-      "components/app/dashboard/view.tsx:1204",
-      "components/app/dashboard/view.tsx:1218"
+      "components/app/dashboard/view.tsx:1257",
+      "components/app/dashboard/view.tsx:1271"
     ]
   },
   "mois": {
@@ -10068,6 +10124,11 @@
       "components/app/data/source-form.tsx:734"
     ]
   },
+  "Niveau {n}": {
+    "where": [
+      "components/app/pivot-axis.tsx:308"
+    ]
+  },
   "Niveau 1": {
     "where": [
       "components/app/question/data-roles.tsx:29"
@@ -10098,7 +10159,7 @@
   "Nom (facultatif)": {
     "where": [
       "components/app/delivery/alerts.tsx:606",
-      "components/app/question/viz-settings.tsx:1234"
+      "components/app/question/viz-settings.tsx:1256"
     ]
   },
   "Nom affiché": {
@@ -10139,7 +10200,7 @@
   },
   "Nom de la mesure sous la valeur": {
     "where": [
-      "components/app/question/viz-settings.tsx:2785"
+      "components/app/question/viz-settings.tsx:2864"
     ]
   },
   "Nom de la vue": {
@@ -10155,7 +10216,7 @@
   },
   "Nom des courbes au bout du tracé": {
     "where": [
-      "components/app/question/viz-settings.tsx:1800"
+      "components/app/question/viz-settings.tsx:1846"
     ]
   },
   "Nom du catalogue": {
@@ -10170,13 +10231,13 @@
   },
   "Nom du dossier": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:337",
-      "app/(app)/browse/[[...folder]]/page.tsx:338"
+      "app/(app)/browse/[[...folder]]/page.tsx:339",
+      "app/(app)/browse/[[...folder]]/page.tsx:340"
     ]
   },
   "Nom du filtre": {
     "where": [
-      "components/app/dashboard/view.tsx:1760"
+      "components/app/dashboard/view.tsx:1807"
     ]
   },
   "Nom du snippet": {
@@ -10191,12 +10252,12 @@
   },
   "Nom et pourcentage": {
     "where": [
-      "components/app/question/viz-settings.tsx:2065"
+      "components/app/question/viz-settings.tsx:2111"
     ]
   },
   "Nom et valeur": {
     "where": [
-      "components/app/question/viz-settings.tsx:2066"
+      "components/app/question/viz-settings.tsx:2112"
     ]
   },
   "Nom ou e-mail…": {
@@ -10267,7 +10328,7 @@
   },
   "Non imprimée": {
     "where": [
-      "components/app/dashboard/view.tsx:1092"
+      "components/app/dashboard/view.tsx:1145"
     ]
   },
   "non nulle": {
@@ -10277,8 +10338,8 @@
   },
   "Non relié": {
     "where": [
-      "components/app/dashboard/view.tsx:541",
-      "components/app/dashboard/view.tsx:545"
+      "components/app/dashboard/view.tsx:549",
+      "components/app/dashboard/view.tsx:553"
     ]
   },
   "Non utilisée": {
@@ -10324,7 +10385,7 @@
   },
   "Nouveau": {
     "where": [
-      "components/app/home/sections.tsx:246",
+      "components/app/home/sections.tsx:251",
       "components/app/login-stage.tsx:271",
       "components/app/login-stage.tsx:353"
     ]
@@ -10336,7 +10397,7 @@
   },
   "Nouveau dossier": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:351",
+      "app/(app)/browse/[[...folder]]/page.tsx:353",
       "app/(app)/layout.tsx:74"
     ]
   },
@@ -10400,14 +10461,14 @@
   },
   "Nouveau tableau de bord": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:831",
-      "app/(app)/browse/[[...folder]]/page.tsx:869",
-      "app/(app)/browse/[[...folder]]/page.tsx:888"
+      "app/(app)/browse/[[...folder]]/page.tsx:836",
+      "app/(app)/browse/[[...folder]]/page.tsx:874",
+      "app/(app)/browse/[[...folder]]/page.tsx:893"
     ]
   },
   "Nouveau tableau de bord depuis un JSON": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:681"
+      "app/(app)/dashboard/[id]/page.tsx:737"
     ]
   },
   "Nouveau thème": {
@@ -10417,7 +10478,7 @@
   },
   "Nouveautés": {
     "where": [
-      "components/app/home/sections.tsx:227",
+      "components/app/home/sections.tsx:232",
       "lib/home.ts:47"
     ]
   },
@@ -10437,8 +10498,8 @@
   "Nouvel onglet": {
     "where": [
       "app/(app)/sql/page.tsx:622",
-      "components/app/dashboard/view.tsx:4189",
-      "components/app/dashboard/view.tsx:4197"
+      "components/app/dashboard/view.tsx:4427",
+      "components/app/dashboard/view.tsx:4435"
     ]
   },
   "Nouvelle": {
@@ -10471,14 +10532,14 @@
   },
   "Nouvelle question": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:827",
-      "app/(app)/browse/[[...folder]]/page.tsx:866",
-      "app/(app)/dashboard/[id]/page.tsx:604"
+      "app/(app)/browse/[[...folder]]/page.tsx:832",
+      "app/(app)/browse/[[...folder]]/page.tsx:871",
+      "app/(app)/dashboard/[id]/page.tsx:660"
     ]
   },
   "Nouvelle section": {
     "where": [
-      "components/app/dashboard/view.tsx:4389"
+      "components/app/dashboard/view.tsx:4630"
     ]
   },
   "Nouvelle tentative dans {n} s · essai {attempt} sur {max}": {
@@ -10508,7 +10569,7 @@
   },
   "Numéros de ligne": {
     "where": [
-      "components/app/question/viz-settings.tsx:2387"
+      "components/app/question/viz-settings.tsx:2484"
     ]
   },
   "Numéros de page": {
@@ -10518,19 +10579,15 @@
   },
   "Objectif": {
     "where": [
-      "components/app/question/viz-settings.tsx:1536",
-      "components/app/question/viz-settings.tsx:1548",
-      "components/app/question/viz-settings.tsx:2104"
-    ]
-  },
-  "objectif {goal}": {
-    "where": [
-      "components/app/visualization.tsx:952"
+      "components/app/question/viz-settings.tsx:1566",
+      "components/app/question/viz-settings.tsx:1578",
+      "components/app/question/viz-settings.tsx:2150"
     ]
   },
   "Objectif atteint · {share}": {
     "where": [
-      "components/app/visualization.tsx:514"
+      "components/app/visualization.tsx:526",
+      "components/app/visualization.tsx:1020"
     ]
   },
   "Objectif non atteint": {
@@ -10572,8 +10629,8 @@
   },
   "Onglet": {
     "where": [
-      "components/app/dashboard/groups.tsx:163",
-      "components/app/dashboard/view.tsx:4202",
+      "components/app/dashboard/groups.tsx:231",
+      "components/app/dashboard/view.tsx:4440",
       "components/app/move-dialog.tsx:131"
     ]
   },
@@ -10594,9 +10651,9 @@
   },
   "Onglet {n}": {
     "where": [
-      "components/app/dashboard/groups.tsx:228",
-      "components/app/dashboard/groups.tsx:229",
-      "components/app/dashboard/view.tsx:2311"
+      "components/app/dashboard/groups.tsx:385",
+      "components/app/dashboard/groups.tsx:386",
+      "components/app/dashboard/view.tsx:2358"
     ]
   },
   "Onglet précédent": {
@@ -10616,8 +10673,8 @@
   },
   "Onglets": {
     "where": [
-      "components/app/dashboard/view.tsx:3240",
-      "components/app/dashboard/view.tsx:4528",
+      "components/app/dashboard/view.tsx:3339",
+      "components/app/dashboard/view.tsx:4769",
       "components/app/delivery/editors.tsx:418"
     ]
   },
@@ -10654,13 +10711,13 @@
   },
   "Ordre des catégories": {
     "where": [
-      "components/app/question/viz-settings.tsx:1659",
-      "components/app/question/viz-settings.tsx:1691"
+      "components/app/question/viz-settings.tsx:1689",
+      "components/app/question/viz-settings.tsx:1721"
     ]
   },
   "Ordre du résultat": {
     "where": [
-      "components/app/pivot-axis.tsx:27"
+      "components/app/pivot-axis.tsx:37"
     ]
   },
   "Orientation": {
@@ -10684,7 +10741,7 @@
   },
   "Ou choisissez la colonne sur chaque carte, ci-dessous.": {
     "where": [
-      "components/app/dashboard/view.tsx:1860"
+      "components/app/dashboard/view.tsx:1907"
     ]
   },
   "Ou collez un emoji": {
@@ -10751,9 +10808,9 @@
   },
   "Ouvrir": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:382",
-      "app/(app)/browse/[[...folder]]/page.tsx:448",
-      "app/(app)/dashboard/[id]/page.tsx:540"
+      "app/(app)/browse/[[...folder]]/page.tsx:384",
+      "app/(app)/browse/[[...folder]]/page.tsx:450",
+      "app/(app)/dashboard/[id]/page.tsx:596"
     ]
   },
   "Ouvrir « API et MCP »": {
@@ -10803,7 +10860,7 @@
   },
   "Ouvrir la question": {
     "where": [
-      "components/app/dashboard/view.tsx:1200",
+      "components/app/dashboard/view.tsx:1253",
       "components/app/performance.tsx:199"
     ]
   },
@@ -10819,7 +10876,7 @@
   },
   "Page A4": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:141"
+      "app/(app)/dashboard/[id]/page.tsx:143"
     ]
   },
   "Page de garde": {
@@ -10830,7 +10887,7 @@
   },
   "Page intégrée": {
     "where": [
-      "components/app/dashboard/view.tsx:4517"
+      "components/app/dashboard/view.tsx:4758"
     ]
   },
   "Page introuvable": {
@@ -10878,7 +10935,7 @@
   },
   "Par": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:511"
+      "app/(app)/browse/[[...folder]]/page.tsx:516"
     ]
   },
   "Par {column}": {
@@ -10898,12 +10955,12 @@
   },
   "Par leur nom, les nombres dans l’ordre : des tranches d’âge, des tailles…": {
     "where": [
-      "components/app/question/viz-settings.tsx:1686"
+      "components/app/question/viz-settings.tsx:1716"
     ]
   },
   "Par pages": {
     "where": [
-      "components/app/question/viz-settings.tsx:2324"
+      "components/app/question/viz-settings.tsx:2421"
     ]
   },
   "Paramètres de chemin": {
@@ -10928,13 +10985,13 @@
   },
   "Parcourez vos dossiers : chaque dossier porte ses droits, et chaque élément peut aussi être partagé avec une personne ou un groupe.": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:859"
+      "app/(app)/browse/[[...folder]]/page.tsx:864"
     ]
   },
   "Parcourir les dossiers partagés": {
     "where": [
-      "components/app/home/sections.tsx:98",
-      "components/app/home/widgets.tsx:443"
+      "components/app/home/sections.tsx:99",
+      "components/app/home/widgets.tsx:450"
     ]
   },
   "Parler": {
@@ -10949,7 +11006,7 @@
   },
   "Part": {
     "where": [
-      "components/app/question/viz-settings.tsx:2274"
+      "components/app/question/viz-settings.tsx:2320"
     ]
   },
   "Part de valeurs nulles": {
@@ -10986,8 +11043,8 @@
   },
   "Partager": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:547",
-      "app/(app)/dashboard/[id]/page.tsx:557",
+      "app/(app)/browse/[[...folder]]/page.tsx:552",
+      "app/(app)/dashboard/[id]/page.tsx:613",
       "components/app/item-selection.tsx:238"
     ]
   },
@@ -11023,12 +11080,12 @@
   },
   "partout": {
     "where": [
-      "components/app/question/viz-settings.tsx:2912"
+      "components/app/question/viz-settings.tsx:2992"
     ]
   },
   "Partout": {
     "where": [
-      "components/app/visualization.tsx:1385"
+      "components/app/visualization.tsx:1489"
     ]
   },
   "Parts": {
@@ -11038,12 +11095,12 @@
   },
   "Parts au plus (le reste devient « Autres »)": {
     "where": [
-      "components/app/question/viz-settings.tsx:2077"
+      "components/app/question/viz-settings.tsx:2123"
     ]
   },
   "Parts proportionnelles en rayon (rose)": {
     "where": [
-      "components/app/question/viz-settings.tsx:2050"
+      "components/app/question/viz-settings.tsx:2096"
     ]
   },
   "Pas": {
@@ -11058,7 +11115,7 @@
   },
   "Pas de cache": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:201"
+      "app/(app)/dashboard/[id]/page.tsx:257"
     ]
   },
   "Pas de format d’affichage pour une colonne de type {type}.": {
@@ -11073,7 +11130,7 @@
   },
   "Pas de statut affiché": {
     "where": [
-      "components/app/dashboard/status.tsx:101"
+      "components/app/dashboard/status.tsx:105"
     ]
   },
   "pas encore calculée": {
@@ -11093,12 +11150,22 @@
   },
   "Pas encore de version : elles sont gardées à chaque enregistrement.": {
     "where": [
-      "components/app/dashboard/versions.tsx:206"
+      "components/app/dashboard/versions.tsx:208"
     ]
   },
   "Pas encore vérifiée": {
     "where": [
-      "components/app/home/widgets.tsx:373"
+      "components/app/home/widgets.tsx:379"
+    ]
+  },
+  "Passé en grille fixe": {
+    "where": [
+      "components/app/dashboard/versions.tsx:133"
+    ]
+  },
+  "Passé en grille tassée": {
+    "where": [
+      "components/app/dashboard/versions.tsx:133"
     ]
   },
   "Passé en page A4": {
@@ -11187,18 +11254,18 @@
   },
   "Période précédente": {
     "where": [
-      "components/app/question/viz-settings.tsx:1818"
+      "components/app/question/viz-settings.tsx:1864"
     ]
   },
   "périodes": {
     "where": [
       "components/app/login-stage.tsx:729",
-      "components/app/question/viz-settings.tsx:1579"
+      "components/app/question/viz-settings.tsx:1609"
     ]
   },
   "Périodes mises en avant": {
     "where": [
-      "components/app/question/viz-settings.tsx:1558"
+      "components/app/question/viz-settings.tsx:1588"
     ]
   },
   "Permission enregistrée": {
@@ -11221,7 +11288,7 @@
   "Personnalisée": {
     "where": [
       "app/(app)/admin/themes/page.tsx:543",
-      "components/app/question/viz-settings.tsx:906"
+      "components/app/question/viz-settings.tsx:928"
     ]
   },
   "Personnaliser": {
@@ -11263,7 +11330,7 @@
   },
   "Picto": {
     "where": [
-      "components/app/question/viz-settings.tsx:2811",
+      "components/app/question/viz-settings.tsx:2890",
       "components/app/structure/pickers.tsx:235",
       "components/app/structure/pickers.tsx:243"
     ]
@@ -11302,35 +11369,36 @@
   "Plein": {
     "where": [
       "app/(app)/admin/themes/page.tsx:552",
-      "components/app/question/viz-settings.tsx:2230"
+      "components/app/question/viz-settings.tsx:2276"
     ]
   },
   "Pleine largeur": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:138"
+      "app/(app)/dashboard/[id]/page.tsx:140"
     ]
   },
   "Plus": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:564",
+      "app/(app)/dashboard/[id]/page.tsx:620",
       "components/app/assistant/parts.tsx:379",
-      "components/app/dashboard/view.tsx:4439"
+      "components/app/dashboard/view.tsx:4680"
     ]
   },
   "Plus ancien": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:91",
+      "app/(app)/browse/[[...folder]]/page.tsx:92",
       "components/app/assistant/history.tsx:31"
     ]
   },
   "Plus bas est mieux": {
     "where": [
-      "components/app/question/viz-settings.tsx:2124"
+      "components/app/question/viz-settings.tsx:2170",
+      "components/app/question/viz-settings.tsx:2384"
     ]
   },
   "Plus basse": {
     "where": [
-      "components/app/question/viz-settings.tsx:1508"
+      "components/app/question/viz-settings.tsx:1538"
     ]
   },
   "plus de {s}": {
@@ -11340,17 +11408,17 @@
   },
   "Plus haute": {
     "where": [
-      "components/app/question/viz-settings.tsx:1502"
+      "components/app/question/viz-settings.tsx:1532"
     ]
   },
   "Plusieurs dimensions : des rectangles imbriqués, un niveau par dimension. Cliquez un rectangle pour zoomer dessus.": {
     "where": [
-      "components/app/question/viz-settings.tsx:1943"
+      "components/app/question/viz-settings.tsx:1989"
     ]
   },
   "Plusieurs dimensions (type, motif, sous-motif…) : un anneau par niveau, du centre vers l’extérieur. Cliquez une part pour zoomer dessus.": {
     "where": [
-      "components/app/question/viz-settings.tsx:1940"
+      "components/app/question/viz-settings.tsx:1986"
     ]
   },
   "Plusieurs URI séparées par des virgules.": {
@@ -11361,7 +11429,7 @@
   },
   "Plusieurs valeurs à la fois": {
     "where": [
-      "components/app/dashboard/view.tsx:1774"
+      "components/app/dashboard/view.tsx:1821"
     ]
   },
   "Pointillés": {
@@ -11372,15 +11440,15 @@
   "Points": {
     "where": [
       "components/app/question/data-roles.tsx:37",
-      "components/app/question/viz-settings.tsx:1741",
-      "components/app/question/viz-settings.tsx:1755"
+      "components/app/question/viz-settings.tsx:1771",
+      "components/app/question/viz-settings.tsx:1785"
     ]
   },
   "Police": {
     "where": [
       "components/app/dashboard/cards.tsx:281",
       "components/app/dashboard/cards.tsx:292",
-      "components/app/question/viz-settings.tsx:3037"
+      "components/app/question/viz-settings.tsx:3124"
     ]
   },
   "Polices": {
@@ -11400,7 +11468,7 @@
   },
   "Polices, couleurs, palette et logo du tableau de bord et de son PDF. Par défaut, celui de son dossier.": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:187"
+      "app/(app)/dashboard/[id]/page.tsx:243"
     ]
   },
   "Port": {
@@ -11439,12 +11507,12 @@
     "where": [
       "app/(app)/admin/themes/page.tsx:655",
       "app/(app)/admin/themes/page.tsx:663",
-      "components/app/question/viz-settings.tsx:2629"
+      "components/app/question/viz-settings.tsx:2708"
     ]
   },
   "Position de la légende": {
     "where": [
-      "components/app/question/viz-settings.tsx:2642"
+      "components/app/question/viz-settings.tsx:2721"
     ]
   },
   "POST /api/v1/query exécute du SQL Trino ou une requête du builder, sous vos permissions.": {
@@ -11459,19 +11527,19 @@
   },
   "Pour des catégories ordonnées (tranches, niveaux) : du plus clair au plus foncé, 5 au plus.": {
     "where": [
-      "components/app/question/viz-settings.tsx:1385"
+      "components/app/question/viz-settings.tsx:1415"
     ]
   },
   "Pour des valeurs d’ordres de grandeur très différents": {
     "where": [
-      "components/app/question/viz-settings.tsx:1880"
+      "components/app/question/viz-settings.tsx:1926"
     ]
   },
   "Pourcentage": {
     "where": [
       "components/app/question/expression-dialog.tsx:42",
-      "components/app/question/viz-settings.tsx:778",
-      "components/app/question/viz-settings.tsx:2062"
+      "components/app/question/viz-settings.tsx:800",
+      "components/app/question/viz-settings.tsx:2108"
     ]
   },
   "Pourpre": {
@@ -11482,8 +11550,8 @@
   "Pourquoi ça bouge ?": {
     "where": [
       "components/app/dashboard/explain.tsx:66",
-      "components/app/dashboard/view.tsx:1148",
-      "components/app/dashboard/view.tsx:4665"
+      "components/app/dashboard/view.tsx:1201",
+      "components/app/dashboard/view.tsx:4906"
     ]
   },
   "précédent": {
@@ -11499,7 +11567,7 @@
   },
   "Préchargé": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:213"
+      "app/(app)/dashboard/[id]/page.tsx:269"
     ]
   },
   "Précisez au moins un jour.": {
@@ -11509,7 +11577,7 @@
   },
   "Préfixe": {
     "where": [
-      "components/app/question/viz-settings.tsx:797",
+      "components/app/question/viz-settings.tsx:819",
       "components/app/structure/format-editor.tsx:200"
     ]
   },
@@ -11530,7 +11598,7 @@
   },
   "Prendre la valeur choisie": {
     "where": [
-      "components/app/dashboard/view.tsx:1896"
+      "components/app/dashboard/view.tsx:1943"
     ]
   },
   "Préparation des graphiques…": {
@@ -11563,7 +11631,7 @@
   },
   "prévision": {
     "where": [
-      "lib/viz.ts:3177"
+      "lib/viz.ts:3185"
     ]
   },
   "Prévision": {
@@ -11629,7 +11697,7 @@
   "Prolonger la tendance de": {
     "where": [
       "components/app/login-stage.tsx:726",
-      "components/app/question/viz-settings.tsx:1568"
+      "components/app/question/viz-settings.tsx:1598"
     ]
   },
   "Proposition": {
@@ -11786,8 +11854,8 @@
   "Question": {
     "where": [
       "app/(app)/history/page.tsx:36",
-      "components/app/dashboard/view.tsx:1197",
-      "components/app/dashboard/view.tsx:4376"
+      "components/app/dashboard/view.tsx:1250",
+      "components/app/dashboard/view.tsx:4617"
     ]
   },
   "Question ajoutée à « {name} ».": {
@@ -11797,7 +11865,7 @@
   },
   "Question ajoutée à l’accueil.": {
     "where": [
-      "components/app/dashboard/view.tsx:1163"
+      "components/app/dashboard/view.tsx:1216"
     ]
   },
   "Question déplacée dans « {name} ».": {
@@ -11827,14 +11895,14 @@
   },
   "Question sans titre": {
     "where": [
-      "components/app/dashboard/view.tsx:3121",
+      "components/app/dashboard/view.tsx:3168",
       "components/app/question/editor.tsx:633"
     ]
   },
   "Questions": {
     "where": [
       "app/(app)/admin/audit/page.tsx:50",
-      "app/(app)/browse/[[...folder]]/page.tsx:681",
+      "app/(app)/browse/[[...folder]]/page.tsx:686",
       "components/app/docs/openapi.ts:96"
     ]
   },
@@ -11878,7 +11946,7 @@
     "where": [
       "components/app/dashboard/refresh-timer.tsx:60",
       "components/app/dashboard/refresh-timer.tsx:64",
-      "components/app/dashboard/view.tsx:1129"
+      "components/app/dashboard/view.tsx:1182"
     ]
   },
   "Rafraîchissement automatique": {
@@ -11903,7 +11971,7 @@
   },
   "Rapide": {
     "where": [
-      "components/app/question/viz-settings.tsx:1436"
+      "components/app/question/viz-settings.tsx:1466"
     ]
   },
   "Ratio de deux sommes": {
@@ -11972,12 +12040,12 @@
   },
   "Rechercher dans « {column} »": {
     "where": [
-      "components/app/visualization.tsx:1369"
+      "components/app/visualization.tsx:1473"
     ]
   },
   "Rechercher dans la table": {
     "where": [
-      "components/app/visualization.tsx:1373"
+      "components/app/visualization.tsx:1477"
     ]
   },
   "Rechercher dans le code": {
@@ -11987,7 +12055,7 @@
   },
   "Rechercher dans le dossier…": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:662"
+      "app/(app)/browse/[[...folder]]/page.tsx:667"
     ]
   },
   "Rechercher dans le schéma": {
@@ -12012,7 +12080,7 @@
   },
   "Rechercher un tableau de bord, une question…": {
     "where": [
-      "components/app/home/widgets.tsx:257"
+      "components/app/home/widgets.tsx:263"
     ]
   },
   "Rechercher un tableau de bord…": {
@@ -12022,7 +12090,7 @@
   },
   "Rechercher une colonne…": {
     "where": [
-      "components/app/dashboard/view.tsx:1969",
+      "components/app/dashboard/view.tsx:2016",
       "components/app/structure/column-list.tsx:73"
     ]
   },
@@ -12040,7 +12108,7 @@
   },
   "Rechercher une question, un modèle, une métrique…": {
     "where": [
-      "components/app/dashboard/view.tsx:1645"
+      "components/app/dashboard/view.tsx:1692"
     ]
   },
   "Rechercher une source ou une table…": {
@@ -12055,7 +12123,7 @@
   },
   "Rechercher une valeur…": {
     "where": [
-      "components/app/pivot-axis.tsx:104",
+      "components/app/pivot-axis.tsx:114",
       "components/app/table-parts.tsx:156"
     ]
   },
@@ -12144,13 +12212,13 @@
   },
   "Réglages de cache modifiés": {
     "where": [
-      "components/app/dashboard/versions.tsx:133"
+      "components/app/dashboard/versions.tsx:135"
     ]
   },
   "Réglages de l’onglet": {
     "where": [
-      "components/app/dashboard/groups.tsx:143",
-      "components/app/dashboard/groups.tsx:147",
+      "components/app/dashboard/groups.tsx:211",
+      "components/app/dashboard/groups.tsx:215",
       "components/app/dashboard/tabs.tsx:344"
     ]
   },
@@ -12166,17 +12234,17 @@
   },
   "Réglages du tableau de bord": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:110"
+      "app/(app)/dashboard/[id]/page.tsx:112"
     ]
   },
   "Réglages modifiés": {
     "where": [
-      "components/app/question/viz-settings.tsx:731"
+      "components/app/question/viz-settings.tsx:753"
     ]
   },
   "Réglages…": {
     "where": [
-      "components/app/dashboard/view.tsx:1230"
+      "components/app/dashboard/view.tsx:1283"
     ]
   },
   "Règle": {
@@ -12221,7 +12289,7 @@
   },
   "Réinitialiser la mise en page": {
     "where": [
-      "components/app/visualization.tsx:1489"
+      "components/app/visualization.tsx:1593"
     ]
   },
   "Réinitialiser le mot de passe": {
@@ -12231,7 +12299,7 @@
   },
   "Réinitialiser le tri et le filtre": {
     "where": [
-      "components/app/pivot-axis.tsx:147"
+      "components/app/pivot-axis.tsx:157"
     ]
   },
   "Réinitialiser le zoom": {
@@ -12241,8 +12309,8 @@
   },
   "Réinitialiser les filtres": {
     "where": [
-      "components/app/dashboard/view.tsx:3896",
-      "components/app/dashboard/view.tsx:3904"
+      "components/app/dashboard/view.tsx:4134",
+      "components/app/dashboard/view.tsx:4142"
     ]
   },
   "Rejoindre eodia insights": {
@@ -12252,7 +12320,7 @@
   },
   "Rejouer": {
     "where": [
-      "components/app/visualization.tsx:454"
+      "components/app/visualization.tsx:466"
     ]
   },
   "Relancer": {
@@ -12263,7 +12331,7 @@
   "Relation": {
     "where": [
       "components/app/period-picker.tsx:204",
-      "components/app/question/viz-settings.tsx:569"
+      "components/app/question/viz-settings.tsx:591"
     ]
   },
   "Relation ajoutée.": {
@@ -12288,18 +12356,18 @@
   },
   "Relier « {label} » à": {
     "where": [
-      "components/app/dashboard/view.tsx:566"
+      "components/app/dashboard/view.tsx:574"
     ]
   },
   "Relier toutes les cartes": {
     "where": [
-      "components/app/dashboard/view.tsx:1803"
+      "components/app/dashboard/view.tsx:1850"
     ]
   },
   "Reliez ce filtre à une carte : ses valeurs viennent de la colonne qu’il restreint.": {
     "where": [
       "components/app/dashboard/cards.tsx:471",
-      "components/app/dashboard/view.tsx:1440"
+      "components/app/dashboard/view.tsx:1493"
     ]
   },
   "Remise": {
@@ -12377,7 +12445,7 @@
     "where": [
       "app/(app)/admin/themes/page.tsx:547",
       "app/(app)/admin/themes/page.tsx:556",
-      "components/app/question/viz-settings.tsx:2224"
+      "components/app/question/viz-settings.tsx:2270"
     ]
   },
   "Remplit la carte": {
@@ -12387,7 +12455,7 @@
   },
   "Rendre toutes les couleurs à la palette": {
     "where": [
-      "components/app/question/viz-settings.tsx:1158"
+      "components/app/question/viz-settings.tsx:1180"
     ]
   },
   "Rends-la plus rapide": {
@@ -12424,7 +12492,7 @@
   },
   "Répartition": {
     "where": [
-      "components/app/question/viz-settings.tsx:564"
+      "components/app/question/viz-settings.tsx:586"
     ]
   },
   "Replier": {
@@ -12461,7 +12529,7 @@
   },
   "Requête": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:515",
+      "app/(app)/browse/[[...folder]]/page.tsx:520",
       "components/app/performance.tsx:317",
       "components/app/question/editor.tsx:1144"
     ]
@@ -12523,12 +12591,12 @@
   },
   "Restauration de la version du {date}": {
     "where": [
-      "components/app/dashboard/versions.tsx:213"
+      "components/app/dashboard/versions.tsx:215"
     ]
   },
   "Restaurer cette version": {
     "where": [
-      "components/app/dashboard/versions.tsx:291"
+      "components/app/dashboard/versions.tsx:293"
     ]
   },
   "Restreint": {
@@ -12541,12 +12609,12 @@
     "where": [
       "app/(app)/sql/page.tsx:725",
       "components/app/dashboard/conditions.tsx:605",
-      "components/app/question/viz-settings.tsx:1666"
+      "components/app/question/viz-settings.tsx:1696"
     ]
   },
   "résultat du {when}": {
     "where": [
-      "components/app/visualization.tsx:1764"
+      "components/app/visualization.tsx:1868"
     ]
   },
   "resultat||nom du fichier exporté, sans accent": {
@@ -12578,7 +12646,7 @@
   "Résumé par l’IA": {
     "where": [
       "components/app/dashboard/cards.tsx:976",
-      "components/app/dashboard/view.tsx:4456"
+      "components/app/dashboard/view.tsx:4697"
     ]
   },
   "Résume un tableau de bord : onglets, filtres et cartes, avec la question de chaque carte.": {
@@ -12595,12 +12663,12 @@
   },
   "Rétablir": {
     "where": [
-      "components/app/dashboard/view.tsx:4588"
+      "components/app/dashboard/view.tsx:4829"
     ]
   },
   "Rétablir la modification annulée": {
     "where": [
-      "components/app/dashboard/view.tsx:4594"
+      "components/app/dashboard/view.tsx:4835"
     ]
   },
   "Retiré": {
@@ -12610,7 +12678,7 @@
   },
   "Retiré des favoris.": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:616"
+      "app/(app)/dashboard/[id]/page.tsx:672"
     ]
   },
   "retirée": {
@@ -12629,6 +12697,7 @@
   },
   "Retirer « {column} »": {
     "where": [
+      "components/app/pivot-axis.tsx:341",
       "components/app/question/data-roles.tsx:176"
     ]
   },
@@ -12658,9 +12727,9 @@
   },
   "Retirer des favoris": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:544",
-      "app/(app)/dashboard/[id]/page.tsx:445",
-      "app/(app)/dashboard/[id]/page.tsx:457"
+      "app/(app)/browse/[[...folder]]/page.tsx:549",
+      "app/(app)/dashboard/[id]/page.tsx:501",
+      "app/(app)/dashboard/[id]/page.tsx:513"
     ]
   },
   "Retirer du groupe": {
@@ -12693,7 +12762,7 @@
   },
   "Retirer la période": {
     "where": [
-      "components/app/question/viz-settings.tsx:1225"
+      "components/app/question/viz-settings.tsx:1247"
     ]
   },
   "Retirer la règle": {
@@ -12704,12 +12773,12 @@
   },
   "Retirer la valeur par défaut": {
     "where": [
-      "components/app/dashboard/view.tsx:1883"
+      "components/app/dashboard/view.tsx:1930"
     ]
   },
   "Retirer la zone": {
     "where": [
-      "components/app/question/viz-settings.tsx:2904"
+      "components/app/question/viz-settings.tsx:2984"
     ]
   },
   "Retirer le canal": {
@@ -12724,7 +12793,7 @@
   },
   "Retirer le filtre « {label} »": {
     "where": [
-      "components/app/dashboard/view.tsx:3781"
+      "components/app/dashboard/view.tsx:4019"
     ]
   },
   "Retirer le filtre (contient « {text} »)": {
@@ -12766,7 +12835,7 @@
   },
   "Revenir à la couleur de la palette": {
     "where": [
-      "components/app/question/viz-settings.tsx:1082"
+      "components/app/question/viz-settings.tsx:1104"
     ]
   },
   "Revenir au tableau de bord, avec ses filtres, son onglet et sa position": {
@@ -12794,18 +12863,18 @@
   },
   "Rien": {
     "where": [
-      "components/app/question/viz-settings.tsx:1499",
-      "components/app/question/viz-settings.tsx:2061"
+      "components/app/question/viz-settings.tsx:1529",
+      "components/app/question/viz-settings.tsx:2107"
     ]
   },
   "Rien à signaler : aucune alerte déclenchée, aucun chiffre en baisse.": {
     "where": [
-      "components/app/home/widgets.tsx:380"
+      "components/app/home/widgets.tsx:386"
     ]
   },
   "Rien pour l’instant.": {
     "where": [
-      "components/app/home/widgets.tsx:394"
+      "components/app/home/widgets.tsx:400"
     ]
   },
   "Rôle": {
@@ -12816,8 +12885,8 @@
   },
   "Rond": {
     "where": [
-      "components/app/question/viz-settings.tsx:2671",
-      "components/app/question/viz-settings.tsx:2831"
+      "components/app/question/viz-settings.tsx:2750",
+      "components/app/question/viz-settings.tsx:2910"
     ]
   },
   "Rose": {
@@ -12842,8 +12911,8 @@
   },
   "Rouge, orange puis vert, par tiers": {
     "where": [
-      "components/app/question/viz-settings.tsx:2941",
-      "components/app/question/viz-settings.tsx:2946"
+      "components/app/question/viz-settings.tsx:3021",
+      "components/app/question/viz-settings.tsx:3026"
     ]
   },
   "Rouvrir": {
@@ -12863,13 +12932,13 @@
   },
   "Sa valeur à l’ouverture": {
     "where": [
-      "components/app/dashboard/view.tsx:1868"
+      "components/app/dashboard/view.tsx:1915"
     ]
   },
   "Saison": {
     "where": [
       "components/app/login-stage.tsx:744",
-      "components/app/question/viz-settings.tsx:1627"
+      "components/app/question/viz-settings.tsx:1657"
     ]
   },
   "Sans début": {
@@ -12920,7 +12989,7 @@
   },
   "Sans zones": {
     "where": [
-      "components/app/question/viz-settings.tsx:2967"
+      "components/app/question/viz-settings.tsx:3047"
     ]
   },
   "Sarcelle": {
@@ -13051,14 +13120,14 @@
   },
   "Sélection précédente": {
     "where": [
-      "components/app/dashboard/view.tsx:3858",
-      "components/app/dashboard/view.tsx:3865"
+      "components/app/dashboard/view.tsx:4096",
+      "components/app/dashboard/view.tsx:4103"
     ]
   },
   "Sélection suivante": {
     "where": [
-      "components/app/dashboard/view.tsx:3871",
-      "components/app/dashboard/view.tsx:3878"
+      "components/app/dashboard/view.tsx:4109",
+      "components/app/dashboard/view.tsx:4116"
     ]
   },
   "Sélectionner": {
@@ -13068,17 +13137,17 @@
   },
   "Sélectionner « {name} »": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:806"
+      "app/(app)/browse/[[...folder]]/page.tsx:811"
     ]
   },
   "Sélectionnez un élément pour le prévisualiser.": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:858"
+      "app/(app)/browse/[[...folder]]/page.tsx:863"
     ]
   },
   "Selon le nombre de points : affichés jusqu’à 24": {
     "where": [
-      "components/app/question/viz-settings.tsx:1750"
+      "components/app/question/viz-settings.tsx:1780"
     ]
   },
   "sem. du {day}": {
@@ -13126,7 +13195,7 @@
   },
   "Séparateur": {
     "where": [
-      "components/app/dashboard/view.tsx:4509"
+      "components/app/dashboard/view.tsx:4750"
     ]
   },
   "Séparateurs de milliers": {
@@ -13172,7 +13241,7 @@
   },
   "Seul": {
     "where": [
-      "components/app/question/viz-settings.tsx:2832"
+      "components/app/question/viz-settings.tsx:2911"
     ]
   },
   "Seul un administrateur peut changer une adresse e-mail.": {
@@ -13197,7 +13266,7 @@
   },
   "Seulement les premières (le reste devient « Autres »)": {
     "where": [
-      "components/app/question/viz-settings.tsx:1694"
+      "components/app/question/viz-settings.tsx:1724"
     ]
   },
   "Seules ces bases sont exposées, séparées par des virgules ; vide, toutes celles que l’utilisateur voit.": {
@@ -13273,7 +13342,7 @@
   },
   "Son nom": {
     "where": [
-      "components/app/dashboard/view.tsx:1755"
+      "components/app/dashboard/view.tsx:1802"
     ]
   },
   "Son nom, son pictogramme et sa couleur dans la rangée d’onglets ; sa description s’affiche au survol, avec un aperçu de ses cartes.": {
@@ -13284,6 +13353,11 @@
   "Son résultat est calculé avec tous les droits : ses lecteurs le voient en entier, quels que soient leurs filtres sur les tables d’origine. Réglez ses accès sur la vue elle-même (Droits), comme pour une table.": {
     "where": [
       "components/app/data/views.tsx:353"
+    ]
+  },
+  "Sortir de la pile": {
+    "where": [
+      "components/app/dashboard/groups.tsx:367"
     ]
   },
   "Source": {
@@ -13316,7 +13390,7 @@
   "Sources": {
     "where": [
       "components/app/docs/openapi.ts:97",
-      "components/app/home/sections.tsx:332",
+      "components/app/home/sections.tsx:337",
       "components/app/structure/tree.tsx:136"
     ]
   },
@@ -13347,6 +13421,11 @@
       "components/app/dashboard/cards.tsx:304"
     ]
   },
+  "Sous-totaux": {
+    "where": [
+      "components/app/question/viz-settings.tsx:2548"
+    ]
+  },
   "SQL": {
     "where": [
       "components/app/admin/common.tsx:81",
@@ -13360,7 +13439,7 @@
   },
   "SQL natif": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:520",
+      "app/(app)/browse/[[...folder]]/page.tsx:525",
       "components/app/admin/common.tsx:82",
       "components/app/data/source-settings.tsx:97"
     ]
@@ -13382,7 +13461,7 @@
   },
   "SQL Trino": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:519",
+      "app/(app)/browse/[[...folder]]/page.tsx:524",
       "components/app/question/editor.tsx:1149"
     ]
   },
@@ -13399,8 +13478,8 @@
   },
   "Statut": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:130",
-      "components/app/dashboard/status.tsx:114",
+      "app/(app)/dashboard/[id]/page.tsx:132",
+      "components/app/dashboard/status.tsx:118",
       "components/app/structure/column-bits.tsx:55"
     ]
   },
@@ -13417,7 +13496,7 @@
   },
   "Stocké en ratio": {
     "where": [
-      "components/app/question/viz-settings.tsx:787",
+      "components/app/question/viz-settings.tsx:809",
       "components/app/structure/format-editor.tsx:232",
       "components/app/structure/format-editor.tsx:238"
     ]
@@ -13431,7 +13510,7 @@
     "where": [
       "components/app/dashboard/cards.tsx:380",
       "components/app/dashboard/cards.tsx:392",
-      "components/app/question/viz-settings.tsx:766"
+      "components/app/question/viz-settings.tsx:788"
     ]
   },
   "Style de date": {
@@ -13447,12 +13526,12 @@
   },
   "Style de la carte…": {
     "where": [
-      "components/app/dashboard/view.tsx:1244"
+      "components/app/dashboard/view.tsx:1297"
     ]
   },
   "Style de nombre": {
     "where": [
-      "components/app/question/viz-settings.tsx:780",
+      "components/app/question/viz-settings.tsx:802",
       "components/app/structure/format-editor.tsx:124"
     ]
   },
@@ -13468,13 +13547,13 @@
   },
   "Suffixe": {
     "where": [
-      "components/app/question/viz-settings.tsx:804",
+      "components/app/question/viz-settings.tsx:826",
       "components/app/structure/format-editor.tsx:210"
     ]
   },
   "suggérée": {
     "where": [
-      "components/app/dashboard/view.tsx:1836"
+      "components/app/dashboard/view.tsx:1883"
     ]
   },
   "suivant": {
@@ -13502,7 +13581,7 @@
   "Supprimer": {
     "where": [
       "app/(app)/admin/themes/page.tsx:709",
-      "app/(app)/dashboard/[id]/page.tsx:667",
+      "app/(app)/dashboard/[id]/page.tsx:723",
       "components/app/assistant/history.tsx:123"
     ]
   },
@@ -13515,7 +13594,7 @@
     "where": [
       "app/(app)/admin/groups/page.tsx:489",
       "app/(app)/admin/themes/page.tsx:721",
-      "app/(app)/dashboard/[id]/page.tsx:766"
+      "app/(app)/dashboard/[id]/page.tsx:822"
     ]
   },
   "Supprimer (Suppr)": {
@@ -13546,7 +13625,7 @@
     "where": [
       "components/app/dashboard/tabs.tsx:442",
       "components/app/dashboard/tabs.tsx:447",
-      "components/app/dashboard/view.tsx:4151"
+      "components/app/dashboard/view.tsx:4389"
     ]
   },
   "Supprimer la conversation": {
@@ -13629,18 +13708,18 @@
   },
   "Sur chaque part": {
     "where": [
-      "components/app/question/viz-settings.tsx:2054",
-      "components/app/question/viz-settings.tsx:2068"
+      "components/app/question/viz-settings.tsx:2100",
+      "components/app/question/viz-settings.tsx:2114"
     ]
   },
   "Sur deux axes": {
     "where": [
-      "components/app/question/viz-settings.tsx:2254"
+      "components/app/question/viz-settings.tsx:2300"
     ]
   },
   "Sur deux axes s’il y a deux mesures, en grappe sinon": {
     "where": [
-      "components/app/question/viz-settings.tsx:2250"
+      "components/app/question/viz-settings.tsx:2296"
     ]
   },
   "sur la colonne": {
@@ -13665,12 +13744,12 @@
   },
   "Symbole": {
     "where": [
-      "components/app/question/viz-settings.tsx:2665"
+      "components/app/question/viz-settings.tsx:2744"
     ]
   },
   "Symbole de la légende": {
     "where": [
-      "components/app/question/viz-settings.tsx:2675"
+      "components/app/question/viz-settings.tsx:2754"
     ]
   },
   "Synchronisation": {
@@ -13711,8 +13790,8 @@
   },
   "Synchronisation…": {
     "where": [
-      "components/app/home/sections.tsx:377",
-      "components/app/home/widgets.tsx:533"
+      "components/app/home/sections.tsx:382",
+      "components/app/home/widgets.tsx:540"
     ]
   },
   "synchronisée {when}": {
@@ -13764,30 +13843,30 @@
   },
   "Tableau de bord": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:598",
+      "app/(app)/dashboard/[id]/page.tsx:654",
       "app/login/page.tsx:118",
       "components/app/copilot.tsx:500"
     ]
   },
   "Tableau de bord copié en JSON : collez-le dans « Coller un JSON » pour en créer un autre.": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:644"
+      "app/(app)/dashboard/[id]/page.tsx:700"
     ]
   },
   "Tableau de bord enregistré.": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:551"
+      "app/(app)/dashboard/[id]/page.tsx:607"
     ]
   },
   "Tableaux": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:680"
+      "app/(app)/browse/[[...folder]]/page.tsx:685"
     ]
   },
   "Tableaux de bord": {
     "where": [
       "app/(app)/admin/audit/page.tsx:51",
-      "app/(app)/dashboard/[id]/page.tsx:321",
+      "app/(app)/dashboard/[id]/page.tsx:377",
       "components/app/dashboard-picker.tsx:227"
     ]
   },
@@ -13822,7 +13901,12 @@
   },
   "Taille des textes": {
     "where": [
-      "components/app/question/viz-settings.tsx:3057"
+      "components/app/question/viz-settings.tsx:3144"
+    ]
+  },
+  "Tassée": {
+    "where": [
+      "app/(app)/dashboard/[id]/page.tsx:184"
     ]
   },
   "Taux de conversion": {
@@ -13867,24 +13951,24 @@
   },
   "Tendance": {
     "where": [
-      "components/app/question/viz-settings.tsx:2146",
+      "components/app/question/viz-settings.tsx:2192",
       "lib/viz.ts:287"
     ]
   },
   "Tendance et saison (Holt-Winters)": {
     "where": [
-      "components/app/question/viz-settings.tsx:1629"
+      "components/app/question/viz-settings.tsx:1659"
     ]
   },
   "Tendance lissée (Holt)": {
     "where": [
-      "components/app/question/viz-settings.tsx:1623"
+      "components/app/question/viz-settings.tsx:1653"
     ]
   },
   "Terminé": {
     "where": [
       "app/(app)/admin/people/page.tsx:744",
-      "components/app/dashboard/view.tsx:1750",
+      "components/app/dashboard/view.tsx:1797",
       "components/app/docs/token-dialog.tsx:202"
     ]
   },
@@ -13918,7 +14002,7 @@
     "where": [
       "app/(app)/admin/themes/page.tsx:436",
       "components/app/dashboard/parameters.tsx:73",
-      "components/app/dashboard/view.tsx:4397"
+      "components/app/dashboard/view.tsx:4638"
     ]
   },
   "Texte alternatif": {
@@ -13933,7 +14017,7 @@
   },
   "Texte en Markdown ; citez un filtre par son nom, entre doubles accolades : {{Région}}": {
     "where": [
-      "components/app/dashboard/view.tsx:1492"
+      "components/app/dashboard/view.tsx:1545"
     ]
   },
   "Texte et graphiques": {
@@ -13948,17 +14032,17 @@
   },
   "Texte sur plusieurs lignes": {
     "where": [
-      "components/app/question/viz-settings.tsx:2377"
+      "components/app/question/viz-settings.tsx:2474"
     ]
   },
   "Textes": {
     "where": [
-      "components/app/question/viz-settings.tsx:3033"
+      "components/app/question/viz-settings.tsx:3120"
     ]
   },
   "Thème": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:178",
+      "app/(app)/dashboard/[id]/page.tsx:234",
       "components/app/dashboard/cards.tsx:298",
       "components/app/folder-menu.tsx:277"
     ]
@@ -14022,7 +14106,7 @@
   },
   "Titre": {
     "where": [
-      "components/app/dashboard/view.tsx:4383",
+      "components/app/dashboard/view.tsx:4624",
       "components/app/structure/column-bits.tsx:53",
       "packages/contracts/src/metadata.ts:62"
     ]
@@ -14054,7 +14138,7 @@
   },
   "Titre de section": {
     "where": [
-      "components/app/dashboard/view.tsx:886"
+      "components/app/dashboard/view.tsx:904"
     ]
   },
   "Titres": {
@@ -14066,38 +14150,43 @@
   "Total": {
     "where": [
       "components/app/home/exploration.tsx:206",
-      "components/app/visualization.tsx:1696",
-      "components/app/visualization.tsx:1850"
+      "components/app/visualization.tsx:1800",
+      "components/app/visualization.tsx:2017"
+    ]
+  },
+  "Total {value}": {
+    "where": [
+      "components/app/visualization.tsx:2019"
     ]
   },
   "Total au centre": {
     "where": [
-      "components/app/question/viz-settings.tsx:2040"
+      "components/app/question/viz-settings.tsx:2086"
     ]
   },
   "Total au-dessus des piles": {
     "where": [
-      "components/app/question/viz-settings.tsx:1793"
+      "components/app/question/viz-settings.tsx:1839"
     ]
   },
   "Total croissant": {
     "where": [
-      "components/app/pivot-axis.tsx:31"
+      "components/app/pivot-axis.tsx:41"
     ]
   },
   "Total décroissant": {
     "where": [
-      "components/app/pivot-axis.tsx:30"
+      "components/app/pivot-axis.tsx:40"
     ]
   },
   "Totaux": {
     "where": [
-      "components/app/question/viz-settings.tsx:2469"
+      "components/app/question/viz-settings.tsx:2542"
     ]
   },
   "Toujours": {
     "where": [
-      "components/app/question/viz-settings.tsx:1752"
+      "components/app/question/viz-settings.tsx:1782"
     ]
   },
   "Toujours affiché": {
@@ -14148,7 +14237,7 @@
   },
   "Tout": {
     "where": [
-      "app/(app)/browse/[[...folder]]/page.tsx:679",
+      "app/(app)/browse/[[...folder]]/page.tsx:684",
       "components/app/dashboard/cards.tsx:509",
       "components/app/dashboard/value-list.tsx:248"
     ]
@@ -14171,15 +14260,21 @@
   "Tout cocher": {
     "where": [
       "components/app/data/schemas-panel.tsx:144",
-      "components/app/pivot-axis.tsx:115",
+      "components/app/pivot-axis.tsx:125",
       "components/app/table-parts.tsx:177"
     ]
   },
   "Tout décocher": {
     "where": [
       "components/app/data/schemas-panel.tsx:147",
-      "components/app/pivot-axis.tsx:122",
+      "components/app/pivot-axis.tsx:132",
       "components/app/table-parts.tsx:184"
+    ]
+  },
+  "Tout déplier": {
+    "where": [
+      "components/app/visualization.tsx:1953",
+      "components/app/visualization.tsx:1954"
     ]
   },
   "Tout désélectionner": {
@@ -14195,7 +14290,7 @@
   },
   "Tout le résultat, lu à nouveau (100 000 lignes au plus)": {
     "where": [
-      "components/app/visualization.tsx:1474"
+      "components/app/visualization.tsx:1578"
     ]
   },
   "Tout le texte en capitales": {
@@ -14211,6 +14306,12 @@
   "Tout remplacer": {
     "where": [
       "components/app/sql-search.ts:163"
+    ]
+  },
+  "Tout replier": {
+    "where": [
+      "components/app/visualization.tsx:1953",
+      "components/app/visualization.tsx:1954"
     ]
   },
   "Tout se retrouve sur un tableau de bord.": {
@@ -14231,7 +14332,7 @@
   },
   "Toute la largeur de l’écran": {
     "where": [
-      "app/(app)/dashboard/[id]/page.tsx:138"
+      "app/(app)/dashboard/[id]/page.tsx:140"
     ]
   },
   "Toute la ligne": {
@@ -14271,9 +14372,14 @@
   },
   "Toutes": {
     "where": [
-      "components/app/home/sections.tsx:275",
+      "components/app/home/sections.tsx:280",
       "components/app/question/notebook.tsx:669",
-      "components/app/question/viz-settings.tsx:1700"
+      "components/app/question/viz-settings.tsx:1730"
+    ]
+  },
+  "Toutes jusqu’à 16 points ; au-delà, le plus haut, le plus bas et le dernier": {
+    "where": [
+      "components/app/question/viz-settings.tsx:1828"
     ]
   },
   "Toutes les {seconds} secondes": {
@@ -14315,7 +14421,7 @@
   "Toutes les colonnes": {
     "where": [
       "components/app/structure/relations.tsx:306",
-      "components/app/visualization.tsx:1392"
+      "components/app/visualization.tsx:1496"
     ]
   },
   "toutes les conditions": {
@@ -14348,7 +14454,7 @@
   },
   "Toutes les lignes trouvées, lues à nouveau (100 000 au plus)": {
     "where": [
-      "components/app/visualization.tsx:1473"
+      "components/app/visualization.tsx:1577"
     ]
   },
   "Toutes les minutes": {
@@ -14380,11 +14486,6 @@
       "components/app/home/hero.tsx:84"
     ]
   },
-  "toutes les valeurs": {
-    "where": [
-      "components/app/pivot-axis.tsx:220"
-    ]
-  },
   "Toutes les valeurs possibles (Ctrl + A)": {
     "where": [
       "components/app/dashboard/value-list.tsx:249"
@@ -14397,13 +14498,13 @@
   },
   "Tracé": {
     "where": [
-      "components/app/question/viz-settings.tsx:1729",
-      "components/app/question/viz-settings.tsx:1738"
+      "components/app/question/viz-settings.tsx:1759",
+      "components/app/question/viz-settings.tsx:1768"
     ]
   },
   "Trait": {
     "where": [
-      "components/app/question/viz-settings.tsx:2673"
+      "components/app/question/viz-settings.tsx:2752"
     ]
   },
   "Trait dessous": {
@@ -14452,19 +14553,24 @@
       "components/app/question/notebook.tsx:1413"
     ]
   },
-  "Tri et filtre à l’ouverture": {
-    "where": [
-      "components/app/question/viz-settings.tsx:2445"
-    ]
-  },
   "Tri et regroupement": {
     "where": [
-      "components/app/question/viz-settings.tsx:1655"
+      "components/app/question/viz-settings.tsx:1685"
     ]
   },
   "Trier": {
     "where": [
-      "components/app/pivot-axis.tsx:72"
+      "components/app/pivot-axis.tsx:82"
+    ]
+  },
+  "Trier et filtrer": {
+    "where": [
+      "components/app/pivot-axis.tsx:322"
+    ]
+  },
+  "Trier et filtrer « {column} »": {
+    "where": [
+      "components/app/pivot-axis.tsx:321"
     ]
   },
   "Trier et limiter": {
@@ -14512,8 +14618,8 @@
   },
   "Trino SQL sur toutes vos sources": {
     "where": [
-      "components/app/home/sections.tsx:89",
-      "components/app/home/widgets.tsx:435",
+      "components/app/home/sections.tsx:90",
+      "components/app/home/widgets.tsx:442",
       "components/app/topbar.tsx:111"
     ]
   },
@@ -14525,7 +14631,7 @@
   "Tuile": {
     "where": [
       "components/app/dashboard/cards.tsx:1129",
-      "components/app/question/viz-settings.tsx:2830"
+      "components/app/question/viz-settings.tsx:2909"
     ]
   },
   "Type": {
@@ -14567,7 +14673,7 @@
   },
   "Un cadran gradué et son aiguille": {
     "where": [
-      "components/app/question/viz-settings.tsx:2737"
+      "components/app/question/viz-settings.tsx:2816"
     ]
   },
   "Un canal voit le tableau de bord tel que vous le voyez.": {
@@ -14582,7 +14688,7 @@
   },
   "Un clic sur un nom de la légende masque ou réaffiche sa série.": {
     "where": [
-      "components/app/question/viz-settings.tsx:2687"
+      "components/app/question/viz-settings.tsx:2766"
     ]
   },
   "Un dégradé discret de la couleur du thème": {
@@ -14707,7 +14813,7 @@
   },
   "Un point par jour, d’autant plus grand que la valeur": {
     "where": [
-      "components/app/question/viz-settings.tsx:2002"
+      "components/app/question/viz-settings.tsx:2048"
     ]
   },
   "Un prix fois une quantité, additionné": {
@@ -14718,6 +14824,11 @@
   "Un prix moins un coût, rapporté au prix": {
     "where": [
       "components/app/question/expression-dialog.tsx:48"
+    ]
+  },
+  "Un repère sur la barre montre l’objectif.": {
+    "where": [
+      "components/app/question/viz-settings.tsx:2389"
     ]
   },
   "Un repère sur la courbe, à cette date ou sur une période — vu de tous, partout où ce graphique s’affiche.": {
@@ -14792,17 +14903,17 @@
   },
   "Une baisse est une bonne nouvelle": {
     "where": [
-      "components/app/question/viz-settings.tsx:2161"
+      "components/app/question/viz-settings.tsx:2207"
     ]
   },
   "Une barre par catégorie, qui part du centre": {
     "where": [
-      "components/app/question/viz-settings.tsx:1966"
+      "components/app/question/viz-settings.tsx:2012"
     ]
   },
   "Une barre par catégorie, qui tourne autour du centre": {
     "where": [
-      "components/app/question/viz-settings.tsx:1960"
+      "components/app/question/viz-settings.tsx:2006"
     ]
   },
   "Une boutique en ligne, ses bases PostgreSQL et MongoDB, trois ans d’historique — et tout ce qu’on en tire.": {
@@ -14812,7 +14923,7 @@
   },
   "Une bulle par catégorie, aussi grosse que sa valeur": {
     "where": [
-      "components/app/question/viz-settings.tsx:2262"
+      "components/app/question/viz-settings.tsx:2308"
     ]
   },
   "une carte": {
@@ -14848,7 +14959,7 @@
   },
   "Une demi-seconde par période": {
     "where": [
-      "components/app/question/viz-settings.tsx:1438"
+      "components/app/question/viz-settings.tsx:1468"
     ]
   },
   "une des formes": {
@@ -14918,8 +15029,8 @@
   },
   "Une jauge sous le chiffre montre où il en est ; une alerte peut prévenir quand il s’en écarte (menu de la carte › Alertes).": {
     "where": [
-      "components/app/question/viz-settings.tsx:2129",
-      "components/app/question/viz-settings.tsx:2189"
+      "components/app/question/viz-settings.tsx:2175",
+      "components/app/question/viz-settings.tsx:2235"
     ]
   },
   "Une ligne sous le titre": {
@@ -14939,7 +15050,7 @@
   },
   "Une période colorée et nommée sur la courbe : une promotion, une grève, un confinement…": {
     "where": [
-      "components/app/question/viz-settings.tsx:1198"
+      "components/app/question/viz-settings.tsx:1220"
     ]
   },
   "Une personne reçoit l’union des droits de tous ses groupes, « Tous les utilisateurs » compris.": {
@@ -14970,7 +15081,7 @@
   },
   "Une seconde par période": {
     "where": [
-      "components/app/question/viz-settings.tsx:1432"
+      "components/app/question/viz-settings.tsx:1462"
     ]
   },
   "Une seule période entière : le mois d’il y a 2 mois, l’année d’il y a 1 an…": {
@@ -15125,8 +15236,9 @@
   },
   "Valeur à atteindre": {
     "where": [
-      "components/app/question/viz-settings.tsx:2106",
-      "components/app/question/viz-settings.tsx:2170"
+      "components/app/question/viz-settings.tsx:2152",
+      "components/app/question/viz-settings.tsx:2216",
+      "components/app/question/viz-settings.tsx:2366"
     ]
   },
   "Valeur de l’attribut": {
@@ -15153,7 +15265,7 @@
     "where": [
       "components/app/data/sync-panel.tsx:32",
       "components/app/data/sync-panel.tsx:93",
-      "components/app/question/viz-settings.tsx:2439"
+      "components/app/pivot-axis.tsx:381"
     ]
   },
   "Valeurs des variables d'une question SQL, par nom.": {
@@ -15180,8 +15292,8 @@
   },
   "Valeurs proposées": {
     "where": [
-      "components/app/dashboard/view.tsx:1962",
-      "components/app/dashboard/view.tsx:1967"
+      "components/app/dashboard/view.tsx:2009",
+      "components/app/dashboard/view.tsx:2014"
     ]
   },
   "Valeurs séparées par des virgules": {
@@ -15191,8 +15303,9 @@
   },
   "Valeurs sur les marques": {
     "where": [
-      "components/app/question/viz-settings.tsx:1787",
-      "components/app/question/viz-settings.tsx:1984"
+      "components/app/question/viz-settings.tsx:1816",
+      "components/app/question/viz-settings.tsx:1834",
+      "components/app/question/viz-settings.tsx:2030"
     ]
   },
   "Validé": {
@@ -15202,13 +15315,13 @@
   },
   "Validé par {name}": {
     "where": [
-      "components/app/dashboard/status.tsx:53"
+      "components/app/dashboard/status.tsx:56"
     ]
   },
   "Variable": {
     "where": [
       "components/app/dashboard/cards.tsx:974",
-      "components/app/dashboard/view.tsx:4471"
+      "components/app/dashboard/view.tsx:4712"
     ]
   },
   "Variable comparée": {
@@ -15262,7 +15375,7 @@
   },
   "Vérifiée {when}": {
     "where": [
-      "components/app/home/widgets.tsx:372"
+      "components/app/home/widgets.tsx:378"
     ]
   },
   "Vérifier": {
@@ -15283,12 +15396,12 @@
   },
   "Vers l’onglet": {
     "where": [
-      "components/app/dashboard/view.tsx:1258"
+      "components/app/dashboard/view.tsx:1311"
     ]
   },
   "Vers un autre tableau de bord…": {
     "where": [
-      "components/app/dashboard/view.tsx:1271"
+      "components/app/dashboard/view.tsx:1324"
     ]
   },
   "Version": {
@@ -15298,7 +15411,7 @@
   },
   "Version du {date} restaurée.": {
     "where": [
-      "components/app/dashboard/versions.tsx:168"
+      "components/app/dashboard/versions.tsx:170"
     ]
   },
   "Vert": {
@@ -15313,13 +15426,13 @@
   },
   "Vert, orange puis rouge, par tiers : plus bas est mieux": {
     "where": [
-      "components/app/question/viz-settings.tsx:2951",
-      "components/app/question/viz-settings.tsx:2956"
+      "components/app/question/viz-settings.tsx:3031",
+      "components/app/question/viz-settings.tsx:3036"
     ]
   },
   "Verticaux": {
     "where": [
-      "components/app/question/viz-settings.tsx:1913"
+      "components/app/question/viz-settings.tsx:1959"
     ]
   },
   "Vide plutôt qu’une erreur quand le diviseur vaut zéro": {
@@ -15369,7 +15482,7 @@
   },
   "Visualisation": {
     "where": [
-      "components/app/dashboard/view.tsx:1302",
+      "components/app/dashboard/view.tsx:1355",
       "components/app/question/editor.tsx:884",
       "components/app/question/editor.tsx:1070"
     ]
@@ -15382,8 +15495,8 @@
   },
   "Vitesse": {
     "where": [
-      "components/app/question/viz-settings.tsx:1417",
-      "components/app/question/viz-settings.tsx:1441"
+      "components/app/question/viz-settings.tsx:1447",
+      "components/app/question/viz-settings.tsx:1471"
     ]
   },
   "Vive": {
@@ -15398,7 +15511,7 @@
   },
   "Voir en table": {
     "where": [
-      "components/app/dashboard/view.tsx:1138"
+      "components/app/dashboard/view.tsx:1191"
     ]
   },
   "Voir la ligne": {
@@ -15408,7 +15521,7 @@
   },
   "Voir le détail": {
     "where": [
-      "components/app/dashboard/view.tsx:4479"
+      "components/app/dashboard/view.tsx:4720"
     ]
   },
   "Voir le détail par région": {
@@ -15418,7 +15531,7 @@
   },
   "Voir le graphique": {
     "where": [
-      "components/app/dashboard/view.tsx:1138"
+      "components/app/dashboard/view.tsx:1191"
     ]
   },
   "Voir le plan Trino": {
@@ -15435,7 +15548,7 @@
     "one": "Voir l’autre",
     "other": "Voir les {count} autres",
     "where": [
-      "components/app/question/viz-settings.tsx:1140"
+      "components/app/question/viz-settings.tsx:1162"
     ]
   },
   "Voir les {count} schémas système, toujours masqués": {
@@ -15447,13 +15560,13 @@
   },
   "Voir les enregistrements": {
     "where": [
-      "components/app/dashboard/view.tsx:4643",
+      "components/app/dashboard/view.tsx:4884",
       "components/app/question/editor.tsx:992"
     ]
   },
   "Volet de filtre": {
     "where": [
-      "components/app/dashboard/view.tsx:4404"
+      "components/app/dashboard/view.tsx:4645"
     ]
   },
   "Vos alertes, et les chiffres qui baissent": {
@@ -15503,7 +15616,7 @@
   },
   "Votre favori": {
     "where": [
-      "components/app/home/sections.tsx:136"
+      "components/app/home/sections.tsx:137"
     ]
   },
   "Votre profil, votre mot de passe et vos jetons d’accès à l’API et au serveur MCP.": {
@@ -15544,18 +15657,18 @@
   },
   "vs {period}": {
     "where": [
-      "components/app/visualization.tsx:926"
+      "components/app/visualization.tsx:938"
     ]
   },
   "vs {period} · {value}": {
     "where": [
-      "components/app/visualization.tsx:870"
+      "components/app/visualization.tsx:882"
     ]
   },
   "vs mois précédent": {
     "where": [
       "components/app/home/exploration.tsx:240",
-      "components/app/home/widgets.tsx:352"
+      "components/app/home/widgets.tsx:358"
     ]
   },
   "Vue": {
@@ -15594,7 +15707,7 @@
   "Vue d’ensemble": {
     "where": [
       "app/(app)/admin/themes/page.tsx:260",
-      "components/app/dashboard/view.tsx:4188"
+      "components/app/dashboard/view.tsx:4426"
     ]
   },
   "Vue matérialisée": {
@@ -15616,7 +15729,7 @@
   },
   "x et y les deux premières mesures, la taille la troisième": {
     "where": [
-      "components/app/question/viz-settings.tsx:2256"
+      "components/app/question/viz-settings.tsx:2302"
     ]
   },
   "xy12345.eu-west-1": {
@@ -15637,7 +15750,7 @@
   },
   "Zones de couleur": {
     "where": [
-      "components/app/question/viz-settings.tsx:2881"
+      "components/app/question/viz-settings.tsx:2961"
     ]
   }
 }

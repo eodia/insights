@@ -20,6 +20,7 @@ import type {
   Question,
   ResultColumn,
   TableSearch,
+  VisualizationSettings,
   VisualizationType,
   Visualization as Viz,
 } from '@eodia/contracts'
@@ -51,6 +52,7 @@ import {
   Braces,
   Check,
   ChevronRight,
+  Columns3,
   Copy,
   Download,
   Ellipsis,
@@ -103,6 +105,7 @@ import { createPortal } from 'react-dom'
 import ReactGridLayout, {
   getCompactor,
   type Layout,
+  noCompactor,
   useContainerWidth,
   verticalCompactor,
 } from 'react-grid-layout'
@@ -119,6 +122,7 @@ import { openRecords, PointMenu, recordPicks, valueText } from '@/components/app
 import { VizPicker } from '@/components/app/question/viz-settings'
 import { IconPicker } from '@/components/app/structure/pickers'
 import {
+  cardTint,
   DarkSurface,
   type PointClick,
   ResultFooter,
@@ -215,12 +219,14 @@ import { ExplainDialog, type ExplainRequest } from './explain'
 import {
   copiedCards,
   fitted,
+  GridCells,
   type GridMoves,
   GroupRow,
   GroupTabs,
   newId,
   newTabsGroup,
   PaneGrid,
+  settled,
   tidyRows,
 } from './groups'
 import {
@@ -401,6 +407,8 @@ interface CardProps {
   /** The dashboard's cards — what a summary reads. */
   allCards?: readonly DashboardCard[]
   summarizer?: Summarizer
+  /** A stack, edited: turns it from side by side to one above the other, and back. */
+  onFlip?: () => void
   /** What people say of the card: its comments, its chart's annotations. */
   /** « Pourquoi ça bouge ? » on its last period, when it moves along a date. */
   onExplain?: () => void
@@ -733,6 +741,16 @@ function CardFrame(props: CardProps) {
   useEffect(() => {
     if (run.data) onResult(card.id, run.data, viz)
   }, [run.data, card.id, onResult, viz])
+  // The variables a rule may compare to: the filters tied to the question's.
+  const ruleVariables: Record<string, unknown> = Object.fromEntries(
+    (card.mappings ?? []).flatMap((m) =>
+      'variable' in m.target ? [[m.target.variable, values[m.parameter]]] : [],
+    ),
+  )
+  const tint =
+    run.data && !asTable && isQuestion
+      ? cardTint(viz.type, run.data, (viz.settings ?? {}) as VisualizationSettings, ruleVariables)
+      : null
   const title =
     card.title ||
     question?.name ||
@@ -964,6 +982,13 @@ function CardFrame(props: CardProps) {
       // The wave's delay for rising only: the shadow under the pointer stays immediate.
       style={{
         ...surface.style,
+        // A value's colour, softly behind it: over the card's own colour, if it has one.
+        ...(tint
+          ? {
+              background: `linear-gradient(160deg, color-mix(in srgb, ${tint} 22%, var(--card)), color-mix(in srgb, ${tint} 10%, var(--card)))`,
+              borderColor: `color-mix(in srgb, ${tint} 30%, transparent)`,
+            }
+          : {}),
         ...(props.revealDelay
           ? { transitionDelay: `${props.revealDelay}ms, ${props.revealDelay}ms, 0ms` }
           : {}),
@@ -1048,11 +1073,39 @@ function CardFrame(props: CardProps) {
                 >
                   {title}
                 </button>
+              ) : editing && !title && card.kind === 'group' ? (
+                <button
+                  type="button"
+                  onClick={() => setEditingTitle(true)}
+                  className="card-still max-w-full truncate text-left text-[13px] font-normal text-muted-foreground hover:text-foreground"
+                >
+                  {$t('Ajouter un titre')}
+                </button>
               ) : (
                 title
               )}
             </h3>
           )}
+          {props.onFlip ? (
+            <Hint
+              label={card.group?.vertical ? $t('Disposer côte à côte') : $t('Disposer en colonne')}
+            >
+              <button
+                type="button"
+                onClick={props.onFlip}
+                className="card-still rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+                aria-label={
+                  card.group?.vertical ? $t('Disposer côte à côte') : $t('Disposer en colonne')
+                }
+              >
+                {card.group?.vertical ? (
+                  <Columns3 className="size-4" />
+                ) : (
+                  <Rows3 className="size-4" />
+                )}
+              </button>
+            </Hint>
+          ) : null}
           {/* A table's search, here rather than on a line of its own. */}
           {isQuestion ? (
             <div
@@ -1526,13 +1579,7 @@ function CardFrame(props: CardProps) {
           <StillMotion.Provider value={played}>
             <DarkSurface.Provider value={surface.dark}>
               <TableRemote.Provider value={tableRemote}>
-                <RuleVariables.Provider
-                  value={Object.fromEntries(
-                    (card.mappings ?? []).flatMap((m) =>
-                      'variable' in m.target ? [[m.target.variable, values[m.parameter]]] : [],
-                    ),
-                  )}
-                >
+                <RuleVariables.Provider value={ruleVariables}>
                   <Visualization
                     result={run.data}
                     viz={asTable ? { ...viz, type: 'table' } : viz}
@@ -3203,6 +3250,58 @@ export function DashboardView({
       )
     return fitted(tidyRows(next), to)
   }
+  /** A stack turned: side by side, or one above the other — its shape following. */
+  const flipRow = (groupId: string) =>
+    setDraft((d) => {
+      const g = d.cards.find((c) => c.id === groupId)
+      if (!g?.group) return d
+      const pane = g.group.panes[0]?.id
+      const n = Math.max(1, d.cards.filter((c) => pane && c.tab === pane).length)
+      const vertical = !g.group.vertical
+      const { vertical: _, ...rest } = g.group
+      const turned: DashboardCard = {
+        ...g,
+        group: vertical ? { ...rest, vertical } : rest,
+        ...(vertical
+          ? { w: Math.max(4, Math.round(g.w / n)), h: Math.max(3, g.h - 1) * n }
+          : {
+              w: Math.min(DASHBOARD_COLUMNS, g.w * n),
+              h: Math.max(3, Math.round(g.h / n) + 1),
+            }),
+      }
+      const cards = d.cards.map((c) => (c.id === groupId ? turned : c))
+      const list = cards.filter((c) => c.tab === g.tab)
+      return { ...d, cards: packed(cards, list, groupId) }
+    })
+  /**
+   * A number taken out of its stack: just beneath it, as large as its share of it — a column
+   * giving back the height it held.
+   */
+  const outOfRow = (all: readonly DashboardCard[], groupId: string, id: string) => {
+    const group = all.find((c) => c.id === groupId)
+    const card = all.find((c) => c.id === id)
+    if (!group || !card) return [...all]
+    const n = all.filter((c) => c.tab === card.tab).length
+    const vertical = !!group.group?.vertical
+    const sized = vertical
+      ? { w: group.w, h: Math.max(2, Math.floor(group.h / n)) }
+      : { w: Math.max(3, Math.round((card.w * group.w) / DASHBOARD_COLUMNS)), h: group.h }
+    const left = vertical ? Math.max(2, group.h - sized.h) : group.h
+    const next = tidyRows(
+      all.map((c) =>
+        c.id === id
+          ? { ...c, ...sized, tab: group.tab, x: group.x, y: group.y + left }
+          : c.id === groupId
+            ? { ...c, h: left }
+            : c,
+      ),
+    )
+    return packed(
+      next,
+      next.filter((c) => c.tab === group.tab),
+      id,
+    )
+  }
   /** Two numbers stacked: a `row` group where the one aimed at stood, holding both. */
   const stacked = (all: readonly DashboardCard[], id: string, onto: string) => {
     const card = all.find((c) => c.id === id)
@@ -3250,12 +3349,27 @@ export function DashboardView({
   // Dragging a card onto the middle of a number stacks them; into a pane, it goes in; onto the
   // edge of a card beside it, it goes before or after it in its row. While a card that may land
   // so is dragged, the others stay put: they would flee from under it.
+  // Onto the top or bottom band of a card beside it, room is made above or below it: the others
+  // move apart while the card is held there.
   type Aim = {
     readonly pane: string | null
     readonly onto?: string
     readonly beside?: string
     readonly after?: boolean
+    readonly near?: string
+    readonly under?: boolean
   }
+  type Held = {
+    readonly id: string
+    readonly start: Layout
+    room: { readonly near: string; readonly under: boolean } | null
+    // Where the pointer lingers, and since when: room is made only once it has lingered there —
+    // not as it goes by, on its way to the middle of a card.
+    wait: { readonly near: string; readonly under: boolean; readonly since: number } | null
+    nudge?: ReturnType<typeof setTimeout>
+  }
+  const LINGER = 280
+  const held = useRef<Held | null>(null)
   const [dragging, setDragging] = useState<string | null>(null)
   const [aim, setAim] = useState<Aim | null>(null)
   const letGo = useRef(false)
@@ -3272,13 +3386,23 @@ export function DashboardView({
       : 'clientX' in e
         ? (e as MouseEvent)
         : null
-  /** The card beside which the pointer is, among the dragged one's neighbours: which side. */
-  const besideAt = (el: Element, dragged: DashboardCard, p: { clientX: number }): Aim | null => {
+  /**
+   * The card beside which the pointer is, among the dragged one's neighbours: which side — or, on
+   * its top or bottom band, room above or below it.
+   */
+  const besideAt = (
+    el: Element,
+    dragged: DashboardCard,
+    p: { clientX: number; clientY: number },
+  ): Aim | null => {
     let cardEl = el.closest<HTMLElement>('[data-card-id]')
     while (cardEl) {
       const c = draft.cards.find((x) => x.id === cardEl?.dataset.cardId)
       if (c && c.id !== dragged.id && c.tab === dragged.tab) {
         const r = cardEl.getBoundingClientRect()
+        const band = Math.min(r.height * 0.3, 72)
+        if (p.clientY < r.top + band) return { pane: dragged.tab, near: c.id, under: false }
+        if (p.clientY > r.bottom - band) return { pane: dragged.tab, near: c.id, under: true }
         return { pane: dragged.tab, beside: c.id, after: p.clientX > r.left + r.width / 2 }
       }
       cardEl = cardEl.parentElement?.closest<HTMLElement>('[data-card-id]') ?? null
@@ -3291,6 +3415,8 @@ export function DashboardView({
     if (!dragged || !p) return null
     for (const el of document.elementsFromPoint(p.clientX, p.clientY)) {
       if (el.closest(`[data-card-id="${CSS.escape(id)}"], .react-grid-placeholder`)) continue
+      const banded = besideAt(el, dragged, p)
+      if (banded?.near) return banded
       const cardEl = el.closest<HTMLElement>('[data-card-id]')
       const paneEl = el.closest<HTMLElement>('[data-drop-pane]')
       const r = cardEl?.getBoundingClientRect()
@@ -3340,6 +3466,39 @@ export function DashboardView({
   }
   // Overlapping, and not packed while the card moves: nothing flees from under it.
   const overlapping = useMemo(() => getCompactor('vertical', true), [])
+  // A fixed grid: each card stays where it was put; nothing rises to fill a gap.
+  const fixed = dashboard.grid === 'fixed'
+  const fixedOverlapping = useMemo(() => getCompactor(null, true), [])
+  // While held in a card's band, the others make room around where it would go — as they stood
+  // when the drag began; elsewhere they stay put, where they were.
+  const roomy = useMemo(
+    () => (base: typeof overlapping, settle: (l: Layout, first: string) => Layout) => ({
+      ...base,
+      compact: (layout: Layout, cols: number): Layout => {
+        const h = held.current
+        const moving = h && layout.find((l) => l.i === h.id)
+        if (!h || !moving) return base.compact(layout, cols)
+        const others = h.start.filter((l) => l.i !== h.id && layout.some((x) => x.i === l.i))
+        const near = h.room && others.find((l) => l.i === h.room?.near)
+        if (!h.room || !near) return [...others.map((l) => ({ ...l })), moving]
+        const put = {
+          ...moving,
+          x: Math.max(0, Math.min(near.x, cols - moving.w)),
+          y: h.room.under ? near.y + near.h : near.y,
+        }
+        return settle([...others.map((l) => ({ ...l })), put], put.i)
+      },
+    }),
+    [],
+  )
+  const roomyPacked = useMemo(
+    () =>
+      roomy(overlapping, (l, first) =>
+        verticalCompactor.compact(settled(l, first), DASHBOARD_COLUMNS),
+      ),
+    [roomy, overlapping],
+  )
+  const roomyFixed = useMemo(() => roomy(fixedOverlapping, settled), [roomy, fixedOverlapping])
   const movesOf = (list: readonly DashboardCard[]): GridMoves => {
     const overlapped = dragging !== null && landable(list.find((c) => c.id === dragging))
     // Beside a card: only while the others stay put; otherwise the grid makes room itself.
@@ -3348,21 +3507,80 @@ export function DashboardView({
       return a?.beside && !overlapped ? null : a
     }
     return {
-      compactor: overlapped ? overlapping : verticalCompactor,
-      onDragStart: (_l, item) => setDragging(item?.i ?? null),
+      compactor: fixed
+        ? overlapped
+          ? roomyFixed
+          : noCompactor
+        : overlapped
+          ? roomyPacked
+          : verticalCompactor,
+      onDragStart: (l, item) => {
+        setDragging(item?.i ?? null)
+        held.current = item
+          ? { id: item.i, start: l.map((x) => ({ ...x })), room: null, wait: null }
+          : null
+      },
       onDrag: (_l, _o, item, _p, e) => {
         const next = item ? aimed(e, item.i) : null
+        const h = held.current
+        if (h) {
+          const p = pointOf(e)
+          clearTimeout(h.nudge)
+          // Held where room was made, over nothing but that room: it stays made.
+          const kept =
+            !next &&
+            !!p &&
+            [...document.querySelectorAll('.react-grid-placeholder')].some((el) => {
+              const r = el.getBoundingClientRect()
+              return (
+                p.clientX >= r.left &&
+                p.clientX <= r.right &&
+                p.clientY >= r.top &&
+                p.clientY <= r.bottom
+              )
+            })
+          if (overlapped && next?.near) {
+            const spot = { near: next.near, under: !!next.under }
+            const same = (s: typeof spot | null) => s?.near === spot.near && s.under === spot.under
+            if (!same(h.wait)) h.wait = { ...spot, since: performance.now() }
+            if (same(h.room) || performance.now() - (h.wait?.since ?? 0) >= LINGER) h.room = spot
+            else {
+              h.room = null
+              // Held still, no move tells the grid it has lingered long enough: one is sent.
+              if (p && e instanceof MouseEvent)
+                h.nudge = setTimeout(() => {
+                  if (held.current !== h) return
+                  document.dispatchEvent(
+                    new MouseEvent('mousemove', {
+                      clientX: p.clientX,
+                      clientY: p.clientY,
+                      buttons: 1,
+                      bubbles: true,
+                    }),
+                  )
+                }, LINGER)
+            }
+          } else {
+            h.wait = null
+            if (!kept) h.room = null
+          }
+        }
+        const shown = next?.near ? null : next
         setAim((cur) =>
-          cur?.pane === next?.pane &&
-          cur?.onto === next?.onto &&
-          cur?.beside === next?.beside &&
-          cur?.after === next?.after
+          cur?.pane === shown?.pane &&
+          cur?.onto === shown?.onto &&
+          cur?.beside === shown?.beside &&
+          cur?.after === shown?.after
             ? cur
-            : next,
+            : shown,
         )
       },
       onDragStop: (_l, _o, item, _p, e) => {
-        const landed = item ? aimed(e, item.i) : null
+        const roomed = !!held.current?.room
+        clearTimeout(held.current?.nudge)
+        held.current = null
+        const aimedAt = item && !roomed ? aimed(e, item.i) : null
+        const landed = aimedAt?.near ? null : aimedAt
         setDragging(null)
         setAim(null)
         if (!item) return
@@ -3381,7 +3599,7 @@ export function DashboardView({
               }
             if (landed) return { ...d, cards: movedInto(d.cards, item.i, landed.pane) }
             if (!overlapped) return d
-            return { ...d, cards: packed(d.cards, list) }
+            return { ...d, cards: packed(d.cards, list, item.i) }
           })
         })
       },
@@ -3398,13 +3616,18 @@ export function DashboardView({
       },
     }
   }
-  /** The cards of a grid let go among each other: they make room, as they would while moving. */
-  const packed = (all: readonly DashboardCard[], list: readonly DashboardCard[]) => {
+  /**
+   * The cards of a grid let go among each other: they make room, as they would while moving. On a
+   * fixed grid, only those under another go down — `first` keeping its place.
+   */
+  const packed = (
+    all: readonly DashboardCard[],
+    list: readonly DashboardCard[],
+    first?: string,
+  ) => {
     const ids = new Set(list.map((c) => c.id))
-    const laid = verticalCompactor.compact(
-      layoutOf(all.filter((c) => ids.has(c.id))),
-      DASHBOARD_COLUMNS,
-    )
+    const mine = layoutOf(all.filter((c) => ids.has(c.id)))
+    const laid = fixed ? settled(mine, first) : verticalCompactor.compact(mine, DASHBOARD_COLUMNS)
     const next = all.map((c) => {
       const l = laid.find((x) => x.i === c.id)
       return l ? { ...c, x: l.x, y: l.y } : c
@@ -3451,7 +3674,7 @@ export function DashboardView({
     // First among equals: where it overlaps another, that one makes room beneath.
     const moved = next.find((c) => c.id === id) as DashboardCard
     const laid = new Map(
-      packed([moved, ...next.filter((c) => c.id !== id)], list).map((c) => [c.id, c]),
+      packed([moved, ...next.filter((c) => c.id !== id)], list, id).map((c) => [c.id, c]),
     )
     return next.map((c) => laid.get(c.id) ?? c)
   }
@@ -3548,6 +3771,9 @@ export function DashboardView({
         {...(card.kind === 'summary'
           ? { allCards: draft.cards, ...(summarizer ? { summarizer } : {}) }
           : {})}
+        {...(editing && card.kind === 'group' && card.group?.style === 'row'
+          ? { onFlip: () => flipRow(card.id) }
+          : {})}
         {...(talkOf(card) ? { talk: talkOf(card) } : {})}
         conditionShown={card.condition?.rules.length ? shown[card.id] : undefined}
         publicMode={publicMode}
@@ -3581,7 +3807,7 @@ export function DashboardView({
     return (
       <>
         {list.length ? (
-          <PaneGrid layout={layoutOf(list)} editing={editing} moves={movesOf(list)}>
+          <PaneGrid layout={layoutOf(list)} editing={editing} cells={fixed} moves={movesOf(list)}>
             {list.map(gridItem)}
           </PaneGrid>
         ) : (
@@ -3631,7 +3857,19 @@ export function DashboardView({
           pane={pane}
           cards={draft.cards.filter((c) => c.tab === pane.id).filter(visible)}
           aimed={aim?.pane === pane.id}
+          vertical={!!g.vertical}
+          editing={editing}
           renderCard={(c) => renderCard(c, true)}
+          onOrder={(ids) =>
+            setDraft((d) => ({
+              ...d,
+              cards: rowLaid(
+                d.cards.map((c) => (c.tab === pane.id ? { ...c, x: ids.indexOf(c.id) } : c)),
+                pane.id,
+              ),
+            }))
+          }
+          onOut={(id) => setDraft((d) => ({ ...d, cards: outOfRow(d.cards, card.id, id) }))}
         />
       )
     }
@@ -4215,7 +4453,7 @@ export function DashboardView({
           editing && 'pb-24',
         )}
       >
-        <div className="dash-page" data-drop-pane="" onPointerDownCapture={armDrag}>
+        <div className="dash-page relative" data-drop-pane="" onPointerDownCapture={armDrag}>
           {cards.length === 0 ? (
             <div className="flex min-h-72 flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-8 text-center text-sm text-muted-foreground">
               <EmptyScene variant="dashboard" className="mb-1 w-56" />
@@ -4237,6 +4475,9 @@ export function DashboardView({
                 </Button>
               ) : null}
             </div>
+          ) : null}
+          {mounted && cards.length > 0 && editing && fixed ? (
+            <GridCells width={gridWidth} margin={14} layout={layout} />
           ) : null}
           {mounted && cards.length > 0 ? (
             <ReactGridLayout

@@ -90,7 +90,8 @@ export function useMentions(value: string, setValue: (v: string) => void) {
         <div
           role="listbox"
           aria-label={$t('Mentionner')}
-          className="absolute inset-x-0 bottom-full z-50 mb-1 overflow-hidden rounded-xl border bg-popover p-1 shadow-lg"
+          // In the flow, above the field: a popover or a dialog would clip a floating list.
+          className="mb-1.5 max-h-56 overflow-y-auto rounded-xl border bg-popover p-1 shadow-sm"
         >
           {people.map((u, i) => (
             <button
@@ -109,8 +110,14 @@ export function useMentions(value: string, setValue: (v: string) => void) {
               )}
             >
               <Avatar name={u.name} color={u.color} size="sm" />
-              <span className="min-w-0 flex-1 truncate font-medium">{u.name}</span>
-              <span className="max-w-[45%] truncate text-xs text-muted-foreground">{u.email}</span>
+              <span className="flex min-w-0 flex-1 flex-col leading-tight">
+                <span className="truncate font-medium" title={u.name}>
+                  {u.name}
+                </span>
+                <span className="truncate text-xs text-muted-foreground" title={u.email}>
+                  {u.email}
+                </span>
+              </span>
             </button>
           ))}
         </div>

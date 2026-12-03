@@ -10,7 +10,7 @@ import {
   withNested,
 } from '@eodia/contracts'
 import { Plus, Settings2 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import ReactGridLayout, {
   type Compactor,
   type EventCallback,
@@ -36,21 +36,89 @@ export interface GridMoves {
   readonly onLayoutChange: (layout: Layout) => void
 }
 
+/**
+ * The cells of a fixed grid, under its cards while it is edited: where a card may go. A few empty
+ * rows beneath the last card show there is room below.
+ */
+export function GridCells({
+  width,
+  margin,
+  layout,
+  below = 4,
+}: {
+  width: number
+  margin: number
+  layout: Layout
+  /** Empty rows drawn beneath the last card. */
+  below?: number
+}) {
+  const col = (width - margin * (DASHBOARD_COLUMNS - 1)) / DASHBOARD_COLUMNS
+  const row = DASHBOARD_ROW_HEIGHT
+  const rows = Math.max(0, ...layout.map((l) => l.y + l.h)) + below
+  const mask = `linear-gradient(to right, #000 ${col}px, transparent ${col}px), linear-gradient(to bottom, #000 ${row}px, transparent ${row}px)`
+  const size = `${col + margin}px ${row + margin}px`
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute top-0 left-0 bg-foreground/[0.05]"
+      style={{
+        width,
+        height: rows * (row + margin) - margin,
+        maskImage: mask,
+        WebkitMaskImage: mask,
+        maskSize: size,
+        WebkitMaskSize: size,
+        maskComposite: 'intersect',
+        WebkitMaskComposite: 'source-in',
+      }}
+    />
+  )
+}
+
+/**
+ * Overlaps undone without packing: a card that lies on another goes down beneath it, none goes up.
+ * `first` keeps its place before all others.
+ */
+export function settled(layout: Layout, first?: string): Layout {
+  const order = [...layout].sort(
+    (a, b) => Number(b.i === first) - Number(a.i === first) || a.y - b.y || a.x - b.x,
+  )
+  const placed: Layout[number][] = []
+  for (const l of order) {
+    let y = l.y
+    for (;;) {
+      const hit = placed.find(
+        (p) => p.x < l.x + l.w && l.x < p.x + p.w && p.y < y + l.h && y < p.y + p.h,
+      )
+      if (!hit) break
+      y = hit.y + hit.h
+    }
+    placed.push({ ...l, y })
+  }
+  return placed
+}
+
 /** The cards of a pane, on a grid of their own as wide as the pane. */
 export function PaneGrid({
   layout,
   editing,
+  cells,
   moves,
   children,
 }: {
   layout: Layout
   editing: boolean
+  /** A fixed grid: its cells are drawn while it is edited. */
+  cells?: boolean
   moves: GridMoves
   children: React.ReactNode
 }) {
   const { width, containerRef, mounted } = useContainerWidth()
   return (
-    <div ref={containerRef} className="min-w-0">
+    <div ref={containerRef} className="relative min-w-0">
+      {mounted && width > 0 && editing && cells ? (
+        <GridCells width={width} margin={12} layout={layout} below={0} />
+      ) : null}
       {mounted && width > 0 ? (
         <ReactGridLayout
           layout={layout}
@@ -179,42 +247,131 @@ export function GroupTabs({
   )
 }
 
-/** A `row` group: its numbers side by side, each its share of the width, a hairline between. */
+/**
+ * A `row` group: its numbers side by side — or one above the other —, each its share, a
+ * hairline between. While edited, a number's handle moves it within the stack, or out of it
+ * when let go outside.
+ */
 export function GroupRow({
   pane,
   cards,
   aimed,
+  vertical = false,
+  editing = false,
   renderCard,
+  onOrder,
+  onOut,
 }: {
   pane: DashboardTab
   cards: readonly DashboardCard[]
   aimed: boolean
+  vertical?: boolean
+  editing?: boolean
   renderCard: (card: DashboardCard) => React.ReactNode
+  /** The stack's cards in their new order. */
+  onOrder?: (ids: string[]) => void
+  /** A card let go outside the stack. */
+  onOut?: (id: string) => void
 }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [drag, setDrag] = useState<{ id: string; at: number; out: boolean } | null>(null)
+  const sorted = [...cards].sort((a, b) => a.x - b.x)
+  const grab = (e: React.PointerEvent) => {
+    if (!editing || e.button !== 0) return
+    const target = e.target as HTMLElement
+    const item = target.closest<HTMLElement>('[data-row-item]')
+    if (!target.closest('.card-handle') || !item || item.parentElement !== ref.current) return
+    e.preventDefault()
+    e.stopPropagation()
+    const id = item.dataset.rowItem as string
+    const where = (ev: PointerEvent) => {
+      const row = ref.current
+      if (!row) return { id, at: 0, out: false }
+      const box = row.getBoundingClientRect()
+      const slack = 32
+      const out =
+        ev.clientX < box.left - slack ||
+        ev.clientX > box.right + slack ||
+        ev.clientY < box.top - slack ||
+        ev.clientY > box.bottom + slack
+      const items = [...row.children] as HTMLElement[]
+      let at = items.findIndex((el) => {
+        const r = el.getBoundingClientRect()
+        return vertical ? ev.clientY < r.top + r.height / 2 : ev.clientX < r.left + r.width / 2
+      })
+      if (at < 0) at = items.length
+      return { id, at, out }
+    }
+    const move = (ev: PointerEvent) => setDrag(where(ev))
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener('pointermove', move)
+      document.body.style.cursor = ''
+      const d = where(ev)
+      setDrag(null)
+      if (d.out) return onOut?.(id)
+      const ids = sorted.map((c) => c.id)
+      const from = ids.indexOf(id)
+      ids.splice(from, 1)
+      ids.splice(d.at > from ? d.at - 1 : d.at, 0, id)
+      if (ids.some((x, i) => x !== sorted[i]?.id)) onOrder?.(ids)
+    }
+    document.body.style.cursor = 'grabbing'
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up, { once: true })
+    setDrag({ id, at: sorted.findIndex((c) => c.id === id), out: false })
+  }
+  const bar = vertical ? 'inset-x-3 h-1 -translate-y-1/2' : 'inset-y-3 w-1 -translate-x-1/2'
   return (
     <div
+      ref={ref}
       data-drop-pane={pane.id}
+      onPointerDown={grab}
       className={cn(
-        'card-still flex h-full min-h-0 divide-x divide-border/60 rounded-lg transition-colors',
+        'card-still flex h-full min-h-0 rounded-lg transition-colors',
+        vertical ? 'flex-col divide-y divide-border/60' : 'divide-x divide-border/60',
         aimed && 'bg-primary/5 ring-2 ring-primary/40 ring-inset',
+        drag?.out && 'ring-2 ring-dashed ring-primary/50 ring-inset',
       )}
     >
-      {[...cards]
-        .sort((a, b) => a.x - b.x)
-        .map((c) => (
-          <div
-            key={c.id}
-            data-card-id={c.id}
-            className="min-w-0 flex-1"
-            style={{ flexGrow: Math.max(1, c.w) }}
-          >
-            {renderCard(c)}
-          </div>
-        ))}
+      {sorted.map((c, i) => (
+        <div
+          key={c.id}
+          data-card-id={c.id}
+          data-row-item={c.id}
+          className={cn(
+            'relative min-h-0 min-w-0 flex-1 transition-opacity',
+            drag?.id === c.id && 'opacity-40',
+          )}
+          style={{ flexGrow: vertical ? 1 : Math.max(1, c.w) }}
+        >
+          {renderCard(c)}
+          {drag &&
+          !drag.out &&
+          (drag.at === i || (drag.at === sorted.length && i === sorted.length - 1)) ? (
+            <span
+              className={cn(
+                'pointer-events-none absolute z-10 rounded-full bg-primary',
+                bar,
+                drag.at === i
+                  ? vertical
+                    ? 'top-0'
+                    : 'left-0'
+                  : vertical
+                    ? 'top-full'
+                    : 'left-full',
+              )}
+            />
+          ) : null}
+          {drag?.out && drag.id === c.id ? (
+            <span className="pointer-events-none absolute top-1/2 left-1/2 z-10 -translate-1/2 rounded-full bg-primary px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-primary-foreground shadow">
+              {$t('Sortir de la pile')}
+            </span>
+          ) : null}
+        </div>
+      ))}
     </div>
   )
 }
-
 /** A new group of tabs: two panes to fill. */
 export function newTabsGroup(id: string): Omit<DashboardCard, 'x' | 'y' | 'tab'> {
   return {
@@ -350,7 +507,21 @@ export function unfolded(all: readonly DashboardCard[]): DashboardCard[] {
           depth + 1,
         )
         if (g.style === 'row') {
-          out.push(...kids.cards.map((k) => ({ ...k, ...within(k), y, h: c.h })))
+          if (g.vertical) {
+            const n = Math.max(1, kids.cards.length)
+            const each = Math.max(1, Math.floor(c.h / n))
+            out.push(
+              ...[...kids.cards]
+                .sort((a, b) => a.x - b.x)
+                .map((k, i) => ({
+                  ...k,
+                  x: c.x,
+                  w: c.w,
+                  y: y + i * each,
+                  h: i === n - 1 ? Math.max(1, c.h - i * each) : each,
+                })),
+            )
+          } else out.push(...kids.cards.map((k) => ({ ...k, ...within(k), y, h: c.h })))
           cursor = y + c.h
           continue
         }

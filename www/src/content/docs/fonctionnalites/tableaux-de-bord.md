@@ -242,6 +242,9 @@ modifiée, et les autres cartes ne sont pas filtrées.
   pause, **Échap** en sort.
 - **Largeur**, dans les **Réglages** du tableau : **Pleine largeur** (tout l’écran) ou **Page A4**,
   centré à la largeur d’une page à l’italienne — il se lit comme il s’imprime.
+- **Grille**, dans les **Réglages** du tableau : **Tassée** (les cartes remontent combler les
+  vides) ou **Fixe** : chaque carte reste où on la pose, une carte conditionnelle masquée laisse
+  sa place, et les cases de la grille se dessinent en édition.
 - **Statut**, dans les **Réglages** du tableau : **Brouillon**, **En cours** ou **Validé**,
   affiché en pastille à côté du titre (« Validé par Marc »), avec son auteur et sa date au survol.
 - **Dupliquer**, **Ajouter aux favoris**, **Partager** (voir
@@ -275,9 +278,17 @@ Une carte chiffre (nombre, tendance, progression) glissée **au milieu** d’une
 affiche **Empiler ici** : au lâcher, les deux se rangent **côte à côte dans une même carte**. On en
 empile d’autres de la même façon ; une carte retirée de la pile (menu **Déplacer**) laisse la
 pile se refermer, et une pile d’une seule carte redevient cette carte. Glissée sur le **bord** d’une
-carte, une barre l’indique : la carte se range avant ou après elle dans sa rangée.
+carte, une barre l’indique : la carte se range avant ou après elle dans sa rangée. Tenue un instant
+sur le **haut** ou le **bas** d’une carte, les autres s’écartent pour lui faire place au-dessus ou
+au-dessous.
 
-En PDF, les groupes se déplient : les onglets à la suite, sous leur nom, et les piles côte à côte.
+En modification, l’en-tête de la pile propose **Ajouter un titre** et un bouton pour la
+**disposer en colonne** (chiffres de haut en bas) ou **côte à côte**. Les poignées des chiffres
+les réordonnent dans la pile ; lâché **hors de la pile** (**Sortir de la pile**), un chiffre
+redevient une carte, juste sous elle.
+
+En PDF, les groupes se déplient : les onglets à la suite, sous leur nom, et les piles côte à côte
+(ou l’une sous l’autre pour une pile en colonne).
 
 En mode modification aussi, une **pilule flottante** en bas de l’écran ajoute des cartes
 (question, titre, texte, volet de filtre, boutons…) ; **Annuler** et **Rétablir** (Ctrl + Z,

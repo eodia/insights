@@ -91,7 +91,7 @@ import {
   X,
 } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { PivotAxisSetting } from '@/components/app/pivot-axis'
+import { PivotLayout } from '@/components/app/pivot-axis'
 import { NumberFormatPicker } from '@/components/app/structure/format-editor'
 import { IconPicker } from '@/components/app/structure/pickers'
 import { Choice } from '@/components/ui/choice'
@@ -104,7 +104,7 @@ import { Hint } from '@/components/ui/tooltip'
 import { figureFormat, formatValue, LOOK_HEX } from '@/lib/format'
 import { $t, $tp, msg } from '@/lib/i18n'
 import { checkPalette, DEFAULT_SCHEME, PALETTES, schemeColors } from '@/lib/palettes'
-import { axesOf, pivotModel } from '@/lib/pivot'
+import { axesSettings, OPEN_AXIS, type PivotAxes, pivotModel } from '@/lib/pivot'
 import { loadFont } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import {
@@ -495,6 +495,28 @@ const IconSmooth = ({ className }: { className?: string }) => (
 const IconSteps = ({ className }: { className?: string }) => (
   <Glyph className={className}>
     <path d="M3 18h5v-6h5v4h4V7h4" />
+  </Glyph>
+)
+/** Values on the marks, as drawn: a bare line, its extremes and last named, every point named. */
+const valuesLine = 'M3 19l5-6 4 3 4-7 5 3'
+const valueTag = (x: number, y: number) => <path key={x} d={`M${x - 1.4} ${y}h2.8`} />
+const IconValuesNone = ({ className }: { className?: string }) => (
+  <Glyph className={className}>
+    <path d={valuesLine} />
+  </Glyph>
+)
+const IconValuesAuto = ({ className }: { className?: string }) => (
+  <Glyph className={className}>
+    <path d={valuesLine} />
+    <g strokeWidth={1.8}>{[valueTag(3, 15), valueTag(16, 5), valueTag(21, 8)]}</g>
+  </Glyph>
+)
+const IconValuesAll = ({ className }: { className?: string }) => (
+  <Glyph className={className}>
+    <path d={valuesLine} />
+    <g strokeWidth={1.8}>
+      {[valueTag(3, 15), valueTag(8, 9), valueTag(12, 12), valueTag(16, 5), valueTag(21, 8)]}
+    </g>
   </Glyph>
 )
 const IconLog = ({ className }: { className?: string }) => (
@@ -1288,8 +1310,16 @@ export function VizSettings({
 }) {
   const set = (patch: Partial<VisualizationSettings>) => onChange({ ...settings, ...patch })
   const columns = result?.columns.filter((c) => !c.hidden) ?? []
-  const pivotAxes = axesOf(settings)
-  const pivot = type === 'pivot' && result ? pivotModel(result, settings, pivotAxes) : null
+  const pivot = type === 'pivot' && result ? pivotModel(result, settings) : null
+  /** The pivot's dimensions moved or one of their axes changed, every axis kept by name. */
+  const setPivot = (patch: Partial<VisualizationSettings>, axes: PivotAxes = {}) => {
+    const kept = pivot
+      ? Object.fromEntries(
+          [...pivot.rowDims, ...pivot.colDims].map((d) => [d.name, pivot.axis(d.name)]),
+        )
+      : {}
+    set({ ...axesSettings({ ...kept, ...axes }), ...patch })
+  }
   const detected = result ? roles(result, settings) : { dims: [], metrics: [] }
   const numeric = columns.filter((c) => c.type === 'number' && !c.unit)
   const cartesian = ['bar', 'row', 'line', 'area', 'combo'].includes(type)
@@ -1783,11 +1813,27 @@ export function VizSettings({
 
       {cartesian ? (
         <Section title={$t('Étiquettes')}>
-          <Toggle
-            label={$t('Valeurs sur les marques')}
-            checked={!!settings.values}
-            onChange={(v) => set({ values: v })}
-          />
+          <Field label={$t('Valeurs sur les marques')}>
+            <Segmented
+              value={settings.values ? (settings.values_all ? 'all' : 'auto') : 'none'}
+              onValueChange={(v) =>
+                set({ values: v !== 'none', values_all: v === 'all' || undefined })
+              }
+              options={[
+                { value: 'none', label: $t('Aucune'), icon: IconValuesNone },
+                {
+                  value: 'auto',
+                  label: $t('Auto'),
+                  icon: IconValuesAuto,
+                  hint: $t(
+                    'Toutes jusqu’à 16 points ; au-delà, le plus haut, le plus bas et le dernier',
+                  ),
+                },
+                { value: 'all', label: $t('Toutes'), icon: IconValuesAll },
+              ]}
+              aria-label={$t('Valeurs sur les marques')}
+            />
+          </Field>
           {settings.stack === 'stacked' ? (
             <Toggle
               label={$t('Total au-dessus des piles')}
@@ -2292,14 +2338,65 @@ export function VizSettings({
       ) : null}
 
       {type === 'progress' ? (
-        <Field label={$t('Objectif')}>
-          <Input
-            type="number"
-            value={settings.goal ?? ''}
-            onChange={(e) => set({ goal: num(e.target.value) })}
-            className="h-8"
+        <>
+          <Section title={$t('Barre de progression')}>
+            <div className="grid grid-cols-2 gap-2">
+              <Field label={$t('Minimum')}>
+                <Input
+                  type="number"
+                  value={settings.min ?? ''}
+                  placeholder="0"
+                  onChange={(e) => set({ min: num(e.target.value) })}
+                  className="h-8"
+                />
+              </Field>
+              <Field label={$t('Maximum')}>
+                <Input
+                  type="number"
+                  value={settings.max ?? ''}
+                  placeholder={String(settings.goal ?? 100)}
+                  onChange={(e) => set({ max: num(e.target.value) })}
+                  className="h-8"
+                />
+              </Field>
+            </div>
+          </Section>
+          <Section title={$t('Objectif')}>
+            <div className="grid grid-cols-2 gap-2">
+              <Field label={$t('Valeur à atteindre')}>
+                <Input
+                  type="number"
+                  value={settings.goal ?? ''}
+                  onChange={(e) => set({ goal: num(e.target.value) })}
+                  className="h-8"
+                />
+              </Field>
+              <Field label={$t('Libellé')}>
+                <Input
+                  value={settings.goal_label ?? ''}
+                  onChange={(e) => set({ goal_label: e.target.value })}
+                  placeholder={$t('Objectif')}
+                  className="h-8"
+                />
+              </Field>
+            </div>
+            <Toggle
+              label={$t('Plus bas est mieux')}
+              checked={!!settings.invert}
+              onChange={(v) => set({ invert: v })}
+            />
+            <p className="text-xs text-muted-foreground">
+              {$t('Un repère sur la barre montre l’objectif.')}
+            </p>
+          </Section>
+          <ColorZones
+            settings={settings}
+            set={set}
+            min={settings.min ?? 0}
+            max={settings.max ?? settings.goal ?? 100}
+            empty={$t('Colorez la barre selon la valeur : rouge sous un seuil, vert au-delà…')}
           />
-        </Field>
+        </>
       ) : null}
       {type === 'gauge' ? (
         <GaugeSettings settings={settings} set={set} value={Number(figureValue) || 0} />
@@ -2423,53 +2520,36 @@ export function VizSettings({
 
       {type === 'pivot' ? (
         <>
-          <ColumnsPick
-            label={$t('Lignes')}
-            columns={columns}
-            value={settings.pivot_rows ?? []}
-            onChange={(v) => set({ pivot_rows: v.slice(-1) })}
-          />
-          <ColumnsPick
-            label={$t('Colonnes')}
-            columns={columns}
-            value={settings.pivot_columns ?? []}
-            onChange={(v) => set({ pivot_columns: v.slice(-1) })}
-          />
-          <ColumnsPick
-            label={$t('Valeurs')}
-            columns={numeric}
-            value={settings.pivot_values ?? []}
-            onChange={(v) => set({ pivot_values: v })}
-          />
-          {pivot ? (
-            <Field label={$t('Tri et filtre à l’ouverture')}>
-              <div className="space-y-1.5">
-                <PivotAxisSetting
-                  label={$t('Lignes : {column}', { column: pivot.rowDim.label })}
-                  column={pivot.rowDim}
-                  values={pivot.allRows}
-                  axis={pivotAxes.rows}
-                  onChange={(a) =>
-                    set({ pivot_row_sort: a.sort, pivot_row_values: a.values ?? undefined })
-                  }
-                />
-                <PivotAxisSetting
-                  label={$t('Colonnes : {column}', { column: pivot.colDim.label })}
-                  column={pivot.colDim}
-                  values={pivot.allColumns}
-                  axis={pivotAxes.columns}
-                  onChange={(a) =>
-                    set({ pivot_column_sort: a.sort, pivot_column_values: a.values ?? undefined })
-                  }
-                />
-              </div>
-            </Field>
-          ) : null}
+          <Section title={$t('Données')}>
+            <PivotLayout
+              columns={columns}
+              rows={pivot?.rowDims.map((d) => d.name) ?? settings.pivot_rows ?? []}
+              across={pivot?.colDims.map((d) => d.name) ?? settings.pivot_columns ?? []}
+              values={pivot?.metrics.map((d) => d.name) ?? settings.pivot_values ?? []}
+              menuValues={(name) => pivot?.values(name) ?? []}
+              axis={(name) => pivot?.axis(name) ?? OPEN_AXIS}
+              onChange={(next) =>
+                setPivot({
+                  pivot_rows: next.rows,
+                  pivot_columns: next.columns,
+                  pivot_values: next.values,
+                })
+              }
+              onAxis={(name, a) => setPivot({}, { [name]: a })}
+            />
+          </Section>
           <Toggle
             label={$t('Totaux')}
             checked={settings.totals !== false}
             onChange={(v) => set({ totals: v })}
           />
+          {pivot && (pivot.rowDims.length > 1 || pivot.colDims.length > 1) ? (
+            <Toggle
+              label={$t('Sous-totaux')}
+              checked={settings.pivot_subtotals !== false}
+              onChange={(v) => set({ pivot_subtotals: v })}
+            />
+          ) : null}
           <Toggle
             label={$t('Carte de chaleur')}
             checked={settings.heatmap !== false}
@@ -2478,8 +2558,7 @@ export function VizSettings({
         </>
       ) : null}
 
-      {['scalar', 'progress', 'gauge'].includes(type) &&
-      !(['scalar', 'gauge'].includes(type) && settings.gauge_zones?.length) ? (
+      {['scalar', 'progress', 'gauge'].includes(type) && !settings.gauge_zones?.length ? (
         <Section title={$t('Couleur')}>
           <div className="flex flex-wrap gap-1.5">
             {schemeColors(settings.scheme, settings.colors, false, 8).map((c) => (
@@ -2866,7 +2945,8 @@ function ColorZones({
 }) {
   const num = (v: string) => (v === '' ? null : Number(v))
   const zones = settings.gauge_zones ?? []
-  const setZones = (next: GaugeZone[]) => set({ gauge_zones: next.length ? next : undefined })
+  const setZones = (next: GaugeZone[]) =>
+    set(next.length ? { gauge_zones: next } : { gauge_zones: undefined, card_tint: undefined })
   // Thirds of the range, rounded: red, orange, green — or the other way round.
   const third = (k: number) => Math.round((min + ((max - min) * k) / 3) * 100) / 100
   const preset = (colors: readonly string[]) =>
@@ -2968,6 +3048,13 @@ function ColorZones({
           </button>
         ) : null}
       </div>
+      {zones.length ? (
+        <Toggle
+          label={$t('Colorer aussi le fond de la carte')}
+          checked={!!settings.card_tint}
+          onChange={(v) => set({ card_tint: v || undefined })}
+        />
+      ) : null}
     </Section>
   )
 }

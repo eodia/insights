@@ -521,6 +521,7 @@ pub async fn get_dashboard(st: &AppState, actor: &Actor, id: &str) -> Result<Val
     m.insert("theme".into(), val(&r, "theme_id"));
     m.insert("resolved_theme".into(), theme);
     m.insert("width".into(), Value::from(if text(&r, "width") == Some("a4") { "a4" } else { "full" }));
+    m.insert("grid".into(), Value::from(if text(&r, "grid") == Some("fixed") { "fixed" } else { "packed" }));
     let status = match text(&r, "status") {
         Some(s) => json!({ "value": s, "by": person(&users, text(&r, "status_by")), "at": val(&r, "status_at") }),
         None => Value::Null,
@@ -562,6 +563,9 @@ fn check_groups(cards: &[Value]) -> Result<(), AppError> {
     for card in cards.iter().filter(|c| c["kind"] == "group") {
         let group = card.get("group").ok_or_else(bad)?;
         if !matches!(group.get("style").and_then(Value::as_str), Some("tabs" | "row")) {
+            return Err(bad());
+        }
+        if group.get("vertical").is_some_and(|v| !v.is_boolean()) {
             return Err(bad());
         }
         let panes = group.get("panes").and_then(Value::as_array).ok_or_else(bad)?;
@@ -656,6 +660,9 @@ pub async fn export_dashboard(st: &AppState, actor: &Actor, id: &str) -> Result<
     if d["width"] != "full" {
         out.insert("width".into(), d["width"].clone());
     }
+    if d["grid"] == "fixed" {
+        out.insert("grid".into(), d["grid"].clone());
+    }
     Ok(Value::Object(out))
 }
 
@@ -677,8 +684,8 @@ pub async fn create_dashboard(st: &AppState, actor: &Actor, input: &Value) -> Re
     let name = input["name"].as_str().unwrap_or_default();
     let row = one(
         st,
-        "INSERT INTO dashboard (folder_id, name, description, tabs, cards, parameters, auto_refresh, cache_ttl, preload, created_by, updated_by, workspace_id, width)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10, $11, $12) RETURNING id",
+        "INSERT INTO dashboard (folder_id, name, description, tabs, cards, parameters, auto_refresh, cache_ttl, preload, created_by, updated_by, workspace_id, width, grid)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10, $11, $12, $13) RETURNING id",
         &params![
             folder,
             js_trim(name),
@@ -691,7 +698,8 @@ pub async fn create_dashboard(st: &AppState, actor: &Actor, input: &Value) -> Re
             present(input.get("preload")).cloned().unwrap_or(Value::Bool(false)),
             actor.user_id,
             actor.workspace_id,
-            present(input.get("width")).cloned().unwrap_or_else(|| Value::from("full"))
+            present(input.get("width")).cloned().unwrap_or_else(|| Value::from("full")),
+            present(input.get("grid")).cloned().unwrap_or_else(|| Value::from("packed"))
         ],
     )
     .await?;
@@ -726,7 +734,7 @@ pub(crate) async fn update_dashboard_fields(st: &AppState, actor: &Actor, id: &s
     exec(
         st,
         "UPDATE dashboard SET folder_id = $2, name = $3, description = $4, tabs = $5, cards = $6, parameters = $7, auto_refresh = $8,
-       cache_ttl = $9, preload = $10, archived = $11, updated_by = $12, theme_id = $13, width = $14, updated_at = now() WHERE id = $1",
+       cache_ttl = $9, preload = $10, archived = $11, updated_by = $12, theme_id = $13, width = $14, grid = $15, updated_at = now() WHERE id = $1",
         &params![
             id,
             folder,
@@ -741,7 +749,8 @@ pub(crate) async fn update_dashboard_fields(st: &AppState, actor: &Actor, id: &s
             either("archived"),
             actor.user_id,
             input.get("theme").unwrap_or(&current["theme"]),
-            either("width")
+            either("width"),
+            either("grid")
         ],
     )
     .await?;
@@ -789,6 +798,7 @@ pub async fn duplicate_dashboard(st: &AppState, actor: &Actor, id: &str, folder:
         "cache_ttl": d["cache_ttl"],
         "preload": d["preload"],
         "width": d["width"],
+        "grid": d["grid"],
     });
     let copy = create_dashboard(st, actor, &input).await?;
     let copy_id = copy["id"].as_str().unwrap_or_default().to_string();
@@ -852,5 +862,8 @@ mod group_tests {
         assert!(check_cards(Some(&deeper)).is_err());
         let no_panes = json!([{ "id": "g", "kind": "group", "group": { "style": "row", "panes": [] } }]);
         assert!(check_cards(Some(&no_panes)).is_err());
+        let column = |v: serde_json::Value| json!([{ "id": "g", "kind": "group", "group": { "style": "row", "vertical": v, "panes": [{ "id": "p", "label": "" }] } }]);
+        assert!(check_cards(Some(&column(json!(true)))).is_ok());
+        assert!(check_cards(Some(&column(json!("oui")))).is_err());
     }
 }

@@ -348,6 +348,12 @@ export type ColorScheme = (typeof COLOR_SCHEMES)[number]
 export const PIVOT_SORTS = ['result', 'asc', 'desc', 'total_desc', 'total_asc'] as const
 export type PivotSort = (typeof PIVOT_SORTS)[number]
 
+/** One dimension of a pivot: its order (`result` when absent), the values kept (all when absent). */
+export interface PivotAxisSettings {
+  readonly sort?: PivotSort
+  readonly values?: readonly string[]
+}
+
 export const TEXT_SIZES = ['sm', 'md', 'lg', 'xl'] as const
 export type TextSize = (typeof TEXT_SIZES)[number]
 
@@ -361,6 +367,8 @@ export interface VisualizationSettings {
   readonly metrics?: readonly string[]
   readonly stack?: 'none' | 'stacked' | 'percent'
   readonly values?: boolean
+  /** …every one of them, rather than only the extremes and the last beyond 16 points. */
+  readonly values_all?: boolean
   readonly legend?: boolean
   /** Where the legend stands — the chart's own place when unset (or uto): above most, beside a pie. */
   readonly legend_position?: 'auto' | 'top' | 'bottom' | 'left' | 'right'
@@ -410,6 +418,10 @@ export interface VisualizationSettings {
   /** The values a pivot keeps on its rows and columns, as text; all when absent. */
   readonly pivot_row_values?: readonly string[]
   readonly pivot_column_values?: readonly string[]
+  /** The order and the values of each dimension of a pivot, by name — over the two above. */
+  readonly pivot_axes?: Readonly<Record<string, PivotAxisSettings>>
+  /** A pivot: the subtotal of each group of its outer levels (yes by default). */
+  readonly pivot_subtotals?: boolean
   readonly totals?: boolean
   /** A map: which regions, the column naming them, or the two holding coordinates. */
   readonly region?: MapRegion
@@ -463,7 +475,7 @@ export interface VisualizationSettings {
   readonly scheme?: ColorScheme
   /** A palette of one's own: up to eight colours, in order. */
   readonly colors?: readonly string[]
-  /** One colour: a number's, a bar of progress's, a gauge's, a single series'. */
+  /** One colour: a number's, a progress bar's, a gauge's, a single series'. */
   readonly color?: string
 
   // ── Reading aids ──
@@ -520,6 +532,8 @@ export interface VisualizationSettings {
    * The value takes its zone's colour — on a gauge as on a number; a dial draws them along its band.
    */
   readonly gauge_zones?: readonly GaugeZone[]
+  /** On a dashboard, the card's background tinted with the value's colour (its rule or its zone). */
+  readonly card_tint?: boolean
   /** Ticks and figures along the band — on a dial by default. */
   readonly gauge_scale?: boolean
   /** The measure's name under the value. */
@@ -1450,6 +1464,8 @@ export interface DashboardCard {
 export interface CardGroup {
   /** `tabs`: a row of names, one pane open at a time; `row`: its one pane's cards side by side. */
   readonly style: 'tabs' | 'row'
+  /** A `row` group's cards one above the other, rather than side by side. */
+  readonly vertical?: boolean
   /** Named, pictured, shown on a condition, as the page's tabs are. */
   readonly panes: readonly DashboardTab[]
 }

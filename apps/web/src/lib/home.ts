@@ -109,6 +109,7 @@ export function homeDashboard(name: string, layout: HomeLayout): Dashboard {
     theme: null,
     resolved_theme: null,
     width: 'full',
+    grid: 'packed',
     status: null,
   }
 }

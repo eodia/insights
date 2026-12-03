@@ -13,7 +13,7 @@ use serde_json::{Map, Value};
 const KEPT: u32 = 200;
 
 /// What a version keeps of a dashboard: all one may change, nothing of who may see it.
-const SNAPSHOT_KEYS: [&str; 10] = ["name", "description", "tabs", "cards", "parameters", "theme", "width", "auto_refresh", "cache_ttl", "preload"];
+const SNAPSHOT_KEYS: [&str; 11] = ["name", "description", "tabs", "cards", "parameters", "theme", "width", "grid", "auto_refresh", "cache_ttl", "preload"];
 
 pub fn snapshot_of(d: &Value) -> Value {
     let mut m = Map::new();
@@ -80,12 +80,12 @@ pub async fn restore_dashboard_version(st: &AppState, actor: &Actor, id: &str, v
     let s = val(&row, "snapshot");
     // Every key is named — those the snapshot lacks stay as they are (`undefined`).
     let mut input = Map::new();
-    for k in ["name", "description", "tabs", "cards", "parameters", "theme", "width", "auto_refresh", "cache_ttl", "preload"] {
+    for k in SNAPSHOT_KEYS {
         if let Some(v) = s.get(k) {
             input.insert(k.into(), v.clone());
         }
     }
-    let fields = ["name", "description", "tabs", "cards", "parameters", "theme", "width", "auto_refresh", "cache_ttl", "preload"].iter().map(|k| Value::from(*k)).collect();
+    let fields = SNAPSHOT_KEYS.iter().map(|k| Value::from(*k)).collect();
     let note = format!("restore:{}", present(row.get("created_at")).and_then(Value::as_str).unwrap_or_default());
     update_dashboard_fields(st, actor, id, &Value::Object(input), Some(&note), fields).await
 }

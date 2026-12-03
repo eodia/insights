@@ -235,6 +235,9 @@ the other cards are not filtered.
   themselves, the time in a corner. The arrows change tab, **Space** pauses, **Escape** leaves.
 - **Width**, in the dashboard's **Settings**: **Full width** (the whole screen) or **A4 page**,
   centred at the width of a landscape page — it reads as it prints.
+- **Grid**, in the dashboard's **Settings**: **Packed** (cards move up to fill gaps) or
+  **Fixed**: each card stays where you put it, a hidden conditional card leaves its space, and
+  the grid's cells are drawn while editing.
 - **Status**, in the dashboard's **Settings**: **Draft**, **In progress** or **Validated**,
   shown as a pill next to the title (“Validated by Marc”), with its author and date on hover.
 - **Duplicate**, **Add to favorites**, **Share** (see
@@ -265,10 +268,16 @@ A number card (number, trend, progress) dragged onto **the middle** of another s
 here**: on release, both sit **side by side in one card**. Stack more the same way; a card taken
 out of the stack (**Move** menu) lets it close up, and a stack of one card becomes that card
 again. Dragged onto the **edge** of a card, a bar shows it: the card goes before or after it in
-its row.
+its row. Held a moment over the **top** or **bottom** of a card, the others move apart to make
+room for it above or below.
+
+While editing, the stack’s header offers **Add a title** and a button to **lay it out as a
+column** (numbers top to bottom) or **side by side**. The numbers’ handles reorder them within the
+stack; dropped **outside the stack** (**Take out of the stack**), a number becomes a card again,
+just below it.
 
 In PDF, groups unfold: their tabs one after the other, under their names, and stacks side by
-side.
+side (or one above the other for a column stack).
 
 In edit mode too, a **floating pill** at the bottom of the screen adds cards (question, title,
 text, filter pane, buttons…); **Undo** and **Redo** (Ctrl + Z, Ctrl + Shift + Z) take back and

@@ -88,6 +88,7 @@ function SettingsDialog({
     preload: dashboard.preload,
     theme: dashboard.theme,
     width: dashboard.width,
+    grid: dashboard.grid,
     status: dashboard.status?.value ?? null,
   })
   useEffect(() => {
@@ -100,16 +101,17 @@ function SettingsDialog({
         preload: dashboard.preload,
         theme: dashboard.theme,
         width: dashboard.width,
+        grid: dashboard.grid,
         status: dashboard.status?.value ?? null,
       })
   }, [open, dashboard])
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="flex max-h-[90vh] flex-col sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{$t('Réglages du tableau de bord')}</DialogTitle>
         </DialogHeader>
-        <div className="space-y-4">
+        <div className="-mx-6 min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-1">
           <div className="space-y-1.5">
             <Label>{$t('Nom')}</Label>
             <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -163,6 +165,60 @@ function SettingsDialog({
                         w === 'full' ? 'w-full' : 'w-7',
                       )}
                     />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-medium">{label}</span>
+                    <span className="block text-[11.5px] leading-snug text-muted-foreground">
+                      {hint}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label>{$t('Grille')}</Label>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  ['packed', $t('Tassée'), $t('Les cartes remontent combler les vides')],
+                  [
+                    'fixed',
+                    $t('Fixe'),
+                    $t('Chaque carte reste où on la pose ; une carte masquée laisse sa place'),
+                  ],
+                ] as const
+              ).map(([g, label, hint]) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setForm({ ...form, grid: g })}
+                  className={cn(
+                    'flex gap-3 rounded-xl p-2.5 text-left ring-1 transition-colors',
+                    form.grid === g
+                      ? 'bg-primary/8 ring-2 ring-primary'
+                      : 'ring-border hover:bg-muted/60',
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className="grid h-10 w-14 shrink-0 grid-cols-4 grid-rows-3 gap-0.5 rounded-md bg-muted p-1"
+                  >
+                    {g === 'packed' ? (
+                      <>
+                        <span className="col-span-2 rounded-[2px] bg-background shadow-xs" />
+                        <span className="col-span-2 row-span-2 rounded-[2px] bg-background shadow-xs" />
+                        <span className="col-span-2 rounded-[2px] bg-background shadow-xs" />
+                      </>
+                    ) : (
+                      Array.from({ length: 12 }, (_, i) =>
+                        i === 0 || i === 1 || i === 7 || i === 11 ? (
+                          <span key={i} className="rounded-[2px] bg-background shadow-xs" />
+                        ) : (
+                          <span key={i} className="rounded-[2px] bg-foreground/8" />
+                        ),
+                      )
+                    )}
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[13px] font-medium">{label}</span>

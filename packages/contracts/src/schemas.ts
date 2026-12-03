@@ -394,6 +394,8 @@ export const DashboardImportSchema = z.object({
   auto_refresh: z.number().int().min(0).max(86_400).nullable().optional(),
   cache_ttl: z.number().int().min(0).max(31_536_000).nullable().optional(),
   width: z.enum(['full', 'a4']).optional(),
+  /** Cards packed upwards, or each kept where it was put: a hidden one leaves its place empty. */
+  grid: z.enum(['packed', 'fixed']).optional(),
 })
 export const DashboardPasteSchema = z.object({
   folder: id.nullable().optional(),
@@ -440,6 +442,8 @@ export const DashboardInputSchema = z.object({
   theme: id.nullable().optional(),
   /** All the screen's width, or an A4 page (landscape), centred. */
   width: z.enum(['full', 'a4']).optional(),
+  /** Cards packed upwards, or each kept where it was put: a hidden one leaves its place empty. */
+  grid: z.enum(['packed', 'fixed']).optional(),
 })
 
 export const DataPermissionSchema = z.object({

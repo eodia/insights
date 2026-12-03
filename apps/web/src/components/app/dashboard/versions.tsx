@@ -129,6 +129,8 @@ export function changesBetween(
   if (before.theme !== after.theme) out.push($t('Thème changé'))
   if (before.width !== after.width)
     out.push(after.width === 'a4' ? $t('Passé en page A4') : $t('Passé en pleine largeur'))
+  if ((before.grid ?? 'packed') !== (after.grid ?? 'packed'))
+    out.push(after.grid === 'fixed' ? $t('Passé en grille fixe') : $t('Passé en grille tassée'))
   if (before.cache_ttl !== after.cache_ttl || before.preload !== after.preload)
     out.push($t('Réglages de cache modifiés'))
   return out.length ? out : [$t('Aucun changement visible')]

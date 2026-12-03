@@ -847,6 +847,8 @@ export interface Dashboard {
   readonly resolved_theme: ResolvedTheme | null
   /** All the screen's width (`full`), or an A4 page in landscape, centred (`a4`). */
   readonly width: DashboardWidth
+  /** Cards packed upwards (`packed`), or each kept where it was put (`fixed`). */
+  readonly grid: DashboardGrid
   /** Where it stands — draft, in progress, validated —, signed by who set it; null: none. */
   readonly status: DashboardStatus | null
 }
@@ -861,6 +863,9 @@ export interface DashboardStatus {
 
 /** How wide a dashboard is drawn. */
 export type DashboardWidth = 'full' | 'a4'
+
+/** How a dashboard's cards hold on the grid: packed upwards, or each where it was put. */
+export type DashboardGrid = 'packed' | 'fixed'
 
 export interface ItemSummary {
   readonly kind: ItemKind
@@ -963,6 +968,8 @@ export interface DashboardSnapshot {
   readonly parameters: readonly DashboardParameter[]
   readonly theme: string | null
   readonly width: DashboardWidth
+  /** Absent from versions kept before it existed. */
+  readonly grid?: DashboardGrid
   readonly auto_refresh: number | null
   readonly cache_ttl: number | null
   readonly preload: boolean

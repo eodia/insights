@@ -23,10 +23,20 @@ résultat ; une forme qui ne lui convient pas est atténuée, et son info-bulle 
 
 ### Le tableau croisé
 
-Une dimension en lignes, une en colonnes, une ou **plusieurs valeurs** dans les cellules. Avec
-plusieurs valeurs, comme dans Excel, chaque colonne se dédouble : une sous-colonne par valeur,
-dans l’ordre où on les a choisies, jusqu’aux totaux. Le tri par total suit la première valeur ;
-la carte de chaleur colore chaque valeur sur sa propre échelle.
+Des dimensions en lignes, d’autres en colonnes, une ou **plusieurs valeurs** dans les cellules.
+Chaque côté prend **plusieurs niveaux** — par exemple région puis rayon en lignes, année puis
+semestre en colonnes : chaque groupe porte son **sous-total** (sur sa ligne, ou dans une colonne
+« Total 2025 »), se replie et se déplie d’un clic sur son chevron, et le bouton du coin replie
+ou déplie tout. Dans les réglages, la section **Données** range les dimensions par niveau :
+glissez-les pour changer l’ordre des niveaux ou pour passer des lignes aux colonnes ; le menu de
+chacune la trie et filtre ses valeurs, et le tri s’applique à l’intérieur de chaque groupe. Sans
+dimension en colonnes, le tableau groupe simplement les lignes. Les sous-totaux se masquent par
+leur bouton.
+
+Avec plusieurs valeurs, comme dans Excel, chaque colonne se dédouble : une sous-colonne par
+valeur, dans l’ordre où on les a choisies, jusqu’aux totaux. Le tri par total suit la première
+valeur ; la carte de chaleur colore chaque valeur sur sa propre échelle, entre les niveaux les
+plus fins.
 
 ### Des parts sur plusieurs niveaux
 
@@ -72,6 +82,12 @@ une course au total plutôt qu’à la valeur du mois, et le départ à l’ouve
 - **Picto** d’un nombre ou d’une tendance : une icône, un emoji ou une image, **en grand à côté du
   chiffre** — sur une tuile teintée, dans un rond ou seule, à gauche ou à droite. Sa couleur se
   choisit au même endroit ; sinon c’est celle du chiffre (ses zones de couleur comprises).
+- **Progression** : une barre entre un **minimum** et un **maximum** (0 et l’objectif par
+  défaut), l’**objectif** marqué d’un repère sur la barre, avec son libellé. Ses **zones de
+  couleur**, comme celles d’un nombre ou d’une jauge, colorent la barre selon la valeur et se
+  devinent en fond.
+- **Fond de la carte** : sous les zones de couleur d’un nombre, d’une progression ou d’une jauge,
+  *Colorer aussi le fond de la carte* teinte la carte du tableau de bord de la couleur de la zone.
 - **Entonnoir en colonnes** : des colonnes reliées par des bandes qui disent la conversion de
   chaque étape.
 - **Remplissage des barres** : plein, hachuré ou en dégradé — pour un graphique, ou pour tous
@@ -157,8 +173,8 @@ rouge, dans tous les graphiques), puis la palette. « Autres » reste gris.
   fin trait, et seul le bout de la pile est arrondi. **Total au-dessus des piles**.
 - **Tracé** des lignes : droit, lissé ou en marches ; **points** selon leur nombre, toujours ou
   jamais ; **aire en dégradé**.
-- **Valeurs sur les marques** : toutes quand elles sont peu nombreuses, sinon les extrêmes et la
-  dernière seulement.
+- **Valeurs sur les marques** : aucune, auto — toutes quand elles sont peu nombreuses, sinon les
+  extrêmes et la dernière seulement — ou toutes, quel que soit leur nombre.
 - Deux à quatre courbes sont **nommées au bout de leur tracé**.
 - **Axes** : échelle linéaire ou logarithmique, minimum et maximum, libellés droits, inclinés ou
   verticaux, axes et grille affichés ou non.

@@ -22,6 +22,9 @@ import {
   ArrowUp,
   Check,
   ChevronDown,
+  ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Copy,
   Download,
   FilterX,
@@ -32,6 +35,7 @@ import {
 } from 'lucide-react'
 import {
   createContext,
+  Fragment,
   type MouseEvent,
   type ReactNode,
   useContext,
@@ -83,7 +87,14 @@ import type { RunResult } from '@/lib/api'
 import { appPath } from '@/lib/base-path'
 import { figureFormat, formatCount, formatValue, LOOK_CLASSES, LOOK_HEX } from '@/lib/format'
 import { $t, $tp, intlLocale } from '@/lib/i18n'
-import { axesOf, type PivotAxes, pivotModel } from '@/lib/pivot'
+import {
+  type PivotAxes,
+  type PivotAxis,
+  pivotHeads,
+  pivotLines,
+  pivotModel,
+  pivotSlots,
+} from '@/lib/pivot'
 import { useColumnDescriptions } from '@/lib/queries'
 import { fontReady, useChartTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
@@ -91,6 +102,7 @@ import {
   type ChartAnnotation,
   type ChartModel,
   chartOption,
+  colorZones,
   OTHER_CATEGORY,
   type Result,
   roles,
@@ -935,36 +947,128 @@ function Trend({ result, settings }: { result: Result; settings: VisualizationSe
   )
 }
 
+/**
+ * The colour a figure's value takes — its rule's, else its zone's — that tints its card on a
+ * dashboard when asked (`card_tint`): a number, a progress bar, a gauge.
+ */
+export function cardTint(
+  type: string,
+  result: Result,
+  settings: VisualizationSettings,
+  variables: Readonly<Record<string, unknown>> = {},
+): string | null {
+  if (!settings.card_tint || !['scalar', 'progress', 'gauge'].includes(type)) return null
+  const m = firstMetric(result, settings)
+  const value = m ? result.rows[0]?.[m.index] : undefined
+  if (value === undefined) return null
+  return (
+    (type === 'scalar'
+      ? ruleColor(
+          settings.rules,
+          undefined,
+          value,
+          operandIn(result.columns, result.rows[0], variables),
+        )
+      : null) ??
+    zoneColor(settings, value) ??
+    null
+  )
+}
+
+/** A progress bar's range: from its minimum (0) to its maximum — else its goal, else 100. */
+function progressRange(settings: VisualizationSettings): [number, number] {
+  const min = settings.min ?? 0
+  const max = settings.max ?? settings.goal ?? 100
+  return max > min ? [min, max] : [min, min + 1]
+}
+
 function Progress({ result, settings }: { result: Result; settings: VisualizationSettings }) {
   const m = firstMetric(result, settings)
   if (!m) return null
   const value = Number(result.rows[0]?.[m.index]) || 0
-  const goal = settings.goal ?? settings.max ?? 100
-  const ratio = goal > 0 ? value / goal : 0
+  const [min, max] = progressRange(settings)
+  const at = (v: number) => Math.max(0, Math.min(1, (v - min) / (max - min)))
+  const goal = settings.goal ?? null
+  const lowerBetter = !!settings.invert
+  const reached = goal === null ? at(value) >= 1 : lowerBetter ? value <= goal : value >= goal
   const figure = figureFormat(m.col, settings, true)
+  const fmt = (v: number) => formatValue(v, figure.col, figure.opts)
+  const zone = zoneColor(settings, value)
+  const color = zone ?? settings.color ?? (reached ? '#0ca30c' : 'var(--primary)')
+  const percent = new Intl.NumberFormat(intlLocale(), {
+    style: 'percent',
+    maximumFractionDigits: 0,
+  })
+  // A goal off the scale has no place on it: its share alone says it.
+  const goalAt = goal === null || goal < min || goal > max ? null : at(goal)
+  // The goal's name kept inside the card: from its left edge, centred on it, or to its right edge.
+  const goalAlign =
+    goalAt === null ? null : goalAt < 0.15 ? 'start' : goalAt > 0.85 ? 'end' : 'center'
+  const zones = colorZones(settings)
   return (
-    <div className="flex h-full flex-col justify-center gap-2 px-5">
-      <div className="flex items-baseline justify-between">
-        <span className="text-3xl font-semibold tabular-nums">
-          {formatValue(value, figure.col, figure.opts)}
+    <div className="@container flex h-full flex-col justify-center gap-2 px-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <span
+          className="min-w-0 truncate text-[min(30px,12cqw)] leading-tight font-semibold tracking-[-0.03em] tabular-nums"
+          style={zone ? { color: zone } : undefined}
+        >
+          {fmt(value)}
         </span>
-        <span className="text-sm text-muted-foreground">
-          {$t('objectif {goal}', { goal: formatValue(goal, figure.col, figure.opts) })}
+        <span className="hidden shrink-0 text-xs text-muted-foreground tabular-nums @[15rem]:inline">
+          {goal !== null && goal !== 0
+            ? reached
+              ? $t('Objectif atteint · {share}', { share: percent.format(value / goal) })
+              : $t('{share} de l’objectif', { share: percent.format(value / goal) })
+            : percent.format(at(value))}
         </span>
       </div>
-      <div className="h-3 overflow-hidden rounded-full bg-muted">
-        <div
-          className="viz-grow-x h-full rounded-full transition-all"
-          style={{
-            width: `${Math.min(ratio, 1) * 100}%`,
-            background: settings.color ?? (ratio >= 1 ? '#0ca30c' : 'var(--primary)'),
-          }}
-        />
+      <div className={cn('relative', goalAt !== null && 'mt-5')}>
+        <div className="relative h-3 overflow-hidden rounded-full bg-muted">
+          {zones.length > 1
+            ? // The zones, faintly, behind the bar: where the value would change colour.
+              zones.map((z, i) => {
+                const from = i === 0 ? 0 : at(zones[i - 1]?.to ?? min)
+                const to = z.to === null ? 1 : at(z.to)
+                return to > from ? (
+                  <span
+                    key={i}
+                    className="absolute inset-y-0"
+                    style={{
+                      left: `${from * 100}%`,
+                      width: `${(to - from) * 100}%`,
+                      background: `color-mix(in srgb, ${z.color} 18%, transparent)`,
+                    }}
+                  />
+                ) : null
+              })
+            : null}
+          <div
+            className="viz-grow-x relative h-full rounded-full transition-all"
+            style={{ width: `${at(value) * 100}%`, background: color }}
+          />
+        </div>
+        {goalAt !== null && goal !== null ? (
+          <div
+            className="pointer-events-none absolute -top-5 bottom-[-4px] flex flex-col"
+            style={{ left: `${goalAt * 100}%` }}
+          >
+            <span
+              className={cn(
+                'absolute -top-0.5 text-[11px] font-medium whitespace-nowrap text-foreground/80 tabular-nums',
+                goalAlign === 'start' && 'left-0',
+                goalAlign === 'center' && '-translate-x-1/2',
+                goalAlign === 'end' && 'right-0',
+              )}
+            >
+              {settings.goal_label || $t('Objectif')} {fmt(goal)}
+            </span>
+            <span className="absolute top-4 bottom-0 w-0.5 -translate-x-1/2 rounded-full bg-foreground/70 ring-2 ring-card" />
+          </div>
+        ) : null}
       </div>
-      <div className="text-xs text-muted-foreground">
-        {new Intl.NumberFormat(intlLocale(), { style: 'percent', maximumFractionDigits: 0 }).format(
-          ratio,
-        )}
+      <div className="flex justify-between text-[11px] text-muted-foreground tabular-nums">
+        <span>{fmt(min)}</span>
+        <span>{fmt(max)}</span>
       </div>
     </div>
   )
@@ -1784,76 +1888,166 @@ export function ResultFooter({ result }: { result: RunResult }) {
 
 function Pivot({ result, settings }: { result: Result; settings: VisualizationSettings }) {
   // The order and the values come from the settings; anyone reading can change them, unsaved.
-  const saved = useMemo(() => axesOf(settings), [settings])
-  const [axes, setAxes] = useState<PivotAxes>(saved)
-  useEffect(() => setAxes(saved), [saved])
+  const [axes, setAxes] = useState<PivotAxes>({})
+  const [folded, setFolded] = useState<{ rows: Set<string>; columns: Set<string> }>(() => ({
+    rows: new Set(),
+    columns: new Set(),
+  }))
+  useEffect(() => {
+    void settings
+    setAxes({})
+  }, [settings])
   const model = useMemo(() => pivotModel(result, settings, axes), [result, settings, axes])
   if (!model)
     return (
       <div className="p-4 text-sm text-muted-foreground">
-        {$t('Il faut deux dimensions et une mesure.')}
+        {$t('Il faut une dimension et une mesure.')}
       </div>
     )
-  const { rowDim, colDim, metrics, rows, columns } = model
+  const { rowDims, colDims, metrics } = model
   const totals = settings.totals !== false
-  // Several measures: each column value spans one column per measure, named on a second row.
-  const many = metrics.length > 1
+  const subtotals = settings.pivot_subtotals !== false
+  const lines = pivotLines(model, folded.rows)
+  const { slots, hidden } = pivotSlots(model, folded.columns, { subtotals, totals })
+  const heads = pivotHeads(model, slots)
+  // Several measures, or none across: each slot names its measures on a last header row.
+  const many = metrics.length > 1 || colDims.length === 0
   const ms = metrics.map((_, m) => m)
+  const levels = heads.length + (many ? 1 : 0)
+  const deep = rowDims.length > 1 || colDims.length > 1
+  const anyFolded = folded.rows.size + folded.columns.size > 0
+  const fold = (side: 'rows' | 'columns', id: string) =>
+    setFolded((f) => {
+      const next = new Set(f[side])
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return { ...f, [side]: next }
+    })
+  /** Every group folded to its first level, or all open again. */
+  const foldAll = () =>
+    setFolded(
+      anyFolded
+        ? { rows: new Set(), columns: new Set() }
+        : {
+            rows: new Set(rowDims.length > 1 ? model.rowRoot.children.map((n) => n.id) : []),
+            columns: new Set(colDims.length > 1 ? model.colRoot.children.map((n) => n.id) : []),
+          },
+    )
+  const setAxis = (name: string, a: PivotAxis) => setAxes((x) => ({ ...x, [name]: a }))
+  const axisHeader = (d: ResultColumn) => (
+    <PivotAxisHeader
+      key={d.name}
+      column={d}
+      values={model.values(d.name)}
+      axis={model.axis(d.name)}
+      onChange={(a) => setAxis(d.name, a)}
+    />
+  )
+  const rowChain = (
+    <span className="inline-flex items-center gap-1">
+      {deep ? (
+        <button
+          type="button"
+          onClick={foldAll}
+          className="-ml-1 rounded p-0.5 hover:bg-accent hover:text-foreground"
+          title={anyFolded ? $t('Tout déplier') : $t('Tout replier')}
+          aria-label={anyFolded ? $t('Tout déplier') : $t('Tout replier')}
+        >
+          {anyFolded ? (
+            <ChevronsUpDown className="size-3.5" />
+          ) : (
+            <ChevronsDownUp className="size-3.5" />
+          )}
+        </button>
+      ) : null}
+      {rowDims.map((d, i) => (
+        <Fragment key={d.name}>
+          {i ? <ChevronRight className="size-3 opacity-50" /> : null}
+          {axisHeader(d)}
+        </Fragment>
+      ))}
+    </span>
+  )
   const heat = (v: number | undefined, m: number) =>
     settings.heatmap !== false && v !== undefined
       ? {
           background: `color-mix(in oklch, #2a78d6 ${Math.round((v / model.max(m)) * 38)}%, transparent)`,
         }
       : undefined
-  // The first measure of each group opens it with a line, so the groups read apart.
-  const edge = (m: number) => (many && m === 0 ? 'border-l' : '')
-  const num = (v: number, m: number) =>
-    formatValue(v, metrics[m] as ResultColumn, { compact: true })
+  // The first measure of each slot opens it with a line, so the slots read apart.
+  const edge = (m: number) => (metrics.length > 1 && m === 0 ? 'border-l' : '')
+  const num = (v: number | undefined, m: number) =>
+    v === undefined ? '' : formatValue(v, metrics[m] as ResultColumn, { compact: true })
+  const label = (v: unknown, d: ResultColumn | undefined) =>
+    (d ? formatValue(v, d) : String(v)) || '∅'
   const head = 'border-b px-3 py-2 text-right text-xs font-medium whitespace-nowrap'
+  const corner =
+    'sticky left-0 z-10 border-b bg-background px-3 py-2 text-left text-xs font-medium whitespace-nowrap text-muted-foreground'
+  const toggle = (side: 'rows' | 'columns', id: string, open: boolean) => (
+    <button
+      type="button"
+      onClick={() => fold(side, id)}
+      className="-ml-1 rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+      aria-label={open ? $t('Replier') : $t('Déplier')}
+      aria-expanded={open}
+    >
+      <ChevronRight className={cn('size-3.5 transition-transform', open && 'rotate-90')} />
+    </button>
+  )
   return (
     <div className="h-full overflow-auto text-sm">
       <table className="w-max min-w-full border-separate border-spacing-0">
         <thead className="sticky top-0 z-10 bg-background">
-          <tr>
-            <th
-              rowSpan={many ? 2 : 1}
-              className="sticky left-0 z-10 border-b bg-background px-3 py-2 text-left text-xs font-medium whitespace-nowrap text-muted-foreground"
-            >
-              <PivotAxisHeader
-                column={rowDim}
-                values={model.allRows}
-                axis={axes.rows}
-                onChange={(a) => setAxes((x) => ({ ...x, rows: a }))}
-              />
-              <span className="mx-1.5 opacity-60">\</span>
-              <PivotAxisHeader
-                column={colDim}
-                values={model.allColumns}
-                axis={axes.columns}
-                onChange={(a) => setAxes((x) => ({ ...x, columns: a }))}
-              />
-            </th>
-            {columns.map((k) => (
-              <th
-                key={String(k)}
-                colSpan={metrics.length}
-                className={cn(head, 'text-muted-foreground', many && 'border-l text-center')}
-              >
-                {formatValue(k, colDim) || '∅'}
+          {heads.map((row, i) => (
+            <tr key={colDims[i]?.name}>
+              <th className={corner}>
+                {i === levels - 1 ? (
+                  <>
+                    {rowChain}
+                    <span className="mx-1.5 opacity-60">\</span>
+                  </>
+                ) : null}
+                {axisHeader(colDims[i] as ResultColumn)}
               </th>
-            ))}
-            {totals ? (
-              <th
-                colSpan={metrics.length}
-                className={cn(head, 'font-semibold', many && 'border-l text-center')}
-              >
-                {$t('Total')}
-              </th>
-            ) : null}
-          </tr>
+              {row.map((h) => {
+                const d = colDims[h.node.depth]
+                const span = h.span * metrics.length
+                const name =
+                  h.kind === 'total'
+                    ? $t('Total')
+                    : h.kind === 'sub'
+                      ? $t('Total {value}', { value: label(h.node.value, d) })
+                      : label(h.node.value, d)
+                return (
+                  <th
+                    key={`${h.kind}:${h.node.id}`}
+                    colSpan={span}
+                    rowSpan={h.rows}
+                    className={cn(
+                      head,
+                      'align-bottom',
+                      h.kind === 'leaf' ? 'text-muted-foreground' : 'font-semibold',
+                      (h.kind === 'group' || span > 1) && 'border-l text-center',
+                      (h.kind === 'sub' || h.kind === 'folded') && 'border-l',
+                    )}
+                  >
+                    {h.kind === 'group' || h.kind === 'folded' ? (
+                      <span className="inline-flex items-center gap-1">
+                        {toggle('columns', h.node.id, h.kind === 'group')}
+                        {name}
+                      </span>
+                    ) : (
+                      name
+                    )}
+                  </th>
+                )
+              })}
+            </tr>
+          ))}
           {many ? (
             <tr>
-              {[...columns, ...(totals ? [null] : [])].flatMap((k, i) =>
+              <th className={corner}>{rowChain}</th>
+              {slots.flatMap((s, i) =>
                 metrics.map((metric, m) => (
                   <th
                     key={`${i}:${metric.name}`}
@@ -1861,7 +2055,7 @@ function Pivot({ result, settings }: { result: Result; settings: VisualizationSe
                       head,
                       'font-normal text-muted-foreground',
                       edge(m),
-                      k === null && 'font-semibold text-foreground',
+                      s.kind !== 'leaf' && colDims.length > 0 && 'font-semibold text-foreground',
                     )}
                   >
                     {metric.label}
@@ -1872,44 +2066,51 @@ function Pivot({ result, settings }: { result: Result; settings: VisualizationSe
           ) : null}
         </thead>
         <tbody>
-          {rows.map((rk) => (
-            <tr key={String(rk)}>
-              <td className="sticky left-0 border-b bg-background px-3 py-1.5 font-medium whitespace-nowrap">
-                {formatValue(rk, rowDim) || '∅'}
-              </td>
-              {columns.flatMap((ck) =>
-                ms.map((m) => {
-                  const v = model.cell(rk, ck, m)
-                  return (
-                    <td
-                      key={`${String(ck)}:${m}`}
-                      className={cn('border-b px-3 py-1.5 text-right tabular-nums', edge(m))}
-                      style={heat(v, m)}
-                    >
-                      {v === undefined ? '' : num(v, m)}
-                    </td>
-                  )
-                }),
-              )}
-              {totals
-                ? ms.map((m) => (
-                    <td
-                      key={`total:${m}`}
-                      className={cn(
-                        'border-b px-3 py-1.5 text-right font-semibold tabular-nums',
-                        edge(m),
-                      )}
-                    >
-                      {num(model.rowTotal(rk, m), m)}
-                    </td>
-                  ))
-                : null}
-            </tr>
-          ))}
-          {rows.length === 0 ? (
+          {lines.map(({ node, group, open }) => {
+            // A group open with its subtotals hidden reads as a heading, its numbers below it.
+            const blank = group && open && !subtotals
+            return (
+              <tr key={node.id} className={cn(group && 'bg-muted/60')}>
+                <td
+                  className={cn(
+                    'sticky left-0 border-b px-3 py-1.5 whitespace-nowrap',
+                    group
+                      ? 'bg-[color-mix(in_oklch,var(--muted)_60%,var(--background))] font-semibold'
+                      : 'bg-background font-medium',
+                  )}
+                  style={{ paddingLeft: 12 + node.depth * 18 }}
+                >
+                  <span className="inline-flex items-center gap-1">
+                    {group ? toggle('rows', node.id, open) : null}
+                    {label(node.value, rowDims[node.depth])}
+                  </span>
+                </td>
+                {slots.flatMap((s) =>
+                  ms.map((m) => {
+                    const v = blank ? undefined : model.cell(node.id, s.node.id, m)
+                    const inner = !group && (s.kind === 'leaf' || colDims.length === 0)
+                    return (
+                      <td
+                        key={`${s.kind}:${s.node.id}:${m}`}
+                        className={cn(
+                          'border-b px-3 py-1.5 text-right tabular-nums',
+                          edge(m),
+                          !inner && 'font-semibold',
+                        )}
+                        style={inner ? heat(v, m) : undefined}
+                      >
+                        {num(v, m)}
+                      </td>
+                    )
+                  }),
+                )}
+              </tr>
+            )
+          })}
+          {lines.length === 0 ? (
             <tr>
               <td
-                colSpan={(columns.length + 1) * metrics.length + 1}
+                colSpan={slots.length * metrics.length + 1}
                 className="px-3 py-6 text-center text-xs text-muted-foreground"
               >
                 {$t('Aucune valeur retenue : le filtre écarte tout.')}
@@ -1917,44 +2118,33 @@ function Pivot({ result, settings }: { result: Result; settings: VisualizationSe
             </tr>
           ) : null}
         </tbody>
-        {totals && rows.length > 0 ? (
+        {totals && lines.length > 0 ? (
           <tfoot className="sticky bottom-0 bg-background">
             <tr>
               <td className="sticky left-0 border-t bg-background px-3 py-1.5 font-semibold">
                 {$t('Total')}
               </td>
-              {columns.flatMap((ck) =>
+              {slots.flatMap((s) =>
                 ms.map((m) => (
                   <td
-                    key={`${String(ck)}:${m}`}
+                    key={`${s.kind}:${s.node.id}:${m}`}
                     className={cn(
                       'border-t px-3 py-1.5 text-right font-semibold tabular-nums',
                       edge(m),
                     )}
                   >
-                    {num(model.columnTotal(ck, m), m)}
+                    {num(model.cell('', s.node.id, m), m)}
                   </td>
                 )),
               )}
-              {ms.map((m) => (
-                <td
-                  key={`total:${m}`}
-                  className={cn(
-                    'border-t px-3 py-1.5 text-right font-semibold tabular-nums',
-                    edge(m),
-                  )}
-                >
-                  {num(model.total(m), m)}
-                </td>
-              ))}
             </tr>
           </tfoot>
         ) : null}
       </table>
-      {model.hiddenColumns > 0 ? (
+      {hidden > 0 ? (
         <p className="px-3 py-2 text-xs text-muted-foreground">
           {$tp(
-            model.hiddenColumns,
+            hidden,
             '{count} colonne de plus n’est pas affichée : filtrez-les pour les voir.',
             '{count} colonnes de plus ne sont pas affichées : filtrez-les pour les voir.',
           )}

@@ -379,6 +379,7 @@ pub static DASHBOARD_IMPORT: S = LazyLock::new(|| {
         ("auto_refresh", number().int().min(0).max(86_400).nullable().optional()),
         ("cache_ttl", number().int().min(0).max(31_536_000).nullable().optional()),
         ("width", enumeration(&["full", "a4"]).optional()),
+        ("grid", enumeration(&["packed", "fixed"]).optional()),
     ])
 });
 pub static DASHBOARD_PASTE: S = LazyLock::new(|| object(vec![("folder", id().nullable().optional()), ("dashboard", unknown())]));
@@ -423,6 +424,7 @@ pub static DASHBOARD_INPUT: S = LazyLock::new(|| {
         ("preload", boolean().optional()),
         ("theme", id().nullable().optional()),
         ("width", enumeration(&["full", "a4"]).optional()),
+        ("grid", enumeration(&["packed", "fixed"]).optional()),
     ])
 });
 
