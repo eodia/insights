@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## 0.8.4 — 3 décembre 2026
+
+### Nouveautés
+
+- KPI : un picto à côté du chiffre, en tuile, en rond ou seul (sans fond), à gauche ou à droite,
+  dans la couleur choisie. Il grandit avec la carte.
+- Sources de données : une table s'ouvre sur ses lignes, au centre et sans cadre ; le nombre de
+  lignes, Rafraîchir et Explorer passent en bas. La description et les colonnes sont dans un
+  volet Documentation à droite, redimensionnable et refermable.
+- Statut des tableaux de bord affiché aussi dans les listes : dossiers, accueil, favoris.
+
+### Corrections
+
+- Tableaux de bord : une rangée de KPI se réordonne de nouveau. Lâchée sur le bord d'un KPI, une
+  carte se place avant ou après lui ; au milieu, elle s'empile.
+
 ## 0.8.3 — 2 décembre 2026
 
 ### Nouveautés
