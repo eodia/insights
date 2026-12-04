@@ -186,7 +186,7 @@ pub mod text_scale {
     pub const XL: f64 = 1.45f64;
 }
 pub const TEXT_SIZES: &[&str] = &["sm", "md", "lg", "xl"];
-pub const THEME_FONTS: &[&str] = &["Inter", "Roboto", "Open Sans", "Lato", "Montserrat", "Poppins", "DM Sans", "Work Sans", "Nunito", "Raleway", "IBM Plex Sans", "Space Grotesk", "Outfit", "Manrope", "Playfair Display", "Merriweather", "Lora", "Source Serif 4", "Fraunces", "DM Serif Display", "JetBrains Mono"];
+pub const THEME_FONTS: &[&str] = &["Inter", "Roboto", "Open Sans", "Lato", "Montserrat", "Poppins", "DM Sans", "Work Sans", "Nunito", "Raleway", "IBM Plex Sans", "Space Grotesk", "Outfit", "Manrope", "Sora", "Bricolage Grotesque", "Syne", "Unbounded", "Archivo", "Big Shoulders Display", "Bebas Neue", "Anton", "Playfair Display", "Merriweather", "Lora", "Source Serif 4", "Fraunces", "DM Serif Display", "JetBrains Mono"];
 pub const VISIBILITIES: &[&str] = &["normal", "hidden", "technical"];
 pub static VISIBILITY_LABELS: LazyLock<Value> = LazyLock::new(|| serde_json::from_str("{\"normal\":\"Normale\",\"hidden\":\"Masquée\",\"technical\":\"Technique\"}").unwrap());
 pub mod visibility_labels {

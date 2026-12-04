@@ -245,6 +245,11 @@ modifiée, et les autres cartes ne sont pas filtrées.
 - **Grille**, dans les **Réglages** du tableau : **Tassée** (les cartes remontent combler les
   vides) ou **Fixe** : chaque carte reste où on la pose, une carte conditionnelle masquée laisse
   sa place, et les cases de la grille se dessinent en édition.
+- **Sur tablette et sur mobile**, le tableau s’adapte, comme une grille Bootstrap : les cartes
+  s’élargissent et passent à la ligne (un tiers ou une moitié de largeur sur tablette, toute la
+  largeur sur téléphone, où les chiffres d’une pile vont deux par deux), dans l’ordre de
+  lecture. La disposition qu’on modifie et enregistre reste celle du grand écran. Sous 768 px,
+  le menu latéral s’ouvre en tiroir depuis le bouton menu ; sur tablette, il démarre replié.
 - **Statut**, dans les **Réglages** du tableau : **Brouillon**, **En cours** ou **Validé**,
   affiché en pastille à côté du titre (« Validé par Marc »), avec son auteur et sa date au survol.
 - **Dupliquer**, **Ajouter aux favoris**, **Partager** (voir

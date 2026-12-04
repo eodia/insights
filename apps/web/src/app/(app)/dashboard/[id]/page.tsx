@@ -465,7 +465,7 @@ function DashboardScreen({ id }: { id: string }) {
       >
         <div
           className={cn(
-            'flex w-full gap-3 px-6 transition-all duration-200',
+            'flex w-full gap-3 px-3 transition-all duration-200 max-sm:flex-wrap sm:px-6',
             dashboard.width === 'a4' && 'mx-auto max-w-[1171px]',
             folded ? 'items-center pt-2.5 pb-0.5' : 'items-start pt-5 pb-1',
             editingNow && 'bg-primary/[0.06]',
@@ -474,7 +474,11 @@ function DashboardScreen({ id }: { id: string }) {
           {dashboard.resolved_theme?.settings.logo_position !== 'right' ? (
             <ThemeLogo
               theme={dashboard.resolved_theme}
-              className="mt-0.5 shrink-0 object-contain"
+              // Room to breathe beside the title, when the page has some.
+              className={cn(
+                'shrink-0 self-center object-contain',
+                folded ? 'mr-1' : 'mr-1 md:mr-3 lg:mr-5',
+              )}
             />
           ) : null}
           {dashboard.resolved_theme?.settings.logo &&
@@ -488,7 +492,8 @@ function DashboardScreen({ id }: { id: string }) {
               <LayoutDashboard className={cn('transition-all', folded ? 'size-4' : 'size-5')} />
             </span>
           )}
-          <div className="min-w-0 flex-1">
+          {/* On a phone, the actions go to the line beneath: the name keeps its room. */}
+          <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-4rem)]">
             <div className="flex items-center gap-1.5">
               <h1
                 className={cn(
@@ -541,7 +546,10 @@ function DashboardScreen({ id }: { id: string }) {
           {dashboard.resolved_theme?.settings.logo_position === 'right' ? (
             <ThemeLogo
               theme={dashboard.resolved_theme}
-              className="mt-0.5 shrink-0 object-contain"
+              className={cn(
+                'shrink-0 self-center object-contain',
+                folded ? 'ml-1' : 'ml-1 md:ml-3 lg:ml-5',
+              )}
             />
           ) : null}
         </div>

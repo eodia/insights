@@ -57,6 +57,12 @@ export const useMe = () =>
   useQuery({ queryKey: keys.me, queryFn: () => api.get<Me>('/v1/me'), staleTime: 60_000 })
 export const useFolders = () =>
   useQuery({ queryKey: keys.folders, queryFn: () => api.get<Folder[]>('/v1/folders') })
+export const useFolder = (id: string | null | undefined) =>
+  useQuery({
+    queryKey: keys.folder(id ?? ''),
+    queryFn: () => api.get<Folder>(`/v1/folders/${id}`),
+    enabled: !!id,
+  })
 export const useFolderItems = (id: string) =>
   useQuery({
     queryKey: keys.items(id),

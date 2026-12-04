@@ -102,6 +102,8 @@ import {
 import { $t, intlLocale } from '@/lib/i18n'
 import {
   keys,
+  useDashboard,
+  useFolder,
   useMe,
   useMetrics,
   useModelColumns,
@@ -243,6 +245,12 @@ export function QuestionEditor({ initial }: { initial: Draft }) {
   const [draft, setDraft] = useState<Draft>(initial)
   // The chart wears the theme of the question's folder or dashboard.
   const { data: saved } = useQuestion(draft.id ?? null)
+  // Read from where it is — or will be — saved: a new question already wears it, and a moved one
+  // its new one.
+  const { data: home } = useDashboard(draft.dashboard?.id ?? null)
+  const { data: folder } = useFolder(draft.dashboard ? null : draft.folder)
+  const container = draft.dashboard ? home : folder
+  const theme = container ? container.resolved_theme : saved?.resolved_theme
   const [dirty, setDirty] = useState(false)
   const [result, setResult] = useState<RunResult | null>(null)
   const [error, setError] = useState<ApiError | null>(null)
@@ -937,10 +945,7 @@ export function QuestionEditor({ initial }: { initial: Draft }) {
             ) : result ? (
               view === 'viz' ? (
                 // Drawn as on a card of its dashboard: on the theme's card colour, not its page's.
-                <ThemeScope
-                  theme={saved?.resolved_theme}
-                  className="h-full !bg-[var(--theme-card,transparent)]"
-                >
+                <ThemeScope theme={theme} className="h-full !bg-[var(--theme-card,transparent)]">
                   <TableRemote.Provider value={tableRemote}>
                     <RuleVariables.Provider value={values}>
                       <Visualization
@@ -1091,6 +1096,17 @@ export function QuestionEditor({ initial }: { initial: Draft }) {
                     type={draft.visualization.type}
                     settings={draft.visualization.settings ?? {}}
                     result={result}
+                    {...(theme
+                      ? {
+                          theme: {
+                            name: theme.name,
+                            ...(theme.settings.scheme ? { scheme: theme.settings.scheme } : {}),
+                            ...(theme.settings.colors?.length
+                              ? { colors: theme.settings.colors }
+                              : {}),
+                          },
+                        }
+                      : {})}
                     {...(draft.query.kind === 'sql'
                       ? { variables: sqlVariableNames(draft.query.sql) }
                       : {})}

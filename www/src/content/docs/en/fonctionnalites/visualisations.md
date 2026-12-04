@@ -34,7 +34,10 @@ toggle.
 
 With several values, as in Excel, each column splits in two or more: one sub-column per value,
 in the order they were picked, up to the totals. Sorting by total follows the first value; the
-heat map shades each value on its own scale, between the innermost levels.
+heat map shades each value on its own scale, between the innermost levels. It takes the
+palette's first colour (the theme's, when there is one) or the colour picked under its toggle.
+When the header filters leave every value out, the « Tout afficher » (Show all) button removes
+them.
 
 ### Shares on several levels
 
@@ -131,7 +134,11 @@ Dates are shifted so that both periods overlap; a table gains a “Last year” 
 
 ## Colors
 
-**Six palettes**, each an ordering of hues: **eodia** (default), **Vivid**, **Ocean**,
+**Theme** (default): the card takes the palette of its
+[theme](/insights/en/fonctionnalites/themes/) and follows its changes — eodia without a theme.
+Choosing another palette pins it for that card; going back to **Theme** returns it to the theme.
+
+**Six palettes**, each an ordering of hues: **eodia**, **Vivid**, **Ocean**,
 **Earth**, **Soft** and **Gradient** (from light to dark, for ordered categories — 5 at
 most). All are **validated in light and dark mode**: two neighboring colors can be told apart,
 including by a color-blind person (protanopia, deuteranopia), and each one stays legible on the background.
@@ -143,6 +150,12 @@ legible.
 
 **Color of each item**: each series, slice or bar can take its own color —
 from the palette, from the application or any color at all —, and go back to the palette.
+
+**Series order and colour**: when the chart has several series (one per value of a second
+dimension, or one per measure), they line up in the result's order, by descending or ascending
+total, by label — or by hand, dragging each series to its place. The order applies to stacking
+(the first at the bottom), the legend and the tooltip; each series keeps its color when it moves,
+and "Other" stays last.
 
 The order of priority: the color chosen for the element, then the value's color in
 [Structure](/insights/en/fonctionnalites/sources/#values) ("delivered" in green, "cancelled" in

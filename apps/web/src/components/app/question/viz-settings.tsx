@@ -52,6 +52,7 @@ import {
   Gauge,
   Grid2x2,
   Grid3x3,
+  GripVertical,
   Hash,
   Layers,
   LayoutPanelLeft,
@@ -103,7 +104,7 @@ import { Switch } from '@/components/ui/switch'
 import { Hint } from '@/components/ui/tooltip'
 import { figureFormat, formatValue, LOOK_HEX } from '@/lib/format'
 import { $t, $tp, msg } from '@/lib/i18n'
-import { checkPalette, DEFAULT_SCHEME, PALETTES, schemeColors } from '@/lib/palettes'
+import { checkPalette, PALETTES, schemeColors } from '@/lib/palettes'
 import { axesSettings, OPEN_AXIS, type PivotAxes, pivotModel } from '@/lib/pivot'
 import { loadFont } from '@/lib/theme'
 import { cn } from '@/lib/utils'
@@ -867,17 +868,56 @@ function Swatches({ colors, className }: { colors: readonly string[]; className?
   )
 }
 
-/** The palettes, each shown by its colours; the custom one opens its editor. */
+/** The palette a card without one of its own takes: its theme's, else eodia's. */
+export interface InheritedPalette {
+  readonly name?: string
+  readonly scheme?: ColorScheme
+  readonly colors?: readonly string[]
+}
+
+/**
+ * The palettes, each shown by its colours; the custom one opens its editor. The first, « Thème »,
+ * chooses none: the card follows its theme's, as it changes.
+ */
 function PalettePicker({
   settings,
+  inherited,
   set,
 }: {
   settings: VisualizationSettings
+  inherited: InheritedPalette | undefined
   set: (p: Partial<VisualizationSettings>) => void
 }) {
-  const current = settings.scheme ?? DEFAULT_SCHEME
+  const current = settings.scheme
+  const themed = schemeColors(inherited?.scheme, inherited?.colors, false, 8)
   return (
     <div className="grid grid-cols-2 gap-1.5">
+      <button
+        type="button"
+        onClick={() => set({ scheme: undefined, colors: undefined })}
+        title={
+          inherited?.name
+            ? $t('La palette du thème « {name} », qui suit ses changements', {
+                name: inherited.name,
+              })
+            : $t('La palette du thème, qui suit ses changements — eodia sans thème')
+        }
+        className={cn(
+          'space-y-1.5 rounded-lg border p-2 text-left text-xs transition-colors',
+          !current ? 'border-primary bg-primary/5 font-medium' : 'hover:bg-accent',
+        )}
+      >
+        <span className="flex items-center justify-between gap-1">
+          <span className="truncate">
+            {$t('Thème')}
+            {inherited?.name ? (
+              <span className="font-normal text-muted-foreground"> · {inherited.name}</span>
+            ) : null}
+          </span>
+          {!current ? <Check className="size-3 shrink-0 text-primary" /> : null}
+        </span>
+        <Swatches colors={themed.slice(0, 8)} />
+      </button>
       {(
         Object.entries(PALETTES) as [
           Exclude<ColorScheme, 'custom'>,
@@ -908,12 +948,9 @@ function PalettePicker({
             colors: settings.colors?.length
               ? settings.colors
               : [
-                  ...schemeColors(
-                    current === 'custom' ? DEFAULT_SCHEME : current,
-                    undefined,
-                    false,
-                    8,
-                  ),
+                  ...(current && current !== 'custom'
+                    ? schemeColors(current, undefined, false, 8)
+                    : themed),
                 ].slice(0, 6),
           })
         }
@@ -967,7 +1004,8 @@ function CustomPalette({
     <div className="space-y-2 rounded-lg border p-2.5">
       <div className="flex flex-wrap items-center gap-1.5">
         {colors.map((c, i) => (
-          <span key={`${i}-${c}`} className="group relative">
+          // By place: a key by colour would close the picker at each change.
+          <span key={i} className="group relative">
             <label
               className="relative block size-8 cursor-pointer overflow-hidden rounded-md border shadow-xs"
               style={{ background: c }}
@@ -1121,11 +1159,12 @@ function SeriesColors({
   result: Result
   set: (p: Partial<VisualizationSettings>) => void
 }) {
-  const targets = useMemo(
-    () => chartOption(type, result, settings, { dark: false })?.targets ?? [],
-    [type, result, settings],
-  )
+  const { targets, orderable } = useMemo(() => {
+    const m = chartOption(type, result, settings, { dark: false })
+    return { targets: m?.targets ?? [], orderable: !!m?.orderable }
+  }, [type, result, settings])
   const [all, setAll] = useState(false)
+  const [over, setOver] = useState<number | null>(null)
   if (targets.length < 2) return null
   const palette = schemeColors(settings.scheme, settings.colors, false, targets.length)
   const shown = all ? targets : targets.slice(0, 10)
@@ -1136,14 +1175,100 @@ function SeriesColors({
     series[key] = color ? { ...rest, color } : rest
     set({ series })
   }
+  const sort = settings.series_sort ?? 'none'
+  const ordered = sort === 'none' && !!settings.series_order?.length
+  // Dropped before the series at `at`: the order shown becomes the manual one.
+  const move = (key: string, at: number) => {
+    const keys = targets.map((t) => t.key)
+    const from = keys.indexOf(key)
+    if (from < 0) return
+    keys.splice(from, 1)
+    keys.splice(from < at ? at - 1 : at, 0, key)
+    set({ series_order: keys, series_sort: undefined })
+  }
+  const drop = (at: number) => ({
+    onDragOver: (e: React.DragEvent) => {
+      if (!e.dataTransfer.types.includes('text/x-eodia-series')) return
+      e.preventDefault()
+      e.stopPropagation()
+      if (over !== at) setOver(at)
+    },
+    onDragLeave: () => setOver(null),
+    onDrop: (e: React.DragEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+      setOver(null)
+      const key = e.dataTransfer.getData('text/x-eodia-series')
+      if (key) move(key, at)
+    },
+  })
   return (
-    <Field label={$t('Couleur de chaque élément')}>
-      <div className="space-y-0.5">
-        {shown.map((t) => (
+    <Field label={orderable ? $t('Ordre et couleur des séries') : $t('Couleur de chaque élément')}>
+      {orderable ? (
+        <div className="mb-1.5">
+          <Segmented
+            value={sort}
+            onValueChange={(v) => set({ series_sort: v === 'none' ? undefined : v })}
+            options={[
+              {
+                value: 'none',
+                label: ordered ? $t('Manuel') : $t('Résultat'),
+                icon: ordered ? GripVertical : ListOrdered,
+                hint: ordered
+                  ? $t('L’ordre choisi en glissant les séries')
+                  : $t('L’ordre du résultat — glissez une série pour la déplacer'),
+              },
+              {
+                value: 'desc',
+                label: $t('Décroissant'),
+                icon: ArrowDownWideNarrow,
+                hint: $t('Le plus grand total d’abord'),
+              },
+              {
+                value: 'asc',
+                label: $t('Croissant'),
+                icon: ArrowUpWideNarrow,
+                hint: $t('Le plus petit total d’abord'),
+              },
+              {
+                value: 'label',
+                label: $t('Libellé'),
+                icon: ArrowDownAZ,
+                hint: $t('Par leur nom, les nombres dans l’ordre'),
+              },
+            ]}
+            aria-label={$t('Ordre des séries')}
+          />
+        </div>
+      ) : null}
+      <div className="space-y-0.5" {...(orderable ? drop(shown.length) : {})}>
+        {shown.map((t, i) => (
           <div
             key={t.key}
-            className="flex items-center gap-2 rounded-md px-1 py-0.5 text-sm hover:bg-accent/60"
+            {...(orderable
+              ? {
+                  ...drop(i),
+                  draggable: true,
+                  onDragStart: (e: React.DragEvent) => {
+                    e.dataTransfer.setData('text/x-eodia-series', t.key)
+                    e.dataTransfer.effectAllowed = 'move'
+                  },
+                  onDragEnd: () => setOver(null),
+                }
+              : {})}
+            className={cn(
+              'relative flex items-center gap-2 rounded-md px-1 py-0.5 text-sm hover:bg-accent/60',
+              orderable && 'group cursor-grab active:cursor-grabbing',
+              over === i &&
+                'before:absolute before:inset-x-1 before:-top-[2px] before:h-0.5 before:rounded before:bg-primary',
+              over === shown.length &&
+                i === shown.length - 1 &&
+                'after:absolute after:inset-x-1 after:-bottom-[2px] after:h-0.5 after:rounded after:bg-primary',
+            )}
           >
+            {orderable ? (
+              <GripVertical className="-mr-1 size-3.5 shrink-0 text-muted-foreground/60 group-hover:text-muted-foreground" />
+            ) : null}
             <ColorPick
               value={t.color}
               overridden={!!settings.series?.[t.key]?.color}
@@ -1178,6 +1303,15 @@ function SeriesColors({
             className="px-1 text-xs text-muted-foreground hover:text-foreground"
           >
             {$t('Rendre toutes les couleurs à la palette')}
+          </button>
+        ) : null}
+        {ordered ? (
+          <button
+            type="button"
+            onClick={() => set({ series_order: undefined })}
+            className="block px-1 text-xs text-muted-foreground hover:text-foreground"
+          >
+            {$t('Revenir à l’ordre du résultat')}
           </button>
         ) : null}
       </div>
@@ -1299,6 +1433,7 @@ export function VizSettings({
   settings,
   result,
   variables = [],
+  theme,
   onChange,
 }: {
   type: VisualizationType
@@ -1306,9 +1441,16 @@ export function VizSettings({
   result: Result | null
   /** The question's variables: what a conditional format can compare to. */
   variables?: readonly string[]
+  /** The palette of the card's theme, which it follows while it chooses none. */
+  theme?: InheritedPalette
   onChange: (s: VisualizationSettings) => void
 }) {
   const set = (patch: Partial<VisualizationSettings>) => onChange({ ...settings, ...patch })
+  // The colours as drawn: without a palette of its own, the card wears its theme's.
+  const look: VisualizationSettings =
+    settings.scheme || !theme?.scheme
+      ? settings
+      : { ...settings, scheme: theme.scheme, ...(theme.colors ? { colors: theme.colors } : {}) }
   const columns = result?.columns.filter((c) => !c.hidden) ?? []
   const pivot = type === 'pivot' && result ? pivotModel(result, settings) : null
   /** The pivot's dimensions moved or one of their axes changed, every axis kept by name. */
@@ -1406,7 +1548,7 @@ export function VizSettings({
 
       {colored ? (
         <Section title={$t('Couleurs')}>
-          <PalettePicker settings={settings} set={set} />
+          <PalettePicker settings={settings} inherited={theme} set={set} />
           {settings.scheme === 'custom' ? (
             <CustomPalette colors={settings.colors ?? []} onChange={(colors) => set({ colors })} />
           ) : null}
@@ -1417,13 +1559,11 @@ export function VizSettings({
               )}
             </p>
           ) : null}
-          {result ? (
-            <SeriesColors type={type} settings={settings} result={result} set={set} />
-          ) : null}
+          {result ? <SeriesColors type={type} settings={look} result={result} set={set} /> : null}
           {(!splitSeries && (cartesian || type === 'scatter')) || type === 'calendar' ? (
             <Field label={$t('Couleur unique')}>
               <div className="flex flex-wrap gap-1.5">
-                {schemeColors(settings.scheme, settings.colors, false, 8).map((c) => (
+                {schemeColors(look.scheme, look.colors, false, 8).map((c) => (
                   <button
                     key={c}
                     type="button"
@@ -1589,7 +1729,7 @@ export function VizSettings({
           open={false}
           changed={!!settings.pieces?.length}
         >
-          <Pieces settings={settings} set={set} result={result} column={xCol} />
+          <Pieces settings={look} set={set} result={result} column={xCol} />
         </Section>
       ) : null}
 
@@ -2555,13 +2695,34 @@ export function VizSettings({
             checked={settings.heatmap !== false}
             onChange={(v) => set({ heatmap: v })}
           />
+          {settings.heatmap !== false ? (
+            <div className="flex flex-wrap gap-1.5">
+              {/* The first is the palette's — the theme's: kept unset, it follows it. */}
+              {schemeColors(look.scheme, look.colors, false, 8).map((c, i) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => set({ color: i === 0 || settings.color === c ? undefined : c })}
+                  className={cn(
+                    'size-6 rounded-full border-2',
+                    (settings.color ? settings.color === c : i === 0)
+                      ? 'border-foreground'
+                      : 'border-transparent',
+                  )}
+                  style={{ background: c }}
+                  aria-label={c}
+                  title={i === 0 ? $t('Celle de la palette, qui suit le thème') : c}
+                />
+              ))}
+            </div>
+          ) : null}
         </>
       ) : null}
 
       {['scalar', 'progress', 'gauge'].includes(type) && !settings.gauge_zones?.length ? (
         <Section title={$t('Couleur')}>
           <div className="flex flex-wrap gap-1.5">
-            {schemeColors(settings.scheme, settings.colors, false, 8).map((c) => (
+            {schemeColors(look.scheme, look.colors, false, 8).map((c) => (
               <button
                 key={c}
                 type="button"

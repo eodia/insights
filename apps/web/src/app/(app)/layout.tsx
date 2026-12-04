@@ -26,6 +26,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { data: me, isLoading, error } = useMe()
   const sidebar = useUi((s) => s.sidebar)
   const copilot = useUi((s) => s.copilot)
+  const drawer = useUi((s) => s.drawer)
+  const setDrawer = useUi((s) => s.setDrawer)
   const embedded = useEmbedded()
   const router = useRouter()
   const path = barePath(usePathname())
@@ -38,6 +40,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (me?.workspace && storedWorkspace() !== me.workspace.id) rememberWorkspace(me.workspace.id)
   }, [me?.workspace])
+  // Somewhere else: the drawer has done its part.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: closed on each new page
+  useEffect(() => setDrawer(false), [path, setDrawer])
 
   if (isLoading || (!me && !error)) {
     return (
@@ -52,7 +57,28 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="flex h-screen overflow-hidden bg-background">
       <DocumentIdentity workspace={me.workspace} />
       {/* Inside the host application, its navigation stands for the sidebar and the header. */}
-      {embedded ? <EmbeddedBridge /> : <Sidebar rail={!sidebar} />}
+      {embedded ? (
+        <EmbeddedBridge />
+      ) : (
+        <>
+          <div className="hidden md:flex">
+            <Sidebar rail={!sidebar} />
+          </div>
+          {drawer ? (
+            <div className="fixed inset-0 z-50 md:hidden">
+              <button
+                type="button"
+                aria-label={$t('Fermer le menu')}
+                onClick={() => setDrawer(false)}
+                className="absolute inset-0 bg-black/40 animate-in fade-in-0"
+              />
+              <div className="absolute inset-y-0 left-0 max-w-[85vw] shadow-2xl animate-in slide-in-from-left">
+                <Sidebar />
+              </div>
+            </div>
+          ) : null}
+        </>
+      )}
       <div className="flex min-w-0 flex-1 flex-col">
         <DemoBanner />
         {embedded ? null : (

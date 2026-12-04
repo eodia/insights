@@ -218,7 +218,9 @@ import {
 import { ExplainDialog, type ExplainRequest } from './explain'
 import {
   copiedCards,
+  fitOf,
   fitted,
+  fittedLayout,
   GridCells,
   type GridMoves,
   GroupRow,
@@ -228,6 +230,7 @@ import {
   PaneGrid,
   settled,
   tidyRows,
+  wrapsIn,
 } from './groups'
 import {
   FILTER_ICONS,
@@ -2445,9 +2448,13 @@ export function DashboardView({
   const vizs = useRef(new Map<string, Viz>())
   const [, force] = useState(0)
   const { width, containerRef, mounted } = useContainerWidth()
-  // An A4 page (landscape), centred: the grid, its filters and its tabs at its width.
+  // An A4 page (landscape), centred: the grid, its filters and its tabs at its width. The width
+  // measured is the grid's room already: inside the page's edges.
   const page = dashboard.width === 'a4' ? A4_WIDTH : (maxWidth ?? null)
-  const gridWidth = page ? Math.min(width - 48, page) : width - 48
+  const gridWidth = page ? Math.min(width, page) : width
+  // On a tablet or a phone, the cards widen and go to the line, as the screen allows; the
+  // layout one edits — and saves — stays the wide screen's.
+  const fit = editing || !mounted ? null : fitOf(gridWidth)
   // Cards reached on screen, in waves: each wave rises left to right, a few dozen ms apart.
   // In edit mode, asked for less motion, or once seen, a card simply is there.
   const [revealed, setRevealed] = useState<ReadonlyMap<string, number>>(() => new Map())
@@ -2661,7 +2668,7 @@ export function DashboardView({
       minW: 2,
       minH: c.kind === 'heading' ? 1 : 2,
     }))
-  const layout = layoutOf(cards)
+  const layout = fit ? fittedLayout(draft.cards, cards, fit) : layoutOf(cards)
   const selectedParameter = draft.parameters.find((p) => p.id === selectedParam) ?? null
 
   const onResult = useCallback((id: string, r: RunResult, viz: Viz) => {
@@ -3807,7 +3814,12 @@ export function DashboardView({
     return (
       <>
         {list.length ? (
-          <PaneGrid layout={layoutOf(list)} editing={editing} cells={fixed} moves={movesOf(list)}>
+          <PaneGrid
+            layout={fit ? fittedLayout(draft.cards, list, fit) : layoutOf(list)}
+            editing={editing}
+            cells={fixed}
+            moves={movesOf(list)}
+          >
             {list.map(gridItem)}
           </PaneGrid>
         ) : (
@@ -3852,12 +3864,14 @@ export function DashboardView({
     if (g.style === 'row') {
       const pane = g.panes[0]
       if (!pane) return null
+      const inStack = draft.cards.filter((c) => c.tab === pane.id).filter(visible)
       return (
         <GroupRow
           pane={pane}
-          cards={draft.cards.filter((c) => c.tab === pane.id).filter(visible)}
+          cards={inStack}
           aimed={aim?.pane === pane.id}
           vertical={!!g.vertical}
+          wrap={wrapsIn(fit, card, inStack.length)}
           editing={editing}
           renderCard={(c) => renderCard(c, true)}
           onOrder={(ids) =>
@@ -3976,7 +3990,7 @@ export function DashboardView({
       {band || !actionsSlot ? (
         <div
           className={cn(
-            'dash-page-padded flex flex-wrap items-center gap-2 px-6 py-2.5 transition-colors',
+            'dash-page-padded flex flex-wrap items-center gap-2 px-3 py-2.5 transition-colors sm:px-6',
             editing && surface && 'bg-primary/[0.06]',
           )}
         >
@@ -4248,7 +4262,7 @@ export function DashboardView({
 
       {/* Tabs */}
       {tabs.length > 0 || editing ? (
-        <div className="dash-page-padded px-6 pt-1">
+        <div className="dash-page-padded px-3 pt-1 sm:px-6">
           {/* Names on a hairline; the open tab's underline slides along it. */}
           <div className="flex min-w-0 items-stretch gap-5 border-b border-border/70">
             {tabs.length ? (
@@ -4448,7 +4462,7 @@ export function DashboardView({
       <div
         ref={containerRef}
         className={cn(
-          'min-h-0 flex-1 overflow-y-auto px-6 py-5',
+          'min-h-0 flex-1 overflow-y-auto px-3 py-5 sm:px-6',
           surface && 'theme-surface bg-surface',
           editing && 'pb-24',
         )}

@@ -467,6 +467,10 @@ export interface VisualizationSettings {
   readonly stack_totals?: boolean
   /** The categories by their value, or by their name (numbers in order), rather than in the result's order. */
   readonly sort_values?: 'none' | 'asc' | 'desc' | 'label'
+  /** The series — values of the second dimension, or measures — by their total or their name. */
+  readonly series_sort?: 'none' | 'asc' | 'desc' | 'label'
+  /** …or in this order, by key, as dragged; those not named follow in the result's order. */
+  readonly series_order?: readonly string[]
   /** Periods without a row drawn at zero — by default. */
   readonly fill_periods?: boolean
 

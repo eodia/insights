@@ -110,7 +110,7 @@ export function Presentation({
         className="theme-surface flex min-h-0 flex-1 flex-col bg-surface"
       >
         <header className="flex shrink-0 items-center gap-4 px-8 pt-6 pb-2">
-          <ThemeLogo theme={dashboard.resolved_theme} className="shrink-0 object-contain" />
+          <ThemeLogo theme={dashboard.resolved_theme} className="mr-3 shrink-0 object-contain" />
           <div className="min-w-0 flex-1">
             <h1 className="theme-title truncate text-[30px] leading-tight font-semibold tracking-[-0.02em]">
               {dashboard.name}

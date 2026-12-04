@@ -416,7 +416,7 @@ function PrintScreen({ id }: { id: string }) {
                   </h2>
                 ) : null}
                 {pi === 0 && ti === 0 && !cover ? (
-                  <div className="mb-4 flex items-center gap-3">
+                  <div className="mb-4 flex items-center gap-5">
                     <ThemeLogo theme={s} className="object-contain" />
                     <h1 className="theme-title flex-1 text-2xl font-semibold tracking-tight">
                       {title}

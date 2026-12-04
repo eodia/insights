@@ -90,6 +90,11 @@ function ColorField({
   value: string | undefined
   onChange: (v: string | undefined) => void
 }) {
+  // What is typed, kept while it is not yet a colour: « #07 » on the way to « #07634e ».
+  const [text, setText] = useState(value ?? '')
+  useEffect(() => {
+    setText((t) => (t.trim().toLowerCase() === (value ?? '').toLowerCase() ? t : (value ?? '')))
+  }, [value])
   return (
     <Field label={label}>
       <div className="flex items-center gap-1.5">
@@ -109,9 +114,10 @@ function ColorField({
           />
         </label>
         <Input
-          value={value ?? ''}
+          value={text}
           placeholder={$t('Celle de l’application')}
           onChange={(e) => {
+            setText(e.target.value)
             const v = e.target.value.trim()
             if (v === '') onChange(undefined)
             else if (/^#[0-9a-fA-F]{6}$/.test(v)) onChange(v)
@@ -569,9 +575,9 @@ function Editor({ theme, onDone }: { theme: Theme | null; onDone: (t: Theme | nu
           {s.scheme === 'custom' ? (
             <div className="flex flex-wrap items-center gap-1.5">
               {(s.colors ?? []).map((c, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: two equal colours stay two places
+                // By place: two equal colours stay two, and a key by colour would close the picker at each change.
                 <label
-                  key={`${c}${i}`}
+                  key={i}
                   className="relative size-7 cursor-pointer rounded-full border"
                   style={{ background: c }}
                 >

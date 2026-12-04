@@ -333,6 +333,8 @@ function cartesian(result: Result, settings: VisualizationSettings) {
     values: (number | null)[]
     look?: string
     raw?: unknown
+    /** Its palette colour, by its place in the result: it keeps it when the series move. */
+    slot?: number
   }
   const series: S[] = []
   if (split && metrics[0]) {
@@ -391,6 +393,9 @@ function cartesian(result: Result, settings: VisualizationSettings) {
       })
     }
   }
+  let slot = 0
+  for (const s of series) if (!s.look && s.key !== '__other__') s.slot = slot++
+  orderSeries(series, settings)
   // Categories (not periods) by their value, or only the largest ones with the rest in « Autres ».
   const categorical = !!x && !isTemporal(x) && !isNumeric(x)
   const sort = settings.sort_values ?? 'none'
@@ -428,6 +433,39 @@ function cartesian(result: Result, settings: VisualizationSettings) {
 }
 
 const LABEL_ORDER = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+
+/**
+ * The series in the order asked, in place: by total or by name, else as dragged — those not
+ * named keep the result's order after them. « Autres » stays last.
+ */
+function orderSeries<S extends { key: string; name: string; values: (number | null)[] }>(
+  series: S[],
+  settings: VisualizationSettings,
+): void {
+  const sort = settings.series_sort ?? 'none'
+  const order = settings.series_order
+  if (sort === 'none' && !order?.length) return
+  const total = new Map(
+    series.map((s) => [s.key, s.values.reduce<number>((a, v) => a + (v ?? 0), 0)]),
+  )
+  const at = new Map((order ?? []).map((k, i) => [k, i]))
+  const place = new Map(series.map((s, i) => [s.key, i]))
+  const rank = (s: S) => at.get(s.key) ?? (order?.length ?? 0) + (place.get(s.key) ?? 0)
+  series.sort((a, b) => {
+    if (a.key === '__other__' || b.key === '__other__')
+      return a.key === '__other__' ? (b.key === '__other__' ? 0 : 1) : -1
+    switch (sort) {
+      case 'desc':
+        return (total.get(b.key) ?? 0) - (total.get(a.key) ?? 0)
+      case 'asc':
+        return (total.get(a.key) ?? 0) - (total.get(b.key) ?? 0)
+      case 'label':
+        return LABEL_ORDER.compare(a.name, b.name)
+      default:
+        return rank(a) - rank(b)
+    }
+  })
+}
 
 interface RaceEntry {
   readonly key: string
@@ -714,6 +752,8 @@ export interface ChartModel {
   readonly categories?: unknown[]
   /** What can take a colour of its own — series, slices or bars —, with the one it has. */
   readonly targets?: readonly ColorTarget[]
+  /** The targets are series, which `series_sort` and `series_order` put in order. */
+  readonly orderable?: boolean
   /** The first forecast category: from it on, nothing is clicked to filter. */
   readonly forecastFrom?: number
   /** A chart split by a second dimension: its column, and the value each series stands for. */
@@ -1945,7 +1985,7 @@ function drawn(
           ? settings.color
           : s.key === '__other__'
             ? muted
-            : (s.look ?? pal(next++))),
+            : (s.look ?? pal(s.slot ?? next++))),
     )
     const radial = settings.polar_style !== 'column'
     const stack = settings.stack && settings.stack !== 'none' ? 'total' : undefined
@@ -2004,6 +2044,7 @@ function drawn(
     return {
       clickColumn: x,
       categories,
+      orderable: true,
       targets: series
         .filter((s) => s.key !== '__other__')
         .map((s) => ({ key: s.key, name: s.name, color: colors[series.indexOf(s)] as string })),
@@ -2497,7 +2538,11 @@ function drawn(
     const colors = series.map(
       (s) =>
         settings.series?.[s.key]?.color ??
-        (s.key === '__other__' ? (theme.dark ? OTHER.dark : OTHER.light) : (s.look ?? pal(next++))),
+        (s.key === '__other__'
+          ? theme.dark
+            ? OTHER.dark
+            : OTHER.light
+          : (s.look ?? pal(s.slot ?? next++))),
     )
     // One scale for every spoke: the shapes compare.
     const top = Math.max(0, ...series.flatMap((s) => s.values.map((v) => v ?? 0)))
@@ -2519,6 +2564,7 @@ function drawn(
       },
     )
     return {
+      orderable: true,
       targets: series.map((s, i) => ({ key: s.key, name: s.name, color: colors[i] as string })),
       option: {
         ...base,
@@ -2675,7 +2721,7 @@ function drawn(
         ? settings.color
         : s.key === '__other__'
           ? muted
-          : (s.look ?? pal(next++))),
+          : (s.look ?? pal(s.slot ?? next++))),
   )
   // One series over categories: each bar takes its category's colour — chosen, or its own look.
   const single =
@@ -3136,6 +3182,7 @@ function drawn(
     clickColumn: x,
     categories,
     targets,
+    orderable: !(single && !isTemporal(x) && categories.length <= 40),
     ...(forecastFrom !== undefined ? { forecastFrom } : {}),
     // The first series are the measured ones, in order: a forecast's come after them.
     ...(split ? { split: { column: split, values: series.map((s) => s.raw) } } : {}),

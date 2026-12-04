@@ -35,7 +35,7 @@ function NewQuestion() {
       name: '',
       description: null,
       type: 'question',
-      folder: dashboard ? null : me.personal_folder,
+      folder: dashboard ? null : (params.get('folder') ?? me.personal_folder),
       dashboard: dashboard ? { id: dashboard.id, name: dashboard.name } : null,
       tab: params.get('tab'),
       query: {

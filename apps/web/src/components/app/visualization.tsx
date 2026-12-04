@@ -87,6 +87,7 @@ import type { RunResult } from '@/lib/api'
 import { appPath } from '@/lib/base-path'
 import { figureFormat, formatCount, formatValue, LOOK_CLASSES, LOOK_HEX } from '@/lib/format'
 import { $t, $tp, intlLocale } from '@/lib/i18n'
+import { schemeColors } from '@/lib/palettes'
 import {
   type PivotAxes,
   type PivotAxis,
@@ -382,7 +383,7 @@ export function Visualization({
     case 'progress':
       return <Progress result={result} settings={settings} />
     case 'pivot':
-      return <Pivot result={result} settings={settings} />
+      return <Pivot result={result} settings={settings} dark={dark} />
     case 'map':
       return <MapPoints result={result} dark={dark} />
   }
@@ -1611,7 +1612,7 @@ export function DataTable({
       ) : null}
       <div ref={parent} className="relative min-h-0 flex-1 overflow-auto">
         <table className="w-max min-w-full border-separate border-spacing-0">
-          <thead className="sticky top-0 z-10 bg-background">
+          <thead className="sticky top-0 z-10 bg-[var(--theme-card,var(--background))]">
             <tr>
               {settings.row_numbers ? (
                 <th className="w-10 border-b px-3 py-2 text-right text-xs font-medium text-muted-foreground">
@@ -1727,7 +1728,9 @@ export function DataTable({
                           numeric && 'tabular-nums',
                           ALIGN_CLASS[align],
                           onCellClick && 'cursor-pointer',
-                          freeze && k === 0 && 'sticky left-0 z-[1] bg-background',
+                          freeze &&
+                            k === 0 &&
+                            'sticky left-0 z-[1] bg-[var(--theme-card,var(--background))]',
                         )}
                         style={{
                           ...(width ? { width, minWidth: width, maxWidth: width } : {}),
@@ -1782,7 +1785,7 @@ export function DataTable({
             ) : null}
           </tbody>
           {totals ? (
-            <tfoot className="sticky bottom-0 z-10 bg-background">
+            <tfoot className="sticky bottom-0 z-10 bg-[var(--theme-card,var(--background))]">
               <tr>
                 {settings.row_numbers ? <td className="border-t" /> : null}
                 {columns.map(({ c }, k) => (
@@ -1794,7 +1797,7 @@ export function DataTable({
                       ALIGN_CLASS[
                         totals[k] !== null || settings.column_align?.[c.name] ? alignOf(c) : 'left'
                       ],
-                      freeze && k === 0 && 'sticky left-0 bg-background',
+                      freeze && k === 0 && 'sticky left-0 bg-[var(--theme-card,var(--background))]',
                     )}
                   >
                     {totals[k] !== null ? formatValue(totals[k], c) : k === 0 ? $t('Total') : ''}
@@ -1886,7 +1889,15 @@ export function ResultFooter({ result }: { result: RunResult }) {
 
 // ── Tableau croisé ──────────────────────────────────────────────────────────
 
-function Pivot({ result, settings }: { result: Result; settings: VisualizationSettings }) {
+function Pivot({
+  result,
+  settings,
+  dark,
+}: {
+  result: Result
+  settings: VisualizationSettings
+  dark: boolean
+}) {
   // The order and the values come from the settings; anyone reading can change them, unsaved.
   const [axes, setAxes] = useState<PivotAxes>({})
   const [folded, setFolded] = useState<{ rows: Set<string>; columns: Set<string> }>(() => ({
@@ -1909,6 +1920,15 @@ function Pivot({ result, settings }: { result: Result; settings: VisualizationSe
   const subtotals = settings.pivot_subtotals !== false
   const lines = pivotLines(model, folded.rows)
   const { slots, hidden } = pivotSlots(model, folded.columns, { subtotals, totals })
+  // The values filtered out, on one side or the other: nothing left to cross.
+  const empty = lines.length === 0 || (colDims.length > 0 && model.colRoot.children.length === 0)
+  /** Every value of every dimension back, in the order chosen. */
+  const unfilter = () =>
+    setAxes(
+      Object.fromEntries(
+        [...rowDims, ...colDims].map((d) => [d.name, { ...model.axis(d.name), values: null }]),
+      ),
+    )
   const heads = pivotHeads(model, slots)
   // Several measures, or none across: each slot names its measures on a last header row.
   const many = metrics.length > 1 || colDims.length === 0
@@ -1968,10 +1988,12 @@ function Pivot({ result, settings }: { result: Result; settings: VisualizationSe
       ))}
     </span>
   )
+  // The colour chosen, or the palette's first — the theme's when the card wears one.
+  const tint = settings.color ?? schemeColors(settings.scheme, settings.colors, dark, 1)[0]
   const heat = (v: number | undefined, m: number) =>
     settings.heatmap !== false && v !== undefined
       ? {
-          background: `color-mix(in oklch, #2a78d6 ${Math.round((v / model.max(m)) * 38)}%, transparent)`,
+          background: `color-mix(in oklch, ${tint} ${Math.round((v / model.max(m)) * 38)}%, transparent)`,
         }
       : undefined
   // The first measure of each slot opens it with a line, so the slots read apart.
@@ -1982,7 +2004,7 @@ function Pivot({ result, settings }: { result: Result; settings: VisualizationSe
     (d ? formatValue(v, d) : String(v)) || '∅'
   const head = 'border-b px-3 py-2 text-right text-xs font-medium whitespace-nowrap'
   const corner =
-    'sticky left-0 z-10 border-b bg-background px-3 py-2 text-left text-xs font-medium whitespace-nowrap text-muted-foreground'
+    'sticky left-0 z-10 border-b bg-[var(--theme-card,var(--background))] px-3 py-2 text-left text-xs font-medium whitespace-nowrap text-muted-foreground'
   const toggle = (side: 'rows' | 'columns', id: string, open: boolean) => (
     <button
       type="button"
@@ -1997,7 +2019,7 @@ function Pivot({ result, settings }: { result: Result; settings: VisualizationSe
   return (
     <div className="h-full overflow-auto text-sm">
       <table className="w-max min-w-full border-separate border-spacing-0">
-        <thead className="sticky top-0 z-10 bg-background">
+        <thead className="sticky top-0 z-10 bg-[var(--theme-card,var(--background))]">
           {heads.map((row, i) => (
             <tr key={colDims[i]?.name}>
               <th className={corner}>
@@ -2075,8 +2097,8 @@ function Pivot({ result, settings }: { result: Result; settings: VisualizationSe
                   className={cn(
                     'sticky left-0 border-b px-3 py-1.5 whitespace-nowrap',
                     group
-                      ? 'bg-[color-mix(in_oklch,var(--muted)_60%,var(--background))] font-semibold'
-                      : 'bg-background font-medium',
+                      ? 'bg-[color-mix(in_oklch,var(--muted)_60%,var(--theme-card,var(--background)))] font-semibold'
+                      : 'bg-[var(--theme-card,var(--background))] font-medium',
                   )}
                   style={{ paddingLeft: 12 + node.depth * 18 }}
                 >
@@ -2107,21 +2129,11 @@ function Pivot({ result, settings }: { result: Result; settings: VisualizationSe
               </tr>
             )
           })}
-          {lines.length === 0 ? (
-            <tr>
-              <td
-                colSpan={slots.length * metrics.length + 1}
-                className="px-3 py-6 text-center text-xs text-muted-foreground"
-              >
-                {$t('Aucune valeur retenue : le filtre écarte tout.')}
-              </td>
-            </tr>
-          ) : null}
         </tbody>
-        {totals && lines.length > 0 ? (
-          <tfoot className="sticky bottom-0 bg-background">
+        {totals && !empty ? (
+          <tfoot className="sticky bottom-0 bg-[var(--theme-card,var(--background))]">
             <tr>
-              <td className="sticky left-0 border-t bg-background px-3 py-1.5 font-semibold">
+              <td className="sticky left-0 border-t bg-[var(--theme-card,var(--background))] px-3 py-1.5 font-semibold">
                 {$t('Total')}
               </td>
               {slots.flatMap((s) =>
@@ -2141,6 +2153,19 @@ function Pivot({ result, settings }: { result: Result; settings: VisualizationSe
           </tfoot>
         ) : null}
       </table>
+      {empty ? (
+        // Below the headers, whose filters are where it is undone; as wide as the card.
+        <div className="sticky left-0 flex flex-col items-center gap-1.5 px-4 py-6 text-center">
+          <EmptyScene variant="no-rows" className="h-auto w-36" />
+          <p className="text-sm font-medium text-foreground">{$t('Aucune valeur retenue')}</p>
+          <p className="max-w-xs text-xs text-muted-foreground">
+            {$t('Les filtres des en-têtes écartent toutes les valeurs.')}
+          </p>
+          <Button size="sm" variant="outline" className="mt-1.5" onClick={unfilter}>
+            <FilterX /> {$t('Tout afficher')}
+          </Button>
+        </div>
+      ) : null}
       {hidden > 0 ? (
         <p className="px-3 py-2 text-xs text-muted-foreground">
           {$tp(

@@ -75,6 +75,82 @@ export function GridCells({
   )
 }
 
+/** A narrower screen than the one a dashboard is laid out on: tablet (`md`, `sm`) or phone (`xs`). */
+export type Fit = 'md' | 'sm' | 'xs'
+
+/** The fit for a grid this wide, or none: the layout as it was made. */
+export function fitOf(width: number): Fit | null {
+  return width >= 820 ? null : width >= 640 ? 'md' : width >= 440 ? 'sm' : 'xs'
+}
+
+/**
+ * How wide a card gets on a narrower screen, Bootstrap-style: up to each width (of the grid's
+ * columns), the one it takes; any wider takes the whole row.
+ */
+const FIT_WIDTHS: Record<Fit, readonly (readonly [number, number])[]> = {
+  md: [
+    [6, 8],
+    [12, 12],
+  ],
+  sm: [[8, 12]],
+  xs: [[4, 12]],
+}
+
+/** A stack's numbers, two by two on a phone: how many rows they take there. */
+export const wrapsIn = (fit: Fit | null, card: DashboardCard, n: number) =>
+  fit === 'xs' && card.group?.style === 'row' && !card.group.vertical && n > 2
+
+/**
+ * A grid's cards as a narrower screen shows them: widened as `FIT_WIDTHS` says, then laid in
+ * reading order, row after row. A group grows to hold its panes laid the same way.
+ */
+export function fittedLayout(
+  all: readonly DashboardCard[],
+  list: readonly DashboardCard[],
+  fit: Fit,
+): Layout {
+  const heightOf = (c: DashboardCard, depth: number): number => {
+    const g = c.group
+    if (!g || depth >= GROUP_LIMITS.depth) return c.h
+    if (g.style === 'row') {
+      const n = all.filter((k) => k.tab === g.panes[0]?.id).length
+      return wrapsIn(fit, c, n) ? c.h * Math.ceil(n / 2) : c.h
+    }
+    const need = Math.max(
+      0,
+      ...g.panes.map((p) =>
+        Math.max(
+          2,
+          ...lay(
+            all.filter((k) => k.tab === p.id),
+            depth + 1,
+          ).map((l) => l.y + l.h),
+        ),
+      ),
+    )
+    return Math.max(c.h, need + TABS_CHROME)
+  }
+  const lay = (cards: readonly DashboardCard[], depth: number): Layout => {
+    const out: Layout[number][] = []
+    let x = 0
+    let top = 0
+    let bottom = 0
+    for (const c of [...cards].sort((a, b) => a.y - b.y || a.x - b.x)) {
+      const w = FIT_WIDTHS[fit].find(([upTo]) => c.w <= upTo)?.[1] ?? DASHBOARD_COLUMNS
+      if (x + w > DASHBOARD_COLUMNS) {
+        x = 0
+        top = bottom
+      }
+      const h = heightOf(c, depth)
+      out.push({ i: c.id, x, y: top, w, h })
+      x += w
+      bottom = Math.max(bottom, top + h)
+    }
+    return out
+  }
+  return lay(list, 0)
+}
+
 /**
  * Overlaps undone without packing: a card that lies on another goes down beneath it, none goes up.
  * `first` keeps its place before all others.
@@ -257,6 +333,7 @@ export function GroupRow({
   cards,
   aimed,
   vertical = false,
+  wrap = false,
   editing = false,
   renderCard,
   onOrder,
@@ -266,6 +343,8 @@ export function GroupRow({
   cards: readonly DashboardCard[]
   aimed: boolean
   vertical?: boolean
+  /** Two by two, row after row: a phone's room. */
+  wrap?: boolean
   editing?: boolean
   renderCard: (card: DashboardCard) => React.ReactNode
   /** The stack's cards in their new order. */
@@ -328,7 +407,11 @@ export function GroupRow({
       onPointerDown={grab}
       className={cn(
         'card-still flex h-full min-h-0 rounded-lg transition-colors',
-        vertical ? 'flex-col divide-y divide-border/60' : 'divide-x divide-border/60',
+        wrap
+          ? 'grid auto-rows-fr grid-cols-2'
+          : vertical
+            ? 'flex-col divide-y divide-border/60'
+            : 'divide-x divide-border/60',
         aimed && 'bg-primary/5 ring-2 ring-primary/40 ring-inset',
         drag?.out && 'ring-2 ring-dashed ring-primary/50 ring-inset',
       )}
@@ -340,6 +423,10 @@ export function GroupRow({
           data-row-item={c.id}
           className={cn(
             'relative min-h-0 min-w-0 flex-1 transition-opacity',
+            wrap && 'border-border/60',
+            wrap && i % 2 === 1 && 'border-l',
+            wrap && i >= 2 && 'border-t',
+            wrap && i === sorted.length - 1 && i % 2 === 0 && 'col-span-2',
             drag?.id === c.id && 'opacity-40',
           )}
           style={{ flexGrow: vertical ? 1 : Math.max(1, c.w) }}

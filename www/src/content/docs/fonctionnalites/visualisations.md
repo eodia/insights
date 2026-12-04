@@ -36,7 +36,9 @@ leur bouton.
 Avec plusieurs valeurs, comme dans Excel, chaque colonne se dédouble : une sous-colonne par
 valeur, dans l’ordre où on les a choisies, jusqu’aux totaux. Le tri par total suit la première
 valeur ; la carte de chaleur colore chaque valeur sur sa propre échelle, entre les niveaux les
-plus fins.
+plus fins. Elle prend la première couleur de la palette (celle du thème, s’il y en a un) ou la
+couleur choisie sous son interrupteur. Quand les filtres des en-têtes écartent toutes les
+valeurs, le bouton « Tout afficher » les retire.
 
 ### Des parts sur plusieurs niveaux
 
@@ -139,7 +141,11 @@ Les dates sont décalées pour que les deux périodes se superposent ; un tablea
 
 ## Les couleurs
 
-**Six palettes**, chacune un ordre de teintes : **eodia** (par défaut), **Vive**, **Océan**,
+**Thème** (par défaut) : la carte prend la palette de son
+[thème](/insights/fonctionnalites/themes/) et en suit les changements — eodia sans thème. Choisir
+une autre palette la fige pour cette carte ; revenir à **Thème** la rend au thème.
+
+**Six palettes**, chacune un ordre de teintes : **eodia**, **Vive**, **Océan**,
 **Terre**, **Douce** et **Dégradé** (du clair au foncé, pour des catégories ordonnées — 5 au
 plus). Toutes sont **validées en clair et en sombre** : deux couleurs voisines se distinguent,
 y compris pour un daltonien (protanopie, deutéranopie), et chacune reste lisible sur le fond.
@@ -151,6 +157,12 @@ lisible.
 
 **Couleur de chaque élément** : chaque série, part ou barre peut prendre sa propre couleur —
 de la palette, de l’application ou n’importe laquelle —, et revenir à la palette.
+
+**Ordre et couleur des séries** : quand le graphique a plusieurs séries (une par valeur d’une
+seconde dimension, ou une par mesure), elles se rangent dans l’ordre du résultat, par total
+décroissant ou croissant, par libellé — ou à la main, en glissant chaque série à sa place.
+L’ordre vaut pour l’empilement (la première en bas), la légende et l’infobulle ; chaque série
+garde sa couleur en changeant de place, et « Autres » reste la dernière.
 
 L’ordre de priorité : la couleur choisie pour l’élément, puis celle de la valeur dans
 [Structure](/insights/fonctionnalites/sources/#les-valeurs) (« livrée » en vert, « annulée » en

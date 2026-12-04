@@ -92,7 +92,7 @@ export function Topbar({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button size="sm" className="gap-1.5">
-            <Plus className="size-4" /> {$t('Nouveau')}
+            <Plus className="size-4" /> <span className="hidden sm:inline">{$t('Nouveau')}</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-[min(600px,calc(100vw-2rem))] p-2">

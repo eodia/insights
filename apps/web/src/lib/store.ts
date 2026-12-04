@@ -46,6 +46,8 @@ export type CopilotContext =
 
 interface UiState {
   sidebar: boolean
+  /** On a narrow screen, the sidebar drawn over the page. */
+  drawer: boolean
   crumbs: readonly Crumb[]
   palette: boolean
   copilot: boolean
@@ -55,6 +57,7 @@ interface UiState {
   dashboardDraft: DashboardDraftSink | null
   dashboardFilters: DashboardFiltersSink | null
   toggleSidebar(): void
+  setDrawer(open: boolean): void
   setCrumbs(crumbs: readonly Crumb[]): void
   setPalette(open: boolean): void
   openCopilot(context?: CopilotContext, prompt?: string): void
@@ -66,7 +69,9 @@ interface UiState {
 }
 
 export const useUi = create<UiState>((set, get) => ({
-  sidebar: true,
+  // Folded into its rail on a tablet: the page keeps the room.
+  sidebar: typeof window === 'undefined' || window.innerWidth >= 1024,
+  drawer: false,
   crumbs: [],
   palette: false,
   copilot: false,
@@ -76,7 +81,12 @@ export const useUi = create<UiState>((set, get) => ({
   dashboardFilters: null,
   setDashboardDraft: (dashboardDraft) => set({ dashboardDraft }),
   setDashboardFilters: (dashboardFilters) => set({ dashboardFilters }),
-  toggleSidebar: () => set((s) => ({ sidebar: !s.sidebar })),
+  // A tablet held upright, a phone: the sidebar comes over the page, and goes.
+  toggleSidebar: () =>
+    window.matchMedia('(max-width: 767px)').matches
+      ? set((s) => ({ drawer: !s.drawer }))
+      : set((s) => ({ sidebar: !s.sidebar })),
+  setDrawer: (drawer) => set({ drawer }),
   setCrumbs: (crumbs) => set({ crumbs }),
   setPalette: (palette) => set({ palette }),
   openCopilot: (context, prompt) =>

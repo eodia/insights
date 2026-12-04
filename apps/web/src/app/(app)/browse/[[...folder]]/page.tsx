@@ -638,6 +638,9 @@ export default function BrowsePage({ params }: { params: Promise<{ folder?: stri
         : null
   const canCreate =
     folderId === 'root' ? !!me?.is_admin : folder?.access === 'edit' || folder?.access === 'manage'
+  // Created from here: saved here, and wearing its theme from the start.
+  const newQuestion =
+    folder && canCreate ? `/question/new?folder=${encodeURIComponent(folder.id)}` : '/question/new'
   const subfolders =
     folderId === 'root'
       ? folders.filter((f) => f.parent === null && (!f.personal || f.personal === me?.id))
@@ -828,7 +831,7 @@ export default function BrowsePage({ params }: { params: Promise<{ folder?: stri
                 {folderId === 'root' ? $t('Choisissez un dossier.') : $t('Ce dossier est vide.')}
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <Button size="sm" variant="outline" onClick={() => router.push('/question/new')}>
+                <Button size="sm" variant="outline" onClick={() => router.push(newQuestion)}>
                   <BarChart3 /> {$t('Nouvelle question')}
                 </Button>
                 {canCreate ? (
@@ -867,7 +870,7 @@ export default function BrowsePage({ params }: { params: Promise<{ folder?: stri
             </p>
             {folder && canCreate ? (
               <div className="mt-5 flex flex-wrap justify-center gap-2">
-                <Button size="sm" variant="outline" onClick={() => router.push('/question/new')}>
+                <Button size="sm" variant="outline" onClick={() => router.push(newQuestion)}>
                   <BarChart3 /> {$t('Nouvelle question')}
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => setNewDashboard(true)}>

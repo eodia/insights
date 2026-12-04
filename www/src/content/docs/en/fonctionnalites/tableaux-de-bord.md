@@ -238,6 +238,11 @@ the other cards are not filtered.
 - **Grid**, in the dashboard's **Settings**: **Packed** (cards move up to fill gaps) or
   **Fixed**: each card stays where you put it, a hidden conditional card leaves its space, and
   the grid's cells are drawn while editing.
+- **On a tablet or a phone**, the dashboard adapts, like a Bootstrap grid: the cards widen and
+  move to the next line (a third or a half of the width on a tablet, the whole width on a
+  phone, where numbers in a stack go two by two), in reading order. The layout you edit and
+  save stays the wide screen's. Below 768 px the sidebar opens as a drawer from the menu button;
+  on a tablet it starts folded into its rail.
 - **Status**, in the dashboard's **Settings**: **Draft**, **In progress** or **Validated**,
   shown as a pill next to the title (“Validated by Marc”), with its author and date on hover.
 - **Duplicate**, **Add to favorites**, **Share** (see

@@ -14,7 +14,7 @@ avec, à côté, un aperçu en direct — un petit tableau de bord avec ses grap
 
 | Réglage | Ce qu’il change |
 |---|---|
-| **Polices** | Titres, et texte et graphiques : une vingtaine de polices Google Fonts, à empattements ou non ; graisse et casse des titres |
+| **Polices** | Titres, et texte et graphiques : une trentaine de polices Google Fonts, à empattements, sans empattements ou d’affichage (Bebas Neue, Anton, Unbounded, Syne…) pour des titres qui marquent ; graisse et casse des titres |
 | **Couleurs** | Accent (onglet actif, filtres, liens), titres, texte, fond de la page, fond et bordure des cartes |
 | **Cartes** | Arrondi des coins, ombre |
 | **Graphiques** | La palette que prend tout graphique qui n’a pas choisi la sienne — l’une des palettes vérifiées, ou la vôtre ; remplissage des barres (plein, hachuré, dégradé) et leur arrondi |
