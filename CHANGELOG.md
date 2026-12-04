@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## 0.8.6 — 4 décembre 2026
+
+### Nouveautés
+
+- Tableaux de bord sur tablette et mobile : les cartes se réorganisent sur deux colonnes, puis
+  une seule, et les piles de KPI se replient. L'édition garde la disposition d'origine. Sur
+  mobile, le menu s'ouvre en tiroir et les actions de l'en-tête passent sous le titre.
+- Graphiques : l'ordre des séries et des valeurs se règle par glisser-déposer ou par un tri.
+- Thèmes : « eodia » est le thème dont on hérite par défaut, et la palette suit l'héritage. Une
+  question créée dans un tableau de bord ou un dossier reprend son thème. Huit polices
+  d'affichage pour les titres (Sora, Bricolage Grotesque, Syne, Unbounded…).
+- Tableaux croisés : couleurs du thème, et un message plus lisible quand le filtre écarte tout.
+
+### Corrections
+
+- Le sélecteur de couleur ne se referme plus pendant la saisie d'un code.
+- La grille d'un tableau de bord occupe de nouveau toute la largeur.
+- Le logo de l'en-tête est centré verticalement et mieux espacé du titre.
 ## 0.8.5 — 3 décembre 2026
 
 ### Nouveautés
