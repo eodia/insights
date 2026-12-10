@@ -502,6 +502,20 @@ pub async fn run_query(st: &Shared, actor: &Actor, input: &RunInput) -> Outcome<
     })
 }
 
+/// The Trino statement a query of the person's compiles to, without running it — what a
+/// question proposed by the copilot is checked with (`EXPLAIN`, under the same identity).
+pub async fn statement_of(st: &Shared, actor: &Actor, query: &QuestionQuery) -> Outcome<String> {
+    eodia_base::host::delegated_rights(st, actor).await;
+    let snap = st.snapshot().await?;
+    let who = actor.principal();
+    let mut prepared = Prepared::default();
+    let compiled = compile_query(st, actor, &snap, query, &HashMap::new(), &[], &mut prepared, 0).await?;
+    if matches!(query, QuestionQuery::Builder(_)) && prepared.datasources.iter().any(|ds| !can_query(&snap, &who, ds, QueryLevel::Builder)) {
+        return Err(AppError::new("FORBIDDEN", "Vous n'avez pas le droit d'interroger cette source.").into());
+    }
+    Ok(compiled.sql)
+}
+
 async fn run_once(st: &Shared, actor: &Actor, input: &RunInput) -> Outcome<Map<String, Value>> {
     // The person's rights at the host known before deciding (from memory, mostly).
     eodia_base::host::delegated_rights(st, actor).await;

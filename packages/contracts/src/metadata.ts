@@ -131,6 +131,9 @@ export type NumberStyle = (typeof NUMBER_STYLES)[number]
 
 export const DATE_STYLES = ['default', 'short', 'long', 'relative', 'custom'] as const
 export type DateStyle = (typeof DATE_STYLES)[number]
+/** A period — a week, a month — in full (`sem. du 28 sept. 2026`), by its number (`S40 2026`), or short (`S40`). */
+export const PERIOD_STYLES = ['default', 'number', 'short'] as const
+export type PeriodStyle = (typeof PERIOD_STYLES)[number]
 
 /** How a column's values are shown. Every key optional: the kind and semantic type decide the rest. */
 export interface ColumnFormat {
@@ -150,6 +153,8 @@ export interface ColumnFormat {
   readonly date_style?: DateStyle
   /** Pattern for `custom`: `dd/MM/yyyy HH:mm`. */
   readonly date_pattern?: string
+  /** A date read at its period — a week, a month —, whatever the style above. */
+  readonly period_style?: PeriodStyle
   readonly time?: 'none' | 'minutes' | 'seconds'
   readonly default_unit?: 'day' | 'week' | 'month' | 'quarter' | 'year'
   readonly timezone?: string

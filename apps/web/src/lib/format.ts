@@ -168,6 +168,11 @@ export function formatDate(
   }
   const d = parseDate(String(value))
   if (!d) return String(value)
+  const period =
+    format.period_style && format.period_style !== 'default' ? format.period_style : null
+  // A plain date chosen « by number » reads as a day: `28/09/2026`.
+  const grain = unit ?? (period && kind === 'date' ? 'day' : undefined)
+  if (period && grain) return periodByNumber(d, grain, period === 'short')
   switch (unit) {
     case 'year':
       return String(d.getFullYear())
@@ -210,6 +215,50 @@ export function formatDate(
         }
       : {}),
   }).format(d)
+}
+
+/** The ISO week of a date and the year it belongs to: 29 déc. 2025 is in week 1 of 2026. */
+export function isoWeek(d: Date): { week: number; year: number } {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7))
+  const start = Date.UTC(t.getUTCFullYear(), 0, 1)
+  return { week: Math.ceil(((t.getTime() - start) / 86400000 + 1) / 7), year: t.getUTCFullYear() }
+}
+
+/** A period by its number — `S40 2026`, `09/2026`, `T3 2026` — or, short, without its year. */
+function periodByNumber(d: Date, unit: TemporalUnit, short: boolean): string {
+  switch (unit) {
+    case 'year':
+      return String(d.getFullYear())
+    case 'quarter': {
+      const quarter = Math.floor(d.getMonth() / 3) + 1
+      return short
+        ? $t('T{quarter}', { quarter })
+        : $t('T{quarter} {year}', { quarter, year: d.getFullYear() })
+    }
+    case 'month':
+      return dateFormat(short ? { month: 'short' } : { month: '2-digit', year: 'numeric' }).format(
+        d,
+      )
+    case 'week': {
+      const { week, year } = isoWeek(d)
+      const w = String(week).padStart(2, '0')
+      return short ? $t('S{week}', { week: w }) : $t('S{week} {year}', { week: w, year })
+    }
+    case 'hour':
+    case 'minute':
+      return dateFormat({
+        ...(short ? {} : { day: '2-digit', month: '2-digit' }),
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(d)
+    default:
+      return dateFormat({
+        day: '2-digit',
+        month: '2-digit',
+        ...(short ? {} : { year: 'numeric' }),
+      }).format(d)
+  }
 }
 
 /** `dd/MM/yyyy HH:mm`, `d MMMM yyyy`… — the tokens of the Structure screen's format editor. */

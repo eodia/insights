@@ -116,8 +116,26 @@ reads one dashboard, as one person, for five minutes.
 | `AI_BASE_URL` | the provider's address | required for `openai-compatible` |
 | `AI_HOURLY_QUOTA` | — (unlimited) | copilot messages per person per hour; without this variable, no limit. A whole number above 0, or the server refuses to start |
 | `AI_PROVIDER_SSL_VERIFY` | `true` | `false`: the provider’s certificate is not checked — its calls only |
+| `AI_OPENAI_RESPONSE_TYPE` | `chat` | API of OpenAI-like providers: `chat` (`/chat/completions`) or `responses` (`/responses`) |
+| `AI_VISION` | `true` | `false`: the copilot does not look at the screen (picture of a card or dashboard) |
 
 See [Copilot](/insights/en/fonctionnalites/copilot/).
+
+## Maps
+
+| Variable | Default | Role |
+|---|---|---|
+| `MAP_TILES_URL` | — (OpenStreetMap, plain or detailed, chosen per map) | the basemap of every map, as `https://…/{z}/{x}/{y}.png` tiles (your own tile server, a provider under contract); `off`: no basemap, outlines only |
+| `MAP_TILES_ATTRIBUTION` | `© OpenStreetMap` | the credit shown under the map with `MAP_TILES_URL` (HTML allowed) |
+| `MAP_CARTO_KEY` | — | a [CARTO](https://carto.com/basemaps) key: the "Plain" basemap then comes from CARTO, with or without city and country names |
+
+Without `MAP_TILES_URL`, the browser loads tiles from `tile.openstreetmap.org` (restyled for the
+"Plain", "Tinted" and "Pastel" basemaps), from `tile.opentopomap.org` for "Terrain", or from CARTO
+with `MAP_CARTO_KEY`. OpenStreetMap's tiles are for light use
+([usage policy](https://operations.osmfoundation.org/policies/tiles/)), CARTO's are free up to a
+monthly cap (lower for commercial use): in production, prefer your own tile server or a provider
+under contract. Outlines (countries, regions, departments) and the list of towns ship with the
+web app; they never leave your network.
 
 ## Processes and ports
 

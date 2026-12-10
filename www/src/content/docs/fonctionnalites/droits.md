@@ -18,10 +18,10 @@ Deux groupes existent toujours :
 | **Administrateurs** | lisent tout, peuvent tout faire ; leurs droits ne se règlent pas |
 | **Tous les utilisateurs** | chaque personne en fait partie ; sa liste ne se modifie pas. Ce qu’on lui accorde, tout le monde l’a |
 
-Les autres groupes se créent dans **Administration › Groupes**. Accordez les accès larges à des
+Les autres groupes se créent dans **Administration › Accès › Groupes**. Accordez les accès larges à des
 groupes dédiés plutôt qu’à **Tous les utilisateurs**.
 
-Dans **Administration › Personnes**, un administrateur :
+Dans **Administration › Accès › Personnes**, un administrateur :
 
 - **crée** une personne, avec un mot de passe (8 caractères au moins) ou sans — elle se
   connectera alors par l’[authentification unique](/insights/hebergement/sso/) ;
@@ -46,7 +46,7 @@ accordent :
 
 ## L’accès aux données
 
-**Administration › Permissions** règle, pour un groupe, l’accès à une **source** entière, puis
+**Administration › Accès › Permissions** règle, pour un groupe, l’accès à une **source** entière, puis
 l’affine par **schéma** ou par **table**. Pour un groupe, le réglage le plus précis l’emporte ;
 **Hérité** reprend le niveau du dessus.
 
@@ -113,7 +113,7 @@ vendeur  est égal à   {{user.email}}
 La règle est traduite en un **filtre de ligne** que Trino ajoute à chaque lecture de la table,
 d’où qu’elle vienne.
 
-- **Les attributs** se saisissent sur la personne (**Administration › Personnes**), ou viennent
+- **Les attributs** se saisissent sur la personne (**Administration › Accès › Personnes**), ou viennent
   des claims de votre fournisseur [OIDC](/insights/hebergement/sso/). Trois sont intégrés et ne se
   saisissent pas : `{{user.id}}`, `{{user.email}}` et `{{user.name}}`.
 - **Plusieurs valeurs.** Un attribut qui contient des virgules (`Bretagne,Normandie`) vaut
@@ -135,7 +135,7 @@ Connectez-vous avec un compte de test du groupe, ou regardez la démonstration :
 
 Le contenu — questions, modèles, métriques, tableaux de bord — se range dans des **dossiers**,
 dont les droits se règlent aussi par groupe, dans l’onglet **Dossiers** de
-**Administration › Permissions** :
+**Administration › Accès › Permissions** :
 
 | Droit | Permet |
 |---|---|
@@ -166,7 +166,7 @@ est interdite affiche « Accès aux données refusé ».
 
 ## Le journal d’audit
 
-**Administration › Journal d’audit** garde une trace de chaque action sensible : échecs de
+**Administration › Audit › Journal d’audit** garde une trace de chaque action sensible : échecs de
 connexion, changements de mot de passe, personnes, groupes et membres, permissions, sources et
 métadonnées, dossiers, partages et liens, jetons, invitations, secrets d’intégration et
 réglages. On le filtre par type d’action ou par personne.

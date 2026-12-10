@@ -1,6 +1,6 @@
 'use client'
 
-import type { BarFill, ColorScheme, ResolvedTheme, ThemeSettings } from '@eodia/contracts'
+import type { BarFill, Basemap, ColorScheme, ResolvedTheme, ThemeSettings } from '@eodia/contracts'
 import {
   type CSSProperties,
   createContext,
@@ -27,6 +27,8 @@ export interface ChartTheme {
   readonly colors?: readonly string[]
   readonly barFill?: BarFill
   readonly barRadius?: number
+  /** The background of the maps that choose none. */
+  readonly basemap?: Basemap
 }
 
 const ChartThemeContext = createContext<ChartTheme>({})
@@ -154,6 +156,7 @@ export function ThemeScope({
         ...(settings.colors?.length ? { colors: settings.colors } : {}),
         ...(settings.bar_fill ? { barFill: settings.bar_fill } : {}),
         ...(settings.bar_radius !== undefined ? { barRadius: settings.bar_radius } : {}),
+        ...(settings.basemap ? { basemap: settings.basemap } : {}),
       }
     : still
       ? { still }

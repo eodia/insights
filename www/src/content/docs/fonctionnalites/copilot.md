@@ -37,10 +37,25 @@ Pour y parvenir, il dispose d’outils :
 | `list_metrics` | lister les métriques et les modèles définis par l’équipe |
 | `run_query` | exécuter une requête en lecture seule, sous vos droits — si vous l’y autorisez |
 | `show_chart` | montrer un graphique dans la conversation |
-| `propose_question` | proposer une question : SQL et visualisation |
+| `propose_question` | proposer une question : éditeur visuel (ou SQL) et visualisation |
 | `propose_dashboard` | proposer un tableau de bord, ou des cartes à ajouter au tableau ouvert |
 | `propose_metadata` | proposer des métadonnées pour une table |
 | `find_filter_values`, `set_filters` | sur un tableau de bord : trouver les valeurs d’un filtre, puis poser les filtres |
+| `look_at_screen` | regarder le tableau de bord, la question ou l’éditeur ouvert — ou une seule carte — par une capture de votre navigateur |
+
+Sur un tableau de bord, le copilot reçoit aussi ses cartes : titre, visualisation, SQL ou requête.
+
+## Regarder l’écran
+
+« Le graphique *Conseillers actifs par jour* est bizarre » : le copilot peut **le regarder**.
+Votre navigateur prend une capture de la carte (ou de tout l’écran), l’affiche dans la
+conversation et la lui transmet : il voit alors ce que vous voyez — couleurs, échelles, trous ou
+chevauchements.
+
+- Il faut un modèle qui lit les images ; sinon le copilot n’a que le SQL des cartes.
+- La capture est faite par votre navigateur, sous vos droits : elle ne contient que ce que vous
+  voyez. Elle part chez le fournisseur d’IA avec la conversation.
+- `AI_VISION=false` coupe cette possibilité.
 
 Les descriptions, types sémantiques et valeurs que vous saisissez dans
 [Structure](/insights/fonctionnalites/sources/#lécran-structure) font partie de son contexte :
@@ -54,6 +69,11 @@ Il **montre des graphiques** dans ses réponses — **Ajouter à un tableau de b
 carte, d’un clic — et son SQL est mis en forme et coloré comme dans l’éditeur. Le SQL qu’il
 propose est d’abord **vérifié par Trino**, sous vos droits et sans lire de données : une requête
 qui ne passerait pas ne vous est pas montrée.
+
+**L’éditeur visuel d’abord** : ses graphiques, questions et cartes sont construits, autant que
+possible, dans l’éditeur visuel — table, mesures, regroupements, filtres —, que vous reprenez
+ensuite à la souris. Il ne passe au SQL que lorsque l’éditeur visuel ne suffit pas : fonctions de
+fenêtre, sous-requêtes, calculs entre lignes ou entre mesures, `CASE`, unions…
 
 ## Joindre des fichiers
 
@@ -105,6 +125,22 @@ tableau, la description s’écrit dans Structure — seulement sur votre clic. 
 tableau de bord, que vous lui demandez de poser, s’appliquent directement : ils ne changent que
 votre affichage, rien n’est enregistré.
 
+## Le savoir de votre équipe
+
+Dans **Administration › IA de l’équipe**, les administrateurs apprennent au copilot et à
+l’[assistant](/insights/fonctionnalites/assistant/) le vocabulaire et les règles de la maison :
+
+- **Compétences** : un nom, une ligne « Quand s’en servir » et des consignes (tables à préférer,
+  règles de calcul, présentation attendue). Le copilot voit la liste des compétences actives et
+  charge les consignes d’une compétence (`use_skill`) quand une question s’y rapporte ; l’étape
+  s’affiche dans la réponse.
+- **Glossaire métier** : un terme (« CA »), ses synonymes, sa définition et les colonnes ou
+  métriques qui le portent. Quand une question emploie le terme, sa définition et ses liens sont
+  donnés au copilot — seulement les colonnes et métriques que la personne peut lire.
+- **Avis** : sous chaque réponse, 👍 ou 👎 (avec un commentaire facultatif). L’onglet **Avis**
+  rassemble la question, la réponse, les outils et les compétences employés, avec le décompte par
+  compétence : de quoi repérer celle à corriger. **Traité** retire un avis.
+
 ## Ses garde-fous
 
 - **Il lit sous vos droits.** `run_query` passe par Trino sous votre identité, comme toute autre
@@ -133,6 +169,8 @@ Le copilot se configure par les variables d’environnement de l’API et du wor
 | `AI_BASE_URL` | l’adresse du fournisseur | obligatoire pour `openai-compatible` |
 | `AI_HOURLY_QUOTA` | — (illimité) | messages par personne et par heure ; sans cette variable, le copilot n’a pas de limite |
 | `AI_PROVIDER_SSL_VERIFY` | `true` | `false` : le certificat du fournisseur n’est pas vérifié |
+| `AI_OPENAI_RESPONSE_TYPE` | `chat` | `openai`, `mistral`, `openai-compatible` : `chat` passe par `/chat/completions`, `responses` par l’API Responses (`/responses`) |
+| `AI_VISION` | `true` | `false` : le copilot ne regarde pas l’écran (voir [Regarder l’écran](#regarder-lécran)) |
 
 Quelques exemples :
 
@@ -140,6 +178,11 @@ Quelques exemples :
 # Anthropic
 AI_PROVIDER=anthropic
 AI_API_KEY=sk-ant-…
+
+# OpenAI par l’API Responses
+AI_PROVIDER=openai
+AI_API_KEY=sk-…
+AI_OPENAI_RESPONSE_TYPE=responses
 
 # Mistral
 AI_PROVIDER=mistral

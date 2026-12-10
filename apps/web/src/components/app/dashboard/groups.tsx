@@ -10,7 +10,7 @@ import {
   withNested,
 } from '@eodia/contracts'
 import { Plus, Settings2 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import ReactGridLayout, {
   type Compactor,
   type EventCallback,
@@ -354,6 +354,22 @@ export function GroupRow({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [drag, setDrag] = useState<{ id: string; at: number; out: boolean } | null>(null)
+  // Numbers a theme draws as cards of their own (a background, unlike the stack's): set apart.
+  const [apart, setApart] = useState(false)
+  useLayoutEffect(() => {
+    const row = ref.current
+    if (!row) return
+    const fill = (el: Element | null) => {
+      if (!el) return ''
+      const s = getComputedStyle(el)
+      return s.backgroundImage === 'none' ? s.backgroundColor : s.backgroundImage
+    }
+    const clear = (c: string) => !c || c === 'transparent' || /[,/]\s*0\)$/.test(c)
+    const own = fill(row.parentElement?.closest('.theme-card') ?? null)
+    const inner = fill(row.querySelector(':scope > [data-row-item] .theme-card'))
+    const next = !clear(inner) && inner !== own
+    if (next !== apart) setApart(next)
+  })
   const sorted = [...cards].sort((a, b) => a.x - b.x)
   const grab = (e: React.PointerEvent) => {
     if (!editing || e.button !== 0) return
@@ -404,14 +420,16 @@ export function GroupRow({
     <div
       ref={ref}
       data-drop-pane={pane.id}
+      data-row-flat={apart ? undefined : ''}
       onPointerDown={grab}
       className={cn(
         'card-still flex h-full min-h-0 rounded-lg transition-colors',
         wrap
           ? 'grid auto-rows-fr grid-cols-2'
           : vertical
-            ? 'flex-col divide-y divide-border/60'
-            : 'divide-x divide-border/60',
+            ? cn('flex-col', !apart && 'divide-y divide-[color:var(--tile-line)]')
+            : !apart && 'divide-x divide-[color:var(--tile-line)]',
+        apart && 'gap-2 p-0.5',
         aimed && 'bg-primary/5 ring-2 ring-primary/40 ring-inset',
         drag?.out && 'ring-2 ring-dashed ring-primary/50 ring-inset',
       )}
@@ -423,9 +441,9 @@ export function GroupRow({
           data-row-item={c.id}
           className={cn(
             'relative min-h-0 min-w-0 flex-1 transition-opacity',
-            wrap && 'border-border/60',
-            wrap && i % 2 === 1 && 'border-l',
-            wrap && i >= 2 && 'border-t',
+            wrap && 'border-[color:var(--tile-line)]',
+            wrap && !apart && i % 2 === 1 && 'border-l',
+            wrap && !apart && i >= 2 && 'border-t',
             wrap && i === sorted.length - 1 && i % 2 === 0 && 'col-span-2',
             drag?.id === c.id && 'opacity-40',
           )}
@@ -560,8 +578,8 @@ export function copiedCards(
   }))
 }
 /**
- * The cards as paper shows them, groups unfolded where they stood: a stack's numbers side by
- * side, a group's panes one after the other under their names, what follows pushed down.
+ * The cards as paper shows them, groups unfolded where they stood: a stack kept whole, a
+ * group's panes one after the other under their names, what follows pushed down.
  */
 export function unfolded(all: readonly DashboardCard[]): DashboardCard[] {
   const owners = paneOwners(all)
@@ -577,7 +595,8 @@ export function unfolded(all: readonly DashboardCard[]): DashboardCard[] {
     for (const c of [...inside].sort((a, b) => a.y - b.y || a.x - b.x)) {
       const y = c.y + shiftAt(c.y)
       const g = c.kind === 'group' && depth < GROUP_LIMITS.depth ? c.group : undefined
-      if (!g) {
+      if (!g || g.style === 'row') {
+        // A stack stays one card, as on screen: the page draws its numbers inside.
         out.push({ ...c, tab, y })
         height = Math.max(height, y + c.h)
         continue
@@ -593,25 +612,6 @@ export function unfolded(all: readonly DashboardCard[]): DashboardCard[] {
           tab,
           depth + 1,
         )
-        if (g.style === 'row') {
-          if (g.vertical) {
-            const n = Math.max(1, kids.cards.length)
-            const each = Math.max(1, Math.floor(c.h / n))
-            out.push(
-              ...[...kids.cards]
-                .sort((a, b) => a.x - b.x)
-                .map((k, i) => ({
-                  ...k,
-                  x: c.x,
-                  w: c.w,
-                  y: y + i * each,
-                  h: i === n - 1 ? Math.max(1, c.h - i * each) : each,
-                })),
-            )
-          } else out.push(...kids.cards.map((k) => ({ ...k, ...within(k), y, h: c.h })))
-          cursor = y + c.h
-          continue
-        }
         if (p.label) {
           out.push({
             id: `${p.id}:title`,

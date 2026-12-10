@@ -41,6 +41,8 @@
 #   AI_API_KEY (ou ANTHROPIC_API_KEY / OPENAI_API_KEY), AI_MODEL, AI_BASE_URL,
 #   AI_HOURLY_QUOTA      messages du copilot par personne et par heure (aucune limite)
 #   AI_PROVIDER_SSL_VERIFY  false : certificat du fournisseur d'IA non vérifié (true)
+#   AI_OPENAI_RESPONSE_TYPE chat : /chat/completions, responses : /responses (chat)
+#   AI_VISION            false : le copilot ne regarde pas l'écran (true)
 #   DEMO                 1 : crée l'instance de démonstration (0)
 #   IMAGE                image à utiliser (eodia-insights:latest)
 
@@ -94,6 +96,8 @@ x-app: &app
     AI_BASE_URL: ${AI_BASE_URL:-}
     AI_HOURLY_QUOTA: ${AI_HOURLY_QUOTA:-}
     AI_PROVIDER_SSL_VERIFY: ${AI_PROVIDER_SSL_VERIFY:-true}
+    AI_OPENAI_RESPONSE_TYPE: ${AI_OPENAI_RESPONSE_TYPE:-chat}
+    AI_VISION: ${AI_VISION:-true}
     DEMO: ${DEMO:-0}
     # Les jobs tournent dans le serveur (un seul processus pour l'API, l'OPA, le MCP et la file).
     INPROCESS_WORKER: "1"

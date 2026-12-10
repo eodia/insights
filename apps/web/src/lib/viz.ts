@@ -16,6 +16,7 @@ import { TEXT_SCALE } from '@eodia/contracts'
 import type { EChartsOption, SeriesOption } from 'echarts'
 import { FORECAST_UNITS, type Forecast, forecast, nextPeriods } from './forecast'
 import { figureFormat, formatValue, LOOK_HEX, parseDate } from './format'
+import { mapPlan } from './geo'
 import { $t, intlLocale, msg } from './i18n'
 import { readableMentions } from './mentions'
 import { PALETTES, schemeColors } from './palettes'
@@ -272,10 +273,7 @@ export function vizFits(type: VisualizationType, result: Result): boolean {
     case 'pivot':
       return dims.length >= 2 && metrics.length >= 1
     case 'map':
-      return (
-        result.columns.some((c) => c.semantic === 'latitude') &&
-        result.columns.some((c) => c.semantic === 'longitude')
-      )
+      return mapPlan(result, {}) !== null
     default:
       return metrics.length >= 1 && dims.length >= 1
   }
@@ -758,6 +756,53 @@ export interface ChartModel {
   readonly forecastFrom?: number
   /** A chart split by a second dimension: its column, and the value each series stands for. */
   readonly split?: { readonly column: ResultColumn; readonly values: readonly unknown[] }
+  /** Bars, lines, areas: how each series is drawn and the axis it is read on. */
+  readonly layout?: readonly SeriesLayout[]
+}
+
+export interface SeriesLayout {
+  /** Its key in `settings.series`. */
+  readonly key: string
+  readonly name: string
+  readonly display: 'bar' | 'line' | 'area'
+  readonly axis: 'left' | 'right'
+}
+
+/**
+ * How each series is drawn and which axis it is read on. A combo's first series is a bar, the
+ * others lines; a series of another shape than the first, ten times smaller or larger than it,
+ * moves to the right axis — unless the settings say where. Never on a horizontal or 100 % chart.
+ */
+function seriesLayout(
+  type: VisualizationType,
+  series: readonly { key: string; name: string; values: readonly (number | null)[] }[],
+  settings: VisualizationSettings,
+): SeriesLayout[] {
+  const displays = series.map((s, i) =>
+    type === 'combo'
+      ? (settings.series?.[s.key]?.display ?? (i === 0 ? 'bar' : 'line'))
+      : type === 'area'
+        ? 'area'
+        : type === 'line'
+          ? 'line'
+          : 'bar',
+  )
+  const twoAxes = type !== 'row' && settings.stack !== 'percent'
+  const top = (values: readonly (number | null)[]) =>
+    values.reduce<number>((m, v) => (v === null ? m : Math.max(m, Math.abs(v))), 0)
+  const reference = top(series[0]?.values ?? [])
+  return series.map((s, i) => {
+    const own = settings.series?.[s.key]?.axis
+    const ratio = reference > 0 ? top(s.values) / reference : 1
+    const apart =
+      type === 'combo' && i > 0 && displays[i] !== displays[0] && (ratio > 10 || ratio < 0.1)
+    return {
+      key: s.key,
+      name: s.name,
+      display: displays[i] as SeriesLayout['display'],
+      axis: twoAxes && (own ?? (apart ? 'right' : 'left')) === 'right' ? 'right' : 'left',
+    }
+  })
 }
 
 /** The green of insights, for what is forecast rather than measured. */
@@ -1320,7 +1365,7 @@ function drawn(
     const data = rows.map((r) => [read(r, open), read(r, close), read(r, low), read(r, high)])
     const up = theme.dark ? '#22c55e' : '#16a34a'
     const down = theme.dark ? '#f87171' : '#dc2626'
-    const many = rows.length > 60
+    const many = rows.length > 60 && theme.animation !== false
     return {
       clickColumn: x,
       categories: rows.map((r) => r[xi]),
@@ -1797,6 +1842,27 @@ function drawn(
       const kept = rank.slice(0, 8).sort((a, b) => a - b)
       const lines = kept.map((i) => entries[i] as RaceEntry)
       const lineColors = kept.map((i) => colors[i] as string)
+      // Points and values as on a line: points up to 24 periods, values all when few, else the
+      // extremes; the last one is the tip's, already named.
+      const pointsSeen =
+        settings.markers === 'always' || (settings.markers !== 'never' && periods.length <= 24)
+      const fewEnough = periods.length <= 16 || !!settings.values_all
+      const valueLabel = (e: RaceEntry) => {
+        if (!settings.values) return undefined
+        const hi = Math.max(...e.values)
+        const lo = Math.min(...e.values)
+        const last = e.values.length - 1
+        return {
+          show: true,
+          position: 'top',
+          color: c.secondary,
+          fontSize: 10,
+          formatter: (p: { value: unknown; dataIndex: number }) =>
+            p.dataIndex !== last && (fewEnough || p.value === hi || p.value === lo)
+              ? show(p.value)
+              : '',
+        }
+      }
       return {
         targets: kept.map((i) => targets[i] as ColorTarget),
         option: {
@@ -1828,10 +1894,14 @@ function drawn(
             type: 'line',
             name: e.name,
             data: e.values,
-            showSymbol: false,
+            showSymbol: pointsSeen || !!settings.values,
+            showAllSymbol: settings.values ? true : 'auto',
+            symbolSize: pointsSeen ? 6 : 0,
             smooth: settings.line_style === 'smooth',
+            step: settings.line_style === 'step' ? 'middle' : undefined,
             lineStyle: { width: 2.5, color: lineColors[i] },
-            itemStyle: { color: lineColors[i] },
+            itemStyle: { color: lineColors[i], borderColor: c.surface, borderWidth: 1.5 },
+            label: valueLabel(e),
             emphasis: { focus: 'series' },
             endLabel: {
               show: true,
@@ -2655,7 +2725,8 @@ function drawn(
   const totals = categories.map((_, i) =>
     series.reduce((s, x) => s + Math.abs(x.values[i] ?? 0), 0),
   )
-  const many = categories.length > 40
+  // A slider to scroll many categories — not on paper, which shows them all.
+  const many = categories.length > 40 && theme.animation !== false
   const catAxis = {
     type: 'category' as const,
     data: categories.map((v) => (v === OTHER_CATEGORY ? $t('Autres') : formatValue(v, x) || '∅')),
@@ -2763,17 +2834,19 @@ function drawn(
     series.length >= 2 && series.length <= 4 && (type === 'line' || type === 'area') && !horizontal
   // Names at the end of measured lines would sit on their forecast: not with one.
   const endLabels = lines && settings.end_labels !== false && forecastFrom === undefined
+  const layout = seriesLayout(type, series, settings)
+  const twoAxes = layout.some((l) => l.axis === 'right')
+  // Measures of different kinds — euros and counts — each read in its own format in the tooltip.
+  const mixed = !percent && series.some((s) => s.metric?.name !== metric?.name)
+  const seriesTip = (m: ResultColumn | undefined) =>
+    mixed && m ? { tooltip: { valueFormatter: (v: unknown) => formatValue(v, m) } } : {}
+  // On the right axis: its index, and a stack of its own.
+  const onSide = (i: number) =>
+    twoAxes && layout[i]?.axis === 'right' ? { yAxisIndex: 1 } : twoAxes ? { yAxisIndex: 0 } : {}
+  const stackOf = (i: number) =>
+    stack && twoAxes && layout[i]?.axis === 'right' ? `${stack}-right` : stack
   const out: SeriesOption[] = series.map((s, i) => {
-    const display =
-      type === 'combo'
-        ? (settings.series?.[s.key]?.display ?? (i === 0 ? 'bar' : 'line'))
-        : type === 'row'
-          ? 'bar'
-          : type === 'area'
-            ? 'area'
-            : type === 'line'
-              ? 'line'
-              : 'bar'
+    const display = layout[i]?.display ?? 'bar'
     const color = colors[i] as string
     const values = percent
       ? s.values.map((v, j) => (v === null ? null : (Math.abs(v) / (totals[j] || 1)) * 100))
@@ -2864,7 +2937,9 @@ function drawn(
         type: 'bar',
         name: s.name,
         data,
-        stack,
+        stack: stackOf(i),
+        ...onSide(i),
+        ...seriesTip(s.metric),
         barMaxWidth: 48,
         barWidth: series.length > 1 && !stack ? undefined : width,
         itemStyle: {
@@ -2891,7 +2966,9 @@ function drawn(
       type: 'line',
       name: s.name,
       data: onAxis(data as unknown[]),
-      stack,
+      stack: stackOf(i),
+      ...onSide(i),
+      ...seriesTip(s.metric),
       smooth,
       step: settings.line_style === 'step' ? 'middle' : undefined,
       connectNulls: true,
@@ -2958,14 +3035,7 @@ function drawn(
     const label = (j: number) => (catAxis.data[j] as string) ?? ''
     series.forEach((s, i) => {
       const fc = forecasts[i]
-      const display =
-        type === 'combo'
-          ? (settings.series?.[s.key]?.display ?? (i === 0 ? 'bar' : 'line'))
-          : type === 'area'
-            ? 'area'
-            : type === 'line'
-              ? 'line'
-              : 'bar'
+      const display = layout[i]?.display ?? 'bar'
       if (!fc || display === 'bar') return
       const fcColor = series.length === 1 ? brand : (colors[i] as string)
       // From the last measured point on, so the dashes continue the line.
@@ -2980,6 +3050,7 @@ function drawn(
         name: forecastName(s.name),
         data: onAxis(data),
         ...(stack ? { stack: 'forecast' } : {}),
+        ...onSide(i),
         smooth: settings.line_style === 'smooth',
         connectNulls: true,
         showSymbol: horizon <= 12,
@@ -3018,6 +3089,7 @@ function drawn(
         const quiet = {
           type: 'line',
           stack: 'band',
+          ...onSide(i),
           symbol: 'none',
           connectNulls: true,
           silent: true,
@@ -3183,6 +3255,7 @@ function drawn(
     categories,
     targets,
     orderable: !(single && !isTemporal(x) && categories.length <= 40),
+    layout,
     ...(forecastFrom !== undefined ? { forecastFrom } : {}),
     // The first series are the measured ones, in order: a forecast's come after them.
     ...(split ? { split: { column: split, values: series.map((s) => s.raw) } } : {}),
@@ -3234,7 +3307,7 @@ function drawn(
                   head,
                   ...shown.map(
                     (p) =>
-                      `${p.marker} ${p.seriesName} <b style="float:right;margin-left:16px">${formatValue(valueOf(p.value), metric ?? x)}</b>`,
+                      `${p.marker} ${p.seriesName} <b style="float:right;margin-left:16px">${formatValue(valueOf(p.value), (mixed ? series.find((s) => p.seriesName.startsWith(s.name))?.metric : undefined) ?? metric ?? x)}</b>`,
                   ),
                 ].join('<br/>')
               },
@@ -3263,7 +3336,36 @@ function drawn(
           : undefined,
       ...(visualMap ? { visualMap } : {}),
       xAxis: horizontal ? valAxis : timeAxis ? timeAx : catAxis,
-      yAxis: horizontal ? catAxis : valAxis,
+      yAxis: horizontal
+        ? catAxis
+        : twoAxes
+          ? [
+              {
+                ...valAxis,
+                axisLabel: {
+                  ...valAxis.axisLabel,
+                  formatter: axisLabel(series[layout.findIndex((l) => l.axis === 'left')]?.metric),
+                },
+              },
+              {
+                type: settings.y_scale === 'log' ? ('log' as const) : ('value' as const),
+                position: 'right' as const,
+                ...(settings.y2_min !== undefined && settings.y2_min !== null
+                  ? { min: settings.y2_min }
+                  : {}),
+                ...(settings.y2_max !== undefined && settings.y2_max !== null
+                  ? { max: settings.y2_max }
+                  : {}),
+                axisLabel: {
+                  color: c.muted,
+                  formatter: axisLabel(series[layout.findIndex((l) => l.axis === 'right')]?.metric),
+                },
+                // The left axis draws the grid: two would cross.
+                splitLine: { show: false },
+                ...(settings.y_axis === false ? { show: false } : {}),
+              },
+            ]
+          : valAxis,
       series: out,
     },
   }

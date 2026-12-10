@@ -37,10 +37,24 @@ To do so, it has tools:
 | `list_metrics` | list the metrics and models defined by the team |
 | `run_query` | run a read-only query, under your permissions — if you allow it |
 | `show_chart` | show a chart in the conversation |
-| `propose_question` | suggest a question: SQL and visualization |
+| `propose_question` | suggest a question: visual editor (or SQL) and visualization |
 | `propose_dashboard` | suggest a dashboard, or cards to add to the open dashboard |
 | `propose_metadata` | suggest metadata for a table |
 | `find_filter_values`, `set_filters` | on a dashboard: find a filter's values, then set the filters |
+| `look_at_screen` | look at the open dashboard, question or editor — or one card — through a picture your browser takes |
+
+On a dashboard, the copilot also receives its cards: title, visualization, SQL or query.
+
+## Looking at the screen
+
+“The *Active advisors per day* chart looks odd”: the copilot can **look at it**. Your browser
+takes a picture of the card (or of the whole screen), shows it in the conversation, and hands it
+to the copilot, which then sees what you see — its colours, scales, gaps or overlaps.
+
+- It needs a model that reads images; otherwise the copilot only gets the cards’ SQL.
+- The picture is taken by your browser, under your permissions: it holds only what you see. It is
+  sent to the AI provider with the conversation.
+- `AI_VISION=false` turns the ability off.
 
 The descriptions, semantic types and values you enter in
 [Structure](/insights/en/fonctionnalites/sources/#the-structure-screen) are part of its context:
@@ -54,6 +68,11 @@ It **shows charts** in its answers — **Add to a dashboard** turns one into a c
 and its SQL is formatted and coloured as in the editor. The SQL it suggests is first **checked by
 Trino**, under your permissions and without reading any data: a suggestion that would fail is
 never shown to you.
+
+**Visual editor first**: its charts, questions and cards are built, whenever possible, in the
+visual editor — table, measures, groupings, filters — so you can carry on with the mouse. It only
+switches to SQL when the visual editor is not enough: window functions, sub-queries, calculations
+across rows or measures, `CASE`, unions…
 
 ## Attaching files
 
@@ -102,6 +121,21 @@ added to the dashboard, the description is written into Structure — only when 
 dashboard's filters, when you ask it to set them, apply directly: they change only what you see,
 nothing is saved.
 
+## Your team's knowledge
+
+In **Administration › Team AI**, administrators teach the copilot and the
+[assistant](/insights/en/fonctionnalites/assistant/) the house vocabulary and rules:
+
+- **Skills**: a name, a "When to use it" line and instructions (tables to prefer, calculation
+  rules, expected presentation). The copilot sees the list of active skills and loads a skill's
+  instructions (`use_skill`) when a question relates to it; the step shows in the answer.
+- **Business glossary**: a term ("Revenue"), its synonyms, its definition and the columns or
+  metrics that carry it. When a question uses the term, its definition and links are given to the
+  copilot — only the columns and metrics the person may read.
+- **Feedback**: under each answer, 👍 or 👎 (with an optional comment). The **Feedback** tab
+  gathers the question, the answer, the tools and skills used, with a tally per skill: enough to
+  spot the one to fix. **Done** removes a piece of feedback.
+
 ## Its safeguards
 
 - **It reads under your permissions.** `run_query` goes through Trino under your identity, like
@@ -130,6 +164,8 @@ The copilot is configured through the API and worker environment variables:
 | `AI_BASE_URL` | the provider’s URL | required for `openai-compatible` |
 | `AI_HOURLY_QUOTA` | — (unlimited) | messages per person per hour; without this variable, the copilot has no limit |
 | `AI_PROVIDER_SSL_VERIFY` | `true` | `false`: the provider’s certificate is not checked |
+| `AI_OPENAI_RESPONSE_TYPE` | `chat` | `openai`, `mistral`, `openai-compatible`: `chat` goes through `/chat/completions`, `responses` through the Responses API (`/responses`) |
+| `AI_VISION` | `true` | `false`: the copilot does not look at the screen (see [Looking at the screen](#looking-at-the-screen)) |
 
 A few examples:
 
@@ -137,6 +173,11 @@ A few examples:
 # Anthropic
 AI_PROVIDER=anthropic
 AI_API_KEY=sk-ant-…
+
+# OpenAI through the Responses API
+AI_PROVIDER=openai
+AI_API_KEY=sk-…
+AI_OPENAI_RESPONSE_TYPE=responses
 
 # Mistral
 AI_PROVIDER=mistral

@@ -2,7 +2,6 @@
 
 import type { Group } from '@eodia/contracts'
 import { ChevronDown, Info, Lock, Shield, Users } from 'lucide-react'
-import Link from 'next/link'
 import { use, useState } from 'react'
 import {
   AdminOnly,
@@ -14,7 +13,6 @@ import {
   usePermissions,
 } from '@/components/app/admin/common'
 import { DataMatrix, FolderMatrix, groupSummary } from '@/components/app/admin/permission-matrix'
-import { Button } from '@/components/ui/button'
 import { Pane } from '@/components/ui/pane'
 import { TabRow } from '@/components/ui/tab-row'
 import { $t, $tp, groupName } from '@/lib/i18n'
@@ -150,13 +148,6 @@ function Permissions({ initialGroup }: { initialGroup: string | undefined }) {
             ))}
           </div>
         </div>
-        <div className="border-t p-3">
-          <Button asChild variant="outline" size="sm" className="w-full">
-            <Link href="/admin/groups">
-              <Users /> {$t('Gérer les groupes et leurs membres')}
-            </Link>
-          </Button>
-        </div>
       </Pane>
 
       <section className="flex min-w-0 flex-1 flex-col">
@@ -246,7 +237,7 @@ export default function PermissionsPage({
   searchParams: Promise<{ group?: string }>
 }) {
   const { group } = use(searchParams)
-  useCrumbs([{ label: $t('Administration') }, { label: $t('Permissions') }])
+  useCrumbs([{ label: $t('Administration') }, { label: $t('Accès') }, { label: $t('Permissions') }])
   return (
     <AdminOnly right="manage_permissions">
       <Permissions initialGroup={group} />

@@ -22,6 +22,7 @@ import { useSearchParams } from 'next/navigation'
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { EngineBadge } from '@/components/app/data/source-look'
+import { type Feedback, FeedbackButtons, questionRanks } from '@/components/app/feedback'
 import { type RateLimit, RateLimited, rateLimitOf } from '@/components/app/rate-limited'
 import { VoiceButton } from '@/components/app/voice-button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -52,7 +53,14 @@ import { AnswerParts, type Part } from './parts'
 
 type Turn =
   | { role: 'user'; text: string; attachments?: AttachmentShown[] }
-  | { role: 'assistant'; parts: Part[]; done: boolean; error?: string; wait?: RateLimit }
+  | {
+      role: 'assistant'
+      parts: Part[]
+      done: boolean
+      error?: string
+      wait?: RateLimit
+      feedback?: Feedback
+    }
 
 const SOURCES_KEY = 'eodia-assistant-sources'
 const HISTORY_KEY = 'eodia-assistant-history'
@@ -384,9 +392,14 @@ const UserBubble = memo(function UserBubble({
 const Answer = memo(function Answer({
   turn,
   onRetry,
+  conversation,
+  rank,
 }: {
   turn: Extract<Turn, { role: 'assistant' }>
   onRetry?: () => void
+  conversation: string | null
+  /** The rank of the question it answers, for an opinion on it. */
+  rank: number
 }) {
   const thinking = !turn.done && turn.parts.length === 0
   const text = turn.parts
@@ -406,7 +419,7 @@ const Answer = memo(function Answer({
           </p>
         ) : null}
         {turn.done && text ? (
-          <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+          <div className="flex gap-1">
             <Hint label={$t('Copier la réponse')}>
               <button
                 type="button"
@@ -415,12 +428,13 @@ const Answer = memo(function Answer({
                     .writeText(text)
                     .then(() => toast.success($t('Copié dans le presse-papiers')))
                 }
-                className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+                className="rounded-md p-1.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100"
                 aria-label={$t('Copier la réponse')}
               >
                 <Copy className="size-3.5" />
               </button>
             </Hint>
+            <FeedbackButtons conversation={conversation} turn={rank} value={turn.feedback} />
           </div>
         ) : null}
       </div>
@@ -433,7 +447,7 @@ interface ReadConversation {
   readonly title: string
   readonly turns: (
     | { role: 'user'; text: string; attachments?: AttachmentShown[] }
-    | { role: 'assistant'; parts: Part[] }
+    | { role: 'assistant'; parts: Part[]; feedback?: Feedback }
   )[]
 }
 
@@ -469,6 +483,7 @@ export function Assistant() {
   const scroller = useRef<HTMLDivElement>(null)
   const [atBottom, setAtBottom] = useState(true)
   useCrumbs([{ label: $t('Assistant IA') }])
+  const ranks = questionRanks(turns)
 
   useEffect(() => {
     try {
@@ -739,6 +754,8 @@ export function Assistant() {
                       key={i}
                       turn={t}
                       onRetry={i === turns.length - 1 ? onRetry : undefined}
+                      conversation={current}
+                      rank={ranks[i] ?? -1}
                     />
                   ),
                 )}

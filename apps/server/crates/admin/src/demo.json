@@ -2932,7 +2932,12 @@
       "sql": "SELECT c.region, sum(o.montant_total - o.remise) AS ca_net\nFROM boutique.public.commandes o\nJOIN boutique.public.clients c ON c.id = o.client_id\nWHERE o.statut NOT IN ('annulée', 'remboursée') AND CAST(o.passee_le AS date) >= date_add('day', -365, current_date)\nGROUP BY 1\nORDER BY 2 DESC"
      },
      "visualization": {
-      "type": "treemap"
+      "type": "map",
+      "settings": {
+       "map_mode": "areas",
+       "map_place": "region",
+       "region": "fr-regions"
+      }
      },
      "columns_meta": {
       "region": {
@@ -3865,10 +3870,10 @@
       "limit": 30
      },
      "visualization": {
-      "type": "bubble",
+      "type": "map",
       "settings": {
-       "bubble_style": "packed",
-       "bubble_labels": "name"
+       "map_mode": "points",
+       "map_place": "ville"
       }
      },
      "description": "Une bulle par ville, aussi grosse que sa clientèle."

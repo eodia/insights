@@ -183,6 +183,9 @@ pub async fn me_of(st: &Shared, actor: &Actor) -> Result<Value, AppError> {
             "create_workspaces": instance_admin,
         },
         "ai_enabled": st.cfg.ai_enabled(),
+        "map_tiles": st.cfg.map_tiles,
+        "map_tiles_attribution": st.cfg.map_tiles_attribution,
+        "map_carto_key": st.cfg.map_carto_key,
     }))
 }
 

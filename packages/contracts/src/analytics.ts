@@ -317,7 +317,11 @@ export interface AreaPiece {
   readonly label?: string
 }
 
-/** How a series of a line, bar or combo chart is drawn. */
+/**
+ * How a series of a line, bar or combo chart is drawn (`display`, on a combo chart only), and the
+ * vertical axis it is read on — unsaid, a combo's line far smaller or larger than its bars gets
+ * the right one.
+ */
 export interface SeriesSettings {
   readonly display?: 'bar' | 'line' | 'area'
   readonly axis?: 'left' | 'right'
@@ -327,6 +331,30 @@ export interface SeriesSettings {
 
 export const MAP_REGIONS = ['fr-regions', 'fr-departements', 'world'] as const
 export type MapRegion = (typeof MAP_REGIONS)[number]
+export const MAP_MODES = ['areas', 'points'] as const
+export type MapMode = (typeof MAP_MODES)[number]
+export const BASEMAPS = ['plain', 'tinted', 'osm', 'soft', 'topo', 'none'] as const
+export type Basemap = (typeof BASEMAPS)[number]
+
+/** A zone of a space's map division: a regional bank, a sector, an agency. */
+export interface MapZone {
+  readonly id: string
+  readonly name: string
+  readonly code?: string
+  /** Other names the data may give it. */
+  readonly aliases?: readonly string[]
+  /** The départements it gathers (codes): data by département, commune or postcode rolls up. */
+  readonly departements?: readonly string[]
+}
+
+/** A space's own division of the map: départements gathered, or contours imported. */
+export interface MapLayer {
+  readonly id: string
+  readonly name: string
+  readonly source: 'departements' | 'geojson'
+  readonly zones: readonly MapZone[]
+  readonly updated_at: string
+}
 
 /**
  * The settings of a visualization. Columns are cited by the names of the result
@@ -425,8 +453,21 @@ export interface VisualizationSettings {
   readonly totals?: boolean
   /** A map: which regions, the column naming them, or the two holding coordinates. */
   readonly region?: MapRegion
+  /** …or the space's own division (`MapLayer`), by its id — over `region`. */
+  readonly map_layer?: string
   readonly latitude?: string
   readonly longitude?: string
+  /** …areas coloured by a measure, or points placed by their coordinates or their name. */
+  readonly map_mode?: MapMode
+  /** …the column naming the places: a country, a région, a département, a city, a postcode. */
+  readonly map_place?: string
+  /**
+   * …what lies beneath: plain (light or dark with the page), tinted with the theme's accent,
+   * OpenStreetMap in colour or softened, a relief map, or nothing. None: the theme's, else plain.
+   */
+  readonly basemap?: Basemap
+  /** …the names of the places over a plain one, with CARTO's tiles (yes by default). */
+  readonly basemap_labels?: boolean
   /** A table: the columns shown, in their order. */
   readonly columns?: readonly string[]
 
@@ -457,6 +498,9 @@ export interface VisualizationSettings {
   readonly grid_lines?: boolean
   readonly y_min?: number | null
   readonly y_max?: number | null
+  /** The bounds of the right axis, which the series set on it (`series[…].axis`) are read on. */
+  readonly y2_min?: number | null
+  readonly y2_max?: number | null
   readonly y_scale?: 'linear' | 'log'
   /** Degrees the labels of the horizontal axis turn by. */
   readonly x_rotate?: number

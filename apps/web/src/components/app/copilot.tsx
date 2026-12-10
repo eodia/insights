@@ -1,7 +1,13 @@
 'use client'
 
-import type { Dashboard, DashboardCard, TableMeta } from '@eodia/contracts'
-import { cardSize, DASHBOARD_COLUMNS, placedAfter, SEMANTIC_LABELS } from '@eodia/contracts'
+import type { BuilderQuery, ColumnRef, Dashboard, DashboardCard, TableMeta } from '@eodia/contracts'
+import {
+  cardSize,
+  columnName,
+  DASHBOARD_COLUMNS,
+  placedAfter,
+  SEMANTIC_LABELS,
+} from '@eodia/contracts'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowRight,
@@ -10,10 +16,13 @@ import {
   Check,
   Code2,
   Database,
+  Eye,
+  GraduationCap,
   History,
   LayoutDashboard,
   ListFilter,
   Loader2,
+  MousePointerClick,
   Play,
   Plus,
   Search,
@@ -37,6 +46,7 @@ import {
 } from '@/components/app/assistant/attachments'
 import { Morph } from '@/components/app/assistant/orb'
 import { type Chart, ChartPart, CodeBlock } from '@/components/app/assistant/parts'
+import { type Feedback, FeedbackButtons, questionRanks } from '@/components/app/feedback'
 import { type RateLimit, RateLimited, rateLimitOf } from '@/components/app/rate-limited'
 import { SqlCode } from '@/components/app/sql-code'
 import { VoiceButton } from '@/components/app/voice-button'
@@ -44,11 +54,13 @@ import { Button } from '@/components/ui/button'
 import { Pane } from '@/components/ui/pane'
 import { Hint } from '@/components/ui/tooltip'
 import { api, postStream } from '@/lib/api'
+import { AGG_FNS, UNIT_LABELS } from '@/lib/builder'
 import { formatAgo } from '@/lib/format'
-import { $t, $tp, msg } from '@/lib/i18n'
+import { $t, $tp, intlLocale, msg } from '@/lib/i18n'
 import { tidyFences } from '@/lib/markdown'
-import { keys, useMe } from '@/lib/queries'
+import { keys, useMe, useTable } from '@/lib/queries'
 import { useRouter } from '@/lib/router'
+import { captureScreen } from '@/lib/screen-capture'
 import { useUi } from '@/lib/store'
 import { cn } from '@/lib/utils'
 import { VIZ_LABELS } from '@/lib/viz'
@@ -86,8 +98,11 @@ type Entry =
       tools: { name: string; ok?: boolean; summary?: string }[]
       proposals: Proposal[]
       charts?: Chart[]
+      /** What the copilot looked at on the screen. */
+      shots?: string[]
       error?: string
       wait?: RateLimit
+      feedback?: Feedback
       done: boolean
     }
 
@@ -101,11 +116,60 @@ const TOOL_LABELS: Record<string, [string, typeof Search]> = {
   propose_metadata: [msg('Proposition de description'), Table2],
   find_filter_values: [msg('Recherche des valeurs du filtre'), Search],
   set_filters: [msg('Filtres posés sur le tableau de bord'), ListFilter],
+  look_at_screen: [msg('Regard sur l’écran'), Eye],
+  use_skill: [msg('Compétence de l’équipe'), GraduationCap],
+  show_chart: [msg('Préparation du graphique'), BarChart3],
 }
+
+/** The readable name of a copilot or assistant tool. */
+export function toolLabel(name: string): string {
+  const label = TOOL_LABELS[name]
+  return label ? $t(label[0]) : name
+}
+
+/** The screens the copilot can look at, through the browser's own picture of them. */
+const SEEN = new Set(['dashboard', 'question', 'sql'])
 
 /** Hands a draft question to the question page, which opens it. */
 export function stashDraft(draft: unknown): void {
   sessionStorage.setItem('eodia-draft', JSON.stringify(draft))
+}
+
+/** A question of the visual editor, in words: its table, its measures, what it is grouped by. */
+function BuilderSummary({ query }: { query: BuilderQuery }) {
+  const { data: table } = useTable(query.source.kind === 'table' ? query.source.id : null)
+  const label = (c: ColumnRef) =>
+    (!c.join && table?.columns?.find((x) => x.name === c.field)?.label) || columnName(c)
+  const measures = (query.aggregations ?? []).map((a) => {
+    if (a.label) return a.label
+    const fn = AGG_FNS.find((f) => f.fn === a.fn)
+    const name = fn ? $t(fn.label) : a.fn
+    return a.column ? `${name} · ${label(a.column)}` : name
+  })
+  const by = (query.breakouts ?? []).map((b) =>
+    b.unit ? `${label(b)} (${$t(UNIT_LABELS[b.unit]).toLocaleLowerCase(intlLocale())})` : label(b),
+  )
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center gap-1.5 font-medium">
+        <MousePointerClick className="size-3.5 text-primary" />
+        {$t('Éditeur visuel · {table}', { table: table?.label ?? table?.name ?? '…' })}
+      </div>
+      {measures.length ? (
+        <div className="text-muted-foreground">
+          {$t('Mesures : {list}', { list: measures.join(', ') })}
+        </div>
+      ) : null}
+      {by.length ? (
+        <div className="text-muted-foreground">{$t('Par : {list}', { list: by.join(', ') })}</div>
+      ) : null}
+      {query.filters?.length ? (
+        <div className="text-muted-foreground">
+          {$tp(query.filters.length, '{count} filtre', '{count} filtres')}
+        </div>
+      ) : null}
+    </div>
+  )
 }
 
 export function ProposalCard({ p }: { p: Proposal }) {
@@ -209,7 +273,11 @@ export function ProposalCard({ p }: { p: Proposal }) {
       </div>
       <div className="max-h-56 space-y-1 overflow-y-auto px-3 py-2 text-xs">
         {p.kind === 'question' ? (
-          <SqlCode sql={(p.query as { sql?: string }).sql ?? ''} className="text-[11.5px]" />
+          (p.query as { kind?: string }).kind === 'builder' ? (
+            <BuilderSummary query={p.query as BuilderQuery} />
+          ) : (
+            <SqlCode sql={(p.query as { sql?: string }).sql ?? ''} className="text-[11.5px]" />
+          )
         ) : p.kind === 'dashboard' ? (
           p.cards.map((c) => (
             <div key={c.title} className="flex items-center gap-2">
@@ -271,7 +339,7 @@ interface ConversationSummary {
 
 type ShownPart =
   | { type: 'text'; text: string }
-  | { type: 'tool'; name: string; ok: boolean; summary?: string }
+  | { type: 'tool'; name: string; ok: boolean; summary?: string; skill?: string }
   | { type: 'proposal'; proposal: Proposal }
   | { type: 'chart'; chart: Chart }
 
@@ -279,7 +347,7 @@ type ShownPart =
 const entriesOf = (
   turns: readonly (
     | { role: 'user'; text: string; attachments?: AttachmentShown[] }
-    | { role: 'assistant'; parts: ShownPart[] }
+    | { role: 'assistant'; parts: ShownPart[]; feedback?: Feedback }
   )[],
 ): Entry[] =>
   turns.map((t) =>
@@ -293,13 +361,17 @@ const entriesOf = (
             .join('\n\n'),
           tools: t.parts
             .filter((x): x is Extract<ShownPart, { type: 'tool' }> => x.type === 'tool')
-            .map((x) => ({ name: x.name, ok: x.ok, ...(x.summary ? { summary: x.summary } : {}) })),
+            .map((x) => {
+              const summary = x.summary || x.skill
+              return { name: x.name, ok: x.ok, ...(summary ? { summary } : {}) }
+            }),
           proposals: t.parts
             .filter((x): x is Extract<ShownPart, { type: 'proposal' }> => x.type === 'proposal')
             .map((x) => x.proposal),
           charts: t.parts
             .filter((x): x is Extract<ShownPart, { type: 'chart' }> => x.type === 'chart')
             .map((x) => x.chart),
+          ...(t.feedback ? { feedback: t.feedback } : {}),
           done: true,
         },
   )
@@ -319,6 +391,7 @@ export function CopilotPanel() {
   const prompt = useUi((s) => s.copilotPrompt)
   const qc = useQueryClient()
   const [entries, setEntries] = useState<Entry[]>(() => kept.entries)
+  const ranks = questionRanks(entries)
   const [conversation, setConversation] = useState<string | null>(() => kept.conversation)
   const [showHistory, setShowHistory] = useState(false)
   // After a reload: the conversation one had, by the id kept in the browser.
@@ -433,6 +506,8 @@ export function CopilotPanel() {
         // Filters for the dashboard on screen: set at once, Back undoes them.
         else if (event === 'filters')
           useUi.getState().dashboardFilters?.apply(d.values as Record<string, unknown>)
+        // The copilot looks at the screen: the browser takes the picture and hands it over.
+        else if (event === 'capture') void look(String(d.id), String(d.card ?? ''))
         else if (event === 'error') {
           const wait = rateLimitOf(d, attempts.current + 1)
           if (wait) attempts.current = wait.attempt
@@ -448,6 +523,19 @@ export function CopilotPanel() {
       if (!controller.signal.aborted) speakReply(said)
     }
   }
+
+  const look = async (id: string, card: string) => {
+    try {
+      const image = await captureScreen(card)
+      update((a) => ({ ...a, shots: [...(a.shots ?? []), image] }))
+      await api.post(`/v1/copilot/captures/${id}`, { image })
+    } catch (err) {
+      const error = err instanceof Error ? err.message : String(err)
+      await api.post(`/v1/copilot/captures/${id}`, { error }).catch(() => {})
+    }
+  }
+  // What is sent of the screen, and whether the copilot may look at it.
+  const seen = SEEN.has(context.kind) ? { ...context, capture: true } : context
 
   const send = async (message: string) => {
     if ((!message.trim() && attachments.files.length === 0) || busy) return
@@ -470,7 +558,7 @@ export function CopilotPanel() {
       ...(conversation ? { conversation } : {}),
       message,
       allow_run: allowRun,
-      context,
+      context: seen,
       ...(files.length ? { attachments: files } : {}),
     })
   }
@@ -479,7 +567,7 @@ export function CopilotPanel() {
   const resume = () => {
     if (busy || !conversation) return
     update((a) => ({ ...a, wait: undefined, error: undefined, done: false }))
-    void run({ conversation, resume: true, allow_run: allowRun, context })
+    void run({ conversation, resume: true, allow_run: allowRun, context: seen })
   }
 
   // A prompt handed by a screen (« Décrire avec le copilote ») is sent as soon as it arrives.
@@ -686,6 +774,21 @@ export function CopilotPanel() {
                   ) : !e.done && e.tools.length === 0 ? (
                     <span className="ai-shimmer text-[13px]">{$t('Réflexion…')}</span>
                   ) : null}
+                  {e.shots?.length ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {e.shots.map((src, j) => (
+                        <a key={j} href={src} target="_blank" rel="noreferrer">
+                          {/* biome-ignore lint/performance/noImgElement: a data: address the browser holds, nothing to optimize */}
+                          <img
+                            src={src}
+                            alt={$t('Ce que le copilot a regardé')}
+                            title={$t('Ce que le copilot a regardé')}
+                            className="h-16 max-w-40 rounded-md border object-cover object-top"
+                          />
+                        </a>
+                      ))}
+                    </div>
+                  ) : null}
                   {(e.charts ?? []).map((c) => (
                     <ChartPart key={c.id} chart={c} />
                   ))}
@@ -699,6 +802,13 @@ export function CopilotPanel() {
                     <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
                       {e.error}
                     </p>
+                  ) : null}
+                  {e.done && e.text && !e.error ? (
+                    <FeedbackButtons
+                      conversation={conversation}
+                      turn={ranks[i] ?? -1}
+                      value={e.feedback}
+                    />
                   ) : null}
                 </div>
               </div>

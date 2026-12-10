@@ -14,6 +14,7 @@ pub mod grid;
 pub mod here;
 pub mod home;
 pub mod items;
+pub mod map_layers;
 pub mod notifications;
 mod routes;
 pub mod themes;

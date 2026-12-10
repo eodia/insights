@@ -56,6 +56,9 @@ interface UiState {
   copilotPrompt: string | null
   dashboardDraft: DashboardDraftSink | null
   dashboardFilters: DashboardFiltersSink | null
+  /** The « Quoi de neuf » of the release, shown on its own once, then from the profile menu. */
+  whatsNew: boolean
+  setWhatsNew(open: boolean): void
   toggleSidebar(): void
   setDrawer(open: boolean): void
   setCrumbs(crumbs: readonly Crumb[]): void
@@ -79,6 +82,8 @@ export const useUi = create<UiState>((set, get) => ({
   copilotPrompt: null,
   dashboardDraft: null,
   dashboardFilters: null,
+  whatsNew: false,
+  setWhatsNew: (whatsNew) => set({ whatsNew }),
   setDashboardDraft: (dashboardDraft) => set({ dashboardDraft }),
   setDashboardFilters: (dashboardFilters) => set({ dashboardFilters }),
   // A tablet held upright, a phone: the sidebar comes over the page, and goes.

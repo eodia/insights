@@ -248,6 +248,8 @@ pub struct ColumnFormat {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub date_pattern: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub period_style: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub time: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default_unit: Option<String>,

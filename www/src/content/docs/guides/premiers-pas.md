@@ -30,9 +30,9 @@ Les deux sources de la démo :
 1. Connectez-vous en administrateur et ouvrez le tableau de bord **Ventes de la boutique**,
    dans le dossier **Ventes**. Son onglet **Service client** montre une question
    **inter-bases** : des tickets MongoDB joints aux clients PostgreSQL.
-2. Ouvrez **Administration › Personnes** : l’analyste porte les attributs `region = Bretagne` et
+2. Ouvrez **Administration › Accès › Personnes** : l’analyste porte les attributs `region = Bretagne` et
    `canal = Web`, et fait partie du groupe **Équipe régionale**.
-3. Dans **Administration › Permissions**, ce groupe lit la source Boutique en accès
+3. Dans **Administration › Accès › Permissions**, ce groupe lit la source Boutique en accès
    **Restreint** : une règle de lignes sur `clients` (`region = {{user.region}}`), une autre sur
    `commandes` (`canal = {{user.canal}}`), et la colonne `email` masquée.
 4. Déconnectez-vous, puis connectez-vous en `analyste@eodia.local` : le même tableau de bord ne
@@ -57,7 +57,7 @@ En développement, Trino tourne dans Docker : un hôte `localhost` est traduit a
 :::
 
 Une nouvelle source est lisible par le groupe **Tous les utilisateurs**, qui peut aussi y écrire
-du SQL. Resserrez ces droits dans **Administration › Permissions** si besoin. Le détail est dans
+du SQL. Resserrez ces droits dans **Administration › Accès › Permissions** si besoin. Le détail est dans
 [Sources de données](/insights/fonctionnalites/sources/).
 
 ## Une première question

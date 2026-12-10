@@ -36,6 +36,36 @@ impl AiProvider {
     }
 }
 
+/// The API an OpenAI-like provider is spoken to through (`AI_OPENAI_RESPONSE_TYPE`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum OpenAiApi {
+    /// `/chat/completions`: every compatible server has it.
+    #[default]
+    Chat,
+    /// `/responses`: OpenAI's newer API.
+    Responses,
+}
+
+impl OpenAiApi {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Chat => "chat",
+            Self::Responses => "responses",
+        }
+    }
+}
+
+/// `AI_OPENAI_RESPONSE_TYPE`: unset, empty or `chat` (`chat_completions`), the chat completions;
+/// `responses`, the Responses API. Anything else stops the start.
+fn openai_api_of(raw: Option<&str>) -> OpenAiApi {
+    let Some(raw) = raw.map(str::trim).filter(|v| !v.is_empty()) else { return OpenAiApi::Chat };
+    match raw.to_lowercase().replace('-', "_").as_str() {
+        "chat" | "chat_completions" | "completions" => OpenAiApi::Chat,
+        "responses" | "response" => OpenAiApi::Responses,
+        _ => panic!("AI_OPENAI_RESPONSE_TYPE invalide (« {raw} ») : « chat » ou « responses »."),
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Oidc {
     pub issuer: String,
@@ -89,6 +119,10 @@ pub struct Ai {
     /// Messages per person and per hour; `None` (the default): no limit.
     pub hourly_quota: Option<u32>,
     pub ssl_verify: bool,
+    /// For OpenAI, Mistral and compatible servers: chat completions or Responses.
+    pub openai_api: OpenAiApi,
+    /// `AI_VISION`: the model reads images — the copilot may then look at the screen.
+    pub vision: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -141,6 +175,13 @@ pub struct Config {
     pub demo_public: bool,
     pub demo_sources: DemoSources,
     pub in_process_worker: bool,
+    /// `MAP_TILES_URL`: the maps' tiles (`https://…/{z}/{x}/{y}.png`), `off` for none; unset,
+    /// each map chooses its own.
+    pub map_tiles: Option<String>,
+    /// `MAP_TILES_ATTRIBUTION`: the credit those tiles require.
+    pub map_tiles_attribution: Option<String>,
+    /// `MAP_CARTO_KEY`: CARTO's basemaps key — the plain maps then wear CARTO's tiles.
+    pub map_carto_key: Option<String>,
 }
 
 impl Config {
@@ -353,6 +394,8 @@ pub fn load_from(get: impl Fn(&str) -> Option<String>, _root: Option<&Path>) -> 
             base_url: env("AI_BASE_URL"),
             hourly_quota: hourly_quota_of(env("AI_HOURLY_QUOTA").as_deref()),
             ssl_verify: !["false", "0", "no", "off"].contains(&or("AI_PROVIDER_SSL_VERIFY", "true").trim().to_lowercase().as_str()),
+            openai_api: openai_api_of(env("AI_OPENAI_RESPONSE_TYPE").as_deref()),
+            vision: !["false", "0", "no", "off"].contains(&or("AI_VISION", "true").trim().to_lowercase().as_str()),
         },
         demo: or("DEMO", if dev { "1" } else { "0" }) == "1",
         demo_public: or("DEMO_PUBLIC", "0") == "1",
@@ -362,6 +405,9 @@ pub fn load_from(get: impl Fn(&str) -> Option<String>, _root: Option<&Path>) -> 
             mongo_url: or("DEMO_MONGO_URL", "mongodb://localhost:57017/"),
         },
         in_process_worker: or("INPROCESS_WORKER", if dev { "1" } else { "0" }) == "1",
+        map_tiles: env("MAP_TILES_URL").map(|s| s.trim().to_string()).filter(|s| !s.is_empty()),
+        map_tiles_attribution: env("MAP_TILES_ATTRIBUTION").map(|s| s.trim().to_string()).filter(|s| !s.is_empty()),
+        map_carto_key: env("MAP_CARTO_KEY").map(|s| s.trim().to_string()).filter(|s| !s.is_empty()),
         public_url,
     }
 }
@@ -397,6 +443,16 @@ mod tests {
             let message = r.err().and_then(|e| e.downcast::<String>().ok()).unwrap_or_default();
             assert!(message.starts_with("AI_HOURLY_QUOTA invalide"), "{bad}: {message}");
         }
+    }
+
+    #[test]
+    fn openai_api_chat_by_default_or_responses() {
+        assert_eq!(with(&[]).ai.openai_api, OpenAiApi::Chat);
+        assert_eq!(with(&[("AI_OPENAI_RESPONSE_TYPE", " Responses ")]).ai.openai_api, OpenAiApi::Responses);
+        assert_eq!(with(&[("AI_OPENAI_RESPONSE_TYPE", "chat-completions")]).ai.openai_api, OpenAiApi::Chat);
+        let r = std::panic::catch_unwind(|| with(&[("AI_OPENAI_RESPONSE_TYPE", "assistants")]));
+        let message = r.err().and_then(|e| e.downcast::<String>().ok()).unwrap_or_default();
+        assert!(message.starts_with("AI_OPENAI_RESPONSE_TYPE invalide"), "{message}");
     }
 
     #[test]

@@ -87,7 +87,7 @@ fn text_of(v: Option<&Value>) -> Option<&str> {
 }
 
 /// `.toLowerCase().normalize('NFD')`, accents dropped.
-fn fold(s: &str) -> String {
+pub(crate) fn fold(s: &str) -> String {
     s.to_lowercase().nfd().filter(|c| !('\u{300}'..='\u{36f}').contains(c)).collect()
 }
 
@@ -141,7 +141,8 @@ static INPUTS: LazyLock<HashMap<&'static str, Schema>> = LazyLock::new(|| {
         object(vec![
             ("name", string()),
             ("description", string().optional()),
-            ("sql", string()),
+            ("query", unknown().optional()),
+            ("sql", string().optional()),
             ("visualization", enumeration(VISUALIZATIONS)),
         ]),
     );
@@ -150,7 +151,8 @@ static INPUTS: LazyLock<HashMap<&'static str, Schema>> = LazyLock::new(|| {
         object(vec![
             ("title", string()),
             ("description", string().optional()),
-            ("sql", string().min(1)),
+            ("query", unknown().optional()),
+            ("sql", string().optional()),
             ("visualization", enumeration(VISUALIZATIONS)),
         ]),
     );
@@ -162,7 +164,8 @@ static INPUTS: LazyLock<HashMap<&'static str, Schema>> = LazyLock::new(|| {
                 "cards",
                 array(object(vec![
                     ("title", string()),
-                    ("sql", string()),
+                    ("query", unknown().optional()),
+                    ("sql", string().optional()),
                     ("visualization", enumeration(VISUALIZATIONS)),
                     ("width", number().int().min(2).max(24).optional()),
                 ]))
@@ -173,6 +176,8 @@ static INPUTS: LazyLock<HashMap<&'static str, Schema>> = LazyLock::new(|| {
     );
     m.insert("find_filter_values", object(vec![("filter", string()), ("search", string().optional())]));
     m.insert("set_filters", object(vec![("values", record(string(), unknown())), ("summary", string().max(200))]));
+    m.insert("look_at_screen", object(vec![("card", string().optional())]));
+    m.insert("use_skill", object(vec![("name", string())]));
     m.insert(
         "propose_metadata",
         object(vec![
@@ -198,10 +203,62 @@ pub struct ToolOut {
     pub ok: bool,
     pub text: String,
     pub summary: String,
+    /// A picture for the model to look at (an `image` block), with the text.
+    pub image: Option<Value>,
 }
 
 fn out(ok: bool, text: impl Into<String>, summary: impl Into<String>) -> ToolOut {
-    ToolOut { ok, text: text.into(), summary: summary.into() }
+    ToolOut { ok, text: text.into(), summary: summary.into(), image: None }
+}
+
+// ── Looking at the screen ───────────────────────────────────────────────────
+
+/// A picture of the screen, as the browser sends it: its type and its base64 data — or why not.
+pub type Capture = Result<(String, String), String>;
+
+/// Captures asked of a person's browser, by id: whose they are, and where their picture goes.
+type Awaited = (String, tokio::sync::oneshot::Sender<Capture>);
+static CAPTURES: LazyLock<std::sync::Mutex<HashMap<String, Awaited>>> = LazyLock::new(Default::default);
+
+/// How long the copilot waits for the browser's picture.
+const CAPTURE_WAIT: std::time::Duration = std::time::Duration::from_secs(60);
+pub const MAX_CAPTURE_BYTES: usize = 5 * 1024 * 1024;
+
+/// Hands the browser's picture to the turn waiting for it; `false` when none waits, or not for this person.
+pub fn deliver_capture(user_id: &str, id: &str, capture: Capture) -> bool {
+    let mut pending = CAPTURES.lock().unwrap_or_else(|e| e.into_inner());
+    if pending.get(id).is_none_or(|(owner, _)| owner != user_id) {
+        return false;
+    }
+    let (_, tx) = pending.remove(id).expect("capture en attente");
+    tx.send(capture).is_ok()
+}
+
+/// Asks the browser for a picture of the screen (or of one card), and waits for it.
+async fn look_at_screen(env: &ToolEnv<'_>, card: &str) -> ToolOut {
+    if !env.st.cfg.ai.vision || !truthy(env.context.get("capture")) {
+        return out(false, "La capture d'écran n'est pas disponible ici.", "indisponible");
+    }
+    let id = eodia_base::crypto::random_token(16);
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    CAPTURES.lock().unwrap_or_else(|e| e.into_inner()).insert(id.clone(), (env.actor.user_id.clone(), tx));
+    (env.emit)(ev("capture", json!({ "id": id, "card": card })));
+    let got = tokio::select! {
+        r = tokio::time::timeout(CAPTURE_WAIT, rx) => r.ok().and_then(Result::ok),
+        _ = env.cancel.cancelled() => None,
+    };
+    CAPTURES.lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
+    let what = if card.is_empty() { "l'écran".to_string() } else { format!("la carte « {card} »") };
+    match got {
+        Some(Ok((media, data))) => ToolOut {
+            ok: true,
+            text: format!("Capture de {what}, telle que la personne la voit :"),
+            summary: if card.is_empty() { "écran".into() } else { card.into() },
+            image: Some(json!({ "type": "image", "source": { "type": "base64", "media_type": media, "data": data } })),
+        },
+        Some(Err(e)) => out(false, format!("Capture impossible : {e}"), "capture impossible"),
+        None => out(false, "La capture n'est pas arrivée : décris ce que tu peux sans elle.", "sans capture"),
+    }
 }
 
 struct ToolEnv<'a> {
@@ -211,6 +268,7 @@ struct ToolEnv<'a> {
     context: &'a Value,
     emit: Emit<'a>,
     call_id: Option<String>,
+    cancel: &'a CancellationToken,
 }
 
 impl ToolEnv<'_> {
@@ -444,7 +502,11 @@ async fn run_tool(env: &ToolEnv<'_>, name: &str, raw: &Value) -> Result<ToolOut,
                 Some(d) => js_str(Some(d)),
                 None => String::new(),
             };
-            let mut lines = vec![format!("Table {} « {} »", js_str(t.get("qualified")), js_str(t.get("label"))), desc, "Colonnes :".to_string()];
+            let mut lines = vec![
+                format!("Table {} « {} » (id {})", js_str(t.get("qualified")), js_str(t.get("label")), js_str(t.get("id"))),
+                desc,
+                "Colonnes :".to_string(),
+            ];
             for col in &columns {
                 let rel = col.get("fk").filter(|f| truthy(Some(f))).and_then(|f| tables.get(&js_str(f.get("table"))));
                 let v = by_col.get(&js_str(col.get("id"))).filter(|v| truthy(Some(v)));
@@ -459,7 +521,7 @@ async fn run_tool(env: &ToolEnv<'_>, name: &str, raw: &Value) -> Result<ToolOut,
                     line.push_str(" [clé primaire]");
                 }
                 if let Some(rel) = rel {
-                    line.push_str(&format!(" → {}.\"{}\"", js_str(rel.get("qualified")), js_str(col.pointer("/fk/name"))));
+                    line.push_str(&format!(" → {}.\"{}\" (table id {})", js_str(rel.get("qualified")), js_str(col.pointer("/fk/name")), js_str(rel.get("id"))));
                 }
                 if truthy(col.get("description")) {
                     line.push_str(&format!(" — {}", js_str(col.get("description"))));
@@ -504,7 +566,7 @@ async fn run_tool(env: &ToolEnv<'_>, name: &str, raw: &Value) -> Result<ToolOut,
                     }
                     None => String::new(),
                 };
-                lines.push(format!("- {}{desc}{how}", js_str(m.get("name"))));
+                lines.push(format!("- {} (id {}){desc}{how}", js_str(m.get("name")), js_str(m.get("id"))));
             }
             let text = if lines.is_empty() { "Aucune métrique définie.".to_string() } else { lines.join("\n") };
             Ok(out(true, text, format!("{} métrique(s)", metrics.len())))
@@ -523,10 +585,14 @@ async fn run_tool(env: &ToolEnv<'_>, name: &str, raw: &Value) -> Result<ToolOut,
             }
         }
         "propose_question" => {
-            if let Some(problem) = sql_problem(st, actor, &s("sql")).await {
+            let query = match tool_query(&data) {
+                Ok(q) => q,
+                Err(m) => return Ok(out(false, format!("{m}\nRien n'a été présenté : corrige puis rappelle propose_question."), "requête à corriger")),
+            };
+            if let Some(problem) = query_problem(st, actor, &query).await {
                 return Ok(out(
                     false,
-                    format!("Requête refusée par Trino, rien n'a été présenté : {problem}\nCorrige-la (describe_table donne les noms exacts des colonnes) puis rappelle propose_question."),
+                    format!("Requête refusée, rien n'a été présenté : {problem}\nCorrige-la (describe_table donne les noms exacts des colonnes) puis rappelle propose_question."),
                     "requête à corriger",
                 ));
             }
@@ -537,13 +603,16 @@ async fn run_tool(env: &ToolEnv<'_>, name: &str, raw: &Value) -> Result<ToolOut,
             if !s("description").is_empty() {
                 p.insert("description".into(), json!(s("description")));
             }
-            p.insert("query".into(), parse_query(&s("sql"))?);
+            p.insert("query".into(), query);
             p.insert("visualization".into(), json!({ "type": s("visualization") }));
             (env.emit)(ev("proposal", json!({ "proposal": p })));
             Ok(out(true, format!("Proposition « {} » présentée à la personne.", s("name")), s("name")))
         }
         "show_chart" => {
-            let query = parse_query(&s("sql"))?;
+            let query = match tool_query(&data) {
+                Ok(q) => q,
+                Err(m) => return Ok(out(false, format!("{m}\nCorrige puis rappelle show_chart."), "erreur")),
+            };
             let r = match run_sql(env, &query).await {
                 Ok(r) => r,
                 Err(m) => return Ok(out(false, format!("Erreur : {m}. Corrige la requête puis rappelle show_chart."), "erreur")),
@@ -587,15 +656,19 @@ async fn run_tool(env: &ToolEnv<'_>, name: &str, raw: &Value) -> Result<ToolOut,
         "propose_dashboard" => {
             let cards = data.get("cards").and_then(Value::as_array).cloned().unwrap_or_default();
             let checks = futures_util::future::join_all(cards.iter().map(|c| async move {
-                (js_str(c.get("title")), sql_problem(st, actor, text_of(c.get("sql")).unwrap_or("")).await)
+                let title = js_str(c.get("title"));
+                match tool_query(c) {
+                    Ok(q) => (title, query_problem(st, actor, &q).await.map_or(Ok(q), Err)),
+                    Err(m) => (title, Err(m)),
+                }
             }))
             .await;
-            let problems: Vec<(String, String)> = checks.into_iter().filter_map(|(t, p)| p.map(|p| (t, p))).collect();
+            let problems: Vec<(&String, &String)> = checks.iter().filter_map(|(t, r)| r.as_ref().err().map(|p| (t, p))).collect();
             if !problems.is_empty() {
                 let list = problems.iter().map(|(t, p)| format!("- « {t} » : {p}")).collect::<Vec<_>>().join("\n");
                 return Ok(out(
                     false,
-                    format!("Requêtes refusées par Trino, rien n'a été présenté :\n{list}\nCorrige-les (describe_table donne les noms exacts des colonnes) puis rappelle propose_dashboard avec toutes les cartes."),
+                    format!("Requêtes refusées, rien n'a été présenté :\n{list}\nCorrige-les (describe_table donne les noms exacts des colonnes) puis rappelle propose_dashboard avec toutes les cartes."),
                     format!("{} carte(s) à corriger", problems.len()),
                 ));
             }
@@ -610,12 +683,13 @@ async fn run_tool(env: &ToolEnv<'_>, name: &str, raw: &Value) -> Result<ToolOut,
             p.insert("name".into(), json!(s("name")));
             let shown: Vec<Value> = cards
                 .iter()
-                .map(|c| {
+                .zip(checks)
+                .map(|(c, (_, q))| {
                     let viz = text_of(c.get("visualization")).unwrap_or("");
                     let w = c.get("width").cloned().unwrap_or_else(|| json!(if viz == "scalar" || viz == "trend" { 6 } else { 12 }));
                     json!({
                         "title": c.get("title"),
-                        "query": { "kind": "sql", "sql": trim_semicolons(text_of(c.get("sql")).unwrap_or("")) },
+                        "query": q.unwrap_or(Value::Null),
                         "visualization": { "type": viz },
                         "w": w,
                     })
@@ -648,15 +722,61 @@ async fn run_tool(env: &ToolEnv<'_>, name: &str, raw: &Value) -> Result<ToolOut,
             Ok(out(true, format!("Description de {n} colonne(s) présentée à la personne."), format!("{n} colonne(s)")))
         }
         "find_filter_values" | "set_filters" => filter_tool(env, name, &data).await,
+        "look_at_screen" => Ok(look_at_screen(env, crate::attachments::js_trim(&s("card"))).await),
+        "use_skill" => Ok(match crate::knowledge::skill_instructions(st, actor, &s("name")).await? {
+            Some((name, instructions)) => out(true, format!("Consignes de la compétence « {name} » :\n{instructions}"), name),
+            None => out(false, format!("Aucune compétence « {} » : reprends un nom de la liste du contexte.", s("name")), "compétence inconnue"),
+        }),
         _ => Ok(out(false, "Outil non géré.", "")),
     }
 }
 
-/// `QuestionQuerySchema.parse({ kind: 'sql', sql })`, the query cleaned of its final `;`.
-fn parse_query(sql: &str) -> Result<Value, AppError> {
-    QUESTION_QUERY
-        .parse(&json!({ "kind": "sql", "sql": trim_semicolons(sql) }))
-        .map_err(|issues| AppError::new("INTERNAL", serde_json::to_string_pretty(&Value::Array(issues)).unwrap_or_default()))
+/// The query a tool was given, as `QuestionQuerySchema` reads it: the visual editor's
+/// (`query`) when there is one, its SQL (cleaned of its final `;`) otherwise — or what to
+/// tell the model.
+pub(crate) fn tool_query(input: &Value) -> Result<Value, String> {
+    let read = |q: Value| QUESTION_QUERY.parse(&q).map_err(|issues| stringify(&Value::Array(issues)));
+    match input.get("query").filter(|q| truthy(Some(q))) {
+        Some(Value::Object(q)) => {
+            let mut q = q.clone();
+            q.entry("kind").or_insert(json!("builder"));
+            if q.get("kind") != Some(&json!("builder")) {
+                return Err("« query » est une question de l'éditeur visuel (kind « builder ») ; écris le SQL dans « sql ».".into());
+            }
+            let parsed = read(Value::Object(q)).map_err(|m| format!("Question de l'éditeur visuel invalide : {m}"))?;
+            serde_json::from_value::<QuestionQuery>(parsed.clone()).map_err(|e| format!("Question de l'éditeur visuel invalide : {e}"))?;
+            Ok(parsed)
+        }
+        // Some models write the object as a JSON string.
+        Some(Value::String(text)) => match serde_json::from_str::<Value>(text) {
+            Ok(q @ Value::Object(_)) => tool_query(&json!({ "query": q })),
+            _ => Err("« query » doit être un objet JSON (la question de l'éditeur visuel).".into()),
+        },
+        Some(_) => Err("« query » doit être un objet JSON (la question de l'éditeur visuel).".into()),
+        None => {
+            let sql = trim_semicolons(text_of(input.get("sql")).unwrap_or(""));
+            if sql.is_empty() {
+                return Err("Donne la question de l'éditeur visuel (« query ») ou, si elle n'y suffit pas, une requête SQL (« sql »).".into());
+            }
+            read(json!({ "kind": "sql", "sql": sql }))
+        }
+    }
+}
+
+/// Why a proposed query would fail, checked under the person's identity: the SQL — written,
+/// or compiled from the visual editor's question — validated by Trino.
+async fn query_problem(st: &Shared, actor: &Actor, query: &Value) -> Option<String> {
+    if query.get("kind").and_then(Value::as_str) == Some("sql") {
+        return sql_problem(st, actor, text_of(query.get("sql")).unwrap_or("")).await;
+    }
+    let q: QuestionQuery = match serde_json::from_value(query.clone()) {
+        Ok(q) => q,
+        Err(e) => return Some(e.to_string()),
+    };
+    match engine::statement_of(st, actor, &q).await {
+        Ok(sql) => sql_problem(st, actor, &sql).await,
+        Err(Failure::App(e)) => Some(e.message),
+    }
 }
 
 /// The filter `fold`: lower case, accents dropped, trimmed.
@@ -836,6 +956,9 @@ async fn context_text(st: &Shared, actor: &Actor, context: &Value) -> Result<Str
                 "La personne regarde le tableau de bord {}. Pour un graphique demandé, utilise show_chart (elle l'ajoute au tableau de bord d'un clic) ; propose_dashboard seulement quand elle demande d'ajouter plusieurs cartes ou de compléter le tableau de bord.",
                 js_str(context.get("id"))
             ));
+            if let Some(cards) = cards_text(st, actor, &js_str(context.get("id"))).await {
+                parts.push(cards);
+            }
             let filters = context.get("filters").and_then(Value::as_array).cloned().unwrap_or_default();
             if !filters.is_empty() {
                 parts.push("Quand elle demande de changer ce qu'affiche le tableau de bord — n'en voir qu'une partie (« seulement la Bretagne le trimestre dernier »), une autre période, retirer un filtre —, pose ses filtres avec set_filters (après find_filter_values pour une valeur de liste) : ils s'appliquent aussitôt ; réponds alors en une phrase. Pour une simple question sur les données (« quel canal vend le plus ? »), réponds sans toucher aux filtres. Pour « toutes les valeurs », retire le filtre (null) plutôt que de les choisir une à une.".into());
@@ -878,7 +1001,41 @@ async fn context_text(st: &Shared, actor: &Actor, context: &Value) -> Result<Str
         }
         _ => {}
     }
+    if st.cfg.ai.vision && truthy(context.get("capture")) {
+        parts.push("Tu peux voir son écran avec look_at_screen (une carte par son titre, ou tout l'écran) : fais-le dès qu'on te parle d'un affichage, avant de supposer.".into());
+    }
     Ok(parts.join("\n"))
+}
+
+/// The cards of the dashboard on screen: their titles, kinds of chart, and queries.
+async fn cards_text(st: &Shared, actor: &Actor, id: &str) -> Option<String> {
+    const PER_CARD: usize = 1500;
+    const ALL: usize = 16_000;
+    if !is_uuid(id) {
+        return None;
+    }
+    let dashboard = eodia_content::items::get_dashboard(st, actor, id).await.ok()?;
+    let cards = dashboard.get("cards").and_then(Value::as_array).cloned().unwrap_or_default();
+    let shown = futures_util::future::join_all(cards.iter().filter(|c| truthy(c.get("query")) || truthy(c.get("question"))).map(|c| async move {
+        let saved = match text_of(c.get("question")).filter(|q| is_uuid(q)) {
+            Some(q) => eodia_content::items::get_question(st, actor, q).await.ok(),
+            None => None,
+        };
+        let pick = |k: &str| c.get(k).filter(|v| truthy(Some(v))).or_else(|| saved.as_ref().and_then(|s| s.get(k)).filter(|v| truthy(Some(v))));
+        let title = pick("title").or_else(|| saved.as_ref().and_then(|s| s.get("name"))).map(|t| js_str(Some(t))).unwrap_or_default();
+        let viz = pick("visualization").and_then(|v| v.get("type")).map(|t| js_str(Some(t))).unwrap_or_else(|| "table".into());
+        let query = match pick("query") {
+            Some(q) if q.get("kind").and_then(Value::as_str) == Some("sql") => format!("\n```sql\n{}\n```", utf16_prefix(&js_str(q.get("sql")), PER_CARD)),
+            Some(q) => format!(" — {}", utf16_prefix(&stringify(q), PER_CARD)),
+            None => " — requête illisible pour toi".into(),
+        };
+        format!("- carte {} « {title} » ({viz}){query}", js_str(c.get("id")))
+    }))
+    .await;
+    if shown.is_empty() {
+        return None;
+    }
+    Some(utf16_prefix(&format!("Ses cartes :\n{}", shown.join("\n")), ALL))
 }
 
 /// `checkQuota`: nothing to check without `AI_HOURLY_QUOTA`.
@@ -960,12 +1117,18 @@ pub async fn copilot_turn(st: &Shared, actor: &Actor, input: TurnInput, emit: Em
     drop(c);
     emit(ev("conversation", json!({ "id": conversation_id })));
 
+    let knowledge = crate::knowledge::knowledge_for(st, actor, &input.message).await?;
     if input.resume {
         if messages.last().and_then(|m| m.get("role")).and_then(Value::as_str) != Some("user") {
             return Err(invalid("Rien à reprendre dans cette conversation.", None));
         }
     } else {
-        let mut first = vec![json!({ "type": "text", "text": format!("{}\n\n{}", context_text(st, actor, ctx).await?, input.message) })];
+        let mut context = context_text(st, actor, ctx).await?;
+        if !knowledge.text.is_empty() {
+            context.push('\n');
+            context.push_str(&knowledge.text);
+        }
+        let mut first = vec![json!({ "type": "text", "text": format!("{context}\n\n{}", input.message) })];
         first.extend(attached);
         messages.push(json!({ "role": "user", "content": first }));
     }
@@ -973,15 +1136,19 @@ pub async fn copilot_turn(st: &Shared, actor: &Actor, input: TurnInput, emit: Em
     let kind = text_of(ctx.get("kind")).unwrap_or("");
     let allow_run = input.allow_run || kind == "assistant";
     let with_filters = kind == "dashboard" && ctx.get("filters").and_then(Value::as_array).is_some_and(|f| !f.is_empty());
+    let with_eyes = st.cfg.ai.vision && truthy(ctx.get("capture"));
     let tools: Vec<Value> = ALL_TOOLS
         .iter()
         .filter(|t| {
             let name = t["name"].as_str().unwrap_or("");
-            (allow_run || name != "run_query") && (with_filters || !FILTER_TOOL_NAMES.contains(&name))
+            (allow_run || name != "run_query")
+                && (with_filters || !FILTER_TOOL_NAMES.contains(&name))
+                && (with_eyes || name != "look_at_screen")
+                && (knowledge.skills || name != "use_skill")
         })
         .cloned()
         .collect();
-    let mut env = ToolEnv { st, actor, allow_run, context: ctx, emit, call_id: None };
+    let mut env = ToolEnv { st, actor, allow_run, context: ctx, emit, call_id: None, cancel };
     let mut used: Vec<String> = vec![];
     let started = Instant::now();
     let (mut usage_in, mut usage_out) = (0i64, 0i64);
@@ -1014,7 +1181,11 @@ pub async fn copilot_turn(st: &Shared, actor: &Actor, input: TurnInput, emit: Em
                     Err(e) => out(false, e.message, "erreur"),
                 };
                 emit(ev("tool_result", json!({ "name": name, "ok": done.ok, "summary": done.summary })));
-                let mut block = json!({ "type": "tool_result", "tool_use_id": call.get("id"), "content": done.text });
+                let content = match done.image {
+                    Some(image) => json!([{ "type": "text", "text": done.text }, image]),
+                    None => json!(done.text),
+                };
+                let mut block = json!({ "type": "tool_result", "tool_use_id": call.get("id"), "content": content });
                 if !done.ok {
                     block["is_error"] = json!(true);
                 }
@@ -1072,6 +1243,25 @@ mod tests {
     use super::*;
 
     #[test]
+    fn reads_the_visual_editor_before_sql() {
+        let builder = json!({
+            "source": { "kind": "table", "id": "t1" },
+            "aggregations": [{ "fn": "sum", "column": { "field": "montant" } }],
+            "breakouts": [{ "field": "date_commande", "unit": "month" }],
+        });
+        let q = tool_query(&json!({ "query": builder })).unwrap();
+        assert_eq!(q["kind"], "builder");
+        assert_eq!(q["breakouts"][0]["unit"], "month");
+        // Written as a JSON string, as some models do.
+        let text = tool_query(&json!({ "query": builder.to_string() })).unwrap();
+        assert_eq!(text, q);
+        assert_eq!(tool_query(&json!({ "sql": "SELECT 1;" })).unwrap(), json!({ "kind": "sql", "sql": "SELECT 1" }));
+        assert!(tool_query(&json!({})).is_err());
+        assert!(tool_query(&json!({ "query": { "kind": "sql", "sql": "SELECT 1" } })).is_err());
+        assert!(tool_query(&json!({ "query": { "aggregations": [] } })).is_err());
+    }
+
+    #[test]
     fn folds_like_javascript() {
         assert_eq!(fold("Région Étoilée"), "region etoilee");
         assert_eq!(fold_trim("  Côte "), "cote");
@@ -1086,8 +1276,8 @@ mod tests {
     #[test]
     fn tools_as_node_describes_them() {
         let names: Vec<&str> = ALL_TOOLS.iter().map(|t| t["name"].as_str().unwrap()).collect();
-        assert_eq!(names.len(), 10);
-        assert_eq!(names[8..], FILTER_TOOL_NAMES[..]);
+        assert_eq!(names.len(), 12);
+        assert_eq!(names[8..10], FILTER_TOOL_NAMES[..]);
         assert!(SYSTEM.starts_with("Tu es le copilot d'eodia insights"));
     }
 

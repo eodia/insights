@@ -125,7 +125,8 @@ function withZoom(option: EChartsOption): EChartsOption {
   const one = (v: unknown) =>
     (Array.isArray(v) ? (v.length === 1 ? v[0] : undefined) : v) as { type?: string } | undefined
   const x = one(o.xAxis)
-  const y = one(o.yAxis)
+  // Two value axes, left and right: the zoom runs along the categories all the same.
+  const y = Array.isArray(o.yAxis) && o.yAxis.length === 2 ? one(o.yAxis[0]) : one(o.yAxis)
   if (o.baseOption !== undefined || x === undefined || y === undefined) return option
   const mouse = {
     type: 'inside',

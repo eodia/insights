@@ -18,6 +18,7 @@ import {
   Database,
   Ellipsis,
   ExternalLink,
+  GraduationCap,
   LayoutDashboard,
   Search,
   Table2,
@@ -68,6 +69,8 @@ export type Part =
       readonly name: string
       readonly ok?: boolean
       readonly summary?: string
+      /** The skill a `use_skill` step loaded, read back from the conversation. */
+      readonly skill?: string
     }
   | { readonly type: 'chart'; readonly chart: Chart }
   | { readonly type: 'proposal'; readonly proposal: Proposal }
@@ -81,6 +84,7 @@ const STEPS: Record<string, [string, typeof Search]> = {
   propose_question: [msg('Proposition de question'), BarChart3],
   propose_dashboard: [msg('Proposition de tableau de bord'), LayoutDashboard],
   propose_metadata: [msg('Proposition de description'), Table2],
+  use_skill: [msg('Compétence de l’équipe'), GraduationCap],
 }
 
 async function copy(text: string) {
@@ -118,7 +122,9 @@ export function Steps({ steps }: { steps: readonly Extract<Part, { type: 'tool' 
               <Icon className="size-3" />
             )}
             <span className={running ? 'ai-shimmer' : ''}>{$t(label)}</span>
-            {s.summary ? <span className="max-w-40 truncate opacity-70">· {s.summary}</span> : null}
+            {s.summary || s.skill ? (
+              <span className="max-w-40 truncate opacity-70">· {s.summary || s.skill}</span>
+            ) : null}
           </span>
         )
       })}
@@ -260,11 +266,13 @@ export function ChartPart({ chart }: { chart: Chart }) {
   const [type, setType] = useState<VisualizationType>(chart.visualization.type as VisualizationType)
   const [sql, setSql] = useState(false)
   const run = useQuery({
-    queryKey: ['assistant-chart', chart.id, chart.query.sql],
+    queryKey: ['assistant-chart', chart.id, JSON.stringify(chart.query)],
     queryFn: () => api.post<RunResult>('/v1/query', { query: chart.query }),
     staleTime: Number.POSITIVE_INFINITY,
     retry: false,
   })
+  // A question of the visual editor: the SQL it was compiled to, as the run reports it.
+  const sqlText = chart.query.sql ?? run.data?.sql ?? ''
   const types = [
     ...new Set<VisualizationType>([chart.visualization.type as VisualizationType, ...QUICK]),
   ].filter((t) => !run.data || vizFits(t, run.data) || t === chart.visualization.type)
@@ -389,7 +397,7 @@ export function ChartPart({ chart }: { chart: Chart }) {
               <Code2 /> {sql ? $t('Masquer le SQL') : $t('Voir le SQL')}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => void copy(chart.query.sql ?? '')}>
+            <DropdownMenuItem onSelect={() => void copy(sqlText)}>
               <Copy /> {$t('Copier le SQL')}
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -398,7 +406,7 @@ export function ChartPart({ chart }: { chart: Chart }) {
       <div className={cn('px-2 pb-2', type === 'table' ? 'h-80' : 'h-72')}>{body}</div>
       {sql ? (
         <div className="max-h-52 overflow-auto border-t bg-muted/30 px-4 py-3">
-          <SqlCode sql={chart.query.sql ?? ''} className="text-xs" />
+          <SqlCode sql={sqlText} className="text-xs" />
         </div>
       ) : null}
       <div className="flex items-center gap-2 border-t bg-muted/30 px-4 py-2 text-[11px] text-muted-foreground">

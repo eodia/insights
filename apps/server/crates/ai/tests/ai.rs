@@ -80,6 +80,9 @@ async fn messages(State(seen): State<Seen>, headers: HeaderMap, Json(body): Json
     if said.contains("#emails") {
         return events(stream("Je regarde.", &[("run_query", json!({ "sql": EMAILS }))]));
     }
+    if said.contains("#competence") {
+        return events(stream("", &[("use_skill", json!({ "name": "« test rust compétence »" }))]));
+    }
     events(stream("Bonjour !", &[]))
 }
 
@@ -149,6 +152,68 @@ async fn cleanup(app: &TestApp, who: &[&Caller], conversations: &[String]) {
 
 fn text_of(events: &[Value]) -> String {
     events.iter().filter(|e| e["type"] == "text").filter_map(|e| e["delta"].as_str()).collect()
+}
+
+#[tokio::test]
+async fn skills_glossary_and_feedback() {
+    let Some((app, seen)) = app().await else { return };
+    let admin = app.login("admin@eodia.local", "").await;
+    let analyste = app.login("analyste@eodia.local", "").await;
+
+    let (status, _) = app.get("/api/v1/ai/skills", &analyste).await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "skills are the administrators'");
+    let c = app.st.db().await.unwrap();
+    db::exec(&c, "DELETE FROM ai_skill WHERE name = 'Test rust compétence'", &params![]).await.unwrap();
+    db::exec(&c, "DELETE FROM ai_glossary WHERE term = 'Sprocklet'", &params![]).await.unwrap();
+    db::exec(&c, "DELETE FROM ai_feedback WHERE question LIKE 'Combien de sprocklets%'", &params![]).await.unwrap();
+    drop(c);
+    let skill = json!({ "name": "Test rust compétence", "description": "Pour les tests", "instructions": "Toujours compter les sprocklets.", "enabled": true });
+    let (status, created) = app.post("/api/v1/ai/skills", &skill, &admin).await;
+    assert_eq!(status, StatusCode::OK, "{created}");
+    let skill_id = created["id"].as_str().unwrap().to_string();
+    let (status, _) = app.post("/api/v1/ai/skills", &json!({ "name": "TEST RUST COMPÉTENCE", "instructions": "x" }), &admin).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "a name once");
+    let term = json!({ "term": "Sprocklet", "synonyms": ["sprock", "Sprocklet", " "], "definition": "Unité  de\n\ntest.", "refs": [] });
+    let (status, saved) = app.post("/api/v1/ai/glossary", &term, &admin).await;
+    assert_eq!((status, saved["synonyms"].clone()), (StatusCode::OK, json!(["sprock"])), "{saved}");
+    let term_id = saved["id"].as_str().unwrap().to_string();
+
+    let (status, events) = turn(&app, &admin, json!({ "message": "Combien de sprocklets ? #competence" })).await;
+    assert_eq!(status, StatusCode::OK);
+    let created = conversations_of(&events);
+    let id = created[0].clone();
+    assert!(text_of(&events).contains("Toujours compter les sprocklets."), "{events:?}");
+    let first = seen.lock().unwrap().iter().rev().nth(1).cloned().unwrap()["body"].to_string();
+    assert!(first.contains("Sprocklet") && first.contains("Unité de test.") && first.contains("Test rust compétence"), "{first}");
+
+    let path = format!("/api/v1/copilot/conversations/{id}/feedback");
+    let (status, _) = app.post(&path, &json!({ "turn": 0, "rating": -1, "comment": "Mauvaise unité" }), &analyste).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "only on one's own conversation");
+    let (status, _) = app.post(&path, &json!({ "turn": 3, "rating": 1 }), &admin).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "no such answer");
+    let (status, body) = app.post(&path, &json!({ "turn": 0, "rating": -1, "comment": "Mauvaise unité" }), &admin).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let (_, read) = app.get(&format!("/api/v1/copilot/conversations/{id}"), &admin).await;
+    assert_eq!(read["turns"][1]["feedback"]["rating"], -1, "{read}");
+
+    let (status, list) = app.get("/api/v1/ai/feedback?rating=-1&skill=Test%20rust%20comp%C3%A9tence", &admin).await;
+    assert_eq!(status, StatusCode::OK, "{list}");
+    let item = list["items"].as_array().unwrap().iter().find(|i| i["comment"] == "Mauvaise unité").cloned().unwrap_or_else(|| panic!("the opinion: {list}"));
+    assert_eq!(item["question"], "Combien de sprocklets ? #competence");
+    assert_eq!(item["skills"], json!(["Test rust compétence"]));
+    let (status, _) = app.get("/api/v1/ai/feedback", &analyste).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    let (status, _) = app.call(Method::DELETE, &format!("/api/v1/ai/feedback/{}", item["id"].as_str().unwrap()), None, &admin).await;
+    assert_eq!(status, StatusCode::OK);
+
+    for path in [format!("/api/v1/ai/skills/{skill_id}"), format!("/api/v1/ai/glossary/{term_id}")] {
+        let (status, _) = app.call(Method::DELETE, &path, None, &admin).await;
+        assert_eq!(status, StatusCode::OK);
+    }
+    let c = app.st.db().await.unwrap();
+    db::exec(&c, "DELETE FROM audit_log WHERE (action LIKE 'ai\\_skill.%' OR action LIKE 'ai\\_glossary.%') AND target_id::text = ANY($1)", &params![vec![skill_id, term_id]]).await.unwrap();
+    drop(c);
+    cleanup(&app, &[&admin, &analyste], &created).await;
 }
 
 #[tokio::test]

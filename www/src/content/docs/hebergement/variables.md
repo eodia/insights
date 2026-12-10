@@ -117,8 +117,26 @@ avec un jeton qui ne lit qu’un tableau de bord, sous l’identité d’une per
 | `AI_BASE_URL` | l’adresse du fournisseur | obligatoire pour `openai-compatible` |
 | `AI_HOURLY_QUOTA` | — (illimité) | messages du copilot par personne et par heure ; sans cette variable, aucune limite. Un entier supérieur à 0, sinon le serveur refuse de démarrer |
 | `AI_PROVIDER_SSL_VERIFY` | `true` | `false` : le certificat du fournisseur n’est pas vérifié — ses appels seulement |
+| `AI_OPENAI_RESPONSE_TYPE` | `chat` | API des fournisseurs de type OpenAI : `chat` (`/chat/completions`) ou `responses` (`/responses`) |
+| `AI_VISION` | `true` | `false` : le copilot ne regarde pas l’écran (capture d’une carte ou d’un tableau de bord) |
 
 Voir [Copilot](/insights/fonctionnalites/copilot/).
+
+## Cartes
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `MAP_TILES_URL` | — (OpenStreetMap, sobre ou détaillé au choix de chaque carte) | le fond de toutes les cartes, en tuiles `https://…/{z}/{x}/{y}.png` (votre serveur de tuiles, un fournisseur sous contrat) ; `off` : aucun fond, les contours seuls |
+| `MAP_TILES_ATTRIBUTION` | `© OpenStreetMap` | le crédit affiché sous la carte avec `MAP_TILES_URL` (HTML permis) |
+| `MAP_CARTO_KEY` | — | une clé [CARTO](https://carto.com/basemaps) : le fond « Sobre » vient alors de CARTO, avec ou sans le nom des villes et des pays |
+
+Sans `MAP_TILES_URL`, le navigateur charge les tuiles sur `tile.openstreetmap.org` (les fonds
+« Sobre », « Teinté » et « Pastel » les restylent), sur `tile.opentopomap.org` pour le fond « Relief »,
+ou chez CARTO avec `MAP_CARTO_KEY`. Les tuiles d’OpenStreetMap sont
+réservées à un usage modéré ([politique d’usage](https://operations.osmfoundation.org/policies/tiles/)),
+celles de CARTO gratuites jusqu’à un plafond mensuel (plus bas pour un usage commercial) :
+en production, préférez votre propre serveur de tuiles ou un fournisseur sous contrat. Les contours (pays, régions, départements)
+et la liste des communes sont livrés avec l’interface ; ils ne quittent jamais votre réseau.
 
 ## Processus et ports
 

@@ -65,6 +65,13 @@ declare global {
 const GAP = 12
 /** The foot of each page: its words, the logo, its number. */
 const FOOTER = 36
+/** The width a dashboard is laid out for on screen: paper keeps its cards' proportions. */
+const SCREEN_WIDTH = 1280
+/** How far a page may squeeze its cards to take one more band rather than leave room empty. */
+const MIN_FIT = 0.75
+/** A tab's name above its first page; the dashboard's title on the first page without a cover. */
+const TAB_TITLE = 44
+const PAGE_TITLE = 56
 
 interface Band {
   readonly top: number
@@ -86,23 +93,33 @@ function bands(cards: readonly DashboardCard[]): Band[] {
   return out
 }
 
-/** Bands gathered into pages, each as many as fit; a band taller than a page gets one of its own. */
-function pages(list: Band[], rowPx: number, pageH: number): Band[][] {
+/**
+ * Bands gathered into pages, each as many as fit — a little squeezed if need be, rather than a
+ * page half empty; a band taller than a page gets one of its own. `room(i)`: the height page
+ * `i` has for its cards.
+ */
+function pages(list: Band[], rowPx: number, room: (page: number) => number): Band[][] {
   const out: Band[][] = []
   let current: Band[] = []
-  let used = 0
   for (const b of list) {
-    const h = (b.bottom - b.top) * rowPx + GAP
-    if (current.length && used + h > pageH) {
+    const rows = (current[0] ? b.bottom - current[0].top : 0) * rowPx
+    if (current.length && rows > room(out.length) / MIN_FIT) {
       out.push(current)
       current = []
-      used = 0
     }
     current.push(b)
-    used += h
   }
   if (current.length) out.push(current)
   return out
+}
+
+/** What a card shows: its result, or its error, its visualization and its title. */
+interface Drawn {
+  card: DashboardCard
+  result?: RunResult
+  error?: Error | null
+  viz: Viz
+  title: string
 }
 
 function PrintCard({
@@ -113,14 +130,15 @@ function PrintCard({
   title,
   values,
   dashboard,
-}: {
-  card: DashboardCard
-  result?: RunResult
-  error?: Error | null
-  viz: Viz
-  title: string
+  flat = false,
+  stack,
+}: Drawn & {
   values: Values
   dashboard: Dashboard
+  /** In a stack: no frame of its own. */
+  flat?: boolean
+  /** A stack's numbers, in their order. */
+  stack?: readonly Drawn[]
 }) {
   if (card.kind === 'heading') {
     return (
@@ -147,18 +165,50 @@ function PrintCard({
       />
     ) : null
   }
-  return (
-    <div className="theme-card flex h-full flex-col overflow-hidden rounded-xl border bg-card">
-      {title && card.kind !== 'text' ? (
-        <div className="flex shrink-0 items-center gap-2 px-4 pt-3 pb-1">
-          {card.icon ? (
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-md border bg-muted/40 text-muted-foreground">
-              <LookIcon name={card.icon} className="size-3.5" />
-            </span>
-          ) : null}
-          <h3 className="theme-title truncate text-[14px] font-semibold">{title}</h3>
+  const header =
+    title && card.kind !== 'text' ? (
+      <div className="flex shrink-0 items-center gap-2 px-4 pt-3 pb-1">
+        {card.icon ? (
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-md border bg-muted/40 text-muted-foreground">
+            <LookIcon name={card.icon} className="size-3.5" />
+          </span>
+        ) : null}
+        <h3 className="theme-title truncate text-[14px] font-semibold">{title}</h3>
+      </div>
+    ) : null
+  if (card.kind === 'group') {
+    const vertical = !!card.group?.vertical
+    return card.group?.style === 'row' && stack?.length ? (
+      <div className="theme-card flex h-full flex-col overflow-hidden rounded-xl border bg-card">
+        {header}
+        <div
+          className={cn(
+            'flex min-h-0 flex-1 divide-[color:var(--tile-line)] px-1 pb-1',
+            vertical ? 'flex-col divide-y' : 'divide-x',
+            !header && 'pt-1',
+          )}
+        >
+          {stack.map((s) => (
+            <div
+              key={s.card.id}
+              className="min-h-0 min-w-0 flex-1"
+              style={{ flexGrow: vertical ? 1 : Math.max(1, s.card.w) }}
+            >
+              <PrintCard {...s} values={values} dashboard={dashboard} flat />
+            </div>
+          ))}
         </div>
-      ) : null}
+      </div>
+    ) : null
+  }
+  return (
+    <div
+      className={cn(
+        'flex h-full flex-col overflow-hidden',
+        !flat && 'theme-card rounded-xl border bg-card',
+      )}
+    >
+      {header}
       <div className="min-h-0 flex-1 px-3 pb-3">
         {card.kind === 'text' ? (
           <div className="prose-sm h-full overflow-hidden p-1 text-sm leading-relaxed text-muted-foreground [&_h1]:text-lg [&_h1]:font-semibold [&_h2]:font-semibold [&_li]:ml-4 [&_strong]:text-foreground [&_ul]:list-disc">
@@ -284,7 +334,9 @@ function PrintScreen({ id }: { id: string }) {
   const title = options.title?.trim() || dashboard.name
   const tabTitles = options.tab_titles !== false
   const colPx = (page.w + GAP) / DASHBOARD_COLUMNS
-  const rowPx = DASHBOARD_ROW_HEIGHT + 14
+  // Rows as high, for their width, as on a screen — no taller than there, nor too flat to read.
+  const rowPx =
+    (DASHBOARD_ROW_HEIGHT + 14) * Math.min(1, Math.max(0.75, (page.w + GAP) / SCREEN_WIDTH))
   const tabs = dashboard.tabs.length
     ? dashboard.tabs
         .filter((t) => !chosenTabs || chosenTabs.has(t.id))
@@ -301,15 +353,40 @@ function PrintScreen({ id }: { id: string }) {
     // As the filter bar says them: « 12 derniers mois », not `past12months`.
     .map((p) => `${p.label || p.id} : ${valueLabel(p, values[p.id] as never)}`)
   // Every page, counted before any is drawn: its number, and how many there are.
+  const roomOf = (tab: { label: string }, ti: number, pi: number) =>
+    page.h -
+    (tab.label && pi === 0 ? TAB_TITLE : 0) -
+    (ti === 0 && pi === 0 && !cover ? PAGE_TITLE : 0)
   const sheets = tabs.flatMap((tab, ti) => {
     const cards = flat.filter((c) => (tab.id ? c.tab === tab.id : true) && shown(c))
-    return pages(bands(cards), rowPx, page.h - (tab.label ? 44 : 0)).map((group, pi) => ({
+    return pages(bands(cards), rowPx, (pi) => roomOf(tab, ti, pi)).map((group, pi) => ({
       tab,
       ti,
       pi,
       group,
     }))
   })
+  const drawnOf = (card: DashboardCard): Drawn => {
+    const run = resultOf.get(card.id)
+    const question = questionOf.get(card.id)
+    return {
+      card,
+      ...(run?.data ? { result: run.data } : {}),
+      error: run?.error as Error | null,
+      viz: (card.visualization ?? question?.visualization ?? { type: 'table' }) as Viz,
+      title: card.title || question?.name || '',
+    }
+  }
+  // A stack's numbers, as the screen orders them.
+  const stackOf = (card: DashboardCard): Drawn[] => {
+    const pane = card.group?.style === 'row' ? card.group.panes[0]?.id : undefined
+    return pane
+      ? dashboard.cards
+          .filter((c) => c.tab === pane && shown(c))
+          .sort((a, b) => a.x - b.x)
+          .map(drawnOf)
+      : []
+  }
   const font = s.font_body ? `'${s.font_body}', sans-serif` : 'sans-serif'
 
   return (
@@ -399,11 +476,8 @@ function PrintScreen({ id }: { id: string }) {
           {
             const top = group[0]?.top ?? 0
             const rows = (group[group.length - 1]?.bottom ?? 0) - top
-            // A band taller than the page is shrunk to fit it.
-            const scale = Math.min(
-              1,
-              (page.h - (tab.label && pi === 0 ? 44 : 0)) / Math.max(rows * rowPx, 1),
-            )
+            // Squeezed to fit its page when it holds a little more than it.
+            const scale = Math.min(1, roomOf(tab, ti, pi) / Math.max(rows * rowPx, 1))
             return (
               <section
                 key={`${tab.id ?? 'all'}-${pi}`}
@@ -427,35 +501,25 @@ function PrintScreen({ id }: { id: string }) {
                 <div className="relative" style={{ height: rows * rowPx * scale }}>
                   {group
                     .flatMap((b) => b.cards)
-                    .map((card) => {
-                      const run = resultOf.get(card.id)
-                      const data = run?.data
-                      const question = questionOf.get(card.id)
-                      const viz = (card.visualization ??
-                        question?.visualization ?? { type: 'table' }) as Viz
-                      return (
-                        <div
-                          key={card.id}
-                          className="absolute"
-                          style={{
-                            left: card.x * colPx,
-                            top: (card.y - top) * rowPx * scale,
-                            width: card.w * colPx - GAP,
-                            height: card.h * rowPx * scale - GAP,
-                          }}
-                        >
-                          <PrintCard
-                            card={card}
-                            result={data}
-                            error={run?.error as Error | null}
-                            viz={viz}
-                            title={card.title || question?.name || ''}
-                            values={values}
-                            dashboard={dashboard}
-                          />
-                        </div>
-                      )
-                    })}
+                    .map((card) => (
+                      <div
+                        key={card.id}
+                        className="absolute"
+                        style={{
+                          left: card.x * colPx,
+                          top: (card.y - top) * rowPx * scale,
+                          width: card.w * colPx - GAP,
+                          height: card.h * rowPx * scale - GAP,
+                        }}
+                      >
+                        <PrintCard
+                          {...drawnOf(card)}
+                          {...(card.kind === 'group' ? { stack: stackOf(card) } : {})}
+                          values={values}
+                          dashboard={dashboard}
+                        />
+                      </div>
+                    ))}
                 </div>
                 {/* The foot of the page: the theme's words on the left; its logo and the page's number on the right, on one line. */}
                 <footer

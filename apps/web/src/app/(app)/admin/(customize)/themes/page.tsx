@@ -32,6 +32,7 @@ import {
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { AdminOnly, Empty, PageHeader, Spinner } from '@/components/app/admin/common'
+import { BasemapPicker } from '@/components/app/basemap-picker'
 import { ConfirmDialog } from '@/components/app/dialogs'
 import { LookIcon } from '@/components/app/look'
 import { Visualization } from '@/components/app/visualization'
@@ -44,6 +45,7 @@ import { Switch } from '@/components/ui/switch'
 import { api } from '@/lib/api'
 import { $t } from '@/lib/i18n'
 import { PALETTES, schemeColors } from '@/lib/palettes'
+import { useKnownMe } from '@/lib/queries'
 import { useCrumbs } from '@/lib/store'
 import { loadFont, ThemeLogo, ThemeScope } from '@/lib/theme'
 import { cn } from '@/lib/utils'
@@ -334,6 +336,7 @@ function Preview({ name, settings }: { name: string; settings: ThemeSettings }) 
 
 function Editor({ theme, onDone }: { theme: Theme | null; onDone: (t: Theme | null) => void }) {
   const qc = useQueryClient()
+  const { data: me } = useKnownMe()
   const [name, setName] = useState(theme?.name ?? '')
   const [s, setS] = useState<ThemeSettings>(theme?.settings ?? {})
   const [remove, setRemove] = useState(false)
@@ -619,6 +622,17 @@ function Editor({ theme, onDone }: { theme: Theme | null; onDone: (t: Theme | nu
           ) : null}
         </Section>
 
+        <Section title={$t('Cartes géographiques')}>
+          <Field label={$t('Fond de carte')}>
+            <BasemapPicker
+              value={s.basemap}
+              onChange={(b) => set('basemap', b === 'plain' ? undefined : b)}
+              carto={me?.map_carto_key ?? null}
+              accent={s.accent}
+            />
+          </Field>
+        </Section>
+
         <Section title={$t('Logo')}>
           {s.logo ? (
             <div className="flex items-center gap-3 rounded-lg border p-2">
@@ -740,7 +754,11 @@ function Editor({ theme, onDone }: { theme: Theme | null; onDone: (t: Theme | nu
 }
 
 function ThemesScreen() {
-  useCrumbs([{ label: $t('Administration') }, { label: $t('Thèmes') }])
+  useCrumbs([
+    { label: $t('Administration') },
+    { label: $t('Personnaliser') },
+    { label: $t('Thèmes') },
+  ])
   const { data: themes } = useQuery({
     queryKey: ['themes'],
     queryFn: () => api.get<Theme[]>('/v1/themes'),

@@ -62,6 +62,10 @@ les sépare : un mois manquant laisse un vide au lieu d’être escamoté. **Pé
 avant** colore une ou plusieurs périodes — une promotion, des soldes, une grève — d’une bande
 nommée, et, sur une courbe seule, la courbe elle-même prend la couleur de la période.
 
+**Format des périodes** change l’écriture des dates sur les axes, les infobulles et les
+tableaux : **Complet** (« sem. du 28 sept. 2026 »), **Numéro** (« S40 2026 », « 09/2026 »,
+« T3 2026 ») ou **Court**, sans l’année (« S40 », « sept. »).
+
 ### Les courses
 
 Une **course de barres** fait défiler les périodes : à chaque date, les barres prennent leur
@@ -72,7 +76,9 @@ fil du temps, chacune nommée à sa pointe avec sa valeur ; *Rejouer* la relance
 Il leur faut une date (la course avance avec elle), une mesure, et des concurrents : les valeurs
 d’une seconde dimension (des pays, des produits) ou plusieurs mesures. Réglages : la vitesse
 (lente, normale, rapide), le nombre de barres affichées (5 à 20), **Cumuler les périodes** pour
-une course au total plutôt qu’à la valeur du mois, et le départ à l’ouverture.
+une course au total plutôt qu’à la valeur du mois, et le départ à l’ouverture. La course de
+courbes prend aussi le tracé (droit, lissé, en marches), les points et les valeurs sur les
+marques, comme une courbe.
 
 ### Bulles, tendances, entonnoir en colonnes
 
@@ -107,6 +113,53 @@ une course au total plutôt qu’à la valeur du mois, et le départ à l’ouve
 - **Mosaïque** : des tuiles arrondies, légèrement dégradées, avec en haut à gauche leur nom, leur
   valeur et leur part du total. Avec plusieurs niveaux, chaque groupe est encadré à sa couleur,
   son nom et son total dans le cadre.
+
+## Les cartes géographiques
+
+Une **carte** place les lignes du résultat sur un fond de carte, de deux façons :
+
+- **Zones colorées** : chaque pays, région ou département prend une teinte d’autant plus soutenue
+  que sa mesure est grande. Le **découpage** — pays du monde, régions de France, départements de
+  France — se devine aux valeurs de la colonne, ou se choisit dans les réglages ;
+- **Points** : un rond par ligne, d’autant plus grand que la mesure, coloré par une catégorie
+  quand le résultat en a une (2 à 10 valeurs). Les points se placent par une **latitude** et une
+  **longitude**, ou simplement par le **nom d’une ville** ou un **code postal**.
+
+Le lieu se reconnaît sans coordonnées : « Bretagne », « 35 », « 35 - Ille-et-Vilaine »,
+« FR », « FRA », « Allemagne », « Germany », « Rennes », « 75015 », « Paris 15e », « St-Malo »…
+Les régions d’avant 2016 (Alsace, PACA…) se retrouvent dans leur région d’aujourd’hui. Pour une
+ville homonyme d’une ville étrangère, une colonne de pays la situe. Les lieux non reconnus sont
+signalés sur la carte, avec leur liste au survol.
+
+**Vos propres découpages** — caisses régionales, secteurs commerciaux, agences — se définissent
+une fois par espace dans **Administration › Personnaliser › Découpages de cartes**, puis se choisissent dans le
+champ « Découpage » de n’importe quelle carte de l’espace. Deux façons de les tracer :
+**importer un GeoJSON** — un fichier ou un texte collé, en WGS 84, en désignant la propriété qui
+donne le nom de chaque zone (les contours de même nom sont réunis) — ou **regrouper des
+départements** (leurs contours sont fusionnés, avec un aperçu immédiat). Pour des zones plus
+fines que le département (communes, secteurs, IRIS), passez par un GeoJSON. **Voir le GeoJSON**
+montre le découpage tel quel, à copier ou télécharger. L’API fait de même :
+`POST /api/v1/map-layers` accepte `{ "name", "shape" }` où `shape` est ce GeoJSON (avec
+`name_property` et `code_property` si les propriétés ne s’appellent pas `name` et `code`), et
+`GET /api/v1/map-layers/{id}/geojson` le rend. Les données par département, par commune ou par code postal se rangent d’elles-mêmes dans leur
+zone, et s’y additionnent. Un découpage n’ouvre aucun droit : il ne contient que des contours et
+des noms, visibles aussi des liens de partage qui l’affichent.
+**Fond de carte**, au choix de chaque carte parmi des miniatures : **Thème** (celui du
+[thème](/insights/fonctionnalites/themes/), sinon Sobre), **Sobre** (en gris ; avec une clé CARTO,
+le nom des villes et des pays s’affiche au choix), **Teinté** (aux couleurs de l’accent du thème),
+**OpenStreetMap** (le plan détaillé), **Pastel** (le même, adouci), **Relief** (OpenTopoMap, avec
+les courbes de niveau) ou **aucun** (les contours seuls). Tous suivent le mode clair ou sombre. L’administrateur peut imposer son propre serveur de
+tuiles : voir [`MAP_TILES_URL`](/insights/hebergement/variables/#cartes).
+
+**Ctrl** + molette zoome, un glisser déplace la carte ; un clic sur une zone ou un point filtre
+le tableau de bord, comme sur un graphique.
+
+Les contours viennent de [Natural Earth](https://www.naturalearthdata.com) (domaine public) et
+de l’[IGN](https://github.com/gregoiredavid/france-geojson) (Licence Ouverte), les communes de
+[geo.api.gouv.fr](https://geo.api.gouv.fr) (Licence Ouverte), les villes du monde de
+[GeoNames](https://www.geonames.org) (CC BY 4.0). Ils sont livrés avec l’application : aucune
+donnée ne part pour placer un lieu. Les départements et régions d’outre-mer ne sont pas encore
+dessinés.
 
 ## Les données
 
@@ -190,6 +243,11 @@ rouge, dans tous les graphiques), puis la palette. « Autres » reste gris.
 - Deux à quatre courbes sont **nommées au bout de leur tracé**.
 - **Axes** : échelle linéaire ou logarithmique, minimum et maximum, libellés droits, inclinés ou
   verticaux, axes et grille affichés ou non.
+- **Séries et axes** : dans un graphique combiné, chaque mesure est tracée en barres, en courbe
+  ou en aire, sur l’axe gauche ou l’axe droit, chacun avec son échelle et son format de nombre
+  (minimum et maximum à droite aussi). Une mesure d’une autre forme, dix fois plus petite ou plus
+  grande que la première, passe d’elle-même sur l’axe droit. Lignes, barres et aires peuvent
+  aussi placer une série à droite.
 - **Camembert** : anneau et son épaisseur, total au centre, demi-cercle, rose, ce qu’affiche
   chaque part (pourcentage, valeur, nom…), à l’intérieur ou à l’extérieur, nombre de parts avant
   « Autres ».

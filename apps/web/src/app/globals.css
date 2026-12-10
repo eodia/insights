@@ -300,6 +300,7 @@
 /* ── eodia insights ─────────────────────────────────────────────────────────── */
 
 @import "react-grid-layout/css/styles.css";
+@import "leaflet/dist/leaflet.css";
 
 @layer base {
   html,
@@ -414,6 +415,17 @@
 }
 [data-themed] .theme-surface {
   background: var(--theme-bg, var(--surface));
+}
+
+/* Une pile de chiffres : un filet comme la bordure de la tuile ; ses chiffres, sur le même fond, sans carte à eux. */
+:root {
+  --tile-line: var(--border);
+}
+[data-themed] {
+  --tile-line: var(--theme-card-border, var(--border));
+}
+[data-row-flat] > [data-row-item] .theme-card {
+  box-shadow: none;
 }
 
 /* ── Assistant IA ─────────────────────────────────────────────────────────── */
@@ -770,4 +782,67 @@ html.navigating * {
     animation: none;
     transform: scaleX(0.6);
   }
+}
+
+/* ── Maps (Leaflet) ─────────────────────────────────────────────────────────── */
+
+.eodia-map.leaflet-container {
+  background: transparent;
+  font: inherit;
+}
+.eodia-map .leaflet-control-attribution {
+  background: color-mix(in oklch, var(--background) 75%, transparent);
+  color: var(--muted-foreground);
+  font-size: 9px;
+  line-height: 1.4;
+  padding: 0 4px;
+  border-top-left-radius: 4px;
+}
+.eodia-map .leaflet-control-attribution a {
+  color: inherit;
+}
+.eodia-map .leaflet-bar {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+  overflow: hidden;
+}
+.eodia-map .leaflet-bar a {
+  background: var(--background);
+  color: var(--foreground);
+  border-bottom-color: var(--border);
+  width: 26px;
+  height: 26px;
+  line-height: 26px;
+  font-size: 16px;
+}
+.eodia-map .leaflet-bar a:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+/* The tiles restyled to the page and the basemap (see `lib/basemaps.ts`). */
+.eodia-map .leaflet-tile-pane {
+  filter: var(--tile-filter, none);
+  opacity: var(--tile-opacity, 1);
+}
+.leaflet-tooltip.eodia-map-tip {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+  padding: 6px 9px;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.leaflet-tooltip.eodia-map-tip::before {
+  display: none;
+}
+.eodia-map-tip b {
+  font-weight: 600;
+}
+.eodia-map-tip .v {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }

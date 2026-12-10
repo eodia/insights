@@ -1,6 +1,7 @@
 //! `packages/core/src/ai/providers.ts` : les fournisseurs de modèles. Le format canonique d'une
 //! conversation est celui de l'API Messages d'Anthropic (blocs de contenu) ; l'adaptateur
-//! compatible OpenAI (OpenAI, Mistral, serveurs compatibles) le traduit à l'aller et au retour.
+//! compatible OpenAI (OpenAI, Mistral, serveurs compatibles) le traduit à l'aller et au retour,
+//! vers `/chat/completions` ou, avec `AI_OPENAI_RESPONSE_TYPE=responses`, vers `/responses`.
 //!
 //! Les requêtes HTTP sont celles de Node : pour Anthropic, celles du SDK `@anthropic-ai/sdk`
 //! (en-têtes `x-stainless-*`, `?beta=true`, deux nouvelles tentatives sur 408/409/429/5xx), pour
@@ -10,7 +11,7 @@
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use eodia_base::config::{Ai, AiProvider};
+use eodia_base::config::{Ai, AiProvider, OpenAiApi};
 use futures_util::StreamExt;
 use serde_json::{json, Map, Value};
 use tokio_util::sync::CancellationToken;
@@ -38,6 +39,7 @@ pub struct Provider {
     kind: Kind,
     api_key: String,
     base_url: Option<String>,
+    openai_api: OpenAiApi,
     client: reqwest::Client,
 }
 
@@ -102,7 +104,7 @@ pub fn provider_for(cfg: &Ai) -> Option<Provider> {
         AiProvider::Mistral => ("mistral", Kind::OpenAi, Some(cfg.base_url.clone().unwrap_or_else(|| "https://api.mistral.ai/v1".into()))),
         AiProvider::OpenaiCompatible => ("openai-compatible", Kind::OpenAi, Some(cfg.base_url.clone()?)),
     };
-    Some(Provider { name, model: cfg.model.clone(), kind, api_key: key, base_url, client: client(cfg.ssl_verify) })
+    Some(Provider { name, model: cfg.model.clone(), kind, api_key: key, base_url, openai_api: cfg.openai_api, client: client(cfg.ssl_verify) })
 }
 
 impl Provider {
@@ -117,6 +119,7 @@ impl Provider {
     ) -> Result<Turn, ProviderError> {
         match self.kind {
             Kind::Anthropic => self.anthropic(system, tools, messages, on_text, cancel).await,
+            Kind::OpenAi if self.openai_api == OpenAiApi::Responses => self.responses(system, tools, messages, on_text, cancel).await,
             Kind::OpenAi => self.openai(system, tools, messages, on_text, cancel).await,
         }
     }
@@ -272,36 +275,20 @@ impl Provider {
 
     // ── Compatible OpenAI ───────────────────────────────────────────────────
 
-    async fn openai(
-        &self,
-        system: &str,
-        tools: &[Value],
-        messages: &[Value],
-        on_text: &mut (dyn FnMut(&str) + Send),
-        cancel: &CancellationToken,
-    ) -> Result<Turn, ProviderError> {
+    /// POSTs `body` to `{base}{path}` as `fetch` would; a refusal becomes the provider's error.
+    async fn openai_send(&self, path: &str, body: &Value, cancel: &CancellationToken) -> Result<reqwest::Response, ProviderError> {
         let base = self.base_url.clone().unwrap_or_default();
         let base = base.strip_suffix('/').unwrap_or(&base);
-        let body = json!({
-            "model": self.model,
-            "stream": true,
-            "stream_options": { "include_usage": true },
-            "messages": to_openai(system, messages),
-            "tools": tools.iter().map(|t| json!({
-                "type": "function",
-                "function": { "name": t.get("name"), "description": t.get("description"), "parameters": t.get("input_schema") },
-            })).collect::<Vec<_>>(),
-        });
         let req = self
             .client
-            .post(format!("{base}/chat/completions"))
+            .post(format!("{base}{path}"))
             .header("content-type", "application/json")
             .header("authorization", format!("Bearer {}", self.api_key))
             .header("accept", "*/*")
             .header("accept-language", "*")
             .header("sec-fetch-mode", "cors")
             .header("user-agent", "node")
-            .body(serde_json::to_string(&body).map_err(|e| e.to_string())?);
+            .body(serde_json::to_string(body).map_err(|e| e.to_string())?);
         let res = tokio::select! {
             r = req.send() => r.map_err(|_| "fetch failed".to_string())?,
             _ = cancel.cancelled() => return Err("This operation was aborted".into()),
@@ -316,6 +303,28 @@ impl Provider {
             }
             return Err(message.into());
         }
+        Ok(res)
+    }
+
+    async fn openai(
+        &self,
+        system: &str,
+        tools: &[Value],
+        messages: &[Value],
+        on_text: &mut (dyn FnMut(&str) + Send),
+        cancel: &CancellationToken,
+    ) -> Result<Turn, ProviderError> {
+        let body = json!({
+            "model": self.model,
+            "stream": true,
+            "stream_options": { "include_usage": true },
+            "messages": to_openai(system, messages),
+            "tools": tools.iter().map(|t| json!({
+                "type": "function",
+                "function": { "name": t.get("name"), "description": t.get("description"), "parameters": t.get("input_schema") },
+            })).collect::<Vec<_>>(),
+        });
+        let res = self.openai_send("/chat/completions", &body, cancel).await?;
         let mut text = String::new();
         let mut calls: Vec<(i64, String, String, String)> = vec![];
         let (mut input, mut output) = (0i64, 0i64);
@@ -396,6 +405,157 @@ impl Provider {
             "end_turn"
         };
         Ok(Turn { content, stop_reason: stop_reason.into(), input, output })
+    }
+
+    // ── OpenAI Responses (`AI_OPENAI_RESPONSE_TYPE=responses`) ──────────────
+
+    async fn responses(
+        &self,
+        system: &str,
+        tools: &[Value],
+        messages: &[Value],
+        on_text: &mut (dyn FnMut(&str) + Send),
+        cancel: &CancellationToken,
+    ) -> Result<Turn, ProviderError> {
+        // `store: false`: the whole conversation is sent each turn, nothing is kept by the provider.
+        // `strict: false`: strict functions would demand every property be required.
+        let body = json!({
+            "model": self.model,
+            "stream": true,
+            "store": false,
+            "instructions": system,
+            "input": to_responses(messages),
+            "tools": tools.iter().map(|t| json!({
+                "type": "function",
+                "name": t.get("name"),
+                "description": t.get("description"),
+                "parameters": t.get("input_schema"),
+                "strict": false,
+            })).collect::<Vec<_>>(),
+        });
+        let res = self.openai_send("/responses", &body, cancel).await?;
+        let mut acc = ResponsesStream::default();
+        let mut sse = SseReader::default();
+        let mut stream = res.bytes_stream();
+        loop {
+            let chunk = tokio::select! {
+                c = stream.next() => c,
+                _ = cancel.cancelled() => return Err("This operation was aborted".into()),
+            };
+            let (events, end) = match chunk {
+                None => (sse.finish(), true),
+                Some(Err(_)) => return Err("terminated".into()),
+                Some(Ok(bytes)) => (sse.push(&bytes), false),
+            };
+            for (_, data) in events {
+                if data.trim() == "[DONE]" {
+                    continue;
+                }
+                let event: Value = serde_json::from_str(&data).map_err(|e| e.to_string())?;
+                acc.event(&event, on_text).map_err(|e| format!("Le fournisseur {} a répondu : {e}", self.name))?;
+            }
+            if end {
+                break;
+            }
+        }
+        Ok(acc.turn())
+    }
+}
+
+/// What a Responses stream says, gathered as its events come.
+#[derive(Default)]
+struct ResponsesStream {
+    text: String,
+    /// `(output_index, call_id, name, arguments)`.
+    calls: Vec<(i64, String, String, String)>,
+    input: i64,
+    output: i64,
+    incomplete: bool,
+}
+
+impl ResponsesStream {
+    fn call(&mut self, index: i64) -> &mut (i64, String, String, String) {
+        let pos = match self.calls.iter().position(|c| c.0 == index) {
+            Some(p) => p,
+            None => {
+                self.calls.push((index, format!("call_{index}"), String::new(), String::new()));
+                self.calls.len() - 1
+            }
+        };
+        &mut self.calls[pos]
+    }
+
+    fn event(&mut self, event: &Value, on_text: &mut (dyn FnMut(&str) + Send)) -> Result<(), String> {
+        let s = |v: &Value, p: &str| v.pointer(p).and_then(Value::as_str).map(String::from);
+        let index = event.get("output_index").and_then(Value::as_i64).unwrap_or(0);
+        match event.get("type").and_then(Value::as_str).unwrap_or("") {
+            "response.output_text.delta" => {
+                if let Some(delta) = event.get("delta").and_then(Value::as_str).filter(|d| !d.is_empty()) {
+                    self.text.push_str(delta);
+                    on_text(delta);
+                }
+            }
+            kind @ ("response.output_item.added" | "response.output_item.done") => {
+                let item = event.get("item").cloned().unwrap_or(Value::Null);
+                if item.get("type").and_then(Value::as_str) == Some("function_call") {
+                    let done = kind.ends_with("done");
+                    let cur = self.call(index);
+                    if let Some(id) = s(&item, "/call_id").filter(|v| !v.is_empty()) {
+                        cur.1 = id;
+                    }
+                    if let Some(name) = s(&item, "/name").filter(|v| !v.is_empty()) {
+                        cur.2 = name;
+                    }
+                    // The finished item carries the whole arguments: they replace the deltas.
+                    if let Some(args) = s(&item, "/arguments").filter(|a| done || !a.is_empty()) {
+                        cur.3 = args;
+                    }
+                }
+            }
+            "response.function_call_arguments.delta" => {
+                if let Some(delta) = event.get("delta").and_then(Value::as_str) {
+                    self.call(index).3.push_str(delta);
+                }
+            }
+            "response.completed" | "response.incomplete" => {
+                let r = event.get("response").cloned().unwrap_or(Value::Null);
+                self.input = r.pointer("/usage/input_tokens").and_then(Value::as_i64).unwrap_or(0);
+                self.output = r.pointer("/usage/output_tokens").and_then(Value::as_i64).unwrap_or(0);
+                self.incomplete = r.get("status").and_then(Value::as_str) == Some("incomplete")
+                    && s(&r, "/incomplete_details/reason").as_deref() != Some("content_filter");
+            }
+            "response.failed" => {
+                return Err(s(event, "/response/error/message").unwrap_or_else(|| "la réponse a échoué".into()));
+            }
+            "error" => {
+                return Err(s(event, "/message").or_else(|| s(event, "/error/message")).unwrap_or_else(|| "erreur".into()));
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn turn(self) -> Turn {
+        let mut content = vec![];
+        if !self.text.is_empty() {
+            content.push(json!({ "type": "text", "text": self.text }));
+        }
+        for (_, id, name, args) in &self.calls {
+            let input = if args.is_empty() {
+                json!({})
+            } else {
+                serde_json::from_str::<Value>(args).unwrap_or_else(|_| json!({ "INVALID_JSON": args }))
+            };
+            content.push(json!({ "type": "tool_use", "id": id, "name": name, "input": input }));
+        }
+        let stop_reason = if !self.calls.is_empty() {
+            "tool_use"
+        } else if self.incomplete {
+            "max_tokens"
+        } else {
+            "end_turn"
+        };
+        Turn { content, stop_reason: stop_reason.into(), input: self.input, output: self.output }
     }
 }
 
@@ -699,6 +859,23 @@ pub fn utf16_prefix(s: &str, n: usize) -> String {
     s[..end].to_string()
 }
 
+/// What introduces, for OpenAI-like APIs, the picture a tool gave back.
+const TOOL_IMAGE: &str = "[Image renvoy?e par l'outil]";
+
+/// The pictures in a tool's result, as `data:` URLs.
+fn tool_images(result: &Value) -> Vec<String> {
+    let blocks = result.get("content").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+    blocks
+        .iter()
+        .filter(|b| b.get("type").and_then(Value::as_str) == Some("image") && b.pointer("/source/type").and_then(Value::as_str) == Some("base64"))
+        .map(|b| {
+            let media = b.pointer("/source/media_type").and_then(Value::as_str).unwrap_or("");
+            let data = b.pointer("/source/data").and_then(Value::as_str).unwrap_or("");
+            format!("data:{media};base64,{data}")
+        })
+        .collect()
+}
+
 /// `toOpenAi`: the canonical conversation, as chat completions take it.
 pub fn to_openai(system: &str, messages: &[Value]) -> Vec<Value> {
     let mut out = vec![json!({ "role": "system", "content": system })];
@@ -738,6 +915,11 @@ pub fn to_openai(system: &str, messages: &[Value]) -> Vec<Value> {
                             _ => String::new(),
                         };
                         out.push(json!({ "role": "tool", "tool_call_id": b.get("tool_use_id"), "content": content }));
+                        // A tool's picture: tool messages take text only, it follows as the person's.
+                        for url in tool_images(b) {
+                            parts.push(json!({ "type": "text", "text": TOOL_IMAGE }));
+                            parts.push(json!({ "type": "image_url", "image_url": { "url": url } }));
+                        }
                     }
                     "text" => parts.push(json!({ "type": "text", "text": b.get("text") })),
                     "image" if b.pointer("/source/type").and_then(Value::as_str) == Some("base64") => {
@@ -749,6 +931,65 @@ pub fn to_openai(system: &str, messages: &[Value]) -> Vec<Value> {
                 }
             }
             if parts.iter().any(|p| p["type"] == "image_url") {
+                out.push(json!({ "role": "user", "content": parts }));
+            } else if !parts.is_empty() {
+                let joined = parts.iter().map(|p| p["text"].as_str().unwrap_or("")).collect::<Vec<_>>().join("\n\n");
+                out.push(json!({ "role": "user", "content": joined }));
+            }
+        }
+    }
+    out
+}
+
+/// The canonical conversation as the Responses API takes it (the system prompt goes in `instructions`).
+pub fn to_responses(messages: &[Value]) -> Vec<Value> {
+    let mut out = vec![];
+    for m in messages {
+        let blocks: Vec<Value> = match m.get("content") {
+            Some(Value::String(s)) => vec![json!({ "type": "text", "text": s })],
+            Some(Value::Array(a)) => a.clone(),
+            _ => vec![],
+        };
+        let btype = |b: &Value| b.get("type").and_then(Value::as_str).unwrap_or("").to_string();
+        if m.get("role").and_then(Value::as_str) == Some("assistant") {
+            let text: String = blocks.iter().filter(|b| btype(b) == "text").filter_map(|b| b.get("text").and_then(Value::as_str)).collect();
+            if !text.is_empty() {
+                out.push(json!({ "role": "assistant", "content": text }));
+            }
+            for b in blocks.iter().filter(|b| btype(b) == "tool_use") {
+                out.push(json!({
+                    "type": "function_call",
+                    "call_id": b.get("id"),
+                    "name": b.get("name"),
+                    "arguments": serde_json::to_string(b.get("input").unwrap_or(&Value::Null)).unwrap_or_default(),
+                }));
+            }
+        } else {
+            let mut parts: Vec<Value> = vec![];
+            for b in &blocks {
+                match btype(b).as_str() {
+                    "tool_result" => {
+                        let content = match b.get("content") {
+                            Some(Value::String(s)) => s.clone(),
+                            Some(Value::Array(a)) => a.iter().map(|c| c.get("text").and_then(Value::as_str).unwrap_or("")).collect(),
+                            _ => String::new(),
+                        };
+                        out.push(json!({ "type": "function_call_output", "call_id": b.get("tool_use_id"), "output": content }));
+                        for url in tool_images(b) {
+                            parts.push(json!({ "type": "input_text", "text": TOOL_IMAGE }));
+                            parts.push(json!({ "type": "input_image", "image_url": url }));
+                        }
+                    }
+                    "text" => parts.push(json!({ "type": "input_text", "text": b.get("text") })),
+                    "image" if b.pointer("/source/type").and_then(Value::as_str) == Some("base64") => {
+                        let media = b.pointer("/source/media_type").and_then(Value::as_str).unwrap_or("");
+                        let data = b.pointer("/source/data").and_then(Value::as_str).unwrap_or("");
+                        parts.push(json!({ "type": "input_image", "image_url": format!("data:{media};base64,{data}") }));
+                    }
+                    _ => {}
+                }
+            }
+            if parts.iter().any(|p| p["type"] == "input_image") {
                 out.push(json!({ "role": "user", "content": parts }));
             } else if !parts.is_empty() {
                 let joined = parts.iter().map(|p| p["text"].as_str().unwrap_or("")).collect::<Vec<_>>().join("\n\n");
@@ -818,6 +1059,77 @@ mod tests {
                 { "role": "user", "content": "s" },
             ])
         );
+    }
+
+    #[test]
+    fn responses_messages() {
+        let m = vec![
+            json!({ "role": "user", "content": [{ "type": "text", "text": "a" }, { "type": "image", "source": { "type": "base64", "media_type": "image/png", "data": "QQ==" } }] }),
+            json!({ "role": "assistant", "content": [{ "type": "text", "text": "je regarde" }, { "type": "tool_use", "id": "c1", "name": "n", "input": { "x": 1 } }] }),
+            json!({ "role": "user", "content": [{ "type": "tool_result", "tool_use_id": "c1", "content": [{ "type": "text", "text": "ok" }] }] }),
+            json!({ "role": "user", "content": "s" }),
+        ];
+        assert_eq!(
+            Value::Array(to_responses(&m)),
+            json!([
+                { "role": "user", "content": [{ "type": "input_text", "text": "a" }, { "type": "input_image", "image_url": "data:image/png;base64,QQ==" }] },
+                { "role": "assistant", "content": "je regarde" },
+                { "type": "function_call", "call_id": "c1", "name": "n", "arguments": "{\"x\":1}" },
+                { "type": "function_call_output", "call_id": "c1", "output": "ok" },
+                { "role": "user", "content": "s" },
+            ])
+        );
+    }
+
+    #[test]
+    fn tool_pictures_follow_as_the_persons() {
+        let shot = json!({ "type": "image", "source": { "type": "base64", "media_type": "image/jpeg", "data": "QQ==" } });
+        let m = vec![
+            json!({ "role": "assistant", "content": [{ "type": "tool_use", "id": "c1", "name": "look_at_screen", "input": {} }] }),
+            json!({ "role": "user", "content": [{ "type": "tool_result", "tool_use_id": "c1", "content": [{ "type": "text", "text": "Capture :" }, shot] }] }),
+        ];
+        let chat = to_openai("sys", &m);
+        assert_eq!(chat[2], json!({ "role": "tool", "tool_call_id": "c1", "content": "Capture :" }));
+        assert_eq!(chat[3]["content"][1], json!({ "type": "image_url", "image_url": { "url": "data:image/jpeg;base64,QQ==" } }));
+        let responses = to_responses(&m);
+        assert_eq!(responses[1], json!({ "type": "function_call_output", "call_id": "c1", "output": "Capture :" }));
+        assert_eq!(responses[2]["content"][1], json!({ "type": "input_image", "image_url": "data:image/jpeg;base64,QQ==" }));
+    }
+
+    #[test]
+    fn responses_stream_gives_text_calls_and_usage() {
+        let mut acc = ResponsesStream::default();
+        let mut seen = String::new();
+        let mut on_text = |t: &str| seen.push_str(t);
+        for e in [
+            json!({ "type": "response.created", "response": {} }),
+            json!({ "type": "response.output_text.delta", "output_index": 0, "delta": "Je " }),
+            json!({ "type": "response.output_text.delta", "output_index": 0, "delta": "regarde." }),
+            json!({ "type": "response.output_item.added", "output_index": 1, "item": { "type": "function_call", "call_id": "call_a", "name": "run_query", "arguments": "" } }),
+            json!({ "type": "response.function_call_arguments.delta", "output_index": 1, "delta": "{\"sql\":" }),
+            json!({ "type": "response.function_call_arguments.delta", "output_index": 1, "delta": "\"SELECT 1\"}" }),
+            json!({ "type": "response.output_item.done", "output_index": 1, "item": { "type": "function_call", "call_id": "call_a", "name": "run_query", "arguments": "{\"sql\":\"SELECT 1\"}" } }),
+            json!({ "type": "response.completed", "response": { "status": "completed", "usage": { "input_tokens": 12, "output_tokens": 7 } } }),
+        ] {
+            acc.event(&e, &mut on_text).unwrap();
+        }
+        let turn = acc.turn();
+        assert_eq!(seen, "Je regarde.");
+        assert_eq!(turn.stop_reason, "tool_use");
+        assert_eq!((turn.input, turn.output), (12, 7));
+        assert_eq!(
+            Value::Array(turn.content),
+            json!([
+                { "type": "text", "text": "Je regarde." },
+                { "type": "tool_use", "id": "call_a", "name": "run_query", "input": { "sql": "SELECT 1" } },
+            ])
+        );
+
+        let mut cut = ResponsesStream::default();
+        cut.event(&json!({ "type": "response.incomplete", "response": { "status": "incomplete", "incomplete_details": { "reason": "max_output_tokens" } } }), &mut |_| {}).unwrap();
+        assert_eq!(cut.turn().stop_reason, "max_tokens");
+        let failed = ResponsesStream::default().event(&json!({ "type": "response.failed", "response": { "error": { "message": "modèle inconnu" } } }), &mut |_| {});
+        assert_eq!(failed, Err("modèle inconnu".into()));
     }
 
     #[test]

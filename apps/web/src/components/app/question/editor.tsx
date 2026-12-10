@@ -1104,6 +1104,8 @@ export function QuestionEditor({ initial }: { initial: Draft }) {
                             ...(theme.settings.colors?.length
                               ? { colors: theme.settings.colors }
                               : {}),
+                            ...(theme.settings.basemap ? { basemap: theme.settings.basemap } : {}),
+                            ...(theme.settings.accent ? { accent: theme.settings.accent } : {}),
                           },
                         }
                       : {})}

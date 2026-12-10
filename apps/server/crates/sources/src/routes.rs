@@ -345,7 +345,9 @@ async fn job_events(State(st): State<Shared>, Path(id): Path<String>, _actor: Ac
     let mut res = Response::new(Body::from_stream(events));
     let h = res.headers_mut();
     h.insert(header::CONTENT_TYPE, "text/event-stream".parse().unwrap());
-    h.insert(header::CACHE_CONTROL, "no-cache".parse().unwrap());
+    // `no-transform`: a relay that compresses (Next's) would hold the events until the end.
+    h.insert(header::CACHE_CONTROL, "no-cache, no-transform".parse().unwrap());
+    h.insert("x-accel-buffering", "no".parse().unwrap());
     res
 }
 

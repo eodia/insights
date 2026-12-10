@@ -8,26 +8,25 @@ import {
   ChevronRight,
   ChevronsUpDown,
   Database,
+  FileClock,
   FolderClosed,
   FolderLock,
+  GraduationCap,
   History,
   Home,
   KeyRound,
   Languages,
-  Layers,
   LogOut,
   Moon,
   Network,
-  Palette,
-  ScrollText,
+  Paintbrush,
   Search,
   Settings,
-  Shield,
+  ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   Sun,
   UserRound,
-  Users,
-  UsersRound,
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -287,6 +286,7 @@ export function Sidebar({ rail = false }: { rail?: boolean }) {
   const { data: me } = useMe()
   const { data: folders = [] } = useFolders()
   const setPalette = useUi((s) => s.setPalette)
+  const setWhatsNew = useUi((s) => s.setWhatsNew)
   // What one opens most: one's favourites, then what one opened last — the home page's lists.
   const { data: home } = useQuery({
     queryKey: ['home'],
@@ -426,55 +426,32 @@ export function Sidebar({ rail = false }: { rail?: boolean }) {
               </button>
               {admin ? (
                 <div className="space-y-0.5 pb-1">
-                  {me?.can.create_workspaces ? (
-                    <NavItem
-                      href="/admin/workspaces"
-                      icon={Layers}
-                      label={$t('Espaces')}
-                      active={is('/admin/workspaces')}
-                      sub
-                    />
-                  ) : null}
                   <NavItem
-                    href="/admin/people"
-                    icon={Users}
-                    label={$t('Personnes')}
-                    active={is('/admin/people')}
+                    href={me?.is_admin ? '/admin/people' : '/admin/groups'}
+                    icon={ShieldCheck}
+                    label={$t('Accès')}
+                    active={is('/admin/people') || is('/admin/groups') || is('/admin/permissions')}
                     sub
                   />
                   <NavItem
-                    href="/admin/groups"
-                    icon={UsersRound}
-                    label={$t('Groupes')}
-                    active={is('/admin/groups')}
-                    sub
-                  />
-                  <NavItem
-                    href="/admin/permissions"
-                    icon={Shield}
-                    label={$t('Permissions')}
-                    active={is('/admin/permissions')}
-                    sub
-                  />
-                  <NavItem
-                    href="/admin/audit"
-                    icon={ScrollText}
-                    label={$t("Journal d'audit")}
-                    active={is('/admin/audit')}
-                    sub
-                  />
-                  <NavItem
-                    href="/history"
-                    icon={History}
-                    label={$t('Historique')}
-                    active={is('/history')}
+                    href={me?.is_admin ? '/admin/audit' : '/history'}
+                    icon={FileClock}
+                    label={$t('Audit')}
+                    active={is('/admin/audit') || is('/history')}
                     sub
                   />
                   <NavItem
                     href="/admin/themes"
-                    icon={Palette}
-                    label={$t('Thèmes')}
-                    active={is('/admin/themes')}
+                    icon={Paintbrush}
+                    label={$t('Personnaliser')}
+                    active={is('/admin/themes') || is('/admin/maps')}
+                    sub
+                  />
+                  <NavItem
+                    href="/admin/ai"
+                    icon={GraduationCap}
+                    label={$t('IA de l’équipe')}
+                    active={is('/admin/ai')}
                     sub
                   />
                   <NavItem
@@ -533,6 +510,9 @@ export function Sidebar({ rail = false }: { rail?: boolean }) {
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => router.push('/docs')}>
               <Network /> {$t('Serveur MCP')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setWhatsNew(true)}>
+              <Sparkles /> {$t('Quoi de neuf ?')}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => setTheme(false)}>

@@ -1103,7 +1103,7 @@ function People() {
 }
 
 export default function PeoplePage() {
-  useCrumbs([{ label: $t('Administration') }, { label: $t('Personnes') }])
+  useCrumbs([{ label: $t('Administration') }, { label: $t('Accès') }, { label: $t('Personnes') }])
   return (
     <AdminOnly>
       <People />

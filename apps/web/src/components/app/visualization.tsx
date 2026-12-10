@@ -51,6 +51,7 @@ import { toast } from 'sonner'
 import { copy } from '@/components/app/admin/common'
 import { EChart } from '@/components/app/echart'
 import { EmptyScene } from '@/components/app/empty-scene'
+import { GeoMap } from '@/components/app/geo-map'
 import { LookIcon } from '@/components/app/look'
 import { PivotAxisHeader } from '@/components/app/pivot-axis'
 import { PointMenu } from '@/components/app/point-menu'
@@ -385,7 +386,16 @@ export function Visualization({
     case 'pivot':
       return <Pivot result={result} settings={settings} dark={dark} />
     case 'map':
-      return <MapPoints result={result} dark={dark} />
+      return (
+        <GeoMap
+          result={result}
+          settings={settings}
+          dark={dark}
+          {...(selected ? { selected } : {})}
+          {...(onPointClick ? { onPointClick } : {})}
+          {...(onPointMenu ? { onPointMenu } : {})}
+        />
+      )
   }
   if (!model) {
     return (
@@ -905,11 +915,19 @@ function Trend({ result, settings }: { result: Result; settings: VisualizationSe
   return (
     <Pictured settings={settings}>
       <div className="@container flex h-full flex-col justify-center gap-1 px-1">
-        <div className="flex items-center justify-between gap-3">
+        {/* Narrow, the curve goes under the number rather than cutting it short. */}
+        <div className="flex flex-col gap-1 @[13rem]:flex-row @[13rem]:items-center @[13rem]:justify-between @[13rem]:gap-3">
           <div className="min-w-0 truncate text-2xl font-bold tracking-[-0.03em] tabular-nums @[16rem]:text-[32px]">
             {formatValue(lastShown, m.col, { compact: Math.abs(last) >= 1e4 })}
           </div>
-          <Spark values={series} kind={kind} className={cn('h-10 w-2/5 max-w-40 shrink-0', tone)} />
+          <Spark
+            values={series}
+            kind={kind}
+            className={cn(
+              'h-8 w-full shrink-0 @[13rem]:h-10 @[13rem]:w-2/5 @[13rem]:max-w-40',
+              tone,
+            )}
+          />
         </div>
         {change !== null ? (
           <div className="flex min-w-0 items-center gap-1 text-xs">
@@ -1075,39 +1093,6 @@ function Progress({ result, settings }: { result: Result; settings: Visualizatio
   )
 }
 
-function MapPoints({ result, dark }: { result: Result; dark: boolean }) {
-  const lat = result.columns.findIndex((c) => c.semantic === 'latitude')
-  const lon = result.columns.findIndex((c) => c.semantic === 'longitude')
-  const option = useMemo(
-    () => ({
-      grid: { left: 8, right: 8, top: 8, bottom: 8, containLabel: true },
-      tooltip: { trigger: 'item' as const, appendTo: tooltipLayer },
-      xAxis: {
-        type: 'value' as const,
-        scale: true,
-        axisLabel: { show: false },
-        splitLine: { lineStyle: { color: dark ? '#27272a' : '#f1f1f3' } },
-      },
-      yAxis: {
-        type: 'value' as const,
-        scale: true,
-        axisLabel: { show: false },
-        splitLine: { lineStyle: { color: dark ? '#27272a' : '#f1f1f3' } },
-      },
-      series: [
-        {
-          type: 'scatter' as const,
-          symbolSize: 6,
-          itemStyle: { color: dark ? '#3987e5' : '#2a78d6', opacity: 0.6 },
-          data: result.rows.map((r) => [Number(r[lon]), Number(r[lat])]),
-        },
-      ],
-    }),
-    [result, lat, lon, dark],
-  )
-  return <EChart option={option} label={$t('Carte')} />
-}
-
 // ── Tableau ─────────────────────────────────────────────────────────────────
 
 type Looks = RunResult['looks']
@@ -1224,7 +1209,9 @@ export function DataTable({
   // The search kept to one column: quicker, and more precise.
   const [pinned, setPinned] = useState<string | null>(null)
   const { layout, setWidth, setOrder, reset, custom } = useTableLayout(persistKey)
-  const toolbar = settings.table_toolbar !== false
+  // On paper: no search, no export, no scrollbar.
+  const still = !!useChartTheme().still
+  const toolbar = settings.table_toolbar !== false && !still
   const label = (c: ResultColumn) => settings.column_labels?.[c.name] || c.label
   const alignOf = (c: ResultColumn) =>
     settings.column_align?.[c.name] ?? (c.type === 'number' && !c.unit ? 'right' : 'left')
@@ -1610,7 +1597,10 @@ export function DataTable({
           {tools}
         </div>
       ) : null}
-      <div ref={parent} className="relative min-h-0 flex-1 overflow-auto">
+      <div
+        ref={parent}
+        className={cn('relative min-h-0 flex-1', still ? 'overflow-hidden' : 'overflow-auto')}
+      >
         <table className="w-max min-w-full border-separate border-spacing-0">
           <thead className="sticky top-0 z-10 bg-[var(--theme-card,var(--background))]">
             <tr>

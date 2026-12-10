@@ -13,6 +13,7 @@ import {
   Spinner,
   useUsers,
 } from '@/components/app/admin/common'
+import { AuditTabs } from '@/components/app/admin/section-tabs'
 import { Avatar, Chip } from '@/components/app/look'
 import { Button } from '@/components/ui/button'
 import { Choice } from '@/components/ui/choice'
@@ -248,9 +249,14 @@ function Audit() {
 }
 
 export default function AuditPage() {
-  useCrumbs([{ label: $t('Administration') }, { label: $t("Journal d'audit") }])
+  useCrumbs([
+    { label: $t('Administration') },
+    { label: $t('Audit') },
+    { label: $t("Journal d'audit") },
+  ])
   return (
     <AdminOnly>
+      <AuditTabs />
       <Audit />
     </AdminOnly>
   )

@@ -1,10 +1,15 @@
 'use client'
 
 import type {
+  Basemap,
   ColorScheme,
   ColumnFormat,
   GaugeZone,
+  MapMode,
+  MapRegion,
+  PeriodStyle,
   ResultColumn,
+  SeriesSettings,
   TextSize,
   VisualizationSettings,
   VisualizationType,
@@ -91,7 +96,9 @@ import {
   Waypoints,
   X,
 } from 'lucide-react'
+import Link from 'next/link'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { BasemapPicker } from '@/components/app/basemap-picker'
 import { PivotLayout } from '@/components/app/pivot-axis'
 import { NumberFormatPicker } from '@/components/app/structure/format-editor'
 import { IconPicker } from '@/components/app/structure/pickers'
@@ -103,9 +110,11 @@ import { Segmented } from '@/components/ui/segmented'
 import { Switch } from '@/components/ui/switch'
 import { Hint } from '@/components/ui/tooltip'
 import { figureFormat, formatValue, LOOK_HEX } from '@/lib/format'
+import { mapPlan } from '@/lib/geo'
 import { $t, $tp, msg } from '@/lib/i18n'
 import { checkPalette, PALETTES, schemeColors } from '@/lib/palettes'
 import { axesSettings, OPEN_AXIS, type PivotAxes, pivotModel } from '@/lib/pivot'
+import { useKnownMe, useMapLayers } from '@/lib/queries'
 import { loadFont } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import {
@@ -116,6 +125,7 @@ import {
   roles,
   VIZ_LABELS,
   vizFits,
+  withTemporalUnits,
 } from '@/lib/viz'
 import { ConditionalFormats } from './conditional-formats'
 import { DataRoles } from './data-roles'
@@ -604,7 +614,9 @@ const FAMILIES: { label: string; tone: string; types: VisualizationType[] }[] = 
 const UNFIT: Partial<Record<VisualizationType, string>> = {
   trend: msg('Il faut une date et une mesure.'),
   pivot: msg('Il faut deux dimensions et une mesure.'),
-  map: msg('Il faut une latitude et une longitude.'),
+  map: msg(
+    'Il faut un lieu (pays, région, département, ville, code postal) ou une latitude et une longitude.',
+  ),
   radar: msg('Il faut de 3 à 30 catégories et une mesure.'),
   scatter: msg('Il faut deux mesures, ou une dimension et une mesure.'),
   bubble: msg('Il faut deux mesures, ou une dimension et une mesure.'),
@@ -873,6 +885,9 @@ export interface InheritedPalette {
   readonly name?: string
   readonly scheme?: ColorScheme
   readonly colors?: readonly string[]
+  /** …and the basemap and accent its maps take. */
+  readonly basemap?: Basemap
+  readonly accent?: string
 }
 
 /**
@@ -1320,6 +1335,78 @@ function SeriesColors({
 }
 
 /** Periods of a line or an area set apart: from, to, a colour and a name. */
+/**
+ * A combo chart's shape for each measure — bars, line, area —, and for each the axis it is read on:
+ * two scales side by side, as euros and a count of projects.
+ */
+function SeriesAxes({
+  type,
+  settings,
+  result,
+  set,
+}: {
+  type: VisualizationType
+  settings: VisualizationSettings
+  result: Result
+  set: (p: Partial<VisualizationSettings>) => void
+}) {
+  const layout = useMemo(
+    () => chartOption(type, result, settings, { dark: false })?.layout ?? [],
+    [type, result, settings],
+  )
+  if (layout.length < 2) return null
+  const change = (key: string, patch: Partial<SeriesSettings>) => {
+    const series = { ...(settings.series ?? {}) }
+    series[key] = { ...(series[key] ?? {}), ...patch }
+    set({ series })
+  }
+  return (
+    <Section
+      title={type === 'combo' ? $t('Séries et axes') : $t('Axe de chaque série')}
+      changed={layout.some(
+        (l) => settings.series?.[l.key]?.axis || settings.series?.[l.key]?.display,
+      )}
+    >
+      {layout.map((l) => (
+        <Field key={l.key} label={l.name}>
+          <div className="space-y-1.5">
+            {type === 'combo' ? (
+              <Segmented
+                aria-label={$t('Forme de {series}', { series: l.name })}
+                value={l.display}
+                onValueChange={(display) => change(l.key, { display })}
+                options={[
+                  { value: 'bar', label: $t('Barres'), icon: BarChart3 },
+                  { value: 'line', label: $t('Courbe'), icon: LineChart },
+                  { value: 'area', label: $t('Aire'), icon: AreaChart },
+                ]}
+              />
+            ) : null}
+            <Segmented
+              aria-label={$t('Axe de {series}', { series: l.name })}
+              value={l.axis}
+              onValueChange={(axis) => change(l.key, { axis })}
+              options={[
+                { value: 'left', label: $t('Axe gauche'), icon: PanelLeft },
+                { value: 'right', label: $t('Axe droit'), icon: PanelRight },
+              ]}
+            />
+          </div>
+        </Field>
+      ))}
+      {type === 'combo' || settings.stack === 'percent' ? (
+        <p className="text-[11px] text-muted-foreground">
+          {settings.stack === 'percent'
+            ? $t('Empilé à 100 % : une seule échelle, à gauche.')
+            : $t(
+                'Une mesure d’une autre forme, dix fois plus petite ou plus grande que la première, passe d’elle-même sur l’axe droit.',
+              )}
+        </p>
+      ) : null}
+    </Section>
+  )
+}
+
 function Pieces({
   settings,
   set,
@@ -1624,6 +1711,60 @@ export function VizSettings({
                 aria-label={$t('Barres affichées')}
               />
             </Field>
+          ) : null}
+          {type === 'line_race' ? (
+            <>
+              <Field label={$t('Tracé')}>
+                <Segmented
+                  value={settings.line_style ?? 'straight'}
+                  onValueChange={(v) => set({ line_style: v })}
+                  options={[
+                    { value: 'straight', label: $t('Droit'), icon: IconStraight },
+                    { value: 'smooth', label: $t('Lissé'), icon: IconSmooth },
+                    { value: 'step', label: $t('Marches'), icon: IconSteps },
+                  ]}
+                  aria-label={$t('Tracé')}
+                />
+              </Field>
+              <Field label={$t('Points')}>
+                <Segmented
+                  value={settings.markers ?? 'auto'}
+                  onValueChange={(v) => set({ markers: v })}
+                  options={[
+                    {
+                      value: 'auto',
+                      label: $t('Auto'),
+                      icon: Sparkles,
+                      hint: $t('Selon le nombre de points : affichés jusqu’à 24'),
+                    },
+                    { value: 'always', label: $t('Toujours'), icon: CircleDot },
+                    { value: 'never', label: $t('Jamais'), icon: CircleOff },
+                  ]}
+                  aria-label={$t('Points')}
+                />
+              </Field>
+              <Field label={$t('Valeurs sur les marques')}>
+                <Segmented
+                  value={settings.values ? (settings.values_all ? 'all' : 'auto') : 'none'}
+                  onValueChange={(v) =>
+                    set({ values: v !== 'none', values_all: v === 'all' || undefined })
+                  }
+                  options={[
+                    { value: 'none', label: $t('Aucune'), icon: IconValuesNone },
+                    {
+                      value: 'auto',
+                      label: $t('Auto'),
+                      icon: IconValuesAuto,
+                      hint: $t(
+                        'Toutes jusqu’à 16 points ; au-delà, le plus haut, le plus bas et le dernier',
+                      ),
+                    },
+                    { value: 'all', label: $t('Toutes'), icon: IconValuesAll },
+                  ]}
+                  aria-label={$t('Valeurs sur les marques')}
+                />
+              </Field>
+            </>
           ) : null}
           <div className="space-y-2">
             <Toggle
@@ -1951,6 +2092,10 @@ export function VizSettings({
         </Section>
       ) : null}
 
+      {cartesian && type !== 'row' && result ? (
+        <SeriesAxes type={type} settings={settings} result={result} set={set} />
+      ) : null}
+
       {cartesian ? (
         <Section title={$t('Étiquettes')}>
           <Field label={$t('Valeurs sur les marques')}>
@@ -2030,6 +2175,8 @@ export function VizSettings({
             settings.y_scale === 'log' ||
             settings.y_min != null ||
             settings.y_max != null ||
+            settings.y2_min != null ||
+            settings.y2_max != null ||
             !!settings.x_rotate ||
             settings.x_axis === false ||
             settings.y_axis === false ||
@@ -2089,6 +2236,29 @@ export function VizSettings({
               />
             </Field>
           </div>
+          {type === 'combo' ||
+          Object.values(settings.series ?? {}).some((s) => s.axis === 'right') ? (
+            <div className="grid grid-cols-2 gap-2">
+              <Field label={$t('Minimum à droite')}>
+                <Input
+                  type="number"
+                  value={settings.y2_min ?? ''}
+                  placeholder={$t('auto')}
+                  onChange={(e) => set({ y2_min: num(e.target.value) })}
+                  className="h-8"
+                />
+              </Field>
+              <Field label={$t('Maximum à droite')}>
+                <Input
+                  type="number"
+                  value={settings.y2_max ?? ''}
+                  placeholder={$t('auto')}
+                  onChange={(e) => set({ y2_max: num(e.target.value) })}
+                  className="h-8"
+                />
+              </Field>
+            </div>
+          ) : null}
           <Field label={$t('Libellés de l’axe horizontal')}>
             <Segmented
               value={String(settings.x_rotate ?? 0) as '0' | '30' | '90'}
@@ -2719,6 +2889,10 @@ export function VizSettings({
         </>
       ) : null}
 
+      {type === 'map' ? (
+        <MapSettings settings={settings} look={look} result={result} theme={theme} set={set} />
+      ) : null}
+
       {['scalar', 'progress', 'gauge'].includes(type) && !settings.gauge_zones?.length ? (
         <Section title={$t('Couleur')}>
           <div className="flex flex-wrap gap-1.5">
@@ -2743,8 +2917,200 @@ export function VizSettings({
         <ColumnNumberFormats columns={numeric} result={result} settings={settings} set={set} />
       ) : null}
 
+      {!['scalar', 'progress', 'gauge', 'map'].includes(type) ? (
+        <ColumnPeriodFormats result={result} settings={settings} set={set} />
+      ) : null}
+
       {charted ? <TextSettings settings={settings} set={set} /> : null}
     </div>
+  )
+}
+
+/**
+ * A map's settings: areas or points, the column naming the places — or the coordinates —, the
+ * cutting of the areas, the measure, the tiles beneath and the colour.
+ */
+function MapSettings({
+  settings,
+  look,
+  result,
+  theme,
+  set,
+}: {
+  settings: VisualizationSettings
+  look: VisualizationSettings
+  result: Result | null
+  theme: InheritedPalette | undefined
+  set: (patch: Partial<VisualizationSettings>) => void
+}) {
+  const { data: me } = useKnownMe()
+  const plan = result ? mapPlan(result, settings) : null
+  const columns = result?.columns.filter((c) => !c.hidden) ?? []
+  const mode = plan?.mode ?? settings.map_mode ?? 'areas'
+  const numeric = columns.filter((c) => c.type === 'number' && !c.unit)
+  const column = (c: { name: string; label: string }) => ({ value: c.name, label: c.label })
+  const NONE = '∅'
+  const instance = me?.map_tiles ?? null
+  const { data: layers } = useMapLayers(!!me)
+  const LAYER = 'layer:'
+  return (
+    <>
+      <Section title={$t('Carte')}>
+        <Field label={$t('Représentation')}>
+          <Segmented
+            value={mode}
+            onValueChange={(v) => set({ map_mode: v as MapMode })}
+            options={[
+              { value: 'areas', label: $t('Zones colorées') },
+              { value: 'points', label: $t('Points') },
+            ]}
+            aria-label={$t('Représentation')}
+            className="w-full"
+          />
+        </Field>
+        <Field label={$t('Lieu')}>
+          <Choice
+            value={plan?.place?.name ?? settings.map_place ?? NONE}
+            onValueChange={(v) => set({ map_place: v === NONE ? undefined : v })}
+            options={[
+              ...(mode === 'points'
+                ? [{ value: NONE, label: $t('Aucun : latitude et longitude') }]
+                : []),
+              ...columns.filter((c) => c.type !== 'number' || c.semantic === 'zip').map(column),
+            ]}
+            aria-label={$t('Lieu')}
+            className="w-full"
+          />
+        </Field>
+        {mode === 'areas' ? (
+          <Field label={$t('Découpage')}>
+            <Choice
+              value={settings.map_layer ? LAYER + settings.map_layer : (settings.region ?? 'auto')}
+              onValueChange={(v) =>
+                v.startsWith(LAYER)
+                  ? set({ map_layer: v.slice(LAYER.length), region: undefined })
+                  : set({
+                      region: v === 'auto' ? undefined : (v as MapRegion),
+                      map_layer: undefined,
+                    })
+              }
+              options={[
+                { value: 'auto', label: $t('Automatique') },
+                { value: 'world', label: $t('Pays du monde') },
+                { value: 'fr-regions', label: $t('Régions de France') },
+                { value: 'fr-departements', label: $t('Départements de France') },
+                ...(layers ?? []).map((l) => ({ value: LAYER + l.id, label: l.name })),
+                // A layer since deleted, or of another space: still named, not lost.
+                ...(settings.map_layer && !layers?.some((l) => l.id === settings.map_layer)
+                  ? [{ value: LAYER + settings.map_layer, label: $t('Découpage personnalisé') }]
+                  : []),
+              ]}
+              aria-label={$t('Découpage')}
+              className="w-full"
+            />
+            {me?.is_admin ? (
+              <Link
+                href="/admin/maps"
+                className="mt-1 inline-block text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+              >
+                {$t('Gérer les découpages…')}
+              </Link>
+            ) : null}
+          </Field>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            <Field label={$t('Latitude')}>
+              <Choice
+                value={plan?.lat?.name ?? settings.latitude ?? null}
+                onValueChange={(v) => set({ latitude: v })}
+                options={numeric.map(column)}
+                aria-label={$t('Latitude')}
+                className="w-full"
+              />
+            </Field>
+            <Field label={$t('Longitude')}>
+              <Choice
+                value={plan?.lon?.name ?? settings.longitude ?? null}
+                onValueChange={(v) => set({ longitude: v })}
+                options={numeric.map(column)}
+                aria-label={$t('Longitude')}
+                className="w-full"
+              />
+            </Field>
+          </div>
+        )}
+        <Field label={mode === 'areas' ? $t('Mesure (couleur)') : $t('Mesure (taille)')}>
+          <Choice
+            value={plan?.metric?.name ?? settings.metrics?.[0] ?? NONE}
+            onValueChange={(v) => set({ metrics: v === NONE ? undefined : [v] })}
+            options={[
+              ...(mode === 'points' ? [{ value: NONE, label: $t('Aucune') }] : []),
+              ...numeric.map(column),
+            ]}
+            aria-label={$t('Mesure')}
+            className="w-full"
+          />
+        </Field>
+        <Toggle
+          label={$t('Légende')}
+          checked={settings.legend !== false}
+          onChange={(v) => set({ legend: v ? undefined : false })}
+        />
+      </Section>
+
+      {instance === 'off' ? null : (
+        <Section title={$t('Fond de carte')}>
+          {instance ? (
+            <Toggle
+              label={$t('Fond de carte de l’instance')}
+              checked={settings.basemap !== 'none'}
+              onChange={(v) => set({ basemap: v ? undefined : 'none' })}
+            />
+          ) : (
+            <>
+              <BasemapPicker
+                value={settings.basemap}
+                onChange={(b) => set({ basemap: b })}
+                inherit={{ basemap: theme?.basemap ?? 'plain', name: theme?.name }}
+                carto={me?.map_carto_key ?? null}
+                accent={theme?.accent}
+              />
+              {me?.map_carto_key && (settings.basemap ?? theme?.basemap ?? 'plain') === 'plain' ? (
+                <Toggle
+                  label={$t('Noms des villes et des pays')}
+                  checked={settings.basemap_labels !== false}
+                  onChange={(v) => set({ basemap_labels: v ? undefined : false })}
+                />
+              ) : null}
+            </>
+          )}
+        </Section>
+      )}
+
+      {plan?.color ? null : (
+        <Section title={$t('Couleur')}>
+          <div className="flex flex-wrap gap-1.5">
+            {/* The first is the palette's — the theme's: kept unset, it follows it. */}
+            {schemeColors(look.scheme, look.colors, false, 8).map((c, i) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => set({ color: i === 0 || settings.color === c ? undefined : c })}
+                className={cn(
+                  'size-6 rounded-full border-2',
+                  (settings.color ? settings.color === c : i === 0)
+                    ? 'border-foreground'
+                    : 'border-transparent',
+                )}
+                style={{ background: c }}
+                aria-label={c}
+                title={i === 0 ? $t('Celle de la palette, qui suit le thème') : c}
+              />
+            ))}
+          </div>
+        </Section>
+      )}
+    </>
   )
 }
 
@@ -2833,6 +3199,72 @@ function ColumnNumberFormats({
       </div>
       <p className="text-xs text-muted-foreground">
         {$t('Choisi ici pour cette visualisation, il passe avant celui de la colonne.')}
+      </p>
+    </Section>
+  )
+}
+
+/**
+ * The periods of the dated columns — a week, a month — in full, by their number or short: on an
+ * axis, `S40` says more in less room than `sem. du 28 sept. 2026`.
+ */
+function ColumnPeriodFormats({
+  result,
+  settings,
+  set,
+}: {
+  result: Result | null
+  settings: VisualizationSettings
+  set: (patch: Partial<VisualizationSettings>) => void
+}) {
+  const read = useMemo(() => (result ? withTemporalUnits(result) : null), [result])
+  const columns =
+    read?.columns.filter(
+      (c) => !c.hidden && (c.type === 'date' || (c.type === 'datetime' && !!c.unit)),
+    ) ?? []
+  if (!read || !columns.length) return null
+  const formats = settings.column_formats ?? {}
+  const labels = settings.column_labels ?? {}
+  const change = (name: string, style: PeriodStyle) => {
+    const { period_style: _old, ...rest } = formats[name] ?? {}
+    const own: ColumnFormat = style === 'default' ? rest : { ...rest, period_style: style }
+    const { [name]: _gone, ...others } = formats
+    const next = Object.keys(own).length ? { ...others, [name]: own } : others
+    set({ column_formats: Object.keys(next).length ? next : undefined })
+  }
+  return (
+    <Section
+      title={$t('Format des périodes')}
+      open={false}
+      changed={columns.some((c) => formats[c.name]?.period_style)}
+    >
+      {columns.map((c) => {
+        const at = read.columns.indexOf(c)
+        const first = read.rows.map((r) => r[at]).find((v) => v !== null && v !== undefined)
+        const sample = (period_style: PeriodStyle) =>
+          first === undefined
+            ? undefined
+            : formatValue(first, {
+                ...c,
+                format: { ...(c.format ?? {}), ...(formats[c.name] ?? {}), period_style },
+              })
+        return (
+          <Field key={c.name} label={labels[c.name] || c.label}>
+            <Segmented
+              aria-label={labels[c.name] || c.label}
+              value={formats[c.name]?.period_style ?? 'default'}
+              onValueChange={(v) => change(c.name, v)}
+              options={[
+                { value: 'default', label: $t('Complet'), hint: sample('default') },
+                { value: 'number', label: $t('Numéro'), hint: sample('number') },
+                { value: 'short', label: $t('Court'), hint: sample('short') },
+              ]}
+            />
+          </Field>
+        )
+      })}
+      <p className="text-xs text-muted-foreground">
+        {$t('Numéro : S40 2026, 09/2026. Court : S40, sept., sans l’année.')}
       </p>
     </Section>
   )

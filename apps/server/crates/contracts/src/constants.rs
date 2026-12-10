@@ -9,6 +9,7 @@ pub const ALERT_MODES: &[&str] = &["change", "always"];
 pub const ALERT_OPS: &[&str] = &["lt", "lte", "gt", "gte", "eq", "ne"];
 pub const ALERT_READS: &[&str] = &["first", "last", "sum", "min", "max"];
 pub const BAR_FILLS: &[&str] = &["solid", "hatched", "gradient"];
+pub const BASEMAPS: &[&str] = &["plain", "tinted", "osm", "soft", "topo", "none"];
 pub const BUILTIN_ATTRIBUTES: &[&str] = &["id", "email", "name"];
 pub const CARD_KINDS: &[&str] = &["question", "heading", "text", "embed", "filter", "buttons", "link", "variable", "image", "separator", "summary", "block", "group"];
 /// `/^[a-z][a-z0-9_-]{0,62}$/`
@@ -73,6 +74,11 @@ pub mod folder_access_labels {
     pub const MANAGE: &str = "Gestion";
 }
 pub const FREQUENCIES: &[&str] = &["quarter_hour", "hourly", "daily", "weekly", "monthly"];
+pub static GROUP_LIMITS: LazyLock<Value> = LazyLock::new(|| serde_json::from_str("{\"panes\":12,\"depth\":4}").unwrap());
+pub mod group_limits {
+    pub const PANES: i64 = 12;
+    pub const DEPTH: i64 = 4;
+}
 pub const HOME_BLOCKS: &[&str] = &["favorites", "alerts", "recent", "latest", "shortcuts", "tables", "sources"];
 pub const JOIN_KINDS: &[&str] = &["left", "inner", "right", "full"];
 pub const LOCALE_COOKIE: &str = "eodia-locale";
@@ -84,12 +90,14 @@ pub mod locale_names {
 }
 pub const LOCALES: &[&str] = &["fr", "en", "es"];
 pub const LOOK_COLORS: &[&str] = &["gray", "red", "orange", "amber", "yellow", "lime", "green", "emerald", "teal", "cyan", "sky", "blue", "indigo", "violet", "purple", "pink", "rose"];
+pub const MAP_MODES: &[&str] = &["areas", "points"];
 pub const MAP_REGIONS: &[&str] = &["fr-regions", "fr-departements", "world"];
 pub const MONEY_TYPES: &[&str] = &["amount", "price", "cost", "discount"];
 pub const NUMBER_OPERATORS: &[&str] = &["eq", "between", "gte", "lte"];
 pub const NUMBER_STYLES: &[&str] = &["integer", "decimal", "percent", "currency", "duration", "rating", "compact"];
 pub const PAPER_SIZES: &[&str] = &["A4", "A3", "Letter"];
 pub const PARAMETER_TYPES: &[&str] = &["date", "category", "text", "number", "temporal_unit"];
+pub const PERIOD_STYLES: &[&str] = &["default", "number", "short"];
 pub const PIVOT_SORTS: &[&str] = &["result", "asc", "desc", "total_desc", "total_asc"];
 pub static QUERY_LEVEL_LABELS: LazyLock<Value> = LazyLock::new(|| serde_json::from_str("{\"none\":\"Aucune requête\",\"builder\":\"Éditeur visuel\",\"sql\":\"SQL\",\"native\":\"SQL natif\"}").unwrap());
 pub mod query_level_labels {

@@ -1,7 +1,7 @@
 //! Les routes HTTP du contenu (`apps/api/src/routes/content.ts`, hors exécution) : mêmes
 //! chemins, mêmes statuts, même ordre de vérification — l'entrée validée avant l'identité.
 
-use crate::{comments, folders, home, items, notifications, themes, versions, views};
+use crate::{comments, folders, home, items, map_layers, notifications, themes, versions, views};
 use axum::extract::{Path, Request, State};
 use axum::http::Uri;
 use axum::routing::{get, post, put};
@@ -13,7 +13,7 @@ use eodia_contracts::schemas::{
     ANNOTATION_INPUT, CARD_COMMENT_INPUT, DASHBOARD_INPUT, DASHBOARD_PASTE, FOLDER_INPUT, HOME_LAYOUT, QUESTION_INPUT, SAVED_VIEW_INPUT, SHARE_INPUT,
     THEME_INPUT,
 };
-use eodia_contracts::zod::{array, boolean, enumeration, object, string, Schema};
+use eodia_contracts::zod::{any, array, boolean, enumeration, object, string, Schema};
 use serde_json::{json, Map, Value};
 use std::sync::LazyLock;
 
@@ -48,6 +48,27 @@ static DASHBOARD_PATCH: LazyLock<Schema> = LazyLock::new(|| {
 });
 static COPY: LazyLock<Schema> = LazyLock::new(|| object(vec![("folder", string().nullable().optional())]));
 static THEME_PATCH: LazyLock<Schema> = LazyLock::new(|| THEME_INPUT.clone().partial());
+static MAP_LAYER_INPUT: LazyLock<Schema> = LazyLock::new(|| {
+    object(vec![
+        ("name", string().trim().min(1).max(120)),
+        ("source", enumeration(&["departements", "geojson"]).optional()),
+        ("name_property", string().max(120).optional()),
+        ("code_property", string().max(120).optional()),
+        (
+            "zones",
+            array(object(vec![
+                ("id", string().min(1).max(64)),
+                ("name", string().trim().min(1).max(120)),
+                ("code", string().max(40).optional()),
+                ("aliases", array(string().max(120)).max(30).optional()),
+                ("departements", array(string().max(3)).max(110).optional()),
+            ]))
+            .max(500)
+            .optional(),
+        ),
+        ("shape", any()),
+    ])
+});
 static SEARCH_QUERY: LazyLock<Schema> =
     LazyLock::new(|| object(vec![("q", string().max(200)), ("kind", enumeration(&["question", "model", "metric", "dashboard"]).optional())]));
 
@@ -205,6 +226,50 @@ async fn theme_patch(State(st): State<Shared>, Path(id): Path<String>, actor: Ma
 async fn theme_delete(State(st): State<Shared>, Path(id): Path<String>, actor: Actor) -> ApiResult {
     themes::delete_theme(&st, &actor, &id).await?;
     Ok(ok())
+}
+
+// ── Découpages de cartes ────────────────────────────────────────────────────
+
+/// A path's id, refused as missing when it is not a uuid (PostgreSQL would refuse it worse).
+fn layer_id(id: &str) -> Result<&str, AppError> {
+    let hex = |s: &str| s.chars().all(|c| c.is_ascii_hexdigit());
+    let parts: Vec<&str> = id.split('-').collect();
+    let lens = [8, 4, 4, 4, 12];
+    if parts.len() == 5 && parts.iter().zip(lens).all(|(p, n)| p.len() == n && hex(p)) {
+        Ok(id)
+    } else {
+        Err(eodia_base::error::not_found(Some("Découpage introuvable.")))
+    }
+}
+
+async fn map_layer_list(State(st): State<Shared>, actor: Actor) -> ApiResult {
+    Ok(json(&map_layers::list_layers(&st, &actor).await?))
+}
+
+async fn map_layer_create(State(st): State<Shared>, actor: MaybeActor, req: Request) -> ApiResult {
+    let (body, actor) = read!(actor, req, MAP_LAYER_INPUT);
+    Ok(json(&map_layers::save_layer(&st, &actor, None, &body).await?))
+}
+
+async fn map_layer_put(State(st): State<Shared>, Path(id): Path<String>, actor: MaybeActor, req: Request) -> ApiResult {
+    let (body, actor) = read!(actor, req, MAP_LAYER_INPUT);
+    Ok(json(&map_layers::save_layer(&st, &actor, Some(layer_id(&id)?), &body).await?))
+}
+
+/// GET /api/v1/map-layers/:id/geojson: the layer as a plain GeoJSON, to copy or edit elsewhere.
+async fn map_layer_geojson(State(st): State<Shared>, Path(id): Path<String>, actor: Actor) -> ApiResult {
+    Ok(json(&map_layers::layer_geojson(&st, &actor, layer_id(&id)?).await?))
+}
+
+async fn map_layer_delete(State(st): State<Shared>, Path(id): Path<String>, actor: Actor) -> ApiResult {
+    map_layers::delete_layer(&st, &actor, layer_id(&id)?).await?;
+    Ok(ok())
+}
+
+/// GET /api/public/map-layers/:id: contours and names only, by an unguessable id — as a
+/// dashboard shared by link or embedded draws them, without an account.
+async fn map_layer_shape(State(st): State<Shared>, Path(id): Path<String>) -> ApiResult {
+    Ok(json(&map_layers::layer_shape(&st, layer_id(&id)?).await?))
 }
 
 // ── Partages ────────────────────────────────────────────────────────────────
@@ -399,6 +464,10 @@ pub fn router() -> Router<Shared> {
         .route("/api/v1/folders/{id}/items", get(folder_items))
         .route("/api/v1/themes", get(theme_list).post(theme_create))
         .route("/api/v1/themes/{id}", get(theme_get).patch(theme_patch).delete(theme_delete))
+        .route("/api/v1/map-layers", get(map_layer_list).post(map_layer_create))
+        .route("/api/v1/map-layers/{id}", put(map_layer_put).delete(map_layer_delete))
+        .route("/api/v1/map-layers/{id}/geojson", get(map_layer_geojson))
+        .route("/api/public/map-layers/{id}", get(map_layer_shape))
         .route("/api/v1/shares", post(share_add))
                 // `{id}` here is the item's kind: matchit wants one name per position (`/shares/{id}` below).
         .route("/api/v1/shares/{id}/{item}", get(share_list))

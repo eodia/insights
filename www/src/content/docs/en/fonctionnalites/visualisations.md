@@ -60,6 +60,10 @@ missing month leaves a gap instead of being skipped. **Highlighted periods** mar
 periods — a promotion, a sale, a strike — with a named band, and on a single line the line
 itself takes the period's color.
 
+**Period format** changes how dates read on axes, tooltips and tables: **Full** ("week of Sep
+28, 2026"), **Number** ("W40 2026", "09/2026", "Q3 2026") or **Short**, without the year ("W40",
+"Sep").
+
 ### Races
 
 A **bar race** plays the periods one after another: at each date the bars take their value and
@@ -70,7 +74,8 @@ its tip with its value; **Replay** starts it again.
 They need a date (the race moves forward with it), a measure, and competitors: the values of a
 second dimension (countries, products) or several measures. Settings: the **Speed** (slow, normal,
 fast), how many **Bars shown** (5 to 20), **Accumulate periods** for a race on the running total
-rather than each month's value, and **Start the race on open**.
+rather than each month's value, and **Start the race on open**. A line race also takes the
+line's path (straight, smooth, steps), points and values on the marks, like a line chart.
 
 ### Bubbles, trends, funnel as columns
 
@@ -102,6 +107,49 @@ rather than each month's value, and **Start the race on open**.
 - **Treemap**: rounded tiles, slightly shaded, with their name, value and share of the total in
   the top left corner. With several levels, each group is framed in its colour, its name and
   total in the frame.
+
+## Geographic maps
+
+A **map** places the result's rows on a basemap, in two ways:
+
+- **Shaded areas**: each country, region or department takes a stronger shade the larger its
+  measure. The **boundaries** — world countries, French regions, French departments — are guessed
+  from the column's values, or chosen in the settings;
+- **Points**: one circle per row, larger with the measure, coloured by a category when the result
+  has one (2 to 10 values). Points are placed by a **latitude** and a **longitude**, or simply by
+  a **city name** or a **postcode**.
+
+Places are recognised without coordinates: "Bretagne", "35", "35 - Ille-et-Vilaine", "FR",
+"FRA", "Allemagne", "Germany", "Rennes", "75015", "Paris 15e", "St-Malo"… Pre-2016 French regions
+(Alsace, PACA…) map to today's region. For a city sharing its name with a foreign one, a country
+column places it. Unrecognised places are flagged on the map, with their list on hover.
+
+**Your own divisions** — regional banks, sales areas, branches — are defined once per space in
+**Administration › Customize › Map divisions**, then picked in the "Boundaries" field of any map in the space.
+Two ways to draw them: **import a GeoJSON** — a file or pasted text, in WGS 84, naming the
+property that gives each zone's name (outlines sharing a name are joined) — or **group
+departments** (their outlines are merged, with an instant preview). For zones finer than a
+department (towns, sectors, IRIS), use a GeoJSON. **View GeoJSON** shows the division as it is,
+to copy or download. The API does the same: `POST /api/v1/map-layers` takes `{ "name", "shape" }`
+where `shape` is that GeoJSON (with `name_property` and `code_property` when the properties are
+not called `name` and `code`), and `GET /api/v1/map-layers/{id}/geojson` returns it. Data by department, town or postcode falls into its zone by itself and adds up there. A
+division grants no rights: it holds only outlines and names, also visible to the share links
+that display it.
+**Basemap**, chosen per map from thumbnails: **Theme** (the
+[theme](/insights/en/fonctionnalites/themes/)'s, otherwise Plain), **Plain** (grey; with a CARTO
+key, city and country names can be shown), **Tinted** (in the theme's accent colour),
+**OpenStreetMap** (the detailed street map), **Pastel** (the same, softened), **Terrain**
+(OpenTopoMap, with contour lines) or **none** (outlines only). All follow light or dark mode. The administrator can enforce their own tile server: see
+[`MAP_TILES_URL`](/insights/en/hebergement/variables/#maps).
+
+**Ctrl** + wheel zooms, dragging pans; a click on an area or a point filters the dashboard, as on
+a chart.
+
+Outlines come from [Natural Earth](https://www.naturalearthdata.com) (public domain) and
+[IGN](https://github.com/gregoiredavid/france-geojson) (Licence Ouverte), French towns from
+[geo.api.gouv.fr](https://geo.api.gouv.fr) (Licence Ouverte), world cities from
+[GeoNames](https://www.geonames.org) (CC BY 4.0). They ship with the application: no data leaves
+to place a location. Overseas departments and regions are not drawn yet.
 
 ## Data
 
@@ -183,6 +231,10 @@ red, in every chart), then the palette. "Other" stays gray.
 - Two to four lines are **labeled at the end of their path**.
 - **Axes**: linear or logarithmic scale, minimum and maximum, labels horizontal, slanted or
   vertical, axes and grid shown or not.
+- **Series and axes**: in a combo chart, each measure is drawn as bars, a line or an area, on
+  the left or right axis, each with its own scale and number format (minimum and maximum on the
+  right too). A measure of another shape, ten times smaller or larger than the first, moves to
+  the right axis by itself. Lines, bars and areas can also place a series on the right.
 - **Pie**: donut and its thickness, total in the center, half circle, rose, what each
   slice displays (percentage, value, name…), inside or outside, number of slices before
   "Other".

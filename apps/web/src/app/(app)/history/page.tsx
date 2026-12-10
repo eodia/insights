@@ -15,6 +15,7 @@ import {
 import Link from 'next/link'
 import { useState } from 'react'
 import { dateTime, Empty, PageHeader, Spinner } from '@/components/app/admin/common'
+import { AuditTabs } from '@/components/app/admin/section-tabs'
 import { Avatar, Chip } from '@/components/app/look'
 import { PerformancePanel } from '@/components/app/performance'
 import { Button } from '@/components/ui/button'
@@ -165,107 +166,110 @@ export default function HistoryPage() {
   const runs = q.data?.pages.flat() ?? []
 
   return (
-    <div className="mx-auto max-w-6xl px-8 py-6">
-      <PageHeader
-        title={$t('Historique des requêtes')}
-        description={$t(
-          'Chaque requête envoyée à Trino, avec le SQL réellement exécuté : depuis l’éditeur, une question, un tableau de bord, l’API, le serveur MCP ou le copilot.',
-        )}
-        actions={
-          <Segmented
-            value={tab}
-            onValueChange={(v) => setTab(v as 'runs' | 'performance')}
-            aria-label={$t('Vue')}
-            inline
-            options={[
-              { value: 'runs', label: $t('Exécutions'), icon: History },
-              { value: 'performance', label: $t('Performance'), icon: Gauge },
-            ]}
-          />
-        }
-      />
-      {tab === 'performance' ? (
-        <PerformancePanel />
-      ) : (
-        <>
-          <div className="mb-4 flex flex-wrap items-center gap-4">
-            <Choice
-              value={origin}
-              onValueChange={setOrigin}
+    <>
+      <AuditTabs />
+      <div className="mx-auto max-w-6xl px-8 py-6">
+        <PageHeader
+          title={$t('Historique des requêtes')}
+          description={$t(
+            'Chaque requête envoyée à Trino, avec le SQL réellement exécuté : depuis l’éditeur, une question, un tableau de bord, l’API, le serveur MCP ou le copilot.',
+          )}
+          actions={
+            <Segmented
+              value={tab}
+              onValueChange={(v) => setTab(v as 'runs' | 'performance')}
+              aria-label={$t('Vue')}
+              inline
               options={[
-                { value: '', label: $t('Toutes les origines') },
-                ...Object.entries(ORIGINS).map(([value, o]) => ({ value, label: $t(o.label) })),
+                { value: 'runs', label: $t('Exécutions'), icon: History },
+                { value: 'performance', label: $t('Performance'), icon: Gauge },
               ]}
-              aria-label={$t('Origine')}
-              className="w-52"
-              size="default"
-              searchable={false}
             />
-            <label className="flex items-center gap-2 text-sm">
-              <Switch
-                checked={errors}
-                onCheckedChange={setErrors}
-                aria-label={$t('Erreurs seulement')}
+          }
+        />
+        {tab === 'performance' ? (
+          <PerformancePanel />
+        ) : (
+          <>
+            <div className="mb-4 flex flex-wrap items-center gap-4">
+              <Choice
+                value={origin}
+                onValueChange={setOrigin}
+                options={[
+                  { value: '', label: $t('Toutes les origines') },
+                  ...Object.entries(ORIGINS).map(([value, o]) => ({ value, label: $t(o.label) })),
+                ]}
+                aria-label={$t('Origine')}
+                className="w-52"
+                size="default"
+                searchable={false}
               />
-              {$t('Erreurs seulement')}
-            </label>
-            {me?.is_admin ? (
               <label className="flex items-center gap-2 text-sm">
                 <Switch
-                  checked={all}
-                  onCheckedChange={setAll}
-                  aria-label={$t('Toutes les personnes')}
+                  checked={errors}
+                  onCheckedChange={setErrors}
+                  aria-label={$t('Erreurs seulement')}
                 />
-                {$t('Toutes les personnes')}
+                {$t('Erreurs seulement')}
               </label>
-            ) : null}
-            <span className="flex-1" />
-            <Hint label={$t('Actualiser')}>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => q.refetch()}
-                aria-label={$t('Actualiser')}
-              >
-                <RotateCw className={cn(q.isFetching && 'animate-spin')} />
-              </Button>
-            </Hint>
-            <span className="text-sm text-muted-foreground">
-              {q.hasNextPage
-                ? $t('{count}+ requêtes', { count: runs.length })
-                : $tp(runs.length, '{count} requête', '{count} requêtes')}
-            </span>
-          </div>
-          <div className="overflow-hidden rounded-xl border">
-            {runs.map((r) => (
-              <Execution key={r.id} run={r} showUser={everyone} />
-            ))}
-            {q.isLoading ? <Spinner className="my-8" /> : null}
-            {q.error ? (
-              <p className="p-4 text-sm text-destructive">{(q.error as Error).message}</p>
-            ) : null}
-            {!q.isLoading && runs.length === 0 ? (
-              <Empty icon={<History className="size-5" />} title={$t('Aucune requête.')}>
-                {errors
-                  ? $t('Aucune erreur : tout s’est bien passé.')
-                  : $t('Les requêtes apparaîtront ici dès leur exécution.')}
-              </Empty>
-            ) : null}
-          </div>
-          {q.hasNextPage ? (
-            <div className="mt-4 flex justify-center">
-              <Button
-                variant="outline"
-                onClick={() => q.fetchNextPage()}
-                disabled={q.isFetchingNextPage}
-              >
-                {q.isFetchingNextPage ? <Loader2 className="animate-spin" /> : <ChevronDown />}
-                {$t('Charger plus')}
-              </Button>
+              {me?.is_admin ? (
+                <label className="flex items-center gap-2 text-sm">
+                  <Switch
+                    checked={all}
+                    onCheckedChange={setAll}
+                    aria-label={$t('Toutes les personnes')}
+                  />
+                  {$t('Toutes les personnes')}
+                </label>
+              ) : null}
+              <span className="flex-1" />
+              <Hint label={$t('Actualiser')}>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => q.refetch()}
+                  aria-label={$t('Actualiser')}
+                >
+                  <RotateCw className={cn(q.isFetching && 'animate-spin')} />
+                </Button>
+              </Hint>
+              <span className="text-sm text-muted-foreground">
+                {q.hasNextPage
+                  ? $t('{count}+ requêtes', { count: runs.length })
+                  : $tp(runs.length, '{count} requête', '{count} requêtes')}
+              </span>
             </div>
-          ) : null}
-        </>
-      )}
-    </div>
+            <div className="overflow-hidden rounded-xl border">
+              {runs.map((r) => (
+                <Execution key={r.id} run={r} showUser={everyone} />
+              ))}
+              {q.isLoading ? <Spinner className="my-8" /> : null}
+              {q.error ? (
+                <p className="p-4 text-sm text-destructive">{(q.error as Error).message}</p>
+              ) : null}
+              {!q.isLoading && runs.length === 0 ? (
+                <Empty icon={<History className="size-5" />} title={$t('Aucune requête.')}>
+                  {errors
+                    ? $t('Aucune erreur : tout s’est bien passé.')
+                    : $t('Les requêtes apparaîtront ici dès leur exécution.')}
+                </Empty>
+              ) : null}
+            </div>
+            {q.hasNextPage ? (
+              <div className="mt-4 flex justify-center">
+                <Button
+                  variant="outline"
+                  onClick={() => q.fetchNextPage()}
+                  disabled={q.isFetchingNextPage}
+                >
+                  {q.isFetchingNextPage ? <Loader2 className="animate-spin" /> : <ChevronDown />}
+                  {$t('Charger plus')}
+                </Button>
+              </div>
+            ) : null}
+          </>
+        )}
+      </div>
+    </>
   )
 }

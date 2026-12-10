@@ -9,7 +9,7 @@ des cartes, la palette des graphiques, le logo, et la mise en page du PDF.
 
 ## Créer un thème
 
-*Administration › Thèmes* (réservé aux administrateurs) : **Nouveau thème**, puis chaque réglage
+*Administration › Personnaliser › Thèmes* (réservé aux administrateurs) : **Nouveau thème**, puis chaque réglage
 avec, à côté, un aperçu en direct — un petit tableau de bord avec ses graphiques dans le thème.
 
 | Réglage | Ce qu’il change |
@@ -18,6 +18,7 @@ avec, à côté, un aperçu en direct — un petit tableau de bord avec ses grap
 | **Couleurs** | Accent (onglet actif, filtres, liens), titres, texte, fond de la page, fond et bordure des cartes |
 | **Cartes** | Arrondi des coins, ombre |
 | **Graphiques** | La palette que prend tout graphique qui n’a pas choisi la sienne — l’une des palettes vérifiées, ou la vôtre ; remplissage des barres (plein, hachuré, dégradé) et leur arrondi |
+| **Cartes géographiques** | Le fond de carte de toute carte qui n’a pas choisi le sien : sobre, teinté aux couleurs du thème, OpenStreetMap, pastel, relief ou aucun |
 | **Logo** | Une image (PNG, SVG, JPEG, WebP ; 220 Ko au plus) ou son adresse ; hauteur, à gauche ou à droite du titre |
 | **Impression en PDF** | Paysage ou portrait, page de garde, pied de page |
 

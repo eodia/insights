@@ -20,7 +20,14 @@ import {
   VISUALIZATIONS,
 } from './analytics'
 import { CATALOG_NAME_RE, ENGINES } from './domain'
-import { DATE_STYLES, LOOK_COLORS, NUMBER_STYLES, SEMANTIC_TYPES, VISIBILITIES } from './metadata'
+import {
+  DATE_STYLES,
+  LOOK_COLORS,
+  NUMBER_STYLES,
+  PERIOD_STYLES,
+  SEMANTIC_TYPES,
+  VISIBILITIES,
+} from './metadata'
 import { COLUMN_ACCESS, DATA_ACCESS, FOLDER_ACCESS, QUERY_LEVELS, ROW_OPS } from './permissions'
 
 /**
@@ -74,6 +81,7 @@ export const ColumnFormatSchema = z
     rating_max: z.number().int().min(1).max(10),
     date_style: z.enum(DATE_STYLES),
     date_pattern: z.string().max(60),
+    period_style: z.enum(PERIOD_STYLES),
     time: z.enum(['none', 'minutes', 'seconds']),
     default_unit: z.enum(['day', 'week', 'month', 'quarter', 'year']),
     timezone: z.string().max(60),

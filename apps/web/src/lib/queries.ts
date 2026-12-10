@@ -8,6 +8,7 @@ import type {
   Folder,
   Group,
   ItemSummary,
+  MapLayer,
   Me,
   Question,
   TableKind,
@@ -51,10 +52,14 @@ export const keys = {
   dashboard: (id: string) => ['dashboard', id] as const,
   home: ['home'] as const,
   directory: ['directory'] as const,
+  mapLayers: ['map-layers'] as const,
 }
 
-export const useMe = () =>
-  useQuery({ queryKey: keys.me, queryFn: () => api.get<Me>('/v1/me'), staleTime: 60_000 })
+const fetchMe = () => api.get<Me>('/v1/me')
+export const useMe = () => useQuery({ queryKey: keys.me, queryFn: fetchMe, staleTime: 60_000 })
+/** The person as already read, never asked for: a shared page, read by nobody, does not log in. */
+export const useKnownMe = () =>
+  useQuery({ queryKey: keys.me, queryFn: fetchMe, staleTime: 60_000, enabled: false })
 export const useFolders = () =>
   useQuery({ queryKey: keys.folders, queryFn: () => api.get<Folder[]>('/v1/folders') })
 export const useFolder = (id: string | null | undefined) =>
@@ -207,3 +212,12 @@ export function useModelsColumns(ids: readonly string[]) {
     })),
   })
 }
+
+/** The space's own divisions of the map, without their contours. */
+export const useMapLayers = (enabled = true) =>
+  useQuery({
+    queryKey: keys.mapLayers,
+    queryFn: () => api.get<MapLayer[]>('/v1/map-layers'),
+    staleTime: 60_000,
+    enabled,
+  })

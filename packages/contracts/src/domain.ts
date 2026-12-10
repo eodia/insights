@@ -474,6 +474,14 @@ export interface Me extends UserSummary {
     readonly create_workspaces: boolean
   }
   readonly ai_enabled: boolean
+  /**
+   * The maps' background chosen by the instance (`MAP_TILES_URL`): a tile URL template, `off`
+   * for none — an instance cut off from the internet —, null for the map's own choice.
+   */
+  readonly map_tiles?: string | null
+  readonly map_tiles_attribution?: string | null
+  /** `MAP_CARTO_KEY`: CARTO's key, drawing plain maps with its tiles rather than greyed OSM ones. */
+  readonly map_carto_key?: string | null
 }
 
 // ── Espaces ─────────────────────────────────────────────────────────────────

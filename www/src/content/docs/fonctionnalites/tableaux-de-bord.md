@@ -110,9 +110,10 @@ cartes qui l’ont, et suggère celle qui porte le nom du filtre. **Délier tout
 liens. Une carte non reliée ignore le filtre.
 
 **Valeurs proposées.** La liste d’un filtre de catégorie montre les valeurs de la colonne que
-les cartes lui relient. Une question SQL reliée par variable n’en donne aucune : choisissez
-alors, dans le panneau du filtre, la colonne du catalogue où lire ses valeurs (sinon, le
-filtre demande des valeurs saisies).
+les cartes lui relient. Pour une question SQL reliée par variable, c’est la colonne de ce nom
+(celle que la variable filtre, ou que la requête compare à `{{variable}}`) dans une table
+qu’elle lit. Si aucune ne convient, choisissez dans le panneau du filtre la colonne du
+catalogue où lire ses valeurs (sinon, le filtre demande des valeurs saisies).
 
 ### Des filtres associatifs
 
@@ -292,8 +293,9 @@ En modification, l’en-tête de la pile propose **Ajouter un titre** et un bout
 les réordonnent dans la pile ; lâché **hors de la pile** (**Sortir de la pile**), un chiffre
 redevient une carte, juste sous elle.
 
-En PDF, les groupes se déplient : les onglets à la suite, sous leur nom, et les piles côte à côte
-(ou l’une sous l’autre pour une pile en colonne).
+En PDF, les onglets d’un groupe se déplient à la suite, sous leur nom ; une pile garde sa carte,
+ses chiffres côte à côte ou en colonne, comme à l’écran. Une page se tasse un peu plutôt que de
+rester à moitié vide.
 
 En mode modification aussi, une **pilule flottante** en bas de l’écran ajoute des cartes
 (question, titre, texte, volet de filtre, boutons…) ; **Annuler** et **Rétablir** (Ctrl + Z,

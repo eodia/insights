@@ -1,7 +1,7 @@
 //! Les conversations du copilote et de l'assistant (`listConversations`, `readConversation`,
 //! `renameConversation`, `deleteConversation`, `assistantInfo` de `copilot.ts`).
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 use eodia_base::audit::{audit, Audited};
@@ -47,6 +47,22 @@ fn kind_of(b: &Value) -> &str {
     b.get("type").and_then(Value::as_str).unwrap_or("")
 }
 
+/// The skill a `use_skill` call loaded, as the model named it.
+fn str_skill(input: &Value) -> String {
+    input.get("name").and_then(Value::as_str).map(str::trim).unwrap_or("").to_string()
+}
+
+/// The skill's own name in a `use_skill` result (`Consignes de la compétence « name » :`).
+fn loaded_skill(result: &Value) -> Option<String> {
+    let text = match result.get("content") {
+        Some(Value::String(s)) => s.clone(),
+        Some(Value::Array(parts)) => parts.iter().filter_map(|p| p.get("text").and_then(Value::as_str)).collect(),
+        _ => return None,
+    };
+    let rest = text.strip_prefix("Consignes de la compétence « ")?;
+    rest.split_once(" » :").map(|(name, _)| name.to_string())
+}
+
 /// What a conversation shows, turn by turn: the person's words, and the assistant's text, steps,
 /// charts and proposals in order.
 pub async fn read_conversation(st: &AppState, actor: &Actor, id: &str) -> Result<Value, AppError> {
@@ -62,6 +78,8 @@ pub async fn read_conversation(st: &AppState, actor: &Actor, id: &str) -> Result
     drop(c);
     let messages = row.get("messages").and_then(Value::as_array).cloned().unwrap_or_default();
     let mut failed: HashSet<String> = HashSet::new();
+    // The skills loaded, under their own name (the model may have spelled it otherwise).
+    let mut loaded: HashMap<String, String> = HashMap::new();
     for m in &messages {
         if m.get("role").and_then(Value::as_str) != Some("user") {
             continue;
@@ -71,10 +89,17 @@ pub async fn read_conversation(st: &AppState, actor: &Actor, id: &str) -> Result
                 if kind_of(b) == "tool_result" && truthy(b.get("is_error")) && truthy(b.get("tool_use_id")) {
                     failed.insert(js_str(b.get("tool_use_id")));
                 }
+                if kind_of(b) == "tool_result" {
+                    if let Some(name) = loaded_skill(b) {
+                        loaded.insert(js_str(b.get("tool_use_id")), name);
+                    }
+                }
             }
         }
     }
     // A turn: the person's (`text`, `attachments`) or the assistant's (`parts`).
+    let ratings = crate::knowledge::ratings_of(st, id).await?;
+    let mut users = 0usize;
     let mut turns: Vec<Map<String, Value>> = vec![];
     for m in &messages {
         let blocks = blocks_of(m);
@@ -110,6 +135,7 @@ pub async fn read_conversation(st: &AppState, actor: &Actor, id: &str) -> Result
                     t.insert("attachments".into(), json!(attachments));
                 }
                 turns.push(t);
+                users += 1;
             }
             continue;
         }
@@ -117,6 +143,10 @@ pub async fn read_conversation(st: &AppState, actor: &Actor, id: &str) -> Result
             let mut t = Map::new();
             t.insert("role".into(), json!("assistant"));
             t.insert("parts".into(), json!([]));
+            // The opinion given on it, keyed by the rank of the question it answers.
+            if let Some(r) = users.checked_sub(1).and_then(|k| ratings.get(&k)) {
+                t.insert("feedback".into(), r.clone());
+            }
             turns.push(t);
         }
         let last = turns.last_mut().and_then(|t| t.get_mut("parts")).and_then(Value::as_array_mut).expect("parts");
@@ -128,33 +158,40 @@ pub async fn read_conversation(st: &AppState, actor: &Actor, id: &str) -> Result
                 let input = b.get("input").filter(|i| !i.is_null()).cloned().unwrap_or(json!({}));
                 let id = b.get("id").filter(|i| !i.is_null()).map(|i| js_str(Some(i))).unwrap_or_default();
                 let ok = !failed.contains(&id);
-                last.push(json!({ "type": "tool", "name": name, "ok": ok }));
-                let sql = input.get("sql").filter(|s| s.is_string());
+                if name == "use_skill" {
+                    let skill = loaded.get(&id).cloned().unwrap_or_else(|| str_skill(&input));
+                    last.push(json!({ "type": "tool", "name": name, "ok": ok, "skill": skill }));
+                } else {
+                    last.push(json!({ "type": "tool", "name": name, "ok": ok }));
+                }
+                let query = if name == "show_chart" || name == "propose_question" { crate::copilot::tool_query(&input).ok() } else { None };
                 let str_or = |k: &str, d: &str| match input.get(k) {
                     None | Some(Value::Null) => d.to_string(),
                     v => js_str(v),
                 };
-                if name == "show_chart" && ok && sql.is_some() {
-                    let mut chart = Map::new();
-                    chart.insert("id".into(), json!(id));
-                    chart.insert("title".into(), json!(str_or("title", "")));
-                    if truthy(input.get("description")) {
-                        chart.insert("description".into(), json!(js_str(input.get("description"))));
+                if let (true, Some(query)) = (ok, query) {
+                    if name == "show_chart" {
+                        let mut chart = Map::new();
+                        chart.insert("id".into(), json!(id));
+                        chart.insert("title".into(), json!(str_or("title", "")));
+                        if truthy(input.get("description")) {
+                            chart.insert("description".into(), json!(js_str(input.get("description"))));
+                        }
+                        chart.insert("query".into(), query);
+                        chart.insert("visualization".into(), json!({ "type": str_or("visualization", "table") }));
+                        last.push(json!({ "type": "chart", "chart": chart }));
+                    } else {
+                        last.push(json!({
+                            "type": "proposal",
+                            "proposal": {
+                                "id": id,
+                                "kind": "question",
+                                "name": str_or("name", ""),
+                                "query": query,
+                                "visualization": { "type": str_or("visualization", "table") },
+                            },
+                        }));
                     }
-                    chart.insert("query".into(), json!({ "kind": "sql", "sql": sql }));
-                    chart.insert("visualization".into(), json!({ "type": str_or("visualization", "table") }));
-                    last.push(json!({ "type": "chart", "chart": chart }));
-                } else if name == "propose_question" && ok && sql.is_some() {
-                    last.push(json!({
-                        "type": "proposal",
-                        "proposal": {
-                            "id": id,
-                            "kind": "question",
-                            "name": str_or("name", ""),
-                            "query": { "kind": "sql", "sql": sql },
-                            "visualization": { "type": str_or("visualization", "table") },
-                        },
-                    }));
                 }
             }
         }

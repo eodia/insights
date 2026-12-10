@@ -46,7 +46,7 @@ avec les clés publiées par le fournisseur (émetteur, audience, `nonce`).
 - sinon, un compte est **créé**, avec l’adresse et le nom transmis par le fournisseur.
 
 Le fournisseur doit donc transmettre une adresse e-mail (`email`). Un compte désactivé dans
-**Administration › Personnes** ne peut plus se connecter, même par le SSO.
+**Administration › Accès › Personnes** ne peut plus se connecter, même par le SSO.
 
 Un administrateur peut aussi créer une personne **sans mot de passe** : elle se connectera par le
 SSO, et son compte sera lié par son adresse.

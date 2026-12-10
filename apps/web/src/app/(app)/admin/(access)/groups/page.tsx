@@ -508,7 +508,7 @@ function Groups() {
 }
 
 export default function GroupsPage() {
-  useCrumbs([{ label: $t('Administration') }, { label: $t('Groupes') }])
+  useCrumbs([{ label: $t('Administration') }, { label: $t('Accès') }, { label: $t('Groupes') }])
   return (
     <AdminOnly right="manage_permissions">
       <Groups />

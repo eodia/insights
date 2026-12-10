@@ -14,6 +14,7 @@ import { NavigationProgress } from '@/components/app/navigation-progress'
 import { Palette } from '@/components/app/palette'
 import { Sidebar } from '@/components/app/sidebar'
 import { Topbar } from '@/components/app/topbar'
+import { WhatsNew } from '@/components/app/whats-new'
 import { api, rememberWorkspace, storedWorkspace } from '@/lib/api'
 import { useEmbedded } from '@/lib/embedded'
 import { $t } from '@/lib/i18n'
@@ -94,6 +95,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
       <Palette />
       <NavigationProgress />
+      {embedded ? null : <WhatsNew />}
       <SaveDialog
         open={newFolder}
         onOpenChange={setNewFolder}

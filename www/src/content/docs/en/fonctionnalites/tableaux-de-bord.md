@@ -108,8 +108,10 @@ number of cards that have each one, and suggests the one bearing the filter’s 
 all** removes the links. A card that is not connected ignores the filter.
 
 **Values offered.** A category filter’s list shows the values of the column the cards tie it
-to. A SQL question tied through a variable gives none: choose then, in the filter’s panel, the
-catalog column to read its values from (otherwise, the filter asks for typed values).
+to. For a SQL question tied through a variable, it is the column of that name (the one the
+variable filters, or the one the query compares with `{{variable}}`) in a table the query reads.
+If none fits, choose in the filter’s panel the catalog column to read its values from
+(otherwise, the filter asks for typed values).
 
 ### Associative filters
 
@@ -281,8 +283,9 @@ column** (numbers top to bottom) or **side by side**. The numbers’ handles reo
 stack; dropped **outside the stack** (**Take out of the stack**), a number becomes a card again,
 just below it.
 
-In PDF, groups unfold: their tabs one after the other, under their names, and stacks side by
-side (or one above the other for a column stack).
+In PDF, a group’s tabs unfold one after the other, under their names; a stack keeps its card, its
+numbers side by side or in a column, as on screen. A page is squeezed a little rather than left
+half empty.
 
 In edit mode too, a **floating pill** at the bottom of the screen adds cards (question, title,
 text, filter pane, buttons…); **Undo** and **Redo** (Ctrl + Z, Ctrl + Shift + Z) take back and

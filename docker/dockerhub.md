@@ -206,6 +206,8 @@ version rather than following `latest`.
 | `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL`                             | the copilot's provider; `AI_API_KEY` needs `AI_PROVIDER`                                                                   |
 | `AI_HOURLY_QUOTA`                                                   | copilot messages per person and per hour (no limit when unset)                                                             |
 | `AI_PROVIDER_SSL_VERIFY`                                            | `false`: the provider's certificate is not checked — a proxy that re-signs, an internal authority; its calls only (`true`) |
+| `AI_OPENAI_RESPONSE_TYPE`                                           | OpenAI-like providers: `chat` (`/chat/completions`, default) or `responses` (`/responses`)                                 |
+| `AI_VISION`                                                         | `false`: the copilot does not look at the screen (picture of a card or dashboard); `true` by default                       |
 | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_LABEL` | sign-in through an identity provider                                                                                       |
 | `OIDC_ATTRIBUTE_CLAIMS`, `OIDC_GROUPS_CLAIM`                        | claims copied into user attributes (for row rules) and groups                                                              |
 | `PASSWORD_LOGIN`                                                    | `0` turns password sign-in off (SSO only)                                                                                  |

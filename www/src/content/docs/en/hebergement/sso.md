@@ -46,7 +46,7 @@ The first time a person signs in:
 - otherwise, an account is **created**, with the address and name sent by the provider.
 
 The provider must therefore send an e-mail address (`email`). An account deactivated in
-**Administration › People** can no longer sign in, not even through SSO.
+**Administration › Access › People** can no longer sign in, not even through SSO.
 
 An administrator can also create a person **without a password**: they will sign in through
 SSO, and their account will be linked by their address.

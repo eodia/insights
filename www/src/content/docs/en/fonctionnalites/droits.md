@@ -18,10 +18,10 @@ Two groups always exist:
 | **Administrators** | read everything, can do everything; their permissions cannot be configured |
 | **All users** | every person belongs to it; its membership cannot be changed. Whatever is granted to it, everyone has |
 
-Other groups are created in **Administration › Groups**. Grant broad
+Other groups are created in **Administration › Access › Groups**. Grant broad
 access to dedicated groups rather than to **All users**.
 
-In **Administration › People**, an administrator:
+In **Administration › Access › People**, an administrator:
 
 - **creates** a person, with a password (at least 8 characters) or without one — they will then
   sign in through [single sign-on](/insights/en/hebergement/sso/);
@@ -46,7 +46,7 @@ can grant:
 
 ## Data access
 
-**Administration › Permissions** sets, for a group, access to an entire **source**, then refines
+**Administration › Access › Permissions** sets, for a group, access to an entire **source**, then refines
 it per **schema** or per **table**. For a group, the most specific setting wins; **Inherited**
 takes the level from above.
 
@@ -113,7 +113,7 @@ vendeur  is equal to   {{user.email}}
 The rule is translated into a **row filter** that Trino adds to every read of the table, wherever
 it comes from.
 
-- **Attributes** are entered on the person (**Administration › People**), or come from the claims
+- **Attributes** are entered on the person (**Administration › Access › People**), or come from the claims
   of your [OIDC](/insights/en/hebergement/sso/) provider. Three are built in and are not entered:
   `{{user.id}}`, `{{user.email}}` and `{{user.name}}`.
 - **Multiple values.** An attribute containing commas (`Bretagne,Normandie`) holds multiple
@@ -135,7 +135,7 @@ Sign in with a test account from the group, or look at the demo: the analyst
 
 Content — questions, models, metrics, dashboards — is organized in **folders**, whose
 permissions are also set per group, in the **Folders** tab of
-**Administration › Permissions**:
+**Administration › Access › Permissions**:
 
 | Permission | Allows |
 |---|---|
@@ -166,7 +166,7 @@ displays “Data access denied”.
 
 ## The audit log
 
-**Administration › Audit log** keeps a record of every
+**Administration › Audit › Audit log** keeps a record of every
 sensitive action: failed sign-ins, password changes, people, groups and members, permissions,
 sources and metadata, folders, shares and links, tokens, invitations, integration secrets and
 settings. You can filter it by action type or by person.

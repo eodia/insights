@@ -30,9 +30,9 @@ The two demo sources:
 1. Sign in as the administrator and open the **Shop sales** dashboard,
    in the **Sales** folder. Its **Customer service** tab shows a
    **cross-database** question: MongoDB tickets joined to PostgreSQL customers.
-2. Open **Administration › People**: the analyst carries the
+2. Open **Administration › Access › People**: the analyst carries the
    attributes `region = Bretagne` and `canal = Web`, and belongs to the **Regional team** group.
-3. In **Administration › Permissions**, this group reads the Shop source with
+3. In **Administration › Access › Permissions**, this group reads the Shop source with
    **Restricted** access: a row rule on `clients` (`region = {{user.region}}`),
    another on `commandes` (`canal = {{user.canal}}`), and the `email` column masked.
 4. Sign out, then sign in as `analyste@eodia.local`: the same dashboard now shows only Bretagne
@@ -57,7 +57,7 @@ In development, Trino runs in Docker: a `localhost` host is automatically transl
 :::
 
 A new source is readable by the **All users** group, which can also
-write SQL against it. Tighten these permissions in **Administration › Permissions** if needed.
+write SQL against it. Tighten these permissions in **Administration › Access › Permissions** if needed.
 The details are in [Data sources](/insights/en/fonctionnalites/sources/).
 
 ## A first question

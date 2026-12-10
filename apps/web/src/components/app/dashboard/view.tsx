@@ -154,6 +154,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { FullText } from '@/components/ui/full-text'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Switch } from '@/components/ui/switch'
@@ -179,6 +180,7 @@ import {
 } from '@/lib/queries'
 import { leaveDashboard, takeReturnPoint } from '@/lib/return-point'
 import { useRouter } from '@/lib/router'
+import { sqlVariableColumn } from '@/lib/sql-variable-column'
 import { useUi } from '@/lib/store'
 import { cn } from '@/lib/utils'
 import { CardStyleDialog, cardSurface } from './card-style'
@@ -382,7 +384,7 @@ interface CardProps {
   onChange: (patch: Partial<DashboardCard>) => void
   onRemove: () => void
   onDuplicate: () => void
-  onFullscreen: () => void
+  onFullscreen: (title: string) => void
   publicMode: boolean
   /** Filters chosen by clicks on this card: it is not narrowed by them, it shows them. */
   selection?: { readonly params: readonly string[]; readonly values: readonly string[] }
@@ -835,18 +837,27 @@ function CardFrame(props: CardProps) {
     )
   }, [builderQuery, tables, sourceModel.data, joinedIds, joinedKey, models])
   // The column a filter restricts, from the question itself: a count shows none of its columns,
-  // and a filter tied to it still lists its values.
+  // and a filter tied to it still lists its values. A SQL card's variable: the column it is
+  // compared with, in a table the statement reads.
+  const sqlQuery =
+    question?.query.kind === 'sql' ? question.query : card.query?.kind === 'sql' ? card.query : null
   useEffect(() => {
-    if (!onColumns || !sourceColumns.length) return
+    if (!onColumns || (!sourceColumns.length && !(sqlQuery && tables.length))) return
     const ids: Record<string, string> = {}
     for (const m of card.mappings ?? []) {
-      if (!('column' in m.target)) continue
+      if ('variable' in m.target) {
+        const name = m.target.variable
+        const v = sqlQuery?.variables?.find((x) => x.name === name)
+        const id = sqlQuery && v ? sqlVariableColumn(sqlQuery.sql, v, tables) : undefined
+        if (id) ids[m.parameter] = id
+        continue
+      }
       const key = refKey(m.target.column)
       const id = sourceColumns.find((o) => refKey(o.ref) === key)?.columnId
       if (id) ids[m.parameter] = id
     }
     onColumns(card.id, ids)
-  }, [onColumns, sourceColumns, card.id, card.mappings])
+  }, [onColumns, sourceColumns, sqlQuery, tables, card.id, card.mappings])
   // A SQL card's result columns can take a filter too: the server wraps its statement.
   const sqlCard = (question?.query.kind ?? card.query?.kind ?? 'builder') !== 'builder'
   const variables =
@@ -982,6 +993,9 @@ function CardFrame(props: CardProps) {
   return (
     <div
       ref={frameRef}
+      // What the copilot looks for when it is asked to look at this card.
+      data-card-ref={card.id}
+      data-card-title={title}
       // The wave's delay for rising only: the shadow under the pointer stays immediate.
       style={{
         ...surface.style,
@@ -1064,9 +1078,9 @@ function CardFrame(props: CardProps) {
                   href={`/question/${card.question}`}
                   prefetch={false}
                   onClick={() => props.onLeave?.()}
-                  className="hover:text-primary hover:underline"
+                  className="block max-w-full hover:text-primary hover:underline"
                 >
-                  {title}
+                  <FullText text={title} side="top" className="block truncate" />
                 </Link>
               ) : onEditQuestion ? (
                 <button
@@ -1074,7 +1088,7 @@ function CardFrame(props: CardProps) {
                   onClick={onEditQuestion}
                   className="card-still max-w-full truncate text-left hover:text-primary hover:underline"
                 >
-                  {title}
+                  <FullText text={title} side="top" className="block truncate" />
                 </button>
               ) : editing && !title && card.kind === 'group' ? (
                 <button
@@ -1085,7 +1099,7 @@ function CardFrame(props: CardProps) {
                   {$t('Ajouter un titre')}
                 </button>
               ) : (
-                title
+                <FullText text={title} side="top" className="block truncate" />
               )}
             </h3>
           )}
@@ -1185,7 +1199,7 @@ function CardFrame(props: CardProps) {
                     <RefreshCw /> {$t('Rafraîchir')}
                   </DropdownMenuItem>
                 ) : null}
-                <DropdownMenuItem onSelect={onFullscreen}>
+                <DropdownMenuItem onSelect={() => onFullscreen(title)}>
                   <Maximize2 /> {$t('Agrandir')}
                 </DropdownMenuItem>
                 {isQuestion && viz.type !== 'table' && viz.type !== 'pivot' ? (
@@ -2441,7 +2455,9 @@ export function DashboardView({
   // Filters set by a click on a chart no filter of the dashboard is tied to: on screen only.
   const [passing, setPassing] = useState<readonly PassingFilter[]>([])
   const [picker, setPicker] = useState(false)
-  const [fullscreenCard, setFullscreenCard] = useState<DashboardCard | null>(null)
+  const [fullscreenCard, setFullscreenCard] = useState<
+    (DashboardCard & { shownTitle: string }) | null
+  >(null)
   const [saving, setSaving] = useState(false)
   const results = useRef(new Map<string, RunResult>())
   const columnIds = useRef(new Map<string, Readonly<Record<string, string>>>())
@@ -2722,7 +2738,7 @@ export function DashboardView({
     const chosen = draft.parameters.find((p) => p.id === paramId)?.values_column
     return chosen || columnFromCards(paramId)
   }
-  /** The column a card ties the filter to: none for a SQL card's variable. */
+  /** The column a card ties the filter to: a SQL card's variable, the one its statement compares. */
   function columnFromCards(paramId: string) {
     for (const c of draft.cards) {
       const known = columnIds.current.get(c.id)?.[paramId]
@@ -3770,7 +3786,7 @@ export function DashboardView({
                 : {}),
             }
           : {})}
-        onFullscreen={() => setFullscreenCard(card)}
+        onFullscreen={(shownTitle) => setFullscreenCard({ ...card, shownTitle })}
         onCondition={() => setConditionOf({ kind: 'card', id: card.id })}
         {...(card.kind === 'filter' || card.kind === 'buttons' || card.kind === 'variable'
           ? { pane: paneOf(card) }
@@ -4958,9 +4974,9 @@ export function DashboardView({
         </PointMenu>
       ) : null}
       <Dialog open={!!fullscreenCard} onOpenChange={(o) => !o && setFullscreenCard(null)}>
-        <DialogContent className="h-[85vh] max-w-[90vw] sm:max-w-[90vw]">
+        <DialogContent className="flex h-[85vh] max-w-[90vw] flex-col sm:max-w-[90vw]">
           <DialogHeader>
-            <DialogTitle>{fullscreenCard?.title || $t('Carte')}</DialogTitle>
+            <DialogTitle>{fullscreenCard?.shownTitle || $t('Carte')}</DialogTitle>
           </DialogHeader>
           {fullscreenCard && results.current.get(fullscreenCard.id) ? (
             <div className="flex min-h-0 flex-1 flex-col gap-2">

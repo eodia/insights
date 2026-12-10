@@ -55,7 +55,7 @@
   },
   {
     "name": "propose_question",
-    "description": "Propose une question (requête SQL + visualisation) que la personne pourra ouvrir ou enregistrer.",
+    "description": "Propose une question (?diteur visuel ? query ? de pr?f?rence, sinon requ?te SQL ? sql ?, + visualisation) que la personne pourra ouvrir ou enregistrer. Donne exactement l'un des deux.",
     "input_schema": {
       "type": "object",
       "properties": {
@@ -65,8 +65,13 @@
         "description": {
           "type": "string"
         },
+        "query": {
+          "type": "object",
+          "description": "Question de l'?diteur visuel, ? pr?f?rer au SQL d?s qu'elle suffit : m?me forme que ? query ? de show_chart (source, joins, filters, aggregations, breakouts, sort, limit)."
+        },
         "sql": {
-          "type": "string"
+          "type": "string",
+          "description": "Trino SQL, seulement quand l'?diteur visuel ne suffit pas (fonctions de fen?tre, sous-requ?tes, CTE, calculs entre lignes, expressions complexes)"
         },
         "visualization": {
           "type": "string",
@@ -100,7 +105,6 @@
       },
       "required": [
         "name",
-        "sql",
         "visualization"
       ]
     }
@@ -119,8 +123,319 @@
           "type": "string",
           "description": "Une phrase sous le titre (facultatif)"
         },
+        "query": {
+          "type": "object",
+          "description": "Question de l'?diteur visuel, ? pr?f?rer au SQL d?s qu'elle suffit : la personne pourra la retoucher ? la souris. Une table source, des jointures par cl?, des filtres, des agr?gations et des regroupements. R?sultat : les regroupements puis les agr?gations, dans l'ordre donn?.",
+          "properties": {
+            "source": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "table",
+                    "question"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "description": "id de la table (search_schema, describe_table) ou du mod?le"
+                }
+              },
+              "required": [
+                "kind",
+                "id"
+              ]
+            },
+            "joins": {
+              "type": "array",
+              "description": "Tables jointes, une par cl? ?trang?re donn?e par describe_table (? ? table id ?)",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "alias": {
+                    "type": "string",
+                    "description": "nom court, cit? par ? join ? dans les colonnes"
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "table",
+                          "question"
+                        ]
+                      },
+                      "id": {
+                        "type": "string",
+                        "description": "id de la table (search_schema, describe_table) ou du mod?le"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id"
+                    ]
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "left",
+                      "inner",
+                      "right",
+                      "full"
+                    ]
+                  },
+                  "left": {
+                    "type": "object",
+                    "description": "colonne de la source (ou d?une jointure pr?c?dente) portant la cl?",
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "description": "nom physique de la colonne (celui de describe_table)"
+                      },
+                      "join": {
+                        "type": "string",
+                        "description": "alias de la jointure d'o? vient la colonne ; absent : la table source"
+                      }
+                    },
+                    "required": [
+                      "field"
+                    ]
+                  },
+                  "right": {
+                    "type": "string",
+                    "description": "colonne de la table jointe qui lui correspond"
+                  }
+                },
+                "required": [
+                  "alias",
+                  "source",
+                  "kind",
+                  "left",
+                  "right"
+                ]
+              }
+            },
+            "filters": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "column": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "description": "nom physique de la colonne (celui de describe_table)"
+                      },
+                      "join": {
+                        "type": "string",
+                        "description": "alias de la jointure d'o? vient la colonne ; absent : la table source"
+                      }
+                    },
+                    "required": [
+                      "field"
+                    ]
+                  },
+                  "op": {
+                    "type": "string",
+                    "enum": [
+                      "is",
+                      "is_not",
+                      "contains",
+                      "not_contains",
+                      "starts_with",
+                      "ends_with",
+                      "eq",
+                      "ne",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte",
+                      "between",
+                      "date",
+                      "before",
+                      "after",
+                      "true",
+                      "false",
+                      "empty",
+                      "not_empty"
+                    ],
+                    "description": "is / is_not : une ou plusieurs valeurs exactes ; eq?lte : un nombre ; between : deux bornes ; date : une expression de p?riode (thismonth, lastmonth, past30days, past12months, thisyear, lastyear, 2026-Q1, 2026-01-01~2026-03-31) ; before / after : un jour AAAA-MM-JJ ; true, false, empty, not_empty : aucune valeur"
+                  },
+                  "values": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "column",
+                  "op",
+                  "values"
+                ]
+              }
+            },
+            "aggregations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "fn": {
+                    "type": "string",
+                    "enum": [
+                      "count",
+                      "distinct",
+                      "sum",
+                      "avg",
+                      "median",
+                      "min",
+                      "max",
+                      "stddev",
+                      "cum_count",
+                      "cum_sum",
+                      "metric"
+                    ],
+                    "description": "count et cum_count sans colonne ; metric : une m?trique de list_metrics, par son id"
+                  },
+                  "column": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "description": "nom physique de la colonne (celui de describe_table)"
+                      },
+                      "join": {
+                        "type": "string",
+                        "description": "alias de la jointure d'o? vient la colonne ; absent : la table source"
+                      }
+                    },
+                    "required": [
+                      "field"
+                    ]
+                  },
+                  "metric": {
+                    "type": "string",
+                    "description": "pour metric : id de la m?trique"
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "nom lisible de la mesure"
+                  }
+                },
+                "required": [
+                  "fn"
+                ]
+              }
+            },
+            "breakouts": {
+              "type": "array",
+              "description": "Regroupements (dimensions), dans l?ordre : le premier en abscisse, le second d?coupe en s?ries",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "join": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "minute",
+                      "hour",
+                      "day",
+                      "week",
+                      "month",
+                      "quarter",
+                      "year",
+                      "hour_of_day",
+                      "day_of_week",
+                      "day_of_month",
+                      "week_of_year",
+                      "month_of_year",
+                      "quarter_of_year"
+                    ],
+                    "description": "pour une date : la p?riode (month?) ou le rang (day_of_week?)"
+                  }
+                },
+                "required": [
+                  "field"
+                ]
+              }
+            },
+            "fields": {
+              "type": "array",
+              "description": "Sans agr?gation ni regroupement : les colonnes affich?es (toutes si absent)",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "description": "nom physique de la colonne (celui de describe_table)"
+                  },
+                  "join": {
+                    "type": "string",
+                    "description": "alias de la jointure d'o? vient la colonne ; absent : la table source"
+                  }
+                },
+                "required": [
+                  "field"
+                ]
+              }
+            },
+            "sort": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "object",
+                    "description": "{ \"kind\": \"aggregation\", \"index\": 0 } ou { \"kind\": \"breakout\", \"index\": 0 } (rang dans sa liste)",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "aggregation",
+                          "breakout"
+                        ]
+                      },
+                      "index": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "index"
+                    ]
+                  },
+                  "desc": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "target"
+                ]
+              }
+            },
+            "limit": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "source"
+          ]
+        },
         "sql": {
-          "type": "string"
+          "type": "string",
+          "description": "Trino SQL, seulement quand l'?diteur visuel ne suffit pas (fonctions de fen?tre, sous-requ?tes, CTE, calculs entre lignes, expressions complexes)"
         },
         "visualization": {
           "type": "string",
@@ -154,7 +469,6 @@
       },
       "required": [
         "title",
-        "sql",
         "visualization"
       ]
     }
@@ -176,8 +490,13 @@
               "title": {
                 "type": "string"
               },
+              "query": {
+                "type": "object",
+                "description": "Question de l'?diteur visuel, ? pr?f?rer au SQL d?s qu'elle suffit : m?me forme que ? query ? de show_chart (source, joins, filters, aggregations, breakouts, sort, limit)."
+              },
               "sql": {
-                "type": "string"
+                "type": "string",
+                "description": "Trino SQL, seulement quand l'?diteur visuel ne suffit pas (fonctions de fen?tre, sous-requ?tes, CTE, calculs entre lignes, expressions complexes)"
               },
               "visualization": {
                 "type": "string",
@@ -215,7 +534,6 @@
             },
             "required": [
               "title",
-              "sql",
               "visualization"
             ]
           }
@@ -349,6 +667,35 @@
       "required": [
         "values",
         "summary"
+      ]
+    }
+  },
+  {
+    "name": "look_at_screen",
+    "description": "Prend une capture de ce que la personne voit : une carte du tableau de bord (par son titre ou son id), ou tout l'écran sans carte. Sers-t'en pour juger un affichage (graphique étrange, axes, couleurs, lisibilité) ; tu reçois l'image en retour.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "type": "string",
+          "description": "titre ou id de la carte à regarder ; vide pour tout l'écran"
+        }
+      }
+    }
+  },
+  {
+    "name": "use_skill",
+    "description": "Charge les consignes d'une compétence de l'équipe (listées dans le contexte, avec quand s'en servir). Charge-la avant de répondre dès que la demande s'y prête, puis suis ses consignes.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "nom exact de la compétence"
+        }
+      },
+      "required": [
+        "name"
       ]
     }
   }
