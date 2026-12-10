@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## 0.8.7 — 9 décembre 2026
+
+### Performances
+
+- Accueil : les « chiffres clés automatiques » disparaissent (route `/api/v1/home/insights`).
+  Ils lançaient, à chaque visite et pour chaque personne, des agrégations mensuelles sur les
+  plus grandes tables, que Trino ne pouvait pas déléguer à certaines sources (Oracle) : elles
+  rapatriaient les tables entières et saturaient le serveur. Le bloc « À surveiller » ne
+  montre plus que les alertes, déclenchées puis en veille.
+
 ## 0.8.6 — 4 décembre 2026
 
 ### Nouveautés
