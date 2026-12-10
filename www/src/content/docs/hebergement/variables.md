@@ -155,4 +155,4 @@ et la liste des communes sont livrés avec l’interface ; ils ne quittent jamai
 | Variable | Défaut | Rôle |
 |---|---|---|
 | `ACME_EMAIL` | — | l’adresse de contact pour Let’s Encrypt |
-| `IMAGE` | `eodia-insights:latest` | l’image utilisée pour `server` et `web` (`eodia/insights:0.8.7` pour l’image publiée) |
+| `IMAGE` | `eodia-insights:latest` | l’image utilisée pour `server` et `web` (`eodia/insights:0.8.8` pour l’image publiée) |

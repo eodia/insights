@@ -1,5 +1,38 @@
 # Journal des modifications
 
+## 0.8.8 — 10 décembre 2026
+
+### Nouveautés
+
+- Cartes : de vraies cartes, zones colorées (pays, régions, départements, communes, codes
+  postaux) ou points (latitude et longitude, ou villes reconnues par leur nom). Plusieurs fonds
+  au choix avec miniatures, dont un hérité du thème, en clair comme en sombre. Variables
+  `MAP_TILES_URL`, `MAP_TILES_ATTRIBUTION` et `MAP_CARTO_KEY`.
+- Découpages de cartes propres à chaque espace (Administration › Personnaliser) : des zones qui
+  regroupent des départements, ou un GeoJSON importé ou collé, exportable et lisible brut. Les
+  données s'y rattachent par le nom de la zone, ses autres noms, son code, le département, la
+  commune ou le code postal. API `/api/v1/map-layers`.
+- Copilote : il regarde l'écran (capture d'une carte ou d'un tableau de bord, `AI_VISION`),
+  privilégie l'éditeur visuel et ne passe au SQL que si nécessaire, et sait utiliser l'API
+  Responses d'OpenAI (`AI_OPENAI_RESPONSE_TYPE`).
+- IA de l'équipe : compétences, glossaire métier et avis 👍/👎 sur les réponses, que les
+  administrateurs retrouvent pour améliorer le copilote.
+- « Quoi de neuf » : les nouveautés de la version présentées à la première connexion.
+- Graphiques combinés à deux axes Y, chaque mesure en ligne ou en barres. Points de valeur sur
+  la course de courbes. Format des périodes au choix : complet, numéro ou court.
+- Filtres SQL : une variable `{{canal}}` propose ses valeurs possibles, avec leur volume.
+- Piles de KPI : espacement et séparateur discret, impression et PDF fidèles à l'écran.
+- Administration regroupée en onglets : Accès (personnes, groupes, permissions), Audit (journal
+  et historique) et Personnaliser (thèmes, découpages). Les espaces se gèrent depuis le
+  sélecteur d'espace.
+- Un titre de carte tronqué s'affiche en entier au survol.
+
+### Corrections
+
+- « Agrandir » une carte de l'accueil ne l'écrase plus et montre son titre.
+- Une carte géographique ne passe plus au-dessus des boîtes de dialogue.
+- À l'impression : ni curseur de zoom, ni barre d'outils des tableaux, ni valeur de KPI coupée.
+
 ## 0.8.7 — 9 décembre 2026
 
 ### Performances

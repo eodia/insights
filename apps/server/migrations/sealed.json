@@ -28,5 +28,9 @@
   },
   "0.8.5": {
     "0014_grille_fixe.sql": "56044760d5b18ce6ecc5df8fe752492669cd5fdc1249df869cb1b72f469a082d"
+  },
+  "0.8.8": {
+    "0015_competences_glossaire_avis.sql": "69f2961a0a283131c7fcb9e5054b428d3a142ceff327d4bb99eb60bc9dd85191",
+    "0016_decoupages_cartes.sql": "3019ece5f7844afbc3c1a2bbbc020ac07664cb600b5a169037544df548438441"
   }
 }

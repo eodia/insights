@@ -154,4 +154,4 @@ web app; they never leave your network.
 | Variable | Default | Role |
 |---|---|---|
 | `ACME_EMAIL` | — | the contact address for Let’s Encrypt |
-| `IMAGE` | `eodia-insights:latest` | the image used for `server` and `web` (`eodia/insights:0.8.7` for the published image) |
+| `IMAGE` | `eodia-insights:latest` | the image used for `server` and `web` (`eodia/insights:0.8.8` for the published image) |
