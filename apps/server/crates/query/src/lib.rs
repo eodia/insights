@@ -4,15 +4,14 @@
 //!
 //! Routes : `POST /api/v1/query` (+ `/cancel`, `/export`), `POST /api/v1/export/table`,
 //! `GET /api/v1/history`, `GET /api/v1/performance`, `POST /api/v1/questions/:id/{run,export,dataset}`,
-//! `POST /api/v1/dashboards/:id/cards/:card/{run,export}`, `GET /api/v1/home/insights`
-//! ([`insights`]). Une entrée hors schéma (valeurs `record(any)`, contraintes `array(any)`) se lit
+//! `POST /api/v1/dashboards/:id/cards/:card/{run,export}`. Une entrée hors schéma (valeurs
+//! `record(any)`, contraintes `array(any)`) se lit
 //! comme JavaScript la lit : même réponse que Node, jusqu'à ses 500.
 
 pub mod compiler;
 pub mod engine;
 pub mod export;
 pub mod history;
-pub mod insights;
 pub mod run;
 
 // Le graphe des crates (README, « Contribuer à la migration ») : ces domaines sont en dessous.
@@ -303,12 +302,6 @@ pub async fn performance_route(State(st): State<Shared>, actor: MaybeActor, Vali
     Ok(json(&history::performance(&st, &actor, days, q.all.as_deref() == Some("1")).await?))
 }
 
-/// `GET /api/v1/home/insights`: the figures the home page finds alone, run as the caller.
-pub async fn home_insights(State(st): State<Shared>, actor: MaybeActor) -> ApiResult {
-    let actor = actor.required()?;
-    Ok(json(&insights::home_insights(&st, &actor).await?))
-}
-
 fn question_run(body: &Value) -> QuestionRun {
     let f = filters_of(body);
     QuestionRun { parameters: f.parameters, constraints: f.constraints, search: f.search, ..Default::default() }
@@ -407,7 +400,6 @@ pub fn routes() -> axum::Router<Shared> {
         .route("/api/v1/export/table", post(export_table))
         .route("/api/v1/history", get(history_route))
         .route("/api/v1/performance", get(performance_route))
-        .route("/api/v1/home/insights", get(home_insights))
         .route("/api/v1/questions/{id}/run", post(question_run_route))
         .route("/api/v1/questions/{id}/export", post(question_export))
         .route("/api/v1/questions/{id}/dataset", post(question_dataset))

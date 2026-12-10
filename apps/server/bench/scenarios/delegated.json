@@ -141,34 +141,6 @@
       "path": "/api/v1/datasources/00000000-0000-0000-0000-000000000000/view-owners"
     },
     {
-      "name": "accueil admin",
-      "path": "/api/v1/home/insights",
-      "ignore": [
-        "sql"
-      ]
-    },
-    {
-      "name": "accueil analyste",
-      "as": "analyste",
-      "path": "/api/v1/home/insights",
-      "ignore": [
-        "sql"
-      ]
-    },
-    {
-      "name": "accueil lecteur hôte",
-      "as": "host:01a1f9f6-4ac8-7dee-8257-3cd389d71c47:lecteur@basedb.local",
-      "path": "/api/v1/home/insights",
-      "ignore": [
-        "sql"
-      ]
-    },
-    {
-      "name": "accueil sans identité",
-      "as": "nobody",
-      "path": "/api/v1/home/insights"
-    },
-    {
       "name": "requête builder sur une table déléguée, lecteur hôte",
       "as": "host:01a1f9f6-4ac8-7dee-8257-3cd389d71c47:lecteur@basedb.local",
       "method": "POST",

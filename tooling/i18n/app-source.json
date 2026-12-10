@@ -185,13 +185,6 @@
       "components/app/dashboard/versions.tsx:102"
     ]
   },
-  "{count} chiffres clés": {
-    "one": "{count} chiffre clé",
-    "other": "{count} chiffres clés",
-    "where": [
-      "components/app/home/exploration.tsx:74"
-    ]
-  },
   "{count} col.": {
     "one": "{count} col.",
     "other": "{count} col.",
@@ -1620,8 +1613,8 @@
   },
   "Ajouter un favori": {
     "where": [
-      "components/app/home/widgets.tsx:224",
-      "components/app/home/widgets.tsx:255"
+      "components/app/home/widgets.tsx:223",
+      "components/app/home/widgets.tsx:254"
     ]
   },
   "Ajouter un filtre": {
@@ -1755,7 +1748,7 @@
   },
   "Alerte déclenchée": {
     "where": [
-      "components/app/home/widgets.tsx:334"
+      "components/app/home/widgets.tsx:318"
     ]
   },
   "Alerte modifiée.": {
@@ -1829,16 +1822,6 @@
   "Analyse de l’écart, colonne par colonne…": {
     "where": [
       "components/app/dashboard/explain.tsx:76"
-    ]
-  },
-  "Analyse l’évolution de « {title} » ({table}) mois par mois": {
-    "where": [
-      "components/app/home/exploration.tsx:29"
-    ]
-  },
-  "Analyse…": {
-    "where": [
-      "components/app/home/exploration.tsx:71"
     ]
   },
   "Analyser à nouveau": {
@@ -2126,11 +2109,6 @@
       "app/login/page.tsx:116",
       "components/app/assistant/assistant.tsx:471",
       "components/app/assistant/assistant.tsx:698"
-    ]
-  },
-  "Assistant IA · interrogez vos données en français": {
-    "where": [
-      "components/app/home/hero.tsx:46"
     ]
   },
   "atteint au moins": {
@@ -2579,7 +2557,7 @@
   },
   "Aucune source connectée.": {
     "where": [
-      "components/app/home/widgets.tsx:511"
+      "components/app/home/widgets.tsx:474"
     ]
   },
   "Aucune source de données connectée.": {
@@ -2606,12 +2584,7 @@
   "Aucune table accessible pour l’instant.": {
     "where": [
       "components/app/home/sections.tsx:319",
-      "components/app/home/widgets.tsx:481"
-    ]
-  },
-  "Aucune table avec une date et une mesure à suivre pour l’instant.": {
-    "where": [
-      "components/app/home/exploration.tsx:134"
+      "components/app/home/widgets.tsx:444"
     ]
   },
   "Aucune table synchronisée.": {
@@ -2991,11 +2964,6 @@
       "components/app/assistant/assistant.tsx:301"
     ]
   },
-  "Bonjour {name}.": {
-    "where": [
-      "components/app/home/hero.tsx:25"
-    ]
-  },
   "Bonsoir": {
     "where": [
       "components/app/home/board.tsx:222"
@@ -3004,11 +2972,6 @@
   "Bonsoir {name}": {
     "where": [
       "components/app/assistant/assistant.tsx:301"
-    ]
-  },
-  "Bonsoir {name}.": {
-    "where": [
-      "components/app/home/hero.tsx:26"
     ]
   },
   "Booléen métier": {
@@ -3116,11 +3079,6 @@
     "where": [
       "components/app/dashboard/cards.tsx:1161",
       "components/app/dashboard/cards.tsx:1167"
-    ]
-  },
-  "Calcul des chiffres clés": {
-    "where": [
-      "components/app/home/exploration.tsx:53"
     ]
   },
   "Calcule une métrique, regroupée par une colonne et/ou par période, avec des filtres en plus des siens. Une colonne d'une autre table est rejointe par clé étrangère.": {
@@ -3848,7 +3806,6 @@
   },
   "Chiffres clés": {
     "where": [
-      "components/app/home/exploration.tsx:147",
       "components/app/question/viz-settings.tsx:572"
     ]
   },
@@ -4450,7 +4407,7 @@
   "Connectée": {
     "where": [
       "components/app/home/sections.tsx:379",
-      "components/app/home/widgets.tsx:537"
+      "components/app/home/widgets.tsx:500"
     ]
   },
   "Connecter {engine}": {
@@ -5117,11 +5074,6 @@
       "components/app/structure/table-editor.tsx:93"
     ]
   },
-  "Décrire les colonnes des sources de données": {
-    "where": [
-      "components/app/home/exploration.tsx:138"
-    ]
-  },
   "Décrire une table": {
     "where": [
       "components/app/docs/mcp-tools.ts:57"
@@ -5175,11 +5127,6 @@
       "packages/contracts/src/domain.ts:164"
     ]
   },
-  "Demander à l’assistant": {
-    "where": [
-      "components/app/home/exploration.tsx:189"
-    ]
-  },
   "Demander au copilote": {
     "where": [
       "components/app/question/editor.tsx:718",
@@ -5196,7 +5143,7 @@
     "where": [
       "components/app/assistant/assistant.tsx:229",
       "components/app/home/board.tsx:282",
-      "components/app/home/hero.tsx:78"
+      "components/app/login-stage.tsx:554"
     ]
   },
   "Demandez. Il répond, graphique à l’appui.": {
@@ -5800,11 +5747,6 @@
       "components/app/dashboard/cards.tsx:827"
     ]
   },
-  "Écriture du SQL": {
-    "where": [
-      "components/app/home/exploration.tsx:53"
-    ]
-  },
   "Écrivez une requête puis Ctrl+Entrée.": {
     "where": [
       "components/app/question/editor.tsx:988"
@@ -5995,7 +5937,7 @@
   "En erreur": {
     "where": [
       "components/app/home/sections.tsx:381",
-      "components/app/home/widgets.tsx:539"
+      "components/app/home/widgets.tsx:502"
     ]
   },
   "En file d’attente": {
@@ -6220,7 +6162,6 @@
   },
   "Entrée pour envoyer": {
     "where": [
-      "components/app/home/hero.tsx:87",
       "components/app/login-stage.tsx:560"
     ]
   },
@@ -6546,11 +6487,6 @@
       "components/app/question/viz-settings.tsx:582"
     ]
   },
-  "Évolution de « {title} »": {
-    "where": [
-      "components/app/home/hero.tsx:30"
-    ]
-  },
   "Évolution par région": {
     "where": [
       "app/(app)/admin/themes/page.tsx:309"
@@ -6694,11 +6630,6 @@
       "components/app/dashboard/view.tsx:1376"
     ]
   },
-  "Exploration automatique": {
-    "where": [
-      "components/app/home/exploration.tsx:86"
-    ]
-  },
   "Explorer cette période": {
     "where": [
       "components/app/dashboard/view.tsx:4936"
@@ -6717,7 +6648,7 @@
   "Explorer une table sans écrire de SQL": {
     "where": [
       "components/app/home/sections.tsx:81",
-      "components/app/home/widgets.tsx:434",
+      "components/app/home/widgets.tsx:397",
       "components/app/topbar.tsx:103"
     ]
   },
@@ -7153,7 +7084,7 @@
   },
   "Gérer les alertes": {
     "where": [
-      "components/app/home/widgets.tsx:391"
+      "components/app/home/widgets.tsx:354"
     ]
   },
   "Gérer les groupes et leurs membres": {
@@ -7220,7 +7151,7 @@
   },
   "Glissez pour déplacer": {
     "where": [
-      "components/app/home/widgets.tsx:176"
+      "components/app/home/widgets.tsx:175"
     ]
   },
   "Glissez pour déplacer (ou Alt + flèches)": {
@@ -7753,11 +7684,6 @@
       "app/login/page.tsx:76"
     ]
   },
-  "Indisponible": {
-    "where": [
-      "components/app/home/exploration.tsx:73"
-    ]
-  },
   "Indisponible quand la source se limite à certaines bases : une requête native atteindrait les autres.": {
     "where": [
       "components/app/data/source-form.tsx:591"
@@ -8221,11 +8147,6 @@
   "L’état du moteur de requêtes, le cache des résultats, le copilot et l’intégration signée.": {
     "where": [
       "app/(app)/admin/settings/page.tsx:467"
-    ]
-  },
-  "L’exploration n’a pas pu aboutir.": {
-    "where": [
-      "components/app/home/exploration.tsx:133"
     ]
   },
   "L’habillage par défaut": {
@@ -8813,11 +8734,6 @@
     "where": [
       "components/app/assistant/parts.tsx:78",
       "components/app/copilot.tsx:97"
-    ]
-  },
-  "Lecture des tables": {
-    "where": [
-      "components/app/home/exploration.tsx:53"
     ]
   },
   "Lecture du plan Trino et analyse…": {
@@ -9784,7 +9700,7 @@
   "Mis à jour {when}": {
     "where": [
       "app/(app)/dashboard/[id]/page.tsx:541",
-      "components/app/home/widgets.tsx:197"
+      "components/app/home/widgets.tsx:196"
     ]
   },
   "Mis à jour {when} · {name}": {
@@ -10063,9 +9979,9 @@
   },
   "Moyenne": {
     "where": [
-      "components/app/home/exploration.tsx:206",
       "components/app/performance.tsx:319",
-      "components/app/structure/column-bits.tsx:261"
+      "components/app/structure/column-bits.tsx:261",
+      "lib/builder.ts:199"
     ]
   },
   "Moyenne par élément": {
@@ -10342,7 +10258,6 @@
   "Nombre de lignes": {
     "where": [
       "components/app/data/table-preview.tsx:87",
-      "components/app/home/exploration.tsx:206",
       "lib/builder.ts:196"
     ]
   },
@@ -10910,11 +10825,6 @@
       "components/app/performance.tsx:206"
     ]
   },
-  "Ouvrir en question": {
-    "where": [
-      "components/app/home/exploration.tsx:182"
-    ]
-  },
   "Ouvrir l’aperçu": {
     "where": [
       "components/app/delivery/export.tsx:75"
@@ -11058,7 +10968,7 @@
   "Parcourir les dossiers partagés": {
     "where": [
       "components/app/home/sections.tsx:99",
-      "components/app/home/widgets.tsx:450"
+      "components/app/home/widgets.tsx:413"
     ]
   },
   "Parler": {
@@ -11222,7 +11132,7 @@
   },
   "Pas encore vérifiée": {
     "where": [
-      "components/app/home/widgets.tsx:379"
+      "components/app/home/widgets.tsx:342"
     ]
   },
   "Passé en grille fixe": {
@@ -11565,11 +11475,6 @@
       "components/app/copilot.tsx:602"
     ]
   },
-  "Posez votre question. L’assistant trouve les bonnes tables, écrit le SQL et vous répond en chiffres et en graphiques.": {
-    "where": [
-      "components/app/home/hero.tsx:58"
-    ]
-  },
   "Position": {
     "where": [
       "app/(app)/admin/themes/page.tsx:661",
@@ -11858,29 +11763,14 @@
       "components/app/copilot.tsx:515"
     ]
   },
-  "Que puis-je analyser ?": {
-    "where": [
-      "components/app/home/hero.tsx:28"
-    ]
-  },
   "Que puis-je analyser avec mes données ?": {
     "where": [
       "components/app/assistant/assistant.tsx:304"
     ]
   },
-  "Que puis-je analyser dans mes données ?": {
-    "where": [
-      "components/app/home/hero.tsx:28"
-    ]
-  },
   "Que puis-je faire pour vous ?": {
     "where": [
       "components/app/copilot.tsx:595"
-    ]
-  },
-  "Que voulez-vous savoir ?": {
-    "where": [
-      "components/app/home/hero.tsx:53"
     ]
   },
   "Quel canal a le meilleur panier moyen ce trimestre ?": {
@@ -12147,7 +12037,7 @@
   },
   "Rechercher un tableau de bord, une question…": {
     "where": [
-      "components/app/home/widgets.tsx:263"
+      "components/app/home/widgets.tsx:262"
     ]
   },
   "Rechercher un tableau de bord…": {
@@ -12939,14 +12829,14 @@
       "components/app/question/viz-settings.tsx:2247"
     ]
   },
-  "Rien à signaler : aucune alerte déclenchée, aucun chiffre en baisse.": {
+  "Rien à signaler : aucune alerte déclenchée.": {
     "where": [
-      "components/app/home/widgets.tsx:386"
+      "components/app/home/widgets.tsx:349"
     ]
   },
   "Rien pour l’instant.": {
     "where": [
-      "components/app/home/widgets.tsx:400"
+      "components/app/home/widgets.tsx:363"
     ]
   },
   "Rôle": {
@@ -13863,7 +13753,7 @@
   "Synchronisation…": {
     "where": [
       "components/app/home/sections.tsx:382",
-      "components/app/home/widgets.tsx:540"
+      "components/app/home/widgets.tsx:503"
     ]
   },
   "synchronisée {when}": {
@@ -14221,9 +14111,9 @@
   },
   "Total": {
     "where": [
-      "components/app/home/exploration.tsx:206",
       "components/app/visualization.tsx:1803",
-      "components/app/visualization.tsx:2039"
+      "components/app/visualization.tsx:2039",
+      "components/app/visualization.tsx:2137"
     ]
   },
   "Total {value}": {
@@ -14560,7 +14450,7 @@
     "where": [
       "components/app/assistant/assistant.tsx:100",
       "components/app/assistant/assistant.tsx:127",
-      "components/app/home/hero.tsx:84"
+      "components/app/login-stage.tsx:257"
     ]
   },
   "Toutes les valeurs possibles (Ctrl + A)": {
@@ -14696,7 +14586,7 @@
   "Trino SQL sur toutes vos sources": {
     "where": [
       "components/app/home/sections.tsx:90",
-      "components/app/home/widgets.tsx:442",
+      "components/app/home/widgets.tsx:405",
       "components/app/topbar.tsx:111"
     ]
   },
@@ -15452,7 +15342,7 @@
   },
   "Vérifiée {when}": {
     "where": [
-      "components/app/home/widgets.tsx:378"
+      "components/app/home/widgets.tsx:341"
     ]
   },
   "Vérifier": {
@@ -15656,11 +15546,6 @@
       "app/reset-password/[token]/page.tsx:87"
     ]
   },
-  "Vos chiffres clés sont calculés à chaque visite, sous vos droits, dans les tables que vous pouvez lire.": {
-    "where": [
-      "components/app/home/hero.tsx:61"
-    ]
-  },
   "Vos conversations s’affichent ici : elles sont gardées pour vous seul.": {
     "where": [
       "components/app/assistant/history.tsx:182"
@@ -15669,11 +15554,6 @@
   "Vos données prennent du sens.": {
     "where": [
       "app/layout.tsx:36"
-    ]
-  },
-  "Vos données, explorées pour vous": {
-    "where": [
-      "components/app/home/hero.tsx:47"
     ]
   },
   "Vos groupes": {
@@ -15703,8 +15583,7 @@
   },
   "Votre question": {
     "where": [
-      "components/app/home/board.tsx:283",
-      "components/app/home/hero.tsx:79"
+      "components/app/home/board.tsx:283"
     ]
   },
   "vous": {
@@ -15740,12 +15619,6 @@
   "vs {period} · {value}": {
     "where": [
       "components/app/visualization.tsx:883"
-    ]
-  },
-  "vs mois précédent": {
-    "where": [
-      "components/app/home/exploration.tsx:240",
-      "components/app/home/widgets.tsx:358"
     ]
   },
   "Vue": {

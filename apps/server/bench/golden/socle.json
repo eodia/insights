@@ -8183,39 +8183,6 @@
       }
      }
     },
-    "/api/v1/home/insights": {
-     "get": {
-      "tags": [
-       "Dossiers"
-      ],
-      "summary": "Les chiffres clés que l'accueil trouve seul",
-      "description": "Dans les tables que l'appelant peut interroger : un montant, un nombre de lignes ou une note, mois par mois, sur les douze derniers mois complets. Exécuté sous son identité.",
-      "responses": {
-       "200": {
-        "description": "Succès",
-        "content": {
-         "application/json": {
-          "schema": {
-           "type": "object"
-          }
-         }
-        }
-       },
-       "400": {
-        "description": "Entrée invalide"
-       },
-       "401": {
-        "description": "Non authentifié"
-       },
-       "403": {
-        "description": "Refusé"
-       },
-       "404": {
-        "description": "Introuvable"
-       }
-      }
-     }
-    },
     "/api/v1/search": {
      "get": {
       "tags": [
@@ -25616,39 +25583,6 @@
       }
      }
     },
-    "/api/v1/home/insights": {
-     "get": {
-      "tags": [
-       "Dossiers"
-      ],
-      "summary": "Les chiffres clés que l'accueil trouve seul",
-      "description": "Dans les tables que l'appelant peut interroger : un montant, un nombre de lignes ou une note, mois par mois, sur les douze derniers mois complets. Exécuté sous son identité.",
-      "responses": {
-       "200": {
-        "description": "Succès",
-        "content": {
-         "application/json": {
-          "schema": {
-           "type": "object"
-          }
-         }
-        }
-       },
-       "400": {
-        "description": "Invalid input"
-       },
-       "401": {
-        "description": "Not authenticated"
-       },
-       "403": {
-        "description": "Refusé"
-       },
-       "404": {
-        "description": "Introuvable"
-       }
-      }
-     }
-    },
     "/api/v1/search": {
      "get": {
       "tags": [
@@ -43023,39 +42957,6 @@
         }
        }
       },
-      "responses": {
-       "200": {
-        "description": "Succès",
-        "content": {
-         "application/json": {
-          "schema": {
-           "type": "object"
-          }
-         }
-        }
-       },
-       "400": {
-        "description": "Entrada no válida"
-       },
-       "401": {
-        "description": "No autenticado"
-       },
-       "403": {
-        "description": "Refusé"
-       },
-       "404": {
-        "description": "Introuvable"
-       }
-      }
-     }
-    },
-    "/api/v1/home/insights": {
-     "get": {
-      "tags": [
-       "Dossiers"
-      ],
-      "summary": "Les chiffres clés que l'accueil trouve seul",
-      "description": "Dans les tables que l'appelant peut interroger : un montant, un nombre de lignes ou une note, mois par mois, sur les douze derniers mois complets. Exécuté sous son identité.",
       "responses": {
        "200": {
         "description": "Succès",

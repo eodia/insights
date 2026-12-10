@@ -368,7 +368,7 @@ Ses blocs se retirent et se remettent depuis la barre d’ajout :
 | **Mes favoris** | les tableaux de bord et questions étoilés — à réordonner en les glissant, ou à retirer |
 | **Consultés récemment** | ce que vous avez ouvert en dernier |
 | **Nouveautés** | ce qui a changé ces deux derniers mois |
-| **À surveiller** | vos alertes déclenchées, et les chiffres qui baissent |
+| **À surveiller** | vos alertes : celles qui se sont déclenchées, puis celles qui veillent |
 | **Raccourcis**, **Tables**, **Sources** | créer une question, une requête SQL, un tableau ; les plus grandes tables ; l’état des sources |
 
 En haut, une bande garde vos **chiffres clés** : **Épingler un indicateur** en choisit un parmi vos

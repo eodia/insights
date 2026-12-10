@@ -354,7 +354,7 @@ Its blocks can be removed and added back from the toolbar:
 | **My favourites** | the starred dashboards and questions — reorder them by dragging, or remove them |
 | **Recently viewed** | what you opened last |
 | **What's new** | what changed over the last two months |
-| **To watch** | your triggered alerts, and the figures going down |
+| **To watch** | your alerts: those that triggered, then those keeping watch |
 | **Shortcuts**, **Tables**, **Data sources** | create a question, a SQL query, a dashboard; the largest tables; the state of the sources |
 
 At the top, a strip keeps your **key figures**: **Pin a key figure** picks one from your

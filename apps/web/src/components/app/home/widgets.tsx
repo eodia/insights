@@ -1,15 +1,8 @@
 'use client'
 
-import type {
-  Alert,
-  Datasource,
-  HomeBlockKind,
-  HomeInsight,
-  ItemSummary,
-  TableMeta,
-} from '@eodia/contracts'
+import type { Alert, Datasource, HomeBlockKind, ItemSummary, TableMeta } from '@eodia/contracts'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, BellRing, Plus, Search, TrendingDown, TrendingUp } from 'lucide-react'
+import { ArrowRight, BellRing, Plus, Search, TrendingUp } from 'lucide-react'
 import Link from 'next/link'
 import { type ReactNode, useState } from 'react'
 import { StatusBadge } from '@/components/app/dashboard/status'
@@ -21,7 +14,7 @@ import { Visualization } from '@/components/app/visualization'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { api, type RunResult } from '@/lib/api'
-import { formatAgo, formatCount, formatValue } from '@/lib/format'
+import { formatAgo, formatCount } from '@/lib/format'
 import { $t, intlLocale } from '@/lib/i18n'
 import { useQuestion } from '@/lib/queries'
 import { cn } from '@/lib/utils'
@@ -290,30 +283,15 @@ function FavoritePicker({
 
 // ── To watch ──────────────────────────────────────────────────────────────────
 
-const pct = (r: number) =>
-  new Intl.NumberFormat(intlLocale(), {
-    style: 'percent',
-    maximumFractionDigits: 1,
-    signDisplay: 'always',
-  }).format(r)
-
 function Watch() {
   const { data: alerts = [] } = useQuery({
     queryKey: ['alerts', 'mine'],
     queryFn: () => api.get<Alert[]>('/v1/alerts'),
     staleTime: 60_000,
   })
-  const { data: insights = [] } = useQuery({
-    queryKey: ['home-insights'],
-    queryFn: () => api.get<HomeInsight[]>('/v1/home/insights'),
-    staleTime: 300_000,
-  })
-  // First what rang, then the figures falling the most, then the alerts that watch quietly.
+  // First what rang, then the alerts that watch quietly.
   const rang = alerts.filter((a) => a.enabled && a.triggered)
   const quiet = alerts.filter((a) => a.enabled && !a.triggered)
-  const falling = insights
-    .filter((i) => i.delta !== null && i.delta < -0.005)
-    .sort((a, b) => (a.delta ?? 0) - (b.delta ?? 0))
   return (
     <div className="flex h-full flex-col gap-2">
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
@@ -339,27 +317,6 @@ function Watch() {
             </span>
           </Link>
         ))}
-        {falling.slice(0, 6).map((i) => (
-          <div key={i.id} className="flex items-center gap-3 rounded-xl bg-muted/50 px-3 py-2.5">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-background text-red-500 shadow-xs">
-              <TrendingDown className="size-4" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-baseline gap-1.5">
-                <span className="truncate text-[13.5px] font-semibold">
-                  {i.column?.label ?? i.table.label}
-                </span>
-                <span className="shrink-0 text-[12.5px] font-semibold text-red-600 tabular-nums">
-                  {pct(i.delta ?? 0)}
-                </span>
-              </span>
-              <span className="block truncate text-xs text-muted-foreground">
-                {formatValue(i.value, i.value_column, { compact: true })} · {i.table.label} ·{' '}
-                {$t('vs mois précédent')}
-              </span>
-            </span>
-          </div>
-        ))}
         {quiet.slice(0, 4).map((a) => (
           <Link
             key={a.id}
@@ -381,10 +338,8 @@ function Watch() {
             </span>
           </Link>
         ))}
-        {rang.length + falling.length + quiet.length === 0 ? (
-          <Empty>
-            {$t('Rien à signaler : aucune alerte déclenchée, aucun chiffre en baisse.')}
-          </Empty>
+        {rang.length + quiet.length === 0 ? (
+          <Empty>{$t('Rien à signaler : aucune alerte déclenchée.')}</Empty>
         ) : null}
       </div>
       <div className="px-1">
