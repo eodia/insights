@@ -11,6 +11,7 @@ import { Avatar } from '@/components/app/look'
 import { IconPicker } from '@/components/app/structure/pickers'
 import { WorkspaceLogo } from '@/components/app/workspace-menu'
 import { Button } from '@/components/ui/button'
+import { Combobox } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -136,6 +137,7 @@ function Members({ workspace, me }: { workspace: Workspace; me: string }) {
   const [adding, setAdding] = useState('')
   const [role, setRole] = useState<WorkspaceRole>('member')
   const outside = (people.data ?? []).filter((p) => p.role === null)
+  const chosen = outside.find((p) => p.id === adding)
 
   const set = async (user: string, next: WorkspaceRole | null) => {
     try {
@@ -173,25 +175,36 @@ function Members({ workspace, me }: { workspace: Workspace; me: string }) {
           }}
         >
           <div className="flex min-w-56 flex-1 flex-col gap-1.5">
-            <Label>{$t('Ajouter une personne de l’instance')}</Label>
-            <Select value={adding} onValueChange={setAdding}>
-              <SelectTrigger className="w-full">
-                <SelectValue
-                  placeholder={
-                    outside.length
-                      ? $t('Choisir une personne…')
-                      : $t('Tout le monde est déjà membre')
-                  }
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {outside.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>
+            <Label htmlFor="ws-add-person">{$t('Ajouter une personne de l’instance')}</Label>
+            <Combobox
+              id="ws-add-person"
+              value={adding || null}
+              onValueChange={(v) => setAdding(v ?? '')}
+              options={outside.map((p) => ({
+                value: p.id,
+                label: `${p.name} ${p.email}`,
+                render: (
+                  <span className="min-w-0 truncate">
                     {p.name} <span className="text-muted-foreground">· {p.email}</span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                  </span>
+                ),
+              }))}
+              disabled={!outside.length}
+              searchPlaceholder={$t('Rechercher par nom ou e-mail…')}
+              emptyLabel={$t('Aucune personne trouvée')}
+            >
+              {chosen ? (
+                <span className="min-w-0 truncate">
+                  {chosen.name} <span className="text-muted-foreground">· {chosen.email}</span>
+                </span>
+              ) : (
+                <span className="truncate text-muted-foreground">
+                  {outside.length
+                    ? $t('Choisir une personne…')
+                    : $t('Tout le monde est déjà membre')}
+                </span>
+              )}
+            </Combobox>
           </div>
           <Select value={role} onValueChange={(v) => setRole(v as WorkspaceRole)}>
             <SelectTrigger className="w-40">
